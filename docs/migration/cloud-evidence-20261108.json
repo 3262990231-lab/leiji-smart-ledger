@@ -62,6 +62,13 @@
     "finalUserRows": 4,
     "failed": 0
   },
+  "ownerBootstrap": {
+    "oneTimeCodeSeeded": true,
+    "tenantId": "leicheng",
+    "seedFunctionDisabled": true,
+    "bootstrapEnabledPendingRedemption": true,
+    "codeValuePersistedInGit": false
+  },
   "notRun": [
     "cloud storage copy",
     "content-hash reconciliation",

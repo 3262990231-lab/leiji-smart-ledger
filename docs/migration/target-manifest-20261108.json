@@ -1,8 +1,8 @@
 {
-    "generatedAt":  "2026-11-08T21:18:06.1042679+08:00",
+    "generatedAt":  "2026-11-08T22:06:57.5388031+08:00",
     "root":  "C:\\Users\\180423\\WeChatProjects\\miniprogram-9",
-    "fileCount":  1030,
-    "totalBytes":  27824236,
+    "fileCount":  1031,
+    "totalBytes":  27827819,
     "files":  [
                   {
                       "path":  ".agents/skills/lc-jade-art/agents/openai.yaml",
@@ -51,8 +51,8 @@
                   },
                   {
                       "path":  "cloudfunctions/activationService/index.js",
-                      "bytes":  18056,
-                      "sha256":  "87281e5dfeffb3c45502017d74857eea35739262af2936b8557c5fe2a28a4e23"
+                      "bytes":  19108,
+                      "sha256":  "a9517c63a18fe8e5a74acddffe201f47e45bf54d494a50cc15a1419c9e678e32"
                   },
                   {
                       "path":  "cloudfunctions/activationService/lib/context-v2.js",
@@ -66,8 +66,8 @@
                   },
                   {
                       "path":  "cloudfunctions/activationService/lib/redeem.js",
-                      "bytes":  3946,
-                      "sha256":  "bd86654861381f041c7f79440149bae0cf0a188b6a2e8d9b5e1c5ee96e39c1bd"
+                      "bytes":  4310,
+                      "sha256":  "f88663dcc8f496733667c57391cfd79196fcc26c8fd22d65c65d1b9ac2a18379"
                   },
                   {
                       "path":  "cloudfunctions/activationService/package.json",
@@ -951,8 +951,8 @@
                   },
                   {
                       "path":  "docs/99-migration-20261108.md",
-                      "bytes":  3365,
-                      "sha256":  "1e9a1a2d66abb7b7b8af41dd2b7e48197cd9fa8eaa0775014f3979cca4b46205"
+                      "bytes":  3671,
+                      "sha256":  "4b00f376617cfbb01f601b21d1298ef9fcc1bd25c8ab893fc7a38499294978dd"
                   },
                   {
                       "path":  "docs/design-preview/jade-design-atlas.html",
@@ -1401,8 +1401,8 @@
                   },
                   {
                       "path":  "docs/migration/cloud-evidence-20261108.json",
-                      "bytes":  1762,
-                      "sha256":  "398b456f7bb7b776ad62d1122a652ab69a079d8e34fc04203276671b1a6f0ffd"
+                      "bytes":  1966,
+                      "sha256":  "bbd4cb6bb1daf495565404c9ea2279abd0678e065ac3c235ef6a87d1b97e9e38"
                   },
                   {
                       "path":  "docs/migration/runtime-config.md",
@@ -1417,7 +1417,7 @@
                   {
                       "path":  "docs/migration/target-manifest-20261108.json",
                       "bytes":  261873,
-                      "sha256":  "049ba9059310c062f34a3faf8e65170f86d147f16a7db4cd716dfe8b27f53a59"
+                      "sha256":  "4b35977d8727d9888a4f9a58b13d66bd1b6a6df02b109fc5ba473a1e82f2bd78"
                   },
                   {
                       "path":  "docs/privacy/privacy-policy-draft-20261104.md",
@@ -4985,6 +4985,11 @@
                       "sha256":  "faa6e19ca9ea122d126541e9ae302149245690f660ffa46db3dd17917ac7ac10"
                   },
                   {
+                      "path":  "tools/local-test/run-migration-activation.js",
+                      "bytes":  1559,
+                      "sha256":  "1ee6713d2dfb35041667864ed5f8d6c5909d8a9ebbaa7286f7fe9171ce4338de"
+                  },
+                  {
                       "path":  "tools/local-test/run-migration-admin.js",
                       "bytes":  3113,
                       "sha256":  "ba9c00ef88c16b88faaab302fe38dc11be68943e607b36a825243dc30c0206ea"
@@ -5076,8 +5081,8 @@
                   },
                   {
                       "path":  "tools/selfcheck.ps1",
-                      "bytes":  23743,
-                      "sha256":  "8ca92132b261e0d32cb3960f00de59a74f07ba8388187e65800ae00b4fa70b40"
+                      "bytes":  23841,
+                      "sha256":  "89faab2114c6ec71be39d3c43b6b5e1eb42ae6b973d809249ca5aee8af0663a1"
                   },
                   {
                       "path":  "utils/account-entry.js",

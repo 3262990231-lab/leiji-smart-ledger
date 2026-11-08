@@ -144,18 +144,30 @@ async function redeemProfile(event, loaded, tenantName, publicCode) {
     const code = await contextV2.readDoc(tx, 'activation_codes', codeId);
     if (!code) throw contextV2.error('ACTIVATION_CODE_INVALID');
     if (code.state !== 'issued') throw contextV2.error('ACTIVATION_CODE_USED');
-    if (await contextV2.readDoc(tx, 'agent_codes', 'public_' + publicCode) || taken && await contextV2.readDoc(tx, 'agent_codes', taken._id)) throw contextV2.error('AGENT_CODE_TAKEN');
-    const tenantId = redeem.buildTenantId(publicCode), book = redeem.buildWorkBookRow(tenantId, now);
-    if (await contextV2.readDoc(tx, 'tenant_settings', tenantId) || await contextV2.readDoc(tx, 'ledger_books', book.bookId)) throw contextV2.error('AGENT_CODE_TAKEN');
+    const bootstrapTenantId = redeem.existingTenantBootstrap(code, process.env.MIGRATION_BOOTSTRAP_ENABLED === '1');
+    let tenantId = bootstrapTenantId;
+    let book = null;
+    if (bootstrapTenantId) {
+      const settings = await contextV2.readDoc(tx, 'tenant_settings', bootstrapTenantId);
+      book = await contextV2.readDoc(tx, 'ledger_books', 'work:' + bootstrapTenantId);
+      if (!settings || !book) throw contextV2.error('INVALID_PARAM');
+    } else {
+      if (await contextV2.readDoc(tx, 'agent_codes', 'public_' + publicCode) || taken && await contextV2.readDoc(tx, 'agent_codes', taken._id)) throw contextV2.error('AGENT_CODE_TAKEN');
+      tenantId = redeem.buildTenantId(publicCode);
+      book = redeem.buildWorkBookRow(tenantId, now);
+      if (await contextV2.readDoc(tx, 'tenant_settings', tenantId) || await contextV2.readDoc(tx, 'ledger_books', book.bookId)) throw contextV2.error('AGENT_CODE_TAKEN');
+    }
     const changed = owner.agentDraft.tenantDisplayName !== tenantName, version = event.expectedOnboardingVersion + (changed ? 1 : 0);
     const patch = { permissionRevision: contextV2.version(a.permissionRevision) + 1 };
     if (changed) patch.onboarding = { ...a.onboarding, version, owner: { ...owner, agentDraft: { tenantDisplayName: tenantName } } };
     await tx.collection('accounts').doc(accountId).update({ data: patch });
     await tx.collection('activation_codes').doc(codeId).update({ data: { state: 'used', usedBy: accountId, tenantId, usedAt: now } });
     await tx.collection('owner_entitlements').doc('ent_' + accountId).set({ data: redeem.buildEntitlementRow(accountId, tenantId, codeId, now) });
-    await tx.collection('tenant_settings').doc(tenantId).set({ data: { ...redeem.buildTenantSettingsRow(tenantId, now), tenantDisplayName: tenantName, agentProfileVersion: 1 } });
-    await tx.collection('ledger_books').doc(book.bookId).set({ data: book });
-    await tx.collection('agent_codes').doc('public_' + publicCode).set({ data: redeem.buildAgentCodeRow(tenantId, publicCode, now) });
+    if (!bootstrapTenantId) {
+      await tx.collection('tenant_settings').doc(tenantId).set({ data: { ...redeem.buildTenantSettingsRow(tenantId, now), tenantDisplayName: tenantName, agentProfileVersion: 1 } });
+      await tx.collection('ledger_books').doc(book.bookId).set({ data: book });
+      await tx.collection('agent_codes').doc('public_' + publicCode).set({ data: redeem.buildAgentCodeRow(tenantId, publicCode, now) });
+    }
     const resultData = { tenantId, entitlement: { state: 'active' }, publicCode, workBookId: book.bookId, nextIdentity: 'owner', onboardingVersion: version };
     await tx.collection('request_keys').doc(key).set({ data: { action: 'redeemActivation', accountId, tenantId, requestHash, resultData, createdAt: now, expiresAt: now + C.REQUEST_KEY_TTL_MS } });
     if (failNextTransaction) { failNextTransaction = false; throw new Error('INJECTED_TX_FAILURE'); }
@@ -220,16 +232,20 @@ exports.main = async function (event) {
       const codeRow = await getDoc(C.V2_COLLECTIONS.activationCodes, codeId);
       if (!codeRow) return fail(C.CODE.ACTIVATION_CODE_INVALID, requestId, false);
       if (codeRow.state !== 'issued') return fail(C.CODE.ACTIVATION_CODE_USED, requestId, false);
-      const taken = await getFirst(C.V2_COLLECTIONS.agentCodes, { code: publicCode });
+      const bootstrapTenantId = redeem.existingTenantBootstrap(codeRow, process.env.MIGRATION_BOOTSTRAP_ENABLED === '1');
+      const taken = bootstrapTenantId ? null : await getFirst(C.V2_COLLECTIONS.agentCodes, { code: publicCode });
       if (taken) return fail(C.CODE.AGENT_CODE_TAKEN, requestId, false);
 
       const now = Date.now();
-      const tenantId = redeem.buildTenantId(publicCode);
-      const workBook = redeem.buildWorkBookRow(tenantId, now);
-      const settingsRow = redeem.buildTenantSettingsRow(tenantId, now);
-      settingsRow.tenantDisplayName = tenantName;
+      const tenantId = bootstrapTenantId || redeem.buildTenantId(publicCode);
+      const workBook = bootstrapTenantId
+        ? await getDoc(C.V2_COLLECTIONS.ledgerBooks, 'work:' + bootstrapTenantId)
+        : redeem.buildWorkBookRow(tenantId, now);
+      if (!workBook) return fail(C.CODE.INVALID_PARAM, requestId, false);
+      const settingsRow = bootstrapTenantId ? null : redeem.buildTenantSettingsRow(tenantId, now);
+      if (settingsRow) settingsRow.tenantDisplayName = tenantName;
       const entitlementRow = redeem.buildEntitlementRow(accountId, tenantId, codeId, now);
-      const agentCodeRow = redeem.buildAgentCodeRow(tenantId, publicCode, now);
+      const agentCodeRow = bootstrapTenantId ? null : redeem.buildAgentCodeRow(tenantId, publicCode, now);
 
       try {
         await db.runTransaction(async function (transaction) {
@@ -238,24 +254,27 @@ exports.main = async function (event) {
           const freshContext = await contextV2.readDoc(transaction, C.V2_COLLECTIONS.sessions, loaded.record._id);
           if (!freshCode || freshCode.state !== 'issued' || !freshAccount || freshAccount.status !== 'active' || freshAccount.authVersion !== loaded.account.authVersion ||
               !freshContext || freshContext.revokedAt || freshContext.expiresAt <= Date.now()) throw new Error('STALE_AUTHORIZATION');
-          if (await contextV2.readDoc(transaction, C.V2_COLLECTIONS.entitlements, 'ent_' + accountId) || await contextV2.readDoc(transaction, C.V2_COLLECTIONS.agentCodes, 'public_' + publicCode)) throw new Error('EXISTING_ACTIVATION');
+          if (await contextV2.readDoc(transaction, C.V2_COLLECTIONS.entitlements, 'ent_' + accountId) ||
+              (!bootstrapTenantId && await contextV2.readDoc(transaction, C.V2_COLLECTIONS.agentCodes, 'public_' + publicCode))) throw new Error('EXISTING_ACTIVATION');
           await transaction.collection(C.V2_COLLECTIONS.activationCodes).doc(codeId).update({
             data: { state: 'used', usedBy: accountId, tenantId: tenantId, usedAt: now },
           });
           await transaction.collection(C.V2_COLLECTIONS.entitlements).doc('ent_' + accountId).set({
             data: entitlementRow,
           });
-          await transaction.collection(C.V2_COLLECTIONS.tenantSettings).doc(tenantId).set({
-            data: settingsRow,
-          });
-          await transaction.collection(C.V2_COLLECTIONS.ledgerBooks).doc(workBook.bookId).set({
-            data: {
-              bookId: workBook.bookId, tenantId: workBook.tenantId, name: workBook.name,
-              nameNormalized: workBook.nameNormalized, type: workBook.type,
-              isDefault: workBook.isDefault, version: workBook.version, createdAt: workBook.createdAt,
-            },
-          });
-          await transaction.collection(C.V2_COLLECTIONS.agentCodes).doc('public_' + publicCode).set({ data: agentCodeRow });
+          if (!bootstrapTenantId) {
+            await transaction.collection(C.V2_COLLECTIONS.tenantSettings).doc(tenantId).set({
+              data: settingsRow,
+            });
+            await transaction.collection(C.V2_COLLECTIONS.ledgerBooks).doc(workBook.bookId).set({
+              data: {
+                bookId: workBook.bookId, tenantId: workBook.tenantId, name: workBook.name,
+                nameNormalized: workBook.nameNormalized, type: workBook.type,
+                isDefault: workBook.isDefault, version: workBook.version, createdAt: workBook.createdAt,
+              },
+            });
+            await transaction.collection(C.V2_COLLECTIONS.agentCodes).doc('public_' + publicCode).set({ data: agentCodeRow });
+          }
           await transaction.collection(C.V2_COLLECTIONS.requestKeys).doc(keyId).set({
             data: {
               key: keyId, action: 'redeemActivation', accountId: accountId, tenantId: tenantId,

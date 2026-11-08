@@ -99,6 +99,13 @@ function buildTenantId(publicCode) {
   return normalizePublicCode(publicCode).toLowerCase() + '-' + crypto.randomBytes(3).toString('hex');
 }
 
+/** One-time migration code can bind the first owner to an existing tenant. */
+function existingTenantBootstrap(codeRow, enabled) {
+  if (!enabled || !codeRow || codeRow.bootstrapKind !== 'existingTenantOwner') return null;
+  const tenantId = String(codeRow.tenantId || '').trim();
+  return tenantId || null;
+}
+
 module.exports = {
   PUBLIC_CODE_RE: PUBLIC_CODE_RE,
   ACTIVATION_CODE_RE: ACTIVATION_CODE_RE,
@@ -114,4 +121,5 @@ module.exports = {
   buildEntitlementRow: buildEntitlementRow,
   buildAgentCodeRow: buildAgentCodeRow,
   buildTenantId: buildTenantId,
+  existingTenantBootstrap: existingTenantBootstrap,
 };
