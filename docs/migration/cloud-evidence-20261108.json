@@ -1,0 +1,54 @@
+{
+  "revision": "migration-20261108-v1",
+  "target": {
+    "appId": "wx18411c8100c8cf95",
+    "environmentId": "cloud1-d0g54l5o1508c879f"
+  },
+  "preview": {
+    "generated": true,
+    "packageBytes": 1200006,
+    "qrBytes": 47406,
+    "qrSha256": "76b80f2ff83f53c9a228e32d1accd3248d7dfc46c562e58d192e77b514c455ea"
+  },
+  "functions": {
+    "deployed": 17,
+    "active": 17,
+    "downloadHashVerified": 17,
+    "failed": 0,
+    "runtime": "Nodejs16.13"
+  },
+  "collections": {
+    "created": 31,
+    "adminOnlyAclVerified": 31,
+    "clientDirectReadDenied": 31,
+    "failed": 0
+  },
+  "indexes": {
+    "collectionsConfigured": 16,
+    "failed": 0,
+    "usersSystemOpenIdIndexPreserved": true
+  },
+  "runtimeConfiguration": {
+    "configuredFunctions": 15,
+    "failed": 0,
+    "secretValuesReturned": false,
+    "realSmsEnabled": false,
+    "paymentEnabled": false
+  },
+  "runtimeProbes": {
+    "wechatRegistrationAvailable": true,
+    "usernameRegistrationAvailable": true,
+    "smsRegistrationAvailable": false,
+    "businessWriteBlockedByReadOnlyGate": true
+  },
+  "notRun": [
+    "old environment data export",
+    "database data import",
+    "cloud storage copy",
+    "collection-by-collection reconciliation",
+    "first-owner activation",
+    "legacy customer mapping",
+    "Android device acceptance",
+    "iPhone device acceptance"
+  ]
+}

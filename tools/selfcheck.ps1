@@ -252,7 +252,8 @@ else {
       @{ File = 'local-test\run-consistency.js'; Label = 'config/cloud contracts' },
       @{ File = 'local-test\run-migration-admin.js'; Label = 'migration admin policy' },
       @{ File = 'local-test\run-migration-gate.js'; Label = 'migration read-only gate' },
-      @{ File = 'local-test\run-migration-pages.js'; Label = 'migration pages' }
+      @{ File = 'local-test\run-migration-pages.js'; Label = 'migration pages' },
+      @{ File = 'local-test\run-migration-tools.js'; Label = 'migration data tools' }
     )) {
     $path = Join-Path $scriptDir $suite.File
     if (-not (Test-Path -LiteralPath $path)) { Warn "$($suite.File) not found; skipped"; continue }

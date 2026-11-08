@@ -6,12 +6,14 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '../..');
 let pass = 0;
+let fail = 0;
 function test(name, fn) {
   try {
     fn();
     pass += 1;
     console.log('PASS ' + name);
   } catch (error) {
+    fail += 1;
     console.error('FAIL ' + name + ': ' + error.message);
     process.exitCode = 1;
   }
@@ -52,4 +54,4 @@ test('login sheet defaults to WeChat and hides unavailable SMS mode', function (
   assert(wxml.includes('smsAvailable && mode !=='));
 });
 
-console.log(`PAGE PASS=${pass} FAIL=${process.exitCode ? 4 - pass : 0}`);
+console.log(`PAGE PASS=${pass} FAIL=${fail}`);

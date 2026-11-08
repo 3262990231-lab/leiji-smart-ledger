@@ -4,12 +4,14 @@ const assert = require('assert');
 const policy = require('../../cloudfunctions/migrationAdmin/lib/migration-policy');
 
 let pass = 0;
+let fail = 0;
 function test(name, fn) {
   try {
     fn();
     pass += 1;
     console.log('PASS ' + name);
   } catch (error) {
+    fail += 1;
     console.error('FAIL ' + name + ': ' + error.message);
     process.exitCode = 1;
   }
@@ -30,6 +32,10 @@ test('accepts exact bind payload', function () {
   const result = policy.normalizeBind(base);
   assert.strictEqual(result.ok, true);
   assert.strictEqual(result.value.legacyUserId, base.legacyUserId);
+});
+
+test('accepts transport-injected userInfo and tcbContext', function () {
+  assert.strictEqual(policy.normalizeBind({ ...base, userInfo: {}, tcbContext: {} }).ok, true);
 });
 
 test('rejects client identity or role injection', function () {
@@ -74,4 +80,4 @@ test('masks phones and never returns the original value', function () {
   assert.strictEqual(Object.prototype.hasOwnProperty.call(row, 'phone'), false);
 });
 
-console.log(`PASS=${pass} FAIL=${process.exitCode ? 7 - pass : 0}`);
+console.log(`PASS=${pass} FAIL=${fail}`);

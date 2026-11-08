@@ -309,7 +309,7 @@ exports.main = async function (event) {
   const action = String(event.action || '');
   if (C.ACTIONS.indexOf(action) === -1) return fail('INVALID_PARAM', rid, false);
   if (action !== 'bindLegacy') {
-    const allowed = ['schemaVersion', 'action', 'contextToken'];
+    const allowed = ['schemaVersion', 'action', 'contextToken', 'userInfo', 'tcbContext'];
     if (Object.keys(event).some(function (key) { return allowed.indexOf(key) === -1; })) {
       return fail('INVALID_PARAM', rid, false);
     }

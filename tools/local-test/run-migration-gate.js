@@ -4,12 +4,14 @@ const assert = require('assert');
 const gate = require('../../cloudfunctions/migrationAdmin/lib/migration-gate');
 
 let pass = 0;
+let fail = 0;
 function test(name, fn) {
   try {
     fn();
     pass += 1;
     console.log('PASS ' + name);
   } catch (error) {
+    fail += 1;
     console.error('FAIL ' + name + ': ' + error.message);
     process.exitCode = 1;
   }
@@ -57,4 +59,4 @@ try {
   else process.env.MIGRATION_BOOTSTRAP_ENABLED = previousBootstrap;
 }
 
-console.log(`PASS=${pass} FAIL=${process.exitCode ? 4 - pass : 0}`);
+console.log(`PASS=${pass} FAIL=${fail}`);

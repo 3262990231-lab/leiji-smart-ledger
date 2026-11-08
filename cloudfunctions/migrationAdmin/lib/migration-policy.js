@@ -10,6 +10,8 @@ const BIND_FIELDS = [
   'expectedUserVersion',
   'expectedAccountVersion',
   'clientRequestId',
+  'userInfo',
+  'tcbContext',
 ];
 
 function validId(value, max) {
