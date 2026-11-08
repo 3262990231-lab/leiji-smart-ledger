@@ -42,7 +42,9 @@
     "businessWriteBlockedByReadOnlyGate": true
   },
   "sourceSnapshot": {
-    "businessRows": 107,
+    "rawBusinessRows": 107,
+    "testFixtureRowsExcluded": 57,
+    "migratedBusinessRows": 50,
     "collectionsExported": 16,
     "collectionsMissing": [
       "service_items",
@@ -52,10 +54,17 @@
     "dateTypesMarked": true,
     "cloudFileReferences": 0
   },
+  "businessImport": {
+    "completed": true,
+    "countVerified": true,
+    "usersBeforeCleanup": 61,
+    "testUsersRemoved": 57,
+    "finalUserRows": 4,
+    "failed": 0
+  },
   "notRun": [
-    "database data import",
     "cloud storage copy",
-    "collection-by-collection reconciliation",
+    "content-hash reconciliation",
     "first-owner activation",
     "legacy customer mapping",
     "Android device acceptance",

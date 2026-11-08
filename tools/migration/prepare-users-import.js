@@ -33,10 +33,14 @@ function parse(text) {
 }
 
 const rows = parse(fs.readFileSync(inputPath, 'utf8'));
+const testRows = rows.filter(function (row) {
+  return row && (row.isTestData === true || String(row.tenant_id || '').indexOf('v21test:') === 0);
+});
+const productionRows = rows.filter(function (row) { return testRows.indexOf(row) === -1; });
 let legacyAccounts = 0;
 let legacyOpenIds = 0;
 const seen = new Set();
-const ready = rows.map(function (source) {
+const ready = productionRows.map(function (source) {
   const row = Object.assign({}, source);
   if (!row._id || seen.has(String(row._id))) throw new Error('Missing or duplicate users._id: ' + String(row._id || ''));
   seen.add(String(row._id));
@@ -61,6 +65,7 @@ console.log(JSON.stringify({
   input: inputPath,
   output: outputPath,
   rows: ready.length,
+  testRowsExcluded: testRows.length,
   legacyOpenIds,
   legacyAccounts,
   accountBridgeCleared: true,

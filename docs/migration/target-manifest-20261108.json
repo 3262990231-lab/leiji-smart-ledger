@@ -1,8 +1,8 @@
 {
-    "generatedAt":  "2026-11-08T13:00:12.8551268+08:00",
+    "generatedAt":  "2026-11-08T21:18:06.1042679+08:00",
     "root":  "C:\\Users\\180423\\WeChatProjects\\miniprogram-9",
     "fileCount":  1030,
-    "totalBytes":  27822254,
+    "totalBytes":  27824236,
     "files":  [
                   {
                       "path":  ".agents/skills/lc-jade-art/agents/openai.yaml",
@@ -876,8 +876,8 @@
                   },
                   {
                       "path":  "docs/76-todo.md",
-                      "bytes":  408384,
-                      "sha256":  "d2ee51feaa099abcbfcca07cbe4a1060cec33feea9f558ce8b93ec9f4cc34d6c"
+                      "bytes":  408439,
+                      "sha256":  "b22b06646ecab0797163430fb4bf2083662ab424835674894fc0d400b79dffc0"
                   },
                   {
                       "path":  "docs/77-handover-x.md",
@@ -951,8 +951,8 @@
                   },
                   {
                       "path":  "docs/99-migration-20261108.md",
-                      "bytes":  2595,
-                      "sha256":  "1ca5112bd256b125786ac8f7883fdeba88792f1285852f8455f7cb58da9431bf"
+                      "bytes":  3365,
+                      "sha256":  "1e9a1a2d66abb7b7b8af41dd2b7e48197cd9fa8eaa0775014f3979cca4b46205"
                   },
                   {
                       "path":  "docs/design-preview/jade-design-atlas.html",
@@ -1401,8 +1401,8 @@
                   },
                   {
                       "path":  "docs/migration/cloud-evidence-20261108.json",
-                      "bytes":  1347,
-                      "sha256":  "09184ba811cb1fac63e31c720ed0024551a6955976b4d9ba7fed0a1892635ee9"
+                      "bytes":  1762,
+                      "sha256":  "398b456f7bb7b776ad62d1122a652ab69a079d8e34fc04203276671b1a6f0ffd"
                   },
                   {
                       "path":  "docs/migration/runtime-config.md",
@@ -1416,8 +1416,8 @@
                   },
                   {
                       "path":  "docs/migration/target-manifest-20261108.json",
-                      "bytes":  261608,
-                      "sha256":  "ac6dd92c46502843bedff532e78bbc342f38f85fcec51d902cfdb1d564c4b3da"
+                      "bytes":  261873,
+                      "sha256":  "049ba9059310c062f34a3faf8e65170f86d147f16a7db4cd716dfe8b27f53a59"
                   },
                   {
                       "path":  "docs/privacy/privacy-policy-draft-20261104.md",
@@ -5001,8 +5001,8 @@
                   },
                   {
                       "path":  "tools/local-test/run-migration-tools.js",
-                      "bytes":  3078,
-                      "sha256":  "054865c192f7947b38b83903cffcd6663097e64ab00d9d815113de28a147cca1"
+                      "bytes":  3265,
+                      "sha256":  "66a43fea15077167f59180405279d147ad96bce931443ca6072052a63438e2f4"
                   },
                   {
                       "path":  "tools/local-test/run-pages.js",
@@ -5056,8 +5056,8 @@
                   },
                   {
                       "path":  "tools/migration/prepare-users-import.js",
-                      "bytes":  2229,
-                      "sha256":  "d29a0c6cc4a15acdd1d0ff05415a7090b82506d11c2a0108a313c0799b8751ab"
+                      "bytes":  2519,
+                      "sha256":  "1a29eb41e7af2c72337f7672c03f70a7cfe72e7d406cbbdba80900eca9470e08"
                   },
                   {
                       "path":  "tools/migration/README.md",
