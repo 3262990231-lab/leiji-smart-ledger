@@ -1,0 +1,2902 @@
+{
+  "candidate": "JADE-V2-C01-R2 实施候选（全线冻结：A01–A07＋B01–B08＋X 迁移件）",
+  "frozenAt": "2026-10-11T06:51:28.726Z",
+  "head": "b6f342df570e75bfc91785e8f5cc538a56eb9c42",
+  "frozenCommit": "b6f342df570e75bfc91785e8f5cc538a56eb9c42",
+  "postFreezeChanges": [
+    "docs/76-todo.md",
+    "docs/77-handover-x.md",
+    "tasks/jade-v2-candidate-r2.json",
+    "tasks/jade-v2/C01-R2.md",
+    "tools/build-jade-v2-candidate.cjs"
+  ],
+  "workingTree": "4 条未跟踪/未暂存（仅产物目录）",
+  "scope": "V2 全线：A01–A07 前端（含 A06 统计三态与客户详情、A07 设置域六页与双入口）、B01–B08 后端、B05-R1 导出投影修订、X 迁移件（run-pages／run-jade-stats／mock-wx／run-all）、docs/ui-redesign/v2 规范包、app.json 41 路由修正案链（amendment-01…05）。不含 X02（真机与发布准备）与 PAY00（受阻）。",
+  "knownGaps": [
+    "全部部署与真云：未部署任何云函数、未建集合/索引、无真云 MATCH；部署前置＝listMine happy-path、纸券云绑定、真云 SDK 事务、exceljs@4.4.0 真库、索引 X00-F4 逐项授权",
+    "真机/多宽度/系统大字/读屏/键盘：未采集",
+    "微信编译与预览：未执行（归 X02）",
+    "VIS-11（图标和真实码）在全部离线套件中没有同名断言，实义散落于 JU-48/JU-51 等旧 ID——X01 唯一未覆盖 caseId，请按 NUM 原文逐子项判定是否缺证",
+    "A07 两条观察项：tenantSettings.get 未下发 contactPhone（contact 页显示未配置、零虚构）；无 theme 读接口（夜间偏好走会话本地续链＋跨设备冲突显式提示）",
+    "check-t2-lock：R4 标准冻结后为历史对照，不在 selfcheck 内，FAIL=14 非门槛",
+    "output/ 与 output/jade-v2-spec/baseline.json 为机外证据（未入库），run-identity 与候选校验依赖本机该文件"
+  ],
+  "changeScope": "相对基线 db77f66（db77f66）：302 项（源码/工具/文档/任务书）；V2 全部产出经一笔冻结提交入库（af69c27）＋一笔状态记录（469bd51）",
+  "baseline": "db77f66b7bfdd2d5c018299be0fa610c63b77a3e",
+  "commits": [
+    "b6f342df570e75bfc91785e8f5cc538a56eb9c42 X: issue and first-run X01 (W layer) - aggregate runner run-all.js, 25/25 suites, 737 PASS/0 FAIL, 89/90 caseIds, VIS-11 gap",
+    "3948ebbb2181fd77f5f800c9dca862758a03dc76 X: A07 passes offline (6 settings pages + two entries + 41 routes) - amendment-05 issued, identity back to 9/0/0",
+    "63249aafff3d20890d5b28649506b64e38a412cc X: A07 restatement verified - 3 rulings (WARN 14->11, +4 whitelist entries for manager-mine access, register reuse scope)",
+    "24eb494ad68701d5f2c4dbd8148ce8e067794424 X: issue A07 (settings / night mode / tenant default unit) off baseline 7751bd8",
+    "7751bd81a777268122ae809378886051008191e4 X: A06 (with A06-R1) and B05-R1 pass offline - V1->V2 test migration, mock timer fix, ledger guard fix",
+    "8ab41b8ba0422ba8aa391da487eb6d3977bf24f9 X: A06/B05-R1 verification in progress - issue A06-R1 targeted fix (ledger-stats guardAdmin) and record migration state",
+    "e0fda1a4c69e8e6704d67269e8c6ceb15b41b766 X: A06/B05-R1 restatements verified - 3 A06 rulings (bookId, dual-ring income, run-jade-stats migration) + B05-R1 field-name correction (job.asOf)",
+    "2e9bc67bdca4164e1ca8f032855a970f0005747c X: issue A06 (statistics/customer-detail front-end, baseline ee17903) and B05-R1 (ledgerExport.status asOf + expiresAt alias)",
+    "ee17903a52e3cc620c6897c7d18bc97b9e101dbc X: triage C01 (offline/static gate passed, 0 blockers) + selfcheck sandbox-ACL hardening",
+    "ab80ce1e289e3208c64b8aedb843b9da0614453b X: release JADE-V2 C01 review for frozen candidate af69c27 (scoped A01-A05/B01-B08) + candidate manifest generator",
+    "469bd5111847088b0db1c8697af283bfd7e10ea7 X: record JADE-V2 freeze af69c27 in 76/77/80",
+    "af69c27d31d423ea65276e419b040f6bfc0a3629 X: JADE-V2 candidate freeze through A05 (A01-A05/B01-B08 code + tools + docs + tasks)"
+  ],
+  "sourceFilesChanged": 239,
+  "sourceFiles": [
+    {
+      "path": ".agents/skills/lc-jade-art/SKILL.md",
+      "status": "M",
+      "bytes": 2462,
+      "sha256": "a7d73a0ade6f97dae99322f65ce880fc43f41d4d76436bf15db812c9d560bfbf",
+      "priorBytes": 2067,
+      "priorSha256": "7745502317cec414acd5e4f7e78705d48fde0860b36e8027bc6fb118a5a9bf55",
+      "changed": true
+    },
+    {
+      "path": ".agents/skills/lc-jade-art/agents/openai.yaml",
+      "status": "M",
+      "bytes": 412,
+      "sha256": "8d2d0ba74ffd00ac1bbe519e3c1ca572eb3289500e120f693833ad8ef66f662e",
+      "priorBytes": 382,
+      "priorSha256": "ae45261f6461456d0b03243bb2dd12515ec1ed31c7333c7c2d2e6f551115cc4c",
+      "changed": true
+    },
+    {
+      "path": ".agents/skills/lc-jade-delivery/SKILL.md",
+      "status": "M",
+      "bytes": 2719,
+      "sha256": "e74415596d69aa155e38ff92992ab186dd5ad571ab1ff74de496e66813e8010a",
+      "priorBytes": 2360,
+      "priorSha256": "8f0dd21dbfe6d59099ec47acc826fdbed19f8da88c4037ec2072b0035c86bf28",
+      "changed": true
+    },
+    {
+      "path": ".agents/skills/lc-jade-delivery/agents/openai.yaml",
+      "status": "M",
+      "bytes": 429,
+      "sha256": "492b9659cd3ebf6dc3068c33667eceb1654a547db3acae3bda21a9afb7c26f02",
+      "priorBytes": 377,
+      "priorSha256": "ff69e1d3174e1a848c6d0cb7f9b71d3f441c9fb90e3223b95ea9ff9346cbb28c",
+      "changed": true
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "M",
+      "bytes": 9624,
+      "sha256": "abd16dce30f784e5d97dc39647231471ec3748e2174f8ef54f17bbb097e0c8b0",
+      "priorBytes": 9172,
+      "priorSha256": "05a9a8d2685ec91b29b6a300fe7393579747b396c22907d51851abc539e23ece",
+      "changed": true
+    },
+    {
+      "path": "app.json",
+      "status": "M",
+      "bytes": 1859,
+      "sha256": "f5138401e0f04952f56a0756845299a32cbfdf8a31d68c4439b0094ff7a0b376",
+      "priorBytes": 917,
+      "priorSha256": "f1e70508c257e9303b4d63e4e61ff49bf618dc398048dd4160e22e9b4c2dc552",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/activationService/index.js",
+      "status": "A",
+      "bytes": 11166,
+      "sha256": "b741352c6dbedec42fb3eb3e019078e91487cc10162145f50cb6c2765cf1979b",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/activationService/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/activationService/lib/redeem.js",
+      "status": "A",
+      "bytes": 3946,
+      "sha256": "bd86654861381f041c7f79440149bae0cf0a188b6a2e8d9b5e1c5ee96e39c1bd",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/activationService/package.json",
+      "status": "A",
+      "bytes": 230,
+      "sha256": "00d2c97ceef45eeed68bcfd8d25ceae374982a482ebd6d61630e94aee940e7e2",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/agentCode/index.js",
+      "status": "M",
+      "bytes": 25353,
+      "sha256": "6f05070e200aeb44b071404febcb45c41bc69e099ae8bf10db3dfcd767885ee5",
+      "priorBytes": 15799,
+      "priorSha256": "934c28aa4536e790c019ff356a35c3d59e1ddfbfd881770c9b0e3d1878ee18d0",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/agentCode/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/authAccount/index.js",
+      "status": "A",
+      "bytes": 40202,
+      "sha256": "9ac3be503701ba7cc4f068f1d96d361d406ee76be6ec3dec14f58cd44c00cfa3",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/authAccount/lib/account-map.js",
+      "status": "A",
+      "bytes": 11375,
+      "sha256": "feaf32c7d44b5dae8d58e428470a8a01639dbc0986d3ea3a3b6b9b9a7b9fa3b3",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/authAccount/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/authAccount/lib/credentials.js",
+      "status": "A",
+      "bytes": 2811,
+      "sha256": "b5f0447acb8f96877892793e4932dc2ff7aea6506fcf47c6863c31e519286a2d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/authAccount/lib/session.js",
+      "status": "A",
+      "bytes": 3528,
+      "sha256": "bed7c45104ffcf310a319042e78bb29b2d5d4bc88301e97cc25cf2e0574c203f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/authAccount/package.json",
+      "status": "A",
+      "bytes": 242,
+      "sha256": "ad3f118ee0216bc75aef4b8d488504b2ce6aec9ef06996f5dea12237389d114c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/coupon/index.js",
+      "status": "A",
+      "bytes": 20244,
+      "sha256": "f9a09f533e1b2978f2bed429ac008412d1cd9984995e4e9045c6d52a766308d9",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/coupon/lib/batch.js",
+      "status": "A",
+      "bytes": 8384,
+      "sha256": "72af06cfc33ebb8af82b26fd0c2bfc233c819e9ec09d5ebc80830a7ece71fc43",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/coupon/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/coupon/lib/lifecycle.js",
+      "status": "A",
+      "bytes": 5570,
+      "sha256": "de71e0d0032083f68bfbc9b4a069111d9e8101c869e21eba738a4c4585a45479",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/coupon/package.json",
+      "status": "A",
+      "bytes": 238,
+      "sha256": "5892bba87725d457981786d838b5889b57efcd567cfe2e4b1107a8d8ff9fe660",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerBook/index.js",
+      "status": "A",
+      "bytes": 9467,
+      "sha256": "a6a07f58a8d3a4d0ea2d385cd623cf0ce136ce08d94963cad851c2ff1b0a6852",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerBook/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerBook/package.json",
+      "status": "A",
+      "bytes": 245,
+      "sha256": "3a54539b76ebec7c2ce56cf78363cbdef18c2b6c1b9fa312a2f9e906c4be4d4c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerExport/index.js",
+      "status": "A",
+      "bytes": 20565,
+      "sha256": "7f9f5668964c253b920f86c4f813a3c51499151da76de9a7af7e2fa105b63504",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerExport/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerExport/lib/export-jobs.js",
+      "status": "A",
+      "bytes": 2264,
+      "sha256": "79000c160ac20f4cd1b6c617b90d849ff0057361c4a5af53b3bdec5de4c4623d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerExport/lib/xlsx-export.js",
+      "status": "A",
+      "bytes": 9169,
+      "sha256": "4e64953ffe3958bf2b3c1da93c768c37810f916a55b91acd1148dada3487fef5",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerExport/package.json",
+      "status": "A",
+      "bytes": 272,
+      "sha256": "afd857596d980c617d3ed9a0ab22b5dfeacf108109ca52ab85c716296da9dd66",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerList/index.js",
+      "status": "M",
+      "bytes": 60067,
+      "sha256": "99bc12f626decc80517fd11ba0672b16c15ed79348773519585c239ae365034f",
+      "priorBytes": 31619,
+      "priorSha256": "9fb1ddf3eea70f46f7af894df8c23e90a298433be761297e8dea3b4ccd27714c",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerList/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/login/index.js",
+      "status": "M",
+      "bytes": 17285,
+      "sha256": "0c40592053d9ccb84c8aa232d5f55f14319ab5cef8ec990eda529eaf590d82ab",
+      "priorBytes": 15346,
+      "priorSha256": "4e3fa823e4509257c9ea0fe766c1f41ee039d717fc33c3764cedee63c17cd2c2",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/login/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/oilRecord/index.js",
+      "status": "M",
+      "bytes": 36855,
+      "sha256": "4ca8d0043dade0a56cdf9ed2447ba4eebb53e64574b66e2bd48c0da8a7910618",
+      "priorBytes": 21701,
+      "priorSha256": "7caa2acd23ddd1f5ed6a5c0cb1c50dedc5dc6575ef2f320d08012c3007e8266c",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/oilRecord/lib/complete-v2.js",
+      "status": "A",
+      "bytes": 7926,
+      "sha256": "1a6811fa6e5c42ca6751d3084127636233024e579c6adaaa3a31c283f6b5e6c7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/oilRecord/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/oilRequest/index.js",
+      "status": "M",
+      "bytes": 80905,
+      "sha256": "9c8642bfb466b69f31cd4210485b90737bf4bb7e631a635bcbf7698fc8eb4a21",
+      "priorBytes": 59629,
+      "priorSha256": "8434ce79aecfd576d8e190e45d5a48a690aae0526a43e44659338f3bf193803e",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/oilRequest/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/staffNote/index.js",
+      "status": "A",
+      "bytes": 19783,
+      "sha256": "cbfa3a837cc40bdc87681e1da0b04feb3269f5020bee2b06ffe08b35916ddf05",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/staffNote/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/staffNote/lib/note-store.js",
+      "status": "A",
+      "bytes": 8008,
+      "sha256": "2abef60b986c95f2d9d4b0e96cb9d3e90beeb4fd0298c467024a857ecdd613d2",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/staffNote/package.json",
+      "status": "A",
+      "bytes": 250,
+      "sha256": "c38d60037074e1e4f06f830cb4c16f8f9f923a10887134a3eacdbc6fb69169fb",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/statistics/index.js",
+      "status": "M",
+      "bytes": 59889,
+      "sha256": "c2929e2fe98faf7cc6bf0eac8212f4e66ccfcbe229cfa352678473883d129195",
+      "priorBytes": 29191,
+      "priorSha256": "26ab1a6b7da7d51eaaaa74d36615a8bdd84e54d57dd071840bb72c1eade14c5d",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/statistics/lib/aggregation-v2.js",
+      "status": "A",
+      "bytes": 5011,
+      "sha256": "f5dc7c50692b1fcdf1a57fc1af5fdda0b2aab285b2dff4afec59a4bc18c05077",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/statistics/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/statistics/lib/customer-contributions.js",
+      "status": "A",
+      "bytes": 3380,
+      "sha256": "21b578d72213f37f14147c54e1578df63e2eee070ee00648c553a394df75ef60",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/tenantSettings/index.js",
+      "status": "A",
+      "bytes": 7767,
+      "sha256": "4cfbb28cc175ed4f26bc3c59157b1a000f41c526875136af8026d3775d390e6c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/tenantSettings/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/tenantSettings/package.json",
+      "status": "A",
+      "bytes": 212,
+      "sha256": "83cc52a1909384ce5a78ea05c9ca0734b6f8cf51d8900ecb882ec7ec947bc88f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/index.js",
+      "status": "M",
+      "bytes": 82988,
+      "sha256": "e207add2fb26ac20aaa3345f561ac2db0cc040350610969337e8192afdcb6011",
+      "priorBytes": 38080,
+      "priorSha256": "35f588828216335b504ecdd6b04245749d460cde7eedb61bf94608751e9663af",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/lib/assignment.js",
+      "status": "A",
+      "bytes": 2875,
+      "sha256": "afac3f8fd60dc4c17115cff1a5fa271db14527a853f25a55da5f7fbdefb160b9",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/lib/confirm-v2.js",
+      "status": "A",
+      "bytes": 6351,
+      "sha256": "75b940be4401f5419620b64a4e4d69618f0c784f67ecf9c457f47e23895251ff",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/lib/context-v2.js",
+      "status": "A",
+      "bytes": 6926,
+      "sha256": "c7e8a0e15b25cdaf05faed3bbd9c1b7470ac11aa51c6942194878c499b1f58e7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/lib/customer-query.js",
+      "status": "A",
+      "bytes": 8961,
+      "sha256": "20753cdb3247c2cd7a8d2ce1cf273b72fb9c36f921d9cd6f13a733330cee6e1b",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/lib/selection.js",
+      "status": "A",
+      "bytes": 3255,
+      "sha256": "ff6d62166e088e138f026801f4c1633109281fa97a3c4925b865c13e8681406f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/package.json",
+      "status": "M",
+      "bytes": 248,
+      "sha256": "dee4d370f2bb635a541f310c019919a762d9abffcceaee1425826286e53fa4c0",
+      "priorBytes": 220,
+      "priorSha256": "9d0288c5099685a80b3ae9f7e00d33d348d619e896bae54392c2e9f1c45d7540",
+      "changed": true
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.js",
+      "status": "M",
+      "bytes": 9350,
+      "sha256": "6795ccb38d8fb0d11e4a5806fe2078f2d4732960c753d9971dc748e0675a5aa8",
+      "priorBytes": 7858,
+      "priorSha256": "a1292c52d9da28daeb44a99e24a3e846b39d6351be60816f89129324f9a9016a",
+      "changed": true
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxml",
+      "status": "M",
+      "bytes": 2872,
+      "sha256": "b3e687d1a978ad4d9d3e74fcc0914ca12807375bba5e6f0eba77ac425792b75b",
+      "priorBytes": 1456,
+      "priorSha256": "80de24d4941f0e5ec21722215bda7c1186393485625289944e6cd85fc4d57147",
+      "changed": true
+    },
+    {
+      "path": "components/complete-sheet/complete-sheet.js",
+      "status": "M",
+      "bytes": 6157,
+      "sha256": "d66504f0e209b17cc12b96245750a41f1a2151045a3d6bc47cbd6aec0366a60f",
+      "priorBytes": 3921,
+      "priorSha256": "eeca64075e3394e97b7899cf58b1a56a018e177dbb56e545f0ea5545b54725cc",
+      "changed": true
+    },
+    {
+      "path": "components/complete-sheet/complete-sheet.wxml",
+      "status": "M",
+      "bytes": 4901,
+      "sha256": "506f54a6cb16bb3ea5e316dc700c285ba1158f4f445ba88f767dfa4c53ba527f",
+      "priorBytes": 1895,
+      "priorSha256": "795a4cfa52fc0ea6768d80685dc268e798a9ae42819db8963fe44c17761109da",
+      "changed": true
+    },
+    {
+      "path": "components/complete-sheet/complete-sheet.wxss",
+      "status": "M",
+      "bytes": 2080,
+      "sha256": "f4ed21428e79c2ca389f9ebed7fa6a36c6fb8d9db14e68b69432b6c95636850a",
+      "priorBytes": 1643,
+      "priorSha256": "4d2241f6c55c09cedde8c2412e12defc7a475ce057b7d8f82e0fe15e49ba529b",
+      "changed": true
+    },
+    {
+      "path": "components/customer-trend/customer-trend.js",
+      "status": "M",
+      "bytes": 23694,
+      "sha256": "3496b17726e0701ca0d333866bbc56cd9b62a435def7502b7421912426927f7e",
+      "priorBytes": 13251,
+      "priorSha256": "dacc6d22368010108d7e774e8797d64648a51c8fe7cca3c00588e66ea34c677c",
+      "changed": true
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxml",
+      "status": "M",
+      "bytes": 3380,
+      "sha256": "021eae45b335aa69fb17bd7cfda4c93a0dc3c1f6c0884ca12656d8315e2d4bd7",
+      "priorBytes": 2748,
+      "priorSha256": "f80cd6e850905caf0f0dae54d119bb1db0bc0578c08a4f87ada72729214ff8b7",
+      "changed": true
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxss",
+      "status": "M",
+      "bytes": 3337,
+      "sha256": "808fce8424e993354b0bf39bcd54a6f3467a7f22eff12378a53044a2f3304819",
+      "priorBytes": 2482,
+      "priorSha256": "07710390840e24a9ac05adb0cbe910180af70c1397face1a7a257e65ed40bfd2",
+      "changed": true
+    },
+    {
+      "path": "pages/account/activation/activation.js",
+      "status": "A",
+      "bytes": 7669,
+      "sha256": "09227f45a83983ef83b79a5803b55abe337c361b2ac9cae6c0c8665b296f7b40",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/activation/activation.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "a27d6573fad57f1ab193315453091eb68454541cded23f396ae04de1c4501341",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/activation/activation.wxml",
+      "status": "A",
+      "bytes": 3404,
+      "sha256": "2afdf6d11018b0ef87a42eb700f9b86c375ec368b030b7613d3965692430465f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/activation/activation.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/bind/bind.js",
+      "status": "A",
+      "bytes": 7261,
+      "sha256": "42c8920062582742aa9564f31af8102785ebb608f0e5a672c6a5bbcda347a2a5",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/bind/bind.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "7f98922692c25f85696449b7226acb7e383922789a310ec53b312c6b474c4165",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/bind/bind.wxml",
+      "status": "A",
+      "bytes": 1953,
+      "sha256": "709295d9c1b765aaab621cf195584054f0c3a896f9e3a07e341d5dc397c75a05",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/bind/bind.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/identity/identity.js",
+      "status": "A",
+      "bytes": 3617,
+      "sha256": "77000a5b1aba29ddc5d10d840c16da5fa58ecf507b72d8fd84c32d478d26d258",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/identity/identity.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "aa57141587f5b8b93eada6fc37c0ee483eb6da2336cba1aa9ff19b43c430d54a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/identity/identity.wxml",
+      "status": "A",
+      "bytes": 1725,
+      "sha256": "7c3f6ff590bd2e90cad3bac92ce8a301d853130deffabeabcae18503e632984b",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/identity/identity.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/login/login.js",
+      "status": "A",
+      "bytes": 7984,
+      "sha256": "bb32d47dd1fa37e55f9489e34cd922d28763810f89935693ddb306d01a47a4f5",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/login/login.json",
+      "status": "A",
+      "bytes": 145,
+      "sha256": "18a5276bd4cd9ada606063aa56cdfec1dd82813c9ad3a9f3175eb4add793039f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/login/login.wxml",
+      "status": "A",
+      "bytes": 2154,
+      "sha256": "6f46c54f354081185b0072666c400cde997cfb24a4223328df02b4cfc5e25668",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/login/login.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/recover/recover.js",
+      "status": "A",
+      "bytes": 5142,
+      "sha256": "d77a069d5ca198bfe243029963ae505d474b164251e341c43b8cb22f37d568dd",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/recover/recover.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "a335748e46e8b2fb205f7bbc5303820a1870f65e671fd193a86bcbc8d6c26214",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/recover/recover.wxml",
+      "status": "A",
+      "bytes": 2571,
+      "sha256": "87a4896f9b721abbcfcfd49ef8067adf1b3f255bd056a1011a9930afcb517b4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/recover/recover.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/register/register.js",
+      "status": "A",
+      "bytes": 7234,
+      "sha256": "878c79683c3bf7fb78921ad128edb4ca4836aee7023492041799f33fca9a50f0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/register/register.json",
+      "status": "A",
+      "bytes": 145,
+      "sha256": "48dd319d1be72ea399036f7fb79ceb6dfb0858abd0d41e1fa7fdde73b269b870",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/register/register.wxml",
+      "status": "A",
+      "bytes": 2556,
+      "sha256": "7a6c27cdcd25a282e2f78de1fbd31c21b51871dfcbfe644a4c4b2b56d99705eb",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/register/register.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/security/security.js",
+      "status": "A",
+      "bytes": 7330,
+      "sha256": "c9de5a1f667b49e0cb7b715e94d5cc3ffd31d1f544dab9a3b1ccd739543c5302",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/security/security.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "01f5e3ee34b7666b7d110be06883a5ffcb13ebaaf97239c91afc1a183fe61bd1",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/security/security.wxml",
+      "status": "A",
+      "bytes": 4005,
+      "sha256": "f2a848d37602712a87d896333ab9aa6e624faf6fd7c39889ecad458e28fe6b54",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/account/security/security.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/agent-code/agent-code.js",
+      "status": "M",
+      "bytes": 5002,
+      "sha256": "90a4cab106f0eaebe72f22833ad43a0b19d2fac1458991c811b64d02ab3a6f40",
+      "priorBytes": 3088,
+      "priorSha256": "c774a091af37c8cf732d7ebba97cfb52b382c3a6bed9e728bd5c11b3eb33adbb",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/agent-code/agent-code.wxml",
+      "status": "M",
+      "bytes": 2397,
+      "sha256": "e3214a0a0ffaed2206ec0af39270d98fe136bf6a4b2dc02d9936e6110ce97957",
+      "priorBytes": 1465,
+      "priorSha256": "bcd5876fe899d734b8cb7f9aa88928259624eb782a60d6186fa0be28345b6d8b",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/agent-code/agent-code.wxss",
+      "status": "M",
+      "bytes": 1810,
+      "sha256": "cf13266daab14b7a24c90b6447b8c8163d50b14777e89bf4b8a37f394420d738",
+      "priorBytes": 1590,
+      "priorSha256": "36d2b2919d042cddf1f3dd6c33eaa8f5b3af63de7c215970056dd982e2da1fd4",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/coupon-issue/coupon-issue.js",
+      "status": "A",
+      "bytes": 17155,
+      "sha256": "e84b31a02066c05a3d0fb38b7f3471e77aeeb0594909c2100938850fadc5ae07",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/coupon-issue/coupon-issue.json",
+      "status": "A",
+      "bytes": 242,
+      "sha256": "52abc35de24c58973aeb1d8aa9d8cf03eb1c3d7995579b9a4c696138397e6ff0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/coupon-issue/coupon-issue.wxml",
+      "status": "A",
+      "bytes": 7005,
+      "sha256": "74719ccb7cb41258ad733c5c0b191b4fcb06809e35c13d942eb78d2facb3597e",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/coupon-issue/coupon-issue.wxss",
+      "status": "A",
+      "bytes": 2080,
+      "sha256": "597e0e7765e7430a8f4bbba8c2cb2d3b1050ee7fa96bf95d3611c58a75c23b2c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-assign/customer-assign.js",
+      "status": "A",
+      "bytes": 5915,
+      "sha256": "7cbe7780a60a39a253f231bb470199de34856d83536837ae64e39a7166af9b86",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-assign/customer-assign.json",
+      "status": "A",
+      "bytes": 273,
+      "sha256": "97751ed780fc2b312f96d6e381d0f28f564e9d0e3d16310be898a5a8ab11f88b",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-assign/customer-assign.wxml",
+      "status": "A",
+      "bytes": 2914,
+      "sha256": "4a9d9aa78563f94f5d7b722f8bb916dd0339eef6e6ba147f90f01ba4bbee314f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-assign/customer-assign.wxss",
+      "status": "A",
+      "bytes": 947,
+      "sha256": "a02dfe1bc81e3ae2b23b9a23c017e5912bae87ed00df9548c0f052260b2da78f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-list/customer-list.js",
+      "status": "A",
+      "bytes": 7751,
+      "sha256": "2ab0c9e066e4768aaa7890526bf901a1810a0d1f9bff67045c75b1811c19b40d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-list/customer-list.json",
+      "status": "A",
+      "bytes": 355,
+      "sha256": "85a213825eeacbb643c7598c54cfaf839dc0126a9a9c89d91059120ff25b3c61",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-list/customer-list.wxml",
+      "status": "A",
+      "bytes": 5398,
+      "sha256": "73d6af24995e6192171ce03a0af9d3686de15499870020737eecb0657e445e1c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/customer-list/customer-list.wxss",
+      "status": "A",
+      "bytes": 2936,
+      "sha256": "4d05b604a88d30dabcfe6a1d0159dce22cacdd739c3f01d1ced228b71e0d8fc3",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/staff-detail/staff-detail.js",
+      "status": "A",
+      "bytes": 8850,
+      "sha256": "a87e7655a10d8fa1bceabdb21672654db63608ddb07313597c9176dc329f2d23",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/staff-detail/staff-detail.json",
+      "status": "A",
+      "bytes": 328,
+      "sha256": "9631d8e5245f2ab0b4181b1f4623e4403f4eb320e5431b971cf3b60273437052",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/staff-detail/staff-detail.wxml",
+      "status": "A",
+      "bytes": 4267,
+      "sha256": "631dffd96d4fa07cb0de7033b5c88a1cd85c1ca151021b2b685a53e6883ea315",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/staff-detail/staff-detail.wxss",
+      "status": "A",
+      "bytes": 1940,
+      "sha256": "e1f9ebaf4ebb0255a665e470f12176b0c2c8d3ab6bab59cffcf69b07560f5a50",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.js",
+      "status": "M",
+      "bytes": 24570,
+      "sha256": "78f6b2763c95f10d36fe928ab8eea9a0531edeef43d5148304e80031e8b8a199",
+      "priorBytes": 12422,
+      "priorSha256": "7303968cbb019c94a9eb84720a4bee70321ac5d82b93718a8d6d9f018d7a58d4",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxml",
+      "status": "M",
+      "bytes": 15669,
+      "sha256": "83d5677a1703ecc09825f0002314ecb75e60c34365a5a6da3115c63e50cda2f2",
+      "priorBytes": 9578,
+      "priorSha256": "e6b436d1eda943be4022ea3f973c6465dcd71fe5fc525082c4fe73b3412df1c0",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxss",
+      "status": "M",
+      "bytes": 4097,
+      "sha256": "8e96c5e6fa4882a4baacc3839b0e1c2dc5159d32583f474146401040653c6d2f",
+      "priorBytes": 2559,
+      "priorSha256": "4380b0ecf83c670a2d62387ffe39b67c26ae4c922e678d0a859a9e11a9659870",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/users/users.js",
+      "status": "M",
+      "bytes": 10866,
+      "sha256": "4e82d9123479d0eac3b3ae8a0dba2f725f953439fad7f8cd79d1c68d7c61a175",
+      "priorBytes": 11338,
+      "priorSha256": "9df23808bef39822b9aac26434ef00720fdacde6852c5dfad2e74c2625e0b74e",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/users/users.wxml",
+      "status": "M",
+      "bytes": 7044,
+      "sha256": "a032f087e4d4aecba3536e30ac9a716cc7c9152a863f338bf9ed8952d2ffbc25",
+      "priorBytes": 7491,
+      "priorSha256": "b951404e473d54323a63272e933aaee2800c40c0cbb3f851c1ed6601a3b2ab03",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/users/users.wxss",
+      "status": "M",
+      "bytes": 5054,
+      "sha256": "38c4c663f1c702839cc054b8159449f668ff4993926ca34c64f0265293ce90dd",
+      "priorBytes": 2706,
+      "priorSha256": "f7bbf34ce9253c82caee4831f86d0e09fd34a11b259cece3f120bc7dcbee03fb",
+      "changed": true
+    },
+    {
+      "path": "pages/common/contact/contact.js",
+      "status": "A",
+      "bytes": 2956,
+      "sha256": "79943c820ce252f79c104401375754a069da28f94ab329e20e92d13dbeb016cc",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/contact/contact.json",
+      "status": "A",
+      "bytes": 206,
+      "sha256": "b816d2025789417ca716f3634a671803029a6047e907a21741f50440209cb844",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/contact/contact.wxml",
+      "status": "A",
+      "bytes": 1666,
+      "sha256": "9e981022f831c0334078a2caa04d37e14e0365ad2b747a07ec4f8468b527bba3",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/contact/contact.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/mine/mine.js",
+      "status": "A",
+      "bytes": 5548,
+      "sha256": "58c8356116464add1f073be8c36039e2fb7a8bf4f926bb4ba667c6f3805196b0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/mine/mine.json",
+      "status": "A",
+      "bytes": 206,
+      "sha256": "88909ceb1a97d583336542317fcaac2330fb21ac0f4f3bb14a48ce3c7de3c0fb",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/mine/mine.wxml",
+      "status": "A",
+      "bytes": 2093,
+      "sha256": "c48b37d4b3cd17a8361a59bdd517ab142b9a7c25c33a59cf2df3deaa73cfc5de",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/mine/mine.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/profile/profile.js",
+      "status": "A",
+      "bytes": 6185,
+      "sha256": "568a1138bc1cc624c399d33a7d205a9fdc8faa05ea33afa26d7dbf1b2bd3edb3",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/profile/profile.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "8e30f41352e095ca8689c243340bbc214551136e45476f54e7d7aadd14dd0a17",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/profile/profile.wxml",
+      "status": "A",
+      "bytes": 2592,
+      "sha256": "8c0d40f76b79596c39061aaf7b1153af88f424f427cc29fb33a684631547f5ac",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/profile/profile.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/recommend/recommend.js",
+      "status": "A",
+      "bytes": 4132,
+      "sha256": "f279c633a1a0e8234eb5e5169a7148502dec1a719fc88d0287b6d36c54c98c9c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/recommend/recommend.json",
+      "status": "A",
+      "bytes": 206,
+      "sha256": "1005739dc7709d8a6f76954d1a212441250a765a073d4b1c88a24aa5ca7c6867",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/recommend/recommend.wxml",
+      "status": "A",
+      "bytes": 1961,
+      "sha256": "e6b1c7ed2a7a13234731b4e200dccc199adb0ecba6bdbe20ccff29bc9a8b508a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/recommend/recommend.wxss",
+      "status": "A",
+      "bytes": 107,
+      "sha256": "f964d0451d8b3b11ad33511c5fcb7dc57e5b761cf7b1de0f674820662d8e9a4a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/settings/settings.js",
+      "status": "A",
+      "bytes": 4748,
+      "sha256": "5420c475eba52af3f5b7fae908d641ef98a5f2bf808780b77bbe776c7efc0778",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/settings/settings.json",
+      "status": "A",
+      "bytes": 145,
+      "sha256": "cc7133906ece5b6f325e13e75460f0384aef4eb7a5f92b9e3f5b42be9d85668d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/settings/settings.wxml",
+      "status": "A",
+      "bytes": 1648,
+      "sha256": "e94e31b88a19f15343a7f702c61a63b3151cc45d3eb302e88c915ecfe6cce2f0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/settings/settings.wxss",
+      "status": "A",
+      "bytes": 413,
+      "sha256": "b226745ce8a976763edcc45b046cbef44a50799ad543232c660d3f5bd4475eb5",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/unit-settings/unit-settings.js",
+      "status": "A",
+      "bytes": 6860,
+      "sha256": "70de1d792e8029410968ef789498a0ec3b0bbcb0ff9219e67ac6b68aeca8d92d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/unit-settings/unit-settings.json",
+      "status": "A",
+      "bytes": 212,
+      "sha256": "4c498941fb40268a8786e465f86128dd8ab9a6a3d187e7d553daceecf361f6ff",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/unit-settings/unit-settings.wxml",
+      "status": "A",
+      "bytes": 2698,
+      "sha256": "6e2c94994268421874eed105116a0a9f7a86d9842f833cc9465e77970f91aef7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/common/unit-settings/unit-settings.wxss",
+      "status": "A",
+      "bytes": 643,
+      "sha256": "1331ab3116279700e855a7eb38d7f617f7c0f0d2314076e3d3d45cbf22abdf7c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/books/books.js",
+      "status": "A",
+      "bytes": 8367,
+      "sha256": "49db7691c2eeaed83f5faf671efae5ba12e115d346910a02073256411440b1b9",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/books/books.json",
+      "status": "A",
+      "bytes": 422,
+      "sha256": "1208c57433bba522acaa971331c645fe24b7590235987c6ef61adfba43560382",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/books/books.wxml",
+      "status": "A",
+      "bytes": 2683,
+      "sha256": "5611b6aa282b8d0f58d2b72b8bfc04e8ddec6df09d45352c0a38ddb47eab99de",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/books/books.wxss",
+      "status": "A",
+      "bytes": 1137,
+      "sha256": "929346538fe48e31b881b2f3c6523608773f803c2a491b683fc21dcf8cd5cb0c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/confirm/confirm.js",
+      "status": "A",
+      "bytes": 8946,
+      "sha256": "cd6828ed66be6fb37f6abbd59d7bf06542192704372c90d7b0a5c37b6e4b8252",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/confirm/confirm.json",
+      "status": "A",
+      "bytes": 206,
+      "sha256": "aedd42a9095bf561d1c4725fd0ca440b7993ece2fc3840a29807da72c359ea7d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/confirm/confirm.wxml",
+      "status": "A",
+      "bytes": 3765,
+      "sha256": "69d2b8615ac5f2397168923ea08e83c010add140fbbcf6e1616a76fa5c4102fd",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/confirm/confirm.wxss",
+      "status": "A",
+      "bytes": 1049,
+      "sha256": "847457ae813f0a101b3596afcb3294c6456d9c97302b0b8b50704ea58a869d75",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/export/export.js",
+      "status": "A",
+      "bytes": 14058,
+      "sha256": "2a25a058a591a5dab0c53a30faf0d0fe93cba3e1c2158a39b6ef031bb104e734",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/export/export.json",
+      "status": "A",
+      "bytes": 303,
+      "sha256": "ce3f1019b094cb6e5131441b1239af399792a5332640422129243192439e3ace",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/export/export.wxml",
+      "status": "A",
+      "bytes": 4525,
+      "sha256": "884216a80087b465f65e13789736dc451d3d53dd91ce2fd034c7804d16264855",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/export/export.wxss",
+      "status": "A",
+      "bytes": 670,
+      "sha256": "c868bf5fa5502b8e312a692520e48986c38fc81c6a1dd5d4c4389d81ebede7cc",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/finance/ledger-detail/ledger-detail.js",
+      "status": "M",
+      "bytes": 17690,
+      "sha256": "77f0eff9721442909052c88603ae92d2e14a7d5a0ce1473445bad4c720808717",
+      "priorBytes": 13198,
+      "priorSha256": "fdabb4efde6c99ba92e46a038b967bddcf1b10182a70ae9152d52739114970aa",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/ledger-detail/ledger-detail.wxml",
+      "status": "M",
+      "bytes": 10968,
+      "sha256": "2f5552b0b95ba000d625b7f242a05bda40566bf7ec7e910464454fde30d0e867",
+      "priorBytes": 9294,
+      "priorSha256": "db0e961146d0e92ed25e32464d4fa6efbb96737cdd515ac1fa90f2dc740ef0bf",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.js",
+      "status": "M",
+      "bytes": 46057,
+      "sha256": "5b7f0bc482910d0b9c180e56ec3133e646f79ca3dbba70d8291302777fa594c8",
+      "priorBytes": 31588,
+      "priorSha256": "9a0cd45b5b4e128de4ab070ac06b5c0281abf86d1834991583de6099e28453e3",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxml",
+      "status": "M",
+      "bytes": 13973,
+      "sha256": "1c58d893409d29723e4440a92194b707dec200ac1cc573f365c7f0e1b5f91725",
+      "priorBytes": 14723,
+      "priorSha256": "6dbce13b3fd9e34016456df2537565decdd92e704dd8113e62a1dde52998d0d3",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxss",
+      "status": "M",
+      "bytes": 4413,
+      "sha256": "48a206d703b53502a1a0d60fe1fb447ab33bb31992a2b626f2c21f87a5e22735",
+      "priorBytes": 5289,
+      "priorSha256": "a87f66829dcc6d818ad7e129687e23739827c36ac78bdfd23fcd6232844915d3",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/summary/summary.js",
+      "status": "M",
+      "bytes": 85360,
+      "sha256": "773ace5ca11da6540303e24661c58845c0fc3f11725ebeb2fded6a4e425d3cbd",
+      "priorBytes": 70219,
+      "priorSha256": "def8425f8e55f01bedae7465fcab0f65ce416522242ed11a9fc07ddd739521c5",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/summary/summary.wxml",
+      "status": "M",
+      "bytes": 14164,
+      "sha256": "83e2c79b27e4cce5db9fe3b121c093111ab4d60927c2dad56c8e760a25fbc0cb",
+      "priorBytes": 11651,
+      "priorSha256": "f5be93d3f500c98992da06e52a036e0c6e2377804d6d41be6ca3f5d5641890e4",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/summary/summary.wxss",
+      "status": "M",
+      "bytes": 18050,
+      "sha256": "dac4f67a094eb9a0eff5b2d8bbf558c54891b36e35fcf131bc7987531e7624ac",
+      "priorBytes": 16459,
+      "priorSha256": "b1ed4d4cf2605b4d8051e866a4e18ccd89fd43b86fb1cbeeff873b08b0686724",
+      "changed": true
+    },
+    {
+      "path": "pages/index/index.js",
+      "status": "M",
+      "bytes": 6144,
+      "sha256": "97b409972816fc957c2c66c16a7d01157e8fe4929a73b43fcec1ef8b9229112c",
+      "priorBytes": 4199,
+      "priorSha256": "45eb3606f87675b9e34f251bf108f102acefbd66c45559ea5089e52709c649a2",
+      "changed": true
+    },
+    {
+      "path": "pages/sales/customers/customers.js",
+      "status": "A",
+      "bytes": 6545,
+      "sha256": "3cf4f887da9873b528b7271c9cdb9612c7cac880af785544b2ae980b5d47382d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/sales/customers/customers.json",
+      "status": "A",
+      "bytes": 349,
+      "sha256": "9120ef9ac9cc8e0424e763f8e746f219006f63ba88f4d910c225132cdc9d6e6d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/sales/customers/customers.wxml",
+      "status": "A",
+      "bytes": 4845,
+      "sha256": "5b8cb94829d6a5d78017f3890ce9d67b422f6f5b502cac4a70cd958a77f4ab30",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/sales/customers/customers.wxss",
+      "status": "A",
+      "bytes": 2217,
+      "sha256": "56838d659c93a5d9dd707a7cd3381e6adb31cffe9d0a1adf8bb8080d48eb3649",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/staff/note-edit/note-edit.js",
+      "status": "A",
+      "bytes": 10293,
+      "sha256": "2a71215d89a4914f76222b946c55fd351f32a30e462a9a80dc29bea46f6af8d0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/staff/note-edit/note-edit.json",
+      "status": "A",
+      "bytes": 273,
+      "sha256": "93a1ed8c813ced2ed46b2980515bcaf2d735d40c7baac31a7d195690baddb362",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/staff/note-edit/note-edit.wxml",
+      "status": "A",
+      "bytes": 3368,
+      "sha256": "17c3fec5a528d38d65e95cb60190eb6a5f3924965c1d85dd6dd80d77fada5a55",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/staff/note-edit/note-edit.wxss",
+      "status": "A",
+      "bytes": 920,
+      "sha256": "8b76378e8d5c423ab515e033ecd714d93d0d75bd5c3ee6bbf27628c4be6c9a19",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/staff/record/record.js",
+      "status": "M",
+      "bytes": 5137,
+      "sha256": "2f9a4fa7c61404a1fbe29bb68b07025d147c78d3b7babd9e313f6b3c027624f8",
+      "priorBytes": 3466,
+      "priorSha256": "53e5a8ff6804c2da675df532ed0af5ccc18778e13c73cfe6d6dadb0994612fd7",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/record/record.wxml",
+      "status": "M",
+      "bytes": 2733,
+      "sha256": "e53b3d3977b3d1594e17d4b4bdab1b16d1ed199f8c2905b2118f51be6d3e3238",
+      "priorBytes": 2323,
+      "priorSha256": "137ae0d2adbd65afb2db17b626fc623e3e096eeaa922fc3f21185f1e817b7ff1",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/record/record.wxss",
+      "status": "M",
+      "bytes": 2318,
+      "sha256": "0f5c712dce3a8f313f27b58701b5c347deeeaac809fd343a072de4b8ad9f6b4d",
+      "priorBytes": 1794,
+      "priorSha256": "a73ccc345e3c70665cb69f088fa2b937a847e3cecb644ee55a2cb046a2bff272",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/requests/detail.js",
+      "status": "M",
+      "bytes": 39287,
+      "sha256": "bf821e3fbb177362a134ee9ed5797e21af7fef7268ddaec64e0cb4ab9fcf1301",
+      "priorBytes": 31577,
+      "priorSha256": "914e4e5a1ca94ea4412415aa61e96a84399e19e1cb9620530ca184601ed18f61",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/requests/detail.wxml",
+      "status": "M",
+      "bytes": 9659,
+      "sha256": "b6741f8437ff4ef24a312aa0bd24c63ce16db59be0407abe3a98417dad9c34a3",
+      "priorBytes": 9387,
+      "priorSha256": "b23ddc6beef11888c3030a73c9b351fddee9db7f8304f389134d44ea5d1c38b8",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/requests/requests.js",
+      "status": "M",
+      "bytes": 53775,
+      "sha256": "ac09f97b8690e1fa3c088cfb136bf9247a53adc67e4e6fd21164aeb858589f53",
+      "priorBytes": 51589,
+      "priorSha256": "853ea01c65ab3c231d1b3885495314cf11e97fd66f98b7b9e04c72d4bbae559f",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/requests/requests.wxml",
+      "status": "M",
+      "bytes": 8035,
+      "sha256": "87214e8e18db57d79f6e0a3501940cbb92b618bfefba364d5098382b3d96a0b8",
+      "priorBytes": 7779,
+      "priorSha256": "51abbe36f97819dcacf7126cf88a16ffc5229c46af14acf325f30974469a70d9",
+      "changed": true
+    },
+    {
+      "path": "pages/staff/requests/requests.wxss",
+      "status": "M",
+      "bytes": 7241,
+      "sha256": "84e6c67a0e55dd9c9d4efe043419d3481f850ba9081e8aede1d76d0909707a2d",
+      "priorBytes": 6946,
+      "priorSha256": "abf9c2dd4cb4e2a021ed8d5002b552b93b75bb8f9e6ba2904188fd5b2c7b2b1d",
+      "changed": true
+    },
+    {
+      "path": "pages/user/coupons/coupons.js",
+      "status": "A",
+      "bytes": 8059,
+      "sha256": "89cbaacda8e4af0ae6195bcb1cb1c386354f64b6cff45858a362fc764046b1c6",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/coupons/coupons.json",
+      "status": "A",
+      "bytes": 187,
+      "sha256": "d8f9606bf3a6933f5b7098f649ea53c668740fe6724d3efa530831aa6822d110",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/coupons/coupons.wxml",
+      "status": "A",
+      "bytes": 4209,
+      "sha256": "0e4acd125b8ce40dcaeea86b16e7e86a9d388ece2569dbb28bcedee18430a9bd",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/coupons/coupons.wxss",
+      "status": "A",
+      "bytes": 1403,
+      "sha256": "6597a4a82ce115f6981b37d96366aebb0f116f72fb5ef7cf783beff1eade1326",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/home/home.js",
+      "status": "M",
+      "bytes": 16489,
+      "sha256": "51b97f8b4d5dc6bc8e2f1a603e60a782da2b3dda6665eb375cbe02409713cc26",
+      "priorBytes": 15109,
+      "priorSha256": "e7b22b53a05b10a9e2c84b80e9c16ff6cfeda769b047675b90d802f69fd3886d",
+      "changed": true
+    },
+    {
+      "path": "pages/user/home/home.wxml",
+      "status": "M",
+      "bytes": 11818,
+      "sha256": "027bb6bb33f38c7ed05cd029ae9092945cdc48bae5256e0dacb71d47bb065e0d",
+      "priorBytes": 11354,
+      "priorSha256": "9793e353ddbee86b76a3087135de966006f1b8337b33afaacb6ec201c6c5ce37",
+      "changed": true
+    },
+    {
+      "path": "pages/user/progress/progress.js",
+      "status": "M",
+      "bytes": 13265,
+      "sha256": "a28b65b34185069310ca9e2279c8a1997b636abf7188929ad780c79878894e1b",
+      "priorBytes": 11283,
+      "priorSha256": "828e04f637a5c0b5391be2eaec074e79c923fb5f45621d8c64acdb1f113f52f6",
+      "changed": true
+    },
+    {
+      "path": "pages/user/progress/progress.wxml",
+      "status": "M",
+      "bytes": 5902,
+      "sha256": "240725e8454886eab0a377a52e44e7b044dc90c463a2ff15dc07c736aaf9f885",
+      "priorBytes": 5624,
+      "priorSha256": "8eedc295953b251cc10385bc86fb8eed6abbc81ce69ff38bb41d384e7bde219b",
+      "changed": true
+    },
+    {
+      "path": "pages/user/progress/progress.wxss",
+      "status": "M",
+      "bytes": 330,
+      "sha256": "207d191fcf8c31e705b0679afd29c5912f3352d418a3057b677186129f13b442",
+      "priorBytes": 95,
+      "priorSha256": "a5575cbf587286dfa2aefe202751fc92c3b3e3585982b349e8c4e46325dd4b01",
+      "changed": true
+    },
+    {
+      "path": "pages/user/request-detail/request-detail.js",
+      "status": "A",
+      "bytes": 7616,
+      "sha256": "bfba7b0df77d5ad7e092a1c7961133dd257a37da1de46829cb3fff349053b9c4",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/request-detail/request-detail.json",
+      "status": "A",
+      "bytes": 151,
+      "sha256": "fee98b116e99c92e96f42883c1cf63dac78f14062a4aca4684d04ba685ff689a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/request-detail/request-detail.wxml",
+      "status": "A",
+      "bytes": 3343,
+      "sha256": "11cd307c54cd828bd2d3b161a2dab7419e911e75192ab9f99cfb3b2544cadbd2",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/request-detail/request-detail.wxss",
+      "status": "A",
+      "bytes": 500,
+      "sha256": "25d0333f2d629812f130953179e7600d8f9cd1192b47700bdf55b1c06c35fcd1",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "pages/user/request/request.js",
+      "status": "M",
+      "bytes": 13761,
+      "sha256": "746872f7b562ad8aa52ef66bca3c918e241b26a5587c34ddcac2737ada2a7d9e",
+      "priorBytes": 8242,
+      "priorSha256": "6d35f04a6f77f6eed735e7beb771a66ed5693e533a75ab668a89510125161508",
+      "changed": true
+    },
+    {
+      "path": "pages/user/request/request.wxml",
+      "status": "M",
+      "bytes": 5484,
+      "sha256": "b12e3d5678ae0c59617c2a2f8cf5c23f70bbfc9208e17e40d7e252094a013d5e",
+      "priorBytes": 4311,
+      "priorSha256": "08c05a4214f698fd9e823b9f8249040f64dd2906bf1a578e94102f711f6dcc83",
+      "changed": true
+    },
+    {
+      "path": "pages/user/request/request.wxss",
+      "status": "M",
+      "bytes": 848,
+      "sha256": "9309f25281b02ccdc1182842524b72e366dafefb5640bf85dae8b1f7d7ead064",
+      "priorBytes": 100,
+      "priorSha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec",
+      "changed": true
+    },
+    {
+      "path": "styles/jade.wxss",
+      "status": "M",
+      "bytes": 45488,
+      "sha256": "d6ca52d734783190160af5ede91aeeceac7dbe942bce006f2fa4ac7ec3d9a2e2",
+      "priorBytes": 27434,
+      "priorSha256": "3cdd23cb0eba50b1c05a48e5980f99cffa95803789ca0ff4b8372c71378b8c90",
+      "changed": true
+    },
+    {
+      "path": "tools/build-jade-v2-candidate.cjs",
+      "status": "A",
+      "bytes": 7901,
+      "sha256": "74596e1dba6c09c2bc8ac92323a7b1c6dcdef71848e6bc43e22c96de736be2da",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/jade-v2-aggregation-dryrun.js",
+      "status": "A",
+      "bytes": 6643,
+      "sha256": "30d87c8dd54b075da27423fbfea209f635941a1d3199be2be00054887f999f1f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/jade-v2-migration-dryrun.js",
+      "status": "A",
+      "bytes": 8982,
+      "sha256": "617e3ce994d9c2d179cf9aedd08b52be5efe8cfdea9b5ffeb7c7a8fd0b05fdb2",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/accounts.json",
+      "status": "A",
+      "bytes": 3692,
+      "sha256": "2d87ac6d1b0dacbecac566c191bed288e9180ab81a03a57dae1057539c35973a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/auth.json",
+      "status": "A",
+      "bytes": 2762,
+      "sha256": "70ca79fd05617832e1f6f729c4a607040ff5cd2749d0023ea2ee36f93171cab7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/books.json",
+      "status": "A",
+      "bytes": 69435,
+      "sha256": "5f2db2c15a0c43f22487de44f6d16b08bcd8c2680df5d487ae678a04d7871c91",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/confirmation.json",
+      "status": "A",
+      "bytes": 5728,
+      "sha256": "2879b819af96c309ca47b93cc6c63c2fa887f4bcde8c747c82d7bec686161235",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/coupons.json",
+      "status": "A",
+      "bytes": 20202,
+      "sha256": "cb1365764e97dc0206b705666434ffdb1ec07826873a5e6cde4855eed1028d6d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/customers.json",
+      "status": "A",
+      "bytes": 85299,
+      "sha256": "428b0b5f2e01d74f4084e02fe95f39c9bbdd4c234cc30ef3eaa18ed67f1644e0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/notes.json",
+      "status": "A",
+      "bytes": 25498,
+      "sha256": "6b9895df4d9424fac654858e317f4710a7186055fa23d565a2b7289c98d8bb73",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/fixtures/statistics.json",
+      "status": "A",
+      "bytes": 4993,
+      "sha256": "82f07103b46f08b51a929e35feb9661d4b3b9ac510c2dcbff7f14e29c827c76b",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-activation.js",
+      "status": "A",
+      "bytes": 36573,
+      "sha256": "d7509e02c985a8018b2eb21769ab848381ef4da3b74a6d38c1520533680265a1",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-all.js",
+      "status": "A",
+      "bytes": 6515,
+      "sha256": "27cf24d9df373ffc8bcb75b25853efcdf85d44876b292e454d67b3d73ee51a40",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-auth-pages.js",
+      "status": "A",
+      "bytes": 28281,
+      "sha256": "a85f0624f17160d391cd1e249c36dcab618afd0cb65450f39f0c177cc6ed10e0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-auth.js",
+      "status": "A",
+      "bytes": 40078,
+      "sha256": "09144e114b0ec447c05235de575bb2c3a5db25078d956325d23f28e2233fdd1f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-books.js",
+      "status": "A",
+      "bytes": 26169,
+      "sha256": "a299bf5b01f8d872b0eb56d5991ac5ab9611806cb6b0874392f318662b35cbaf",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-confirmation.js",
+      "status": "A",
+      "bytes": 60652,
+      "sha256": "817f57b4698b1313cf4be4bc6fea33a5f3017cd1e8b622454c9b4613f1fae0ed",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-coupon-pages.js",
+      "status": "A",
+      "bytes": 47924,
+      "sha256": "a6467349c3b281676e1e23036b349dabbff7373e03d17933de1c9fd5c4c56981",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-coupon-reservation.js",
+      "status": "A",
+      "bytes": 49781,
+      "sha256": "e27e99c4de9d8921508868eb177431064e87d1064fcba197a8ef2a5afbbb2943",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-customer-note-pages.js",
+      "status": "A",
+      "bytes": 30995,
+      "sha256": "0e5fa661ddd45eaf4585ace60da561573da39b6643231888be6cc077ffaaeda6",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-customers.js",
+      "status": "A",
+      "bytes": 47630,
+      "sha256": "9b7096b07147b705fdaba43ce38c69f0fc4d8d3ff60c79bc645647d1b2c6cdc9",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-export.js",
+      "status": "A",
+      "bytes": 38399,
+      "sha256": "dc1a51559b3e2b3f4f058aabc61d6ae81566351e348f49503ab4835a2aa24b8e",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-foundation.js",
+      "status": "A",
+      "bytes": 31350,
+      "sha256": "252e88e2503bd1c4cca674d7bed47aa3f4a09571fb1b428433431af0515f2d18",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-identity.js",
+      "status": "A",
+      "bytes": 27682,
+      "sha256": "39c1e6c96e19be828ae947c3746c9aa0247b5cd3b8f222ebea252de8f1ed938e",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-ledger-pages.js",
+      "status": "A",
+      "bytes": 43127,
+      "sha256": "81519bc66660f13fe299deedd1583e0c390d2e26192daffb1089e088707ca684",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-notes.js",
+      "status": "A",
+      "bytes": 33317,
+      "sha256": "679e4dd7f87097bb611ec4174c9db96ca813183de7b56409dd14d68185979f73",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-settings-pages.js",
+      "status": "A",
+      "bytes": 39006,
+      "sha256": "51588d498e8bfd9801d0b93d5e000718fdce3ab47b87c22ce8cf2f166829669a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-statistics-pages.js",
+      "status": "A",
+      "bytes": 52942,
+      "sha256": "4587b8fd02792a678529311543ed4ef880249901f4d5123c02d7b3ef612df2f1",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-statistics.js",
+      "status": "A",
+      "bytes": 43352,
+      "sha256": "d2e5c25bc5a14b70bed85671b23f88b3f1b4515169d32c12a105489685a8aadc",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/mock-wx.js",
+      "status": "M",
+      "bytes": 10623,
+      "sha256": "0c328593019a55859f58f7ea16069e3b5e23261b732cb82371fc204fe5ecb669",
+      "priorBytes": 9914,
+      "priorSha256": "eeb814d72538297d643d4928b51e8dd257a367da89b4494cac65cc3e026b6f95",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-foundation.js",
+      "status": "M",
+      "bytes": 32779,
+      "sha256": "1387b7f41ee1291bdc9e7a103aa70153504e4d6cfcfb21cc1e002e2b2387e0c1",
+      "priorBytes": 32677,
+      "priorSha256": "489f14f92aa63a2ff069d100373e2e9ee5f34c18f03fe217b7c9587a916c7171",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-stats.js",
+      "status": "M",
+      "bytes": 83524,
+      "sha256": "ae1933d01549d96dc5b7d66b3ec20dd2400c3575b829b0d8f382545fdecd76d9",
+      "priorBytes": 29045,
+      "priorSha256": "60a00364de59171176bfaf388d22ec32911b0c3f90ffe8b4412904edcb7767ff",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "status": "M",
+      "bytes": 232996,
+      "sha256": "78aca060c89282ccccc68134973aa2d73f067e43544d8ccd4bb765c17109ea91",
+      "priorBytes": 201469,
+      "priorSha256": "d1dd85e9b0365fa5a48e928c6e2bd2b8f92d60452fde2857cfe636bdc6eb7882",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-ledger.js",
+      "status": "M",
+      "bytes": 60350,
+      "sha256": "e12f0f517e4da7fcb553e6a9fd7658c78f51757addbf99fb01adac50ecec5c7f",
+      "priorBytes": 53799,
+      "priorSha256": "2f25e144b71d1edc1e6f041346189d5d47c83a3f3843696ecb38e7f873dc132e",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "status": "M",
+      "bytes": 469647,
+      "sha256": "492ec2beb9fb9eb603e33ac0e9646fc441d9b912d90854db00a6463c77788e42",
+      "priorBytes": 460393,
+      "priorSha256": "9b9affd105fea6675b63feccc8768d171b9cbd58f81c5ec04a4bacfbb11f1f3d",
+      "changed": true
+    },
+    {
+      "path": "tools/selfcheck.ps1",
+      "status": "M",
+      "bytes": 21862,
+      "sha256": "a383100e5c91419c1d4482404c09835729aab3af4af5742d9fc479b7c7c34a1c",
+      "priorBytes": 18855,
+      "priorSha256": "0f71fd6772ef7ef8d08429957547dd5fe0f4edc3fbcf9b98725c4263aad892a7",
+      "changed": true
+    },
+    {
+      "path": "utils/cloud.js",
+      "status": "M",
+      "bytes": 2915,
+      "sha256": "7e4611ca7d052d74210c345f0cb60ac43124950fc51465bc79ff1497bcc25fa6",
+      "priorBytes": 2293,
+      "priorSha256": "292b6953743e76ea7b77b92a255e38fb0793f2667364df763d437964f0d998f2",
+      "changed": true
+    },
+    {
+      "path": "utils/config.js",
+      "status": "M",
+      "bytes": 27573,
+      "sha256": "b13ba319311807bad4aa9ef9038d0316e28cc647431d8163cb1850d091296e11",
+      "priorBytes": 25586,
+      "priorSha256": "5210bb4b67f4c80b1ac47d822e2e844e06d185f1103163fbe6efa20ffcfb8dfe",
+      "changed": true
+    },
+    {
+      "path": "utils/ledger.js",
+      "status": "M",
+      "bytes": 24230,
+      "sha256": "1fc921b8842737bd6c45b9e854e5981e085f8bb5c2d4aae086507d2e30c897b8",
+      "priorBytes": 20951,
+      "priorSha256": "d58751786f3ac98f9893e499d3f7fe1775fdc80f5baf7cba917193a051ce312f",
+      "changed": true
+    },
+    {
+      "path": "utils/nav.js",
+      "status": "M",
+      "bytes": 6259,
+      "sha256": "2b85cff58bb9e7fab9a8931460e8e710adba12574f27899d388fc4f260253ab4",
+      "priorBytes": 1935,
+      "priorSha256": "e6cc6fcf7e472a150593d27e9918d28fb0afeb8e02b6b00921d80194b8a9aa40",
+      "changed": true
+    },
+    {
+      "path": "utils/session-state.js",
+      "status": "M",
+      "bytes": 9531,
+      "sha256": "73c385684d0d4c4cae67c3b25649cd3361f111e0e834cc3d11377eaf6836dc84",
+      "priorBytes": 8005,
+      "priorSha256": "968b3108ceecb0222b5772b1ffc435937a8d229555463f4880a23c8a2e6366f0",
+      "changed": true
+    },
+    {
+      "path": "utils/statistics.js",
+      "status": "M",
+      "bytes": 29040,
+      "sha256": "5e8f3add26c6121375cd35cf7f6e828dd365ffc95d4298ff2dd627fe068576a7",
+      "priorBytes": 19059,
+      "priorSha256": "b53e47651831340c171877e2e1d78e8c42ef59d499bd14b6a4269f49749f2303",
+      "changed": true
+    }
+  ],
+  "docsFilesChanged": 63,
+  "docsFiles": [
+    {
+      "path": "docs/00-plan-overview.md",
+      "status": "M",
+      "bytes": 19362,
+      "sha256": "cc8570e8ccb8b046b9f4c637d8e91643459be485841c583de338b308b11ca71a",
+      "priorBytes": 18968,
+      "priorSha256": "1ce920d4a2f1d8994a84a8a951522ac8ee1a665df02e909906e0de0e341d2fb0",
+      "changed": true
+    },
+    {
+      "path": "docs/10-tech-design.md",
+      "status": "M",
+      "bytes": 77826,
+      "sha256": "aed656e51dc56993b241cd07ecfbec726d3610998fdecf17ad1965f361d31738",
+      "priorBytes": 77063,
+      "priorSha256": "daac30c9ac469fffdd1cbdecd250234fbd59c135d1e965e9d4bd084762c9185d",
+      "changed": true
+    },
+    {
+      "path": "docs/40-agent-workflow.md",
+      "status": "M",
+      "bytes": 20914,
+      "sha256": "cff957d9c45d4de63e8700d5fba73391d4c983cad6a1f53ab011d327e82e5827",
+      "priorBytes": 20586,
+      "priorSha256": "b7b1212dc32dbdfe85de9cadabd4cad84e7e651343c1f9ca11a22e718d210acd",
+      "changed": true
+    },
+    {
+      "path": "docs/76-todo.md",
+      "status": "M",
+      "bytes": null,
+      "sha256": null,
+      "priorBytes": 205215,
+      "priorSha256": "1f5929873fc078cd135380ca18c3bf00ca940b079ae4b653543179705048c803",
+      "changed": true
+    },
+    {
+      "path": "docs/77-handover-x.md",
+      "status": "M",
+      "bytes": null,
+      "sha256": null,
+      "priorBytes": 75960,
+      "priorSha256": "8b624c3a9394e22cff6de5109f0aca2a0bc9ef5935252b8428391dc3d8887eef",
+      "changed": true
+    },
+    {
+      "path": "docs/78-handover-a.md",
+      "status": "M",
+      "bytes": 5564,
+      "sha256": "991c2c740f3a4167f24823481cf2ee70c153f065a8a80639b294c9fb6564c82d",
+      "priorBytes": 5169,
+      "priorSha256": "eceea7b3e0cd98b601c65d765741d194693e5242649d189afa2e708596640157",
+      "changed": true
+    },
+    {
+      "path": "docs/79-handover-b.md",
+      "status": "M",
+      "bytes": 5342,
+      "sha256": "fa0ae22783532266fa3046ad32d222bb3334e57c4f652da43d5386c2ca52348a",
+      "priorBytes": 4909,
+      "priorSha256": "8f839f4957b83cbe51df908de4a204bc4c5d82fbc146011122ab92ce81e4981f",
+      "changed": true
+    },
+    {
+      "path": "docs/80-verification.md",
+      "status": "M",
+      "bytes": null,
+      "sha256": null,
+      "priorBytes": 548264,
+      "priorSha256": "04dbaa83bf9a6b70e52f18c7d37054d14eaf3b0e146f672e0639b1ab9ca4f80a",
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/art-direction.md",
+      "status": "M",
+      "bytes": 9156,
+      "sha256": "8384a973e131f740f2e026e3b80306009b84c28853796a250b47f46cd799d138",
+      "priorBytes": 28251,
+      "priorSha256": "f0f3bc29c1a1bb0d0fd93a2c8e68fbc01f9bbcd11343acbdf0823b9f40325a95",
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/coordination.md",
+      "status": "M",
+      "bytes": 8332,
+      "sha256": "e5da700d2ec22b4a8b1184c1b19a72ecaf68ead0eec8049ae0f94b1a5a489fe2",
+      "priorBytes": 17887,
+      "priorSha256": "9e1722499bfd163ea4a2b7dfa5a79bd2bb140fc16ffdc5acfcacac292927b1a1",
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/development-plan.md",
+      "status": "M",
+      "bytes": 11320,
+      "sha256": "df28c4491f1faa04fd77028cc1706ef6b5a91b0ea5e36c7e9c6e62d7397a1ae4",
+      "priorBytes": 50253,
+      "priorSha256": "237f611b37be68e3f90926d831a9b5dae7cfad29cd823ecfaf9a6178c85b0cf1",
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/error-history.md",
+      "status": "M",
+      "bytes": 58416,
+      "sha256": "3f9b424e9330d52e1a10ee35686b02f87a64864f4c730cb5f73c9a67b99d5a1b",
+      "priorBytes": 50769,
+      "priorSha256": "f9e8485483d5f69cf3378f2ee81f1a61d5c7b8011394be8bb72d0b9bdc6b143d",
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/round-01-plan.md",
+      "status": "M",
+      "bytes": 17668,
+      "sha256": "c957f0a02f2ffeb1ff3d1c2a4bd9c149354b14d6eaeb4e936a30974509209414",
+      "priorBytes": 17451,
+      "priorSha256": "394be7d1fdeb64f4be2c1e69efe50446d6817fc4de7b624c4912bbcc2a5d5c62",
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/v2/README.md",
+      "status": "A",
+      "bytes": 2461,
+      "sha256": "9756a668df0afd675f0dec2ddd00fada85e2b53b55952a24775e5f59a4ba360c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/v2/api-contracts.md",
+      "status": "A",
+      "bytes": 32659,
+      "sha256": "90ff70b004e41fd7a4b16e2ce777e0393cadc9ab6c92d3140fbd1c2077f3d302",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/v2/decision-register.md",
+      "status": "A",
+      "bytes": 4887,
+      "sha256": "43ede538b09ae1c9beeb5e277ff0b5e08b17829c67e53f589f9c1adfd456048c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/v2/implementation-plan.md",
+      "status": "A",
+      "bytes": 9711,
+      "sha256": "3c68a49c1803e418b629266c1d2a1109b26f279c8154a5709ad9f04f9ccd81fa",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/v2/numeric-acceptance.md",
+      "status": "A",
+      "bytes": 32565,
+      "sha256": "54d456efe208b74f0a395192c88cc9e4e11cb6f7bae7249af95101985b512af4",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/v2/page-catalog.md",
+      "status": "A",
+      "bytes": 63687,
+      "sha256": "7a5ad35c9b419716adb6eb93e9a8a025c1a1adc9b0aa763d551f3243fcfad62f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/visual-standard-r4-r4.md",
+      "status": "A",
+      "bytes": 12747,
+      "sha256": "a8225992f00cd5b4f4727f010e18e0653d2096a24303b8a02cfbef4cf6602d14",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "docs/ui-redesign/visual-standard-r4.md",
+      "status": "M",
+      "bytes": 29103,
+      "sha256": "c13bde8448f9595fb1eddeeeceecc29eb769cc29fa8d751bb18ec92c15e3203c",
+      "priorBytes": 24842,
+      "priorSha256": "76f9238b04fac7fc031b31e83148cd8e7598a317200c61f926f8c966b9eba5e0",
+      "changed": true
+    },
+    {
+      "path": "tasks/delivery-jade-03-a-r4-r1.md",
+      "status": "A",
+      "bytes": 39894,
+      "sha256": "e44b1f7f0973f4fede37393d925f57aa1b7b54feab6ce0a17ec2137eed928fb0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/delivery-jade-03-a-r4-r2.md",
+      "status": "A",
+      "bytes": 14449,
+      "sha256": "ffc0ec5a86b53f4c54cc4b567d007e55197b1928c736d58b5641c45ff6e1d2c7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/delivery-jade-03-a-r4-r3.md",
+      "status": "A",
+      "bytes": 12137,
+      "sha256": "84b33f39b603b1a0f873f6616f2dfec01771931654dce7cd808c8c94234fed47",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/delivery-jade-03-a-r4-r4.md",
+      "status": "A",
+      "bytes": 18479,
+      "sha256": "36362355ba73ccb6dae68d9f273611cefd72aa0328a103790df2811a710cc7eb",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r1-x-intake.json",
+      "status": "A",
+      "bytes": 13810,
+      "sha256": "c5bfe3627d89fc96abd276442cb2249f1ca4df00687e4a24a76f5a0e95eb4547",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r1-x-review.md",
+      "status": "A",
+      "bytes": 8420,
+      "sha256": "d0c663ba708a100d3b18d24e2feb9fcf6cfa563035f5b95af40106d58742252a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r2-baseline.json",
+      "status": "A",
+      "bytes": 11401,
+      "sha256": "0c93e2c2619803f2a6f71c6cc179827d6e0e632106785d0588ff6eee721bf7d3",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r3-baseline.json",
+      "status": "A",
+      "bytes": 5873,
+      "sha256": "14c2da4844f2460ca9eac771253d4282682d7a0376ce5f9972ada3ab3e36fcc8",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r3-x-intake.json",
+      "status": "A",
+      "bytes": 4315,
+      "sha256": "1b3c411b9fdb3640db2eeea95410bff175d4c3ab01faa7b95e642f9a5dd15f94",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r3-x-review.md",
+      "status": "A",
+      "bytes": 4821,
+      "sha256": "534db4a95693727d104f15826004993814a13ddf6c19a8b18bbafda80e8c456a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r4-baseline.json",
+      "status": "A",
+      "bytes": 39379,
+      "sha256": "e5153e6ff024e2593026b534680533e24b80b7540046a42d5788e248147c04ac",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r4-x-review.md",
+      "status": "A",
+      "bytes": 7138,
+      "sha256": "7729ac747efe01f8c996f8c85bc2d81b90a2a6164068f569e9c0e16b4f08a34c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-03-a-r4-r4-x-start-receipt.md",
+      "status": "A",
+      "bytes": 4284,
+      "sha256": "00d2f76c2f3fa9541617f07be09a26bbb61b37fb5e27c2c0407988f5eb239438",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2-candidate.json",
+      "status": "A",
+      "bytes": 84371,
+      "sha256": "b1274c9cbedb34fbd5bc62a30f17ca78861c72a85f5a949fdd710e3f6f693355",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A01.md",
+      "status": "A",
+      "bytes": 6449,
+      "sha256": "65333628f028663150f7dc1a3f6bb8a6d02355526734d2bfd37a0488b3b96b84",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A02.md",
+      "status": "A",
+      "bytes": 6793,
+      "sha256": "c9d675ae2687e94058b9a34d58046c919ded68aa489d984e9146d079ac8fb6a7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A03.md",
+      "status": "A",
+      "bytes": 7278,
+      "sha256": "9c947b10db3d43a281cb034aa042ad39ae2403c1c6b63800d9e9b1c53a3cc091",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A04.md",
+      "status": "A",
+      "bytes": 7333,
+      "sha256": "e6265e4ba6ca868c7c7558259ff3181d83960c1c4e7aa43474ca24aa45df4a90",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A05.md",
+      "status": "A",
+      "bytes": 6308,
+      "sha256": "ab03f9f9044cccbbbed0b7d949f5b12c47a71c8a60584762db634f4b6577a95f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A06-R1.md",
+      "status": "A",
+      "bytes": 2651,
+      "sha256": "3473f3d9208667f9029f78694af5e81737d5447569c194685dff610e8d77136f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A06.md",
+      "status": "A",
+      "bytes": 8589,
+      "sha256": "986068c24b0ac68c376db2196799b0c26de903e6232255c45d74840bc96502f5",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/A07.md",
+      "status": "A",
+      "bytes": 9954,
+      "sha256": "e987744c3bd9fdc46e91ce2e7a3c421961492ebd2b0ccd4f9cd5cb4121ed7d49",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B01.md",
+      "status": "A",
+      "bytes": 5857,
+      "sha256": "d3e8e5423a18447f6d3a42a137fa9df14e5e458e8d700e8a554214041c0c9c98",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B02.md",
+      "status": "A",
+      "bytes": 6555,
+      "sha256": "0340d7e1829e821824f773556354cd42239fe7586d23c27e3ea5dc3dfa9114a7",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B03.md",
+      "status": "A",
+      "bytes": 6109,
+      "sha256": "5a3ddeba7e65435b0514a8c31cf118860e2f8479e73b735d482ee2ef4cd70ae2",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B04.md",
+      "status": "A",
+      "bytes": 5619,
+      "sha256": "5ca5e82c4634f800e37e72efb10bf5c19a9d28423b9fe6a678999ae7affe024c",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B05-R1.md",
+      "status": "A",
+      "bytes": 4541,
+      "sha256": "2eb34ca0001ded84370d6f696b6100474aab4987f4ca2a24b82743f24adb977d",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B05.md",
+      "status": "A",
+      "bytes": 6200,
+      "sha256": "eb1cabf48b04e250945b611bf84f0d9727e92f9c39cef05a93fb549a3e770004",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B06.md",
+      "status": "A",
+      "bytes": 5925,
+      "sha256": "e4ae1b5b1bbd5a6877e6fc0174f900dc11b6151cb7fd03e6beb4836a42f727af",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B07.md",
+      "status": "A",
+      "bytes": 6450,
+      "sha256": "93119e1870a47d521b704d2220ba72373fbcfdd602dceb81d6cb9fb0190e6682",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/B08.md",
+      "status": "A",
+      "bytes": 5984,
+      "sha256": "5c1a5f1e17c087bb0bbd35a11083077cb282d4217e01b3a55e124f92938a26f8",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/C00.md",
+      "status": "A",
+      "bytes": 4821,
+      "sha256": "8fb91940170407662f92b4b90c1a7b38b3d9372e6464cbc28e53ab8669d993bc",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/C01.md",
+      "status": "A",
+      "bytes": 8570,
+      "sha256": "183be7d6a3f08539b68a26192ed83435682af79adae70bd5c5a38cd3c2ecba97",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/PAY00.md",
+      "status": "A",
+      "bytes": 4980,
+      "sha256": "f129cc691812b4850173e2f5fdccc8e7452fd79d02e17544da3f80440e0bf8ea",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/R-JV2-A04-01.md",
+      "status": "A",
+      "bytes": 2673,
+      "sha256": "02e5b017257b3eafe4f5e931eada98128de9995234652bbd72db3455ed4fa0c0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/README.md",
+      "status": "A",
+      "bytes": 2430,
+      "sha256": "2863bf4c247b8d6a0e3ae3680643bbb719a84a75a8667aa1af9cde979e705005",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/X00.md",
+      "status": "A",
+      "bytes": 5163,
+      "sha256": "856c94361901ab83b6dc8ffb27741b28775d4824f72b6250fa8e716c0b40a9e0",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/X01.md",
+      "status": "A",
+      "bytes": 7426,
+      "sha256": "0aab81351dad1125e86f5aa491273dfc16d6436933dc202441fedb651d98e81f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/X02.md",
+      "status": "A",
+      "bytes": 5478,
+      "sha256": "143bf34418a71527f892d843b9f0d3a20bc80f44530f148dbe48da1ac1ba5a2a",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/round-jade-03-a-r4-r2.md",
+      "status": "A",
+      "bytes": 7900,
+      "sha256": "58775b411cbf00d049d40bde0c5d502862e26ad24045172807b2a199f662f0f4",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/round-jade-03-a-r4-r3.md",
+      "status": "A",
+      "bytes": 13441,
+      "sha256": "91f0d2dda47194d4e709b9aee42707c934947cf242b387569982a87d3716eec4",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/round-jade-03-a-r4-r4.md",
+      "status": "A",
+      "bytes": 10917,
+      "sha256": "1258a2fa12eeb03b5ac58fd88e8a77980a89f0bd2b4b9c3ade25fb3a83f31ad1",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    }
+  ],
+  "reviewInputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 9624,
+      "sha256": "abd16dce30f784e5d97dc39647231471ec3748e2174f8ef54f17bbb097e0c8b0"
+    },
+    {
+      "path": "docs/ui-redesign/art-direction.md",
+      "bytes": 9156,
+      "sha256": "8384a973e131f740f2e026e3b80306009b84c28853796a250b47f46cd799d138"
+    },
+    {
+      "path": "docs/ui-redesign/development-plan.md",
+      "bytes": 11320,
+      "sha256": "df28c4491f1faa04fd77028cc1706ef6b5a91b0ea5e36c7e9c6e62d7397a1ae4"
+    },
+    {
+      "path": "docs/ui-redesign/coordination.md",
+      "bytes": 8332,
+      "sha256": "e5da700d2ec22b4a8b1184c1b19a72ecaf68ead0eec8049ae0f94b1a5a489fe2"
+    },
+    {
+      "path": "docs/ui-redesign/round-01-plan.md",
+      "bytes": 17668,
+      "sha256": "c957f0a02f2ffeb1ff3d1c2a4bd9c149354b14d6eaeb4e936a30974509209414"
+    },
+    {
+      "path": "docs/ui-redesign/error-history.md",
+      "bytes": 58416,
+      "sha256": "3f9b424e9330d52e1a10ee35686b02f87a64864f4c730cb5f73c9a67b99d5a1b"
+    },
+    {
+      "path": "docs/ui-redesign/visual-standard-r4.md",
+      "bytes": 29103,
+      "sha256": "c13bde8448f9595fb1eddeeeceecc29eb769cc29fa8d751bb18ec92c15e3203c"
+    },
+    {
+      "path": "docs/ui-redesign/visual-standard-r4-r4.md",
+      "bytes": 12747,
+      "sha256": "a8225992f00cd5b4f4727f010e18e0653d2096a24303b8a02cfbef4cf6602d14"
+    },
+    {
+      "path": "docs/ui-redesign/v2/README.md",
+      "bytes": 2461,
+      "sha256": "9756a668df0afd675f0dec2ddd00fada85e2b53b55952a24775e5f59a4ba360c"
+    },
+    {
+      "path": "docs/ui-redesign/v2/page-catalog.md",
+      "bytes": 63687,
+      "sha256": "7a5ad35c9b419716adb6eb93e9a8a025c1a1adc9b0aa763d551f3243fcfad62f"
+    },
+    {
+      "path": "docs/ui-redesign/v2/api-contracts.md",
+      "bytes": 32659,
+      "sha256": "90ff70b004e41fd7a4b16e2ce777e0393cadc9ab6c92d3140fbd1c2077f3d302"
+    },
+    {
+      "path": "docs/ui-redesign/v2/numeric-acceptance.md",
+      "bytes": 32565,
+      "sha256": "54d456efe208b74f0a395192c88cc9e4e11cb6f7bae7249af95101985b512af4"
+    },
+    {
+      "path": "docs/ui-redesign/v2/decision-register.md",
+      "bytes": 4887,
+      "sha256": "43ede538b09ae1c9beeb5e277ff0b5e08b17829c67e53f589f9c1adfd456048c"
+    },
+    {
+      "path": "docs/ui-redesign/v2/implementation-plan.md",
+      "bytes": 9711,
+      "sha256": "3c68a49c1803e418b629266c1d2a1109b26f279c8154a5709ad9f04f9ccd81fa"
+    },
+    {
+      "path": ".agents/skills/lc-jade-art/SKILL.md",
+      "bytes": 2462,
+      "sha256": "a7d73a0ade6f97dae99322f65ce880fc43f41d4d76436bf15db812c9d560bfbf"
+    },
+    {
+      "path": ".agents/skills/lc-jade-delivery/SKILL.md",
+      "bytes": 2719,
+      "sha256": "e74415596d69aa155e38ff92992ab186dd5ad571ab1ff74de496e66813e8010a"
+    },
+    {
+      "path": "tasks/jade-v2/README.md",
+      "bytes": 2430,
+      "sha256": "2863bf4c247b8d6a0e3ae3680643bbb719a84a75a8667aa1af9cde979e705005"
+    },
+    {
+      "path": "tasks/jade-v2/C01.md",
+      "bytes": 8570,
+      "sha256": "183be7d6a3f08539b68a26192ed83435682af79adae70bd5c5a38cd3c2ecba97"
+    },
+    {
+      "path": "tasks/jade-v2/X00.md",
+      "bytes": 5163,
+      "sha256": "856c94361901ab83b6dc8ffb27741b28775d4824f72b6250fa8e716c0b40a9e0"
+    },
+    {
+      "path": "tasks/jade-v2/A05.md",
+      "bytes": 6308,
+      "sha256": "ab03f9f9044cccbbbed0b7d949f5b12c47a71c8a60584762db634f4b6577a95f"
+    },
+    {
+      "path": "tasks/jade-v2/B05.md",
+      "bytes": 6200,
+      "sha256": "eb1cabf48b04e250945b611bf84f0d9727e92f9c39cef05a93fb549a3e770004"
+    },
+    {
+      "path": "tasks/jade-v2/B07.md",
+      "bytes": 6450,
+      "sha256": "93119e1870a47d521b704d2220ba72373fbcfdd602dceb81d6cb9fb0190e6682"
+    },
+    {
+      "path": "output/jade-v2-spec/baseline.json",
+      "bytes": 134832,
+      "sha256": "a3666ecea50585345f15dc51f6093ba1ece719b35d16cf37d319000fd771133b"
+    },
+    {
+      "path": "output/jade-v2-delivery/X00/review-A05.md",
+      "bytes": 3948,
+      "sha256": "295264367b4646b0d4b525609712ecd43af42305d516677cd0472a3c2f3cbb12"
+    },
+    {
+      "path": "output/jade-v2-delivery/X00/ruling-A05-01.md",
+      "bytes": 3812,
+      "sha256": "f44fdb4c43033acbd6353dc4db1f4179e29873dd93a03fbb3c2bda961109bcaf"
+    },
+    {
+      "path": "output/jade-v2-delivery/X00/baseline-appjson-amendment-04.json",
+      "bytes": 2249,
+      "sha256": "c92abbaabe0d71f3ad5b83d729910fd2b2f65f2b17afb0f37cc6e1e86a583467"
+    },
+    {
+      "path": "output/jade-v2-delivery/A05/report.md",
+      "bytes": 15457,
+      "sha256": "b7b014ca7d3ded7807552413fb493beb0adb65309839e76d6724c34536f27faf"
+    }
+  ],
+  "inputPolicy": "reviewInputs 只含静态受审输入（规范/任务书/技能/报告/基线），取生成时的磁盘值（C 读到的即清单钉住的那一份）；docs/76、77、80 为易变状态文档，不列入冻结 hash。output/ 为机外证据目录，未入库。"
+}

@@ -1,0 +1,8 @@
+<view class="jade jade--user jade--layer">
+  <top-nav jade="{{true}}" tone="jade" title="我的" show-back="{{true}}" />
+  <view class="page jade-page">
+    <jade-state wx:if="{{loading}}" state="loading" message="正在打开我的…" />
+    <jade-state wx:elif="{{loadError}}" state="error" message="{{loadError}}" action-text="重试" bind:action="onRetry" />
+    <view class="jade-safe-end"></view>
+  </view>
+</view>

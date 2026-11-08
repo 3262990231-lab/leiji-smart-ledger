@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state"
+  }
+}

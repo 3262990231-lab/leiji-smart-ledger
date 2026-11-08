@@ -1,0 +1,281 @@
+/*
+ * 页面级样式：订单页（第 7 轮改版 —— 绿色导航 / 圆排 / 订单卡 / 面板 / 加号）。
+ *
+ * ⚠️ 本文件**只许写排版类**（flex / 间距 / 圆角 / 边框 / 底色 / 尺寸），
+ *    **不许出现 font-size / font-weight**（P-56 对在用页面是硬查，R3-C-03 的结论）：
+ *    字号一律用 app.wxss 的"适老字号刻度"类（fs-32 / fs-36 / fs-40 / fs-44 …）。
+ * 颜色与尺寸里，凡是需求方定过的（主题色 / 三个状态色 / 红档 / FAB）都**不在这里写死** ——
+ *    由 JS 从 utils/config.js 拼成数据驱动的 style 绑定（WXML 里只有 `style="{{…}}"`）。
+ */
+
+/* ===== ① 绿色自定义导航（navigationStyle: custom）=====
+   第 8 轮（需求方截图 R8-U-02）：标题要**真居中**，不是"左右占位后再居中"。
+   做法：标题**绝对定位**铺满整条导航（不占 flex 位），返回 / 刷新用 z-index 压在上层。
+   适老口径：图标 52rpx（任务书要求 48~56），**可点区 88rpx**（≥88）。 */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.nav__bar {
+  position: relative;          /* 标题绝对定位的参照系 */
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.nav__back {
+  position: relative;
+  z-index: 2;                  /* 压在标题之上：标题铺满整条也不挡返回的点击 */
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 图标本体 52rpx；可点面积由上面 88rpx 的盒子兜住 */
+.nav__icon {
+  width: 52rpx;
+  height: 52rpx;
+}
+
+/* 真居中：左右都到边，与两侧按钮宽度无关 */
+.nav__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;        /* 标题只负责显示，不抢点击 */
+}
+
+.nav__acts {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;           /* 标题不占位了，靠它把动作区顶到最右 */
+  display: flex;
+  align-items: center;
+}
+
+.nav__act {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== ② 第二排：5 个圆，一屏放得下（第 8 轮 R8-U-01，不再横滑）=====
+   算过的：屏宽 750rpx − 左右各 24rpx = **702rpx 可用**；
+   5 个圆 × 120rpx = 600rpx，剩 102rpx 由 4 个间隙平分 ≈ **25rpx**（交给 space-between 自动分）。
+   圈里的字仍是 `.fs-36`（36rpx）—— **字号一个都没降**。 */
+.circles {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 24rpx 4rpx;
+}
+
+.circle {
+  flex: 0 0 120rpx;            /* 不伸不缩：五个刚好排满，不会横滑 */
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-32 {
+  width: 32rpx;
+  height: 32rpx;
+  margin-bottom: 4rpx;
+}
+
+/* ===== 面板（更多 / 时间 / 搜索，一次只开一个）===== */
+.panel {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 16rpx 24rpx 8rpx;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* 一组 chip：换行时也要留缝，别挤成一坨（`.chips` 里的直接子元素才是 chip） */
+.chips > view,
+.chips > picker {
+  margin-right: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+/* 自定义编辑模式的提示条 */
+.hint {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin: 16rpx 24rpx 8rpx;
+}
+
+.hint .icon-32 {
+  margin-right: 12rpx;
+}
+
+/* ===== ④ 空态：圆排常驻（查询入口不许被藏起来），两行字挨着看 ===== */
+.empty {
+  padding: 40rpx 0 8rpx;
+}
+
+/* ===== ③ 订单卡（底色 / 左红条由 statusStyle 数据驱动）===== */
+.order {
+  border-radius: 16rpx;
+  padding: 18rpx 22rpx;
+  margin: 12rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.order__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.order__head > text:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order__head > text:last-child {
+  flex: 0 0 auto;
+  margin-left: 16rpx;
+}
+
+.order__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18rpx;
+  row-gap: 8rpx;
+  margin-top: 10rpx;
+}
+
+/* ===== 三段金额（第 11 轮 B11-7）：应收（欠的部分带小字 "+"）/ 已收 / 还欠（含历史）=====
+   只定排版：三格等宽、竖排（标签在上、数字在下）、换行时也留缝；
+   字号一律由 WXML 挂 app.wxss 的刻度类（数字 fs-40 fw-700、标签 fs-32）——
+   页面级 .wxss 不许出现 font-size / font-weight（P-56 硬查）。
+   ⚠️ 这是线 A 定的类名契约，B 的三段金额请按这三个类挂；要改名先跟 A 说一声。 */
+.order__money {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.order__money-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.order__money-cell + .order__money-cell {
+  margin-left: 16rpx;
+}
+
+/* 应收那格的小字标注（例如 "+300"）：只保证不跟数字挤在同一行的高度上 */
+.order__money-note {
+  margin-top: 4rpx;
+}
+
+.order__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  min-height: 56rpx;
+}
+
+.order__field > text + text {
+  margin-left: 8rpx;
+}
+
+.order__ops {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 10rpx;
+}
+
+.order__ops view {
+  margin: 6rpx 0 0 12rpx;
+}
+
+/* ===== ⑤ 右下角加号（位置 / 尺寸 / 配色由 fabStyle 数据驱动）===== */
+.fab {
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.18);
+}
+
+/* 完成表单里的标签加宽：本页标签最长是"本次加油量（升）"，默认 200rpx 放不下 */
+.field__label--w240 {
+  width: 240rpx;
+}
+
+/* 第 24 轮 A24-6：订单卡上的「确认入账」（B24-2.2，仅 admin + 待确认单可见）—— 与同排其它操作
+   同一套 `.tag--xl` 视觉，只把点按区钉到 ≥88rpx。`.order__ops` 本来就 `flex-wrap` + 右对齐，
+   多一颗按钮只会换行，不挤压左边的用量/应收/欠款与状态标签。 */
+.order__ops .tag--xl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  box-sizing: border-box;
+}
+
+/*
+ * 第 25 轮 A25-3b：订单卡改成 `tap-feedback` 承载（单击涟漪 / 双击进详情 / 长按终止）。
+ * 卡片是块级布局 —— 内层铺满、保持原排版；行内操作（`.tag--xl`）已用 `catchtap + data-tap-stop`
+ * 交给按钮自己，不会被行手势吞掉。
+ */
+.order > .tap-feedback {
+  display: block;
+  width: 100%;
+}
+/* A04：独立券标识与状态并排容器（不覆盖订单状态）。 */
+.jade-order-row__tags {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.jade-order-tag {
+  padding: 2rpx 10rpx;
+  border: 2rpx solid #1F6E4A;
+  border-radius: 6px;
+  color: #1F6E4A;
+  background: #FFFFFF;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .panel,
+.panel.jade--night { background: #1B342A; }
+.jade--night .hint,
+.hint.jade--night { background: #1B342A; }
+.jade--night .jade-order-tag,
+.jade-order-tag.jade--night { border-color: #8EC8A8; color: #8EC8A8; background: #1B342A; }

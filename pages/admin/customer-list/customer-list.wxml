@@ -1,0 +1,88 @@
+<view class="jade jade--manage jade-customer-list {{nightClass}}" data-part="customer-list-page">
+  <top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="客户列表" />
+
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
+
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note">客户</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">客户列表</view>
+      <view class="jade-main-sub jade-header-note">全服务端筛选与排序 · 共 {{total}} 人</view>
+    </view>
+
+    <view class="jade-main-work">
+      <view class="jcl-card">
+        <view class="jcl-search">
+          <input class="jcl-search__input jade-customers-search__input" placeholder="搜索客户名称" value="{{query}}" bindinput="onKeywordInput" bindconfirm="onSearch" confirm-type="search" />
+          <view class="jcl-search__clear fs-36" wx:if="{{query}}" bindtap="onClearSearch" role="button" aria-label="清空搜索">×</view>
+          <view class="jcl-search__btn" bindtap="onSearch" role="button" aria-label="搜索"><view class="jcl-search__icon" aria-hidden="{{true}}"></view></view>
+        </view>
+        <view class="jcl-chips">
+          <view class="jcl-chip fs-36 {{sortSelected.nameAsc ? 'jcl-chip--on' : ''}}" data-sort="nameAsc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.nameAsc}}">姓名 A-Z</view>
+          <view class="jcl-chip fs-36 {{sortSelected.registeredAsc ? 'jcl-chip--on' : ''}}" data-sort="registeredAsc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.registeredAsc}}">注册早→晚</view>
+          <view class="jcl-chip fs-36 {{sortSelected.registeredDesc ? 'jcl-chip--on' : ''}}" data-sort="registeredDesc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.registeredDesc}}">注册晚→早</view>
+        </view>
+        <view class="jcl-chips">
+          <view class="jcl-chip fs-36 {{filterSelected.all ? 'jcl-chip--on' : ''}}" data-filter="all" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.all}}">全部</view>
+          <view class="jcl-chip fs-36 {{filterSelected.debt ? 'jcl-chip--on' : ''}}" data-filter="debt" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.debt}}">有欠款</view>
+          <view class="jcl-chip fs-36 {{filterSelected.new ? 'jcl-chip--on' : ''}}" data-filter="new" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.new}}">新注册</view>
+        </view>
+        <view class="jcl-toolbar" wx:if="{{canAssign}}">
+          <view class="jcl-link fs-36" bindtap="onToggleSelectMode" role="button">{{selectMode ? '退出选择' : '选择并分配'}}</view>
+          <view class="jcl-note jade-order-row__line" wx:if="{{selectMode}}">{{selectionMode === 'snapshot' ? '当前筛选范围' : '跨页勾选'}} · {{selectionBusy ? '人数获取中' : '已选 ' + selectedCount + ' 人'}}</view>
+        </view>
+        <view class="jcl-selection" wx:if="{{canAssign && selectMode}}">
+          <view class="jcl-selection__modes">
+            <view class="jcl-chip fs-36 {{selectionMode === 'explicit' ? 'jcl-chip--on' : ''}}" bindtap="onSelectExplicit" role="button" aria-pressed="{{selectionMode === 'explicit'}}">逐个勾选</view>
+            <view class="jcl-chip fs-36 {{selectionMode === 'snapshot' ? 'jcl-chip--on' : ''}}" bindtap="onSelectAllFiltered" role="button" aria-pressed="{{selectionMode === 'snapshot'}}">全选当前筛选</view>
+          </view>
+          <view class="jcl-note jade-order-row__line">名称：{{query || '不限'}} · {{filter === 'debt' ? '有欠款' : (filter === 'new' ? '新注册' : '全部')}} · {{sort === 'nameAsc' ? '姓名 A-Z' : (sort === 'registeredAsc' ? '注册早→晚' : '注册晚→早')}}</view>
+          <view class="jcl-note jade-order-row__line" wx:if="{{selectionNotice}}" aria-live="polite">{{selectionNotice}}</view>
+          <view class="jcl-note jade-order-row__line" wx:if="{{selectionExpiresAt}}">范围有效至 {{selectionExpiresAt}}</view>
+          <view class="jcl-link fs-36" wx:if="{{selectionMode === 'snapshot' && !selectionBusy && !selectionId}}" bindtap="rebuildSelection" role="button">重新获取范围</view>
+        </view>
+      </view>
+
+      <view class="jcl-card" data-part="customer-rows">
+        <jade-state wx:if="{{loading && !items.length}}" state="loading" message="正在读取客户…" />
+        <jade-state wx:elif="{{failed}}" state="error" message="{{errorText}}" bind:action="onSearch" />
+        <jade-state wx:elif="{{!items.length}}" state="empty"
+          title="{{query ? '没有匹配的客户' : '暂无客户'}}"
+          message="{{query ? '换个关键词，或清空搜索。' : '客户注册后会显示在这里。'}}"
+          bind:action="onClearSearch" />
+        <block wx:else>
+          <tap-feedback
+            class="jcl-row {{index === items.length - 1 ? 'jcl-row--last' : ''}}"
+            wx:for="{{items}}"
+            wx:key="customerId"
+            index="{{index}}"
+            item-id="{{item.customerId}}"
+            data-id="{{item.customerId}}"
+            bind:dbltap="onOpenDetail"
+          >
+            <view class="jcl-row__main">
+              <view class="jcl-row__name jade-ledger-row__name">{{item.displayName}}</view>
+              <view class="jcl-row__meta jade-order-row__line">{{item.registeredAtText}}</view>
+            </view>
+            <view class="jcl-row__end">
+              <view class="jcl-row__debt jade-customers-tool__name jade-debt" wx:if="{{item.debtText}}">欠 {{item.debtText}}</view>
+              <view class="jcl-check {{selected[item.customerId] ? 'jcl-check--on' : ''}}" wx:if="{{selectMode}}" data-id="{{item.customerId}}" data-tap-stop="{{true}}" catchtap="onToggleSelect" role="checkbox" aria-checked="{{selected[item.customerId]}}">{{selected[item.customerId] ? '✓' : ''}}</view>
+              <view class="jcl-row__arrow jade-customers-row__arrow" wx:else>›</view>
+            </view>
+          </tap-feedback>
+        </block>
+        <view class="jcl-note jade-order-row__line" wx:if="{{pageErrorText}}">{{pageErrorText}}</view>
+        <view class="jcl-more fs-36" wx:if="{{pageErrorText}}" bindtap="onRetryPage" role="button" aria-label="重试读取失败页">重试读取失败页</view>
+        <view class="jcl-more fs-36" wx:elif="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loading ? '加载中…' : '加载更多'}}</view>
+      </view>
+
+      <view class="jcl-card" wx:if="{{canAssign && selectMode}}">
+        <view class="jcl-btn jcl-btn--primary fs-36 {{selectedCount && !selectionBusy ? '' : 'jcl-btn--disabled'}}" bindtap="onAssignSelected" role="button" aria-disabled="{{!selectedCount || selectionBusy}}" aria-label="分配给业务员">分配给业务员（共 {{selectedCount}} 人）</view>
+        <view class="jcl-note jade-order-row__line">{{selectionMode === 'snapshot' ? '人数由服务端返回，包含未加载的客户；取消或恢复勾选后，重新获取范围并再次核对人数。' : '已勾选客户跨页保留；切换筛选后需重新选择。'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+</view>

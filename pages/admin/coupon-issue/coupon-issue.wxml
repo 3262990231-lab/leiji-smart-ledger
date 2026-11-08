@@ -1,0 +1,111 @@
+<top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="{{mode === 'result' ? '发券结果' : '发放代金券'}}" />
+<view class="jade jade--manage jade-coupon-issue {{nightClass}}" data-part="coupon-issue-page">
+  <jade-state
+    wx:if="{{forbidden}}"
+    state="forbidden"
+    bind:action="onStateAction"
+  />
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note fs-32">代金券</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{mode === 'result' ? '发放结果' : '发放代金券'}}</view>
+      <view class="jade-main-sub jade-header-note fs-32">{{mode === 'result' ? '成功 / 失败 / 待处理分别处理' : '选择客户 → 面额 → 有效期 → 确认'}}</view>
+    </view>
+
+    <view class="jade-main-work" wx:if="{{mode === 'issue'}}">
+      <view class="jade-ci-panel" data-part="customer-pick">
+        <view class="jade-ci-panel__title jade-section-title">选择客户（{{selectAllMode ? '已选全部 ' + selectAllCount + ' 人' : '已选 ' + selectedCount + ' 人'}}）</view>
+        <view class="jade-ci-search">
+          <input class="jade-input jade-main-input {{failed ? 'jade-input--error' : ''}}" value="{{query}}" placeholder="搜索客户" bindinput="onKeywordInput" bindconfirm="onSearch" data-part="coupon-issue-search" />
+          <view class="jade-ghost-btn jade-button" bindtap="onSearch" role="button" aria-label="搜索">搜索</view>
+        </view>
+        <view class="jade-ci-scope">
+          <button class="jade-main-link" bindtap="onSelectAll" disabled="{{selectingAll || (!selectAllMode && (loading || loadingMore || failed))}}">{{selectAllMode ? '取消选择全部' : '选择全部筛选结果（共 ' + total + ' 人）'}}</button>
+          <view class="jade-main-note">当前筛选共 {{total}} 人；手动勾选可跨页保留。</view>
+        </view>
+        <view class="jade-main-note" wx:if="{{loading}}">正在读取客户…</view>
+        <view class="jade-error" wx:elif="{{failed}}">
+          <view class="fs-32">{{errorMessage}}</view>
+          <view class="jade-main-link" bindtap="onSearch" role="button" aria-label="重试">重试</view>
+        </view>
+        <view class="jade-main-note" wx:elif="{{showEmpty}}">当前筛选没有客户；换关键词或先添加客户。</view>
+        <block wx:else>
+          <view class="jade-ci-row {{selected[item.customerId] ? 'jade-ci-row--on' : ''}}" wx:for="{{list}}" wx:key="customerId"
+            data-id="{{item.customerId}}" bindtap="toggleSelect" role="button" aria-label="选择该客户">
+            <view class="jade-ci-row__name">{{item.name}}</view>
+            <view class="jade-ci-row__check">{{selected[item.customerId] ? '已选' : '选择'}}</view>
+          </view>
+          <view class="jade-main-note jade-ci-more" wx:if="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loadingMore ? '加载中…' : '加载更多'}}</view>
+        </block>
+      </view>
+
+      <view class="jade-ci-panel">
+        <view class="jade-ci-panel__title jade-section-title">面额</view>
+        <view class="jade-ci-face">
+          <view class="jade-ci-face__chip {{faceOn.f5000 ? 'jade-ci-face__chip--on' : ''}}" data-value="5000" bindtap="onFaceTap" role="button" aria-label="50元">50 元</view>
+          <view class="jade-ci-face__chip {{faceOn.f10000 ? 'jade-ci-face__chip--on' : ''}}" data-value="10000" bindtap="onFaceTap" role="button" aria-label="100元">100 元</view>
+          <view class="jade-ci-face__chip {{faceOn.fCustom ? 'jade-ci-face__chip--on' : ''}}" data-value="custom" bindtap="onFaceTap" role="button" aria-label="自定义面额">自定义</view>
+        </view>
+        <view class="jade-ci-face__custom" wx:if="{{faceKey === 'custom'}}">
+          <input class="jade-input jade-main-input {{faceKey === 'custom' && faceCents <= 0 ? 'jade-input--error' : ''}}" type="digit" value="{{faceCustom}}" placeholder="自定义面额（元，最多两位小数）" bindinput="onFaceInput" data-part="coupon-issue-face" />
+        </view>
+      </view>
+
+      <view class="jade-ci-panel">
+        <view class="jade-ci-panel__title jade-section-title">有效期</view>
+        <view class="jade-ci-date">
+          <picker class="jade-ci-date__picker" mode="date" value="{{validFromText}}" bindchange="onPickFrom">
+            <view class="jade-ci-date__box">
+              <text class="jade-ci-date__label">开始日期</text>
+              <text class="jade-ci-date__value">{{validFromText}}</text>
+            </view>
+          </picker>
+          <picker class="jade-ci-date__picker" mode="date" value="{{validEndText}}" bindchange="onPickEnd">
+            <view class="jade-ci-date__box">
+              <text class="jade-ci-date__label">结束日期（含当天）</text>
+              <text class="jade-ci-date__value">{{validEndText}}</text>
+            </view>
+          </picker>
+        </view>
+        <view class="jade-main-note jade-ci-date__note">日期完整显示；结束日期含当天，按现有服务时间规则计算。</view>
+      </view>
+
+      <view class="jade-ci-panel">
+        <view class="jade-ci-summary">
+          <view class="jade-ci-summary__row">面额 ¥{{faceText || '—'}} × {{selectAllMode ? selectAllCount : selectedCount}} 人</view>
+          <view class="jade-ci-summary__total">总票面 ¥{{totalFaceText}}</view>
+          <view class="jade-main-note">发放后不可撤回；发券不产生账目，确认入账在核对流程。</view>
+        </view>
+        <view class="jade-main-note jade-ci-blocked" wx:if="{{!canIssue}}">{{issueBlockedReason}}</view>
+        <button class="jade-primary-btn jade-button jade-primary-btn--block" bindtap="onSubmit" disabled="{{!canIssue || submitting}}" aria-label="{{canIssue ? '确认发放' : issueBlockedReason}}">{{submitting ? '发放中…' : '确认发放'}}</button>
+      </view>
+    </view>
+
+    <view class="jade-main-work" wx:else>
+      <view class="jade-ci-panel" data-part="issue-result">
+        <view class="jade-main-section-title">{{job.headline || '任务状态'}}</view>
+        <view class="jade-main-note" wx:if="{{failed}}">{{errorMessage}}</view>
+        <block wx:if="{{job}}">
+          <view class="jade-ci-stat">
+            <view class="jade-ci-stat__cell">成功 {{job.succeeded}}</view>
+            <view class="jade-ci-stat__cell">失败 {{job.failed}}</view>
+            <view class="jade-ci-stat__cell">待处理 {{job.pending}}</view>
+          </view>
+          <view class="jade-main-note">任务编号 {{job.jobId}} · 已生成券 {{job.couponCount}} 张</view>
+          <view class="jade-main-note" wx:if="{{retryNote}}">{{retryNote}}</view>
+          <block wx:if="{{job.hasErrors}}">
+            <view class="jade-main-section-title">失败明细</view>
+            <view class="jade-ci-error" wx:for="{{job.errors}}" wx:key="index">第 {{index + 1}} 位客户 · {{item.errorText}}</view>
+            <view class="jade-main-note" wx:if="{{job.errorsTruncated}}">失败明细超过 100 条，已截断显示。</view>
+          </block>
+        </block>
+        <view class="jade-ci-actions">
+          <view class="jade-ghost-btn jade-button" bindtap="onRefreshStatus" role="button" aria-label="刷新结果">刷新</view>
+          <view class="jade-ghost-btn jade-button {{job && job.hasFailedIds ? '' : 'jade-button--disabled'}}" bindtap="onRetryFailed" role="button" aria-label="重试失败对象">{{retrying ? '重试中…' : '重试失败对象'}}</view>
+          <view class="jade-primary-btn jade-button" bindtap="onBackToIssue" role="button" aria-label="继续发券">继续发券</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,36 @@
+/* P-export（A05）：仅布局/热区/中性容器；字号字重走全局语义类与 jade 令牌类。 */
+.jade-export .jade-main-panel {
+  margin-top: 14px;
+}
+
+.jade-export .jade-main-field-label {
+  margin-bottom: 8px;
+}
+
+.jade-export .jade-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #84988C;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.jade-export .jade-detail-row {
+  align-items: flex-start;
+}
+
+.jade-export .jade-detail-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-export .jade-picker-row,
+.jade-export.jade--night .jade-picker-row { border-color: #8CA597; background: #1B342A; }

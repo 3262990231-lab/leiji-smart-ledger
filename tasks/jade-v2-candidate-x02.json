@@ -1,0 +1,447 @@
+{
+  "candidate": "JADE-V2-X02 合并复审候选（F1–F4＋O1＋三处迁移；冻结 b30fb5c）",
+  "frozenAt": "2026-10-12T13:45:51.370Z",
+  "head": "b30fb5cbc9ff1df1ff3f218511b81ac2a3752f9c",
+  "frozenCommit": "b30fb5cbc9ff1df1ff3f218511b81ac2a3752f9c",
+  "postFreezeChanges": [
+    "docs/76-todo.md",
+    "docs/77-handover-x.md",
+    "tasks/jade-v2/X02.md",
+    "tools/build-jade-v2-candidate.cjs"
+  ],
+  "workingTree": "4 条未跟踪/未暂存（仅产物目录）",
+  "scope": "X02 期实施面（相对上一次 C 经审状态 b6f342d）：F1 导航22px（A 实现＋X/C/O1 链）、F2 入口/登录/失败态五前端文件、F3 legacyOwnerSync＋四读取函数微信传输兼容、F4 统计聚合 refresh `_id` 修复、run-vis11（O1 后版本）、三处 runner 迁移（JS-31／R1-P02／JU-03）与 F2 相关 runner（run-pages／run-auth-pages／run-jade-foundation）。V2 全线（A01–A07／B01–B08）由 C01-R2 关闭、F1 的 C-F1 附件已关闭，均不重开；不含发布与 PAY00。",
+  "knownGaps": [
+    "真机：仅用户回报单页（统计页=正常）；机型/OS/微信版本、四宽/大字/读屏/键盘/安全区均未采集",
+    "F1 W层：22px 运行时节点宽高未量测（模拟器自动化通道不可用，f1-wmeasure-20261012/attempt.md）",
+    "VIS-11：a/b 仅 L 层声明范围；(c) 真机扫码未采集、整体 INCOMPLETE",
+    "oilRequest.listMine 正例未采集（本账号 user 身份不下发 contextToken）；staffNote 正例需 staff/sales 账号",
+    "云侧由 X 记录（已部署＋回读 MATCH＋部分真云正例）：索引全面后验、发布回退复验未做；C 不重跑云",
+    "output/ 为机外证据目录（未入库）；check-t2-lock 为历史对照非门槛"
+  ],
+  "changeScope": "相对基线 b6f342d（b6f342d）：30 项（源码/工具/文档/任务书）；X02 期产出经冻结提交 b30fb5c（27 文件，+1442/−63）入库，状态记录 4d75c78／69da356 随后",
+  "baseline": "b6f342df570e75bfc91785e8f5cc538a56eb9c42",
+  "commits": [
+    "b30fb5cbc9ff1df1ff3f218511b81ac2a3752f9c X: freeze X02 candidate (F1 22px + F2 entry/login + F3 owner-sync/transport + statistics refresh _id fix) - cloud functions deployed and verified, 25 suites green, docs synced; local commit only, no push",
+    "667e8ecfbea6a93b03793507cbf8520144f867ef X: issue X02 - dual-platform device and authorized release prep task book, off baseline b67d951 - checklist + VIS-11 sub-list + whitelist landed, 76/77 synced, no start, no deploy, no publish",
+    "b67d95150f6422cf7880b03e0f8eb976def67d38 X: CLOUD 1A2 done - all seven existing functions deployed with per-function byte read-back (28 files MATCH); CLOUD layer fully closed",
+    "b1f873ec9afd55ee22ed5e130925fbf08540c3bc X: CLOUD 1A3 done - serviceList/shiftList/tenantMigrate byte-identical to cloud (no deploy needed); CLI path quirk recorded",
+    "74d6dcd5b156f10acaf56d8574a9bd876cec9eda X: CLOUD 1C indexes closed per requester report - field names were code-verified by X, execution by requester, no machine path for X to enumerate indexes",
+    "3bad3193bcb83cd425a77715877e74b44c5d0df0 X: CLOUD 1B closed at 16/16 - account_credentials created and verified with sentinel control",
+    "0614323ea43a27ad556a13c02aa91f94589aac4e X: erratum - CLOUD 1B is 14/15, account_credentials does not exist (method: always pair an existence check with a known-missing sentinel)",
+    "5f4d327ab026b34b134f74116fe7f0d862e3b1a3 X: CLOUD 1B done - 15 V2 collections created and verified 15/15 exists + strictest permission",
+    "42ec44847580a222e28c720428c26063c73447f8 X: CLOUD 1A closed in three layers - 7 functions deployed + byte-MATCH read-back + call-level smoke alive 7/7",
+    "aa7ebfcdb510031b45dea10b42c0cecbe9219e88 X: CLOUD batch 1 / A1 done - 7 new cloud functions deployed, read-back byte MATCH 7/7 (30 files)",
+    "122669cdaa846fafa44789b72068836659a7af9e X: C01-R2 passed offline (0 blockers) - triage, VIS-11 folded into X02, manifest generator drift fixed",
+    "878e84e68775da8de375d597cd9f96e566bc1f10 X: freeze C01-R2 candidate b6f342d (full V2) and issue the second-round independent review"
+  ],
+  "sourceFilesChanged": 23,
+  "sourceFiles": [
+    {
+      "path": "cloudfunctions/ledgerBook/index.js",
+      "status": "M",
+      "bytes": 9620,
+      "sha256": "cd7c786309ce21cecde8bd48b55436a8f67f636e8c67f9a2ff6192e2a8d5ad8e",
+      "priorBytes": 9467,
+      "priorSha256": "a6a07f58a8d3a4d0ea2d385cd623cf0ce136ce08d94963cad851c2ff1b0a6852",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/ledgerList/index.js",
+      "status": "M",
+      "bytes": 60220,
+      "sha256": "2d0780880939834c9f51dcdf5c924bbfb40e3a76a961db61aadbd77625d40665",
+      "priorBytes": 60067,
+      "priorSha256": "99bc12f626decc80517fd11ba0672b16c15ed79348773519585c239ae365034f",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/legacyOwnerSync/index.js",
+      "status": "A",
+      "bytes": 906,
+      "sha256": "bcd54ec415db331eb542b7a348a3f28c7356b2c84b6dde607205bc7f89706a7f",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/legacyOwnerSync/lib/owner-sync.js",
+      "status": "A",
+      "bytes": 5923,
+      "sha256": "24c9543bbc1255ae720f8eb3539f38062821614ebbb5ac34b3cdf2cba6f7cbf5",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/legacyOwnerSync/package.json",
+      "status": "A",
+      "bytes": 216,
+      "sha256": "4b1177bc01f1d13f75ec98dd6dd121bb4efd463d7d26955fcb5ad57df4b2ce41",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/statistics/index.js",
+      "status": "M",
+      "bytes": 60191,
+      "sha256": "4a2a67c277dfc578642758e2d61b523771916524c56cb73cd6fd8172b1af5f44",
+      "priorBytes": 59889,
+      "priorSha256": "c2929e2fe98faf7cc6bf0eac8212f4e66ccfcbe229cfa352678473883d129195",
+      "changed": true
+    },
+    {
+      "path": "cloudfunctions/userList/index.js",
+      "status": "M",
+      "bytes": 83141,
+      "sha256": "c4c7fb34e7b5b3bfa839ca33e6b15c068a3bacbe1b9904afe24bba59b8fa4c18",
+      "priorBytes": 82988,
+      "priorSha256": "e207add2fb26ac20aaa3345f561ac2db0cc040350610969337e8192afdcb6011",
+      "changed": true
+    },
+    {
+      "path": "pages/account/login/login.js",
+      "status": "M",
+      "bytes": 8581,
+      "sha256": "d89eb124f45380d73181eb731173c3b873d8471f37efa0183714d81b440c7a9e",
+      "priorBytes": 7984,
+      "priorSha256": "bb32d47dd1fa37e55f9489e34cd922d28763810f89935693ddb306d01a47a4f5",
+      "changed": true
+    },
+    {
+      "path": "pages/admin/users/users.js",
+      "status": "M",
+      "bytes": 10897,
+      "sha256": "e1b6cafc47210fd14aeb02baed19f491056c0525343d01cf9a3de3bf5e23dd0c",
+      "priorBytes": 10866,
+      "priorSha256": "4e82d9123479d0eac3b3ae8a0dba2f725f953439fad7f8cd79d1c68d7c61a175",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/summary/summary.js",
+      "status": "M",
+      "bytes": 85632,
+      "sha256": "4e40085e56207b761f3611346ecf80b9e661647f8f15e9a89d240198339b3804",
+      "priorBytes": 85360,
+      "priorSha256": "773ace5ca11da6540303e24661c58845c0fc3f11725ebeb2fded6a4e425d3cbd",
+      "changed": true
+    },
+    {
+      "path": "pages/finance/summary/summary.wxml",
+      "status": "M",
+      "bytes": 14218,
+      "sha256": "a092bdeca5bbf0d2150898e7f0cb733e1869ed89a8d94f530e5dcac7ec1c7277",
+      "priorBytes": 14164,
+      "priorSha256": "83e2c79b27e4cce5db9fe3b121c093111ab4d60927c2dad56c8e760a25fbc0cb",
+      "changed": true
+    },
+    {
+      "path": "pages/index/index.js",
+      "status": "M",
+      "bytes": 5626,
+      "sha256": "bf043417f08627ceae6c4b56ae35146533652ba0623812a2d4e0253739587c92",
+      "priorBytes": 6144,
+      "priorSha256": "97b409972816fc957c2c66c16a7d01157e8fe4929a73b43fcec1ef8b9229112c",
+      "changed": true
+    },
+    {
+      "path": "tools/build-jade-v2-candidate.cjs",
+      "status": "M",
+      "bytes": 8518,
+      "sha256": "4fa191707508220bf6bd7f1b9672177b4cb2a8fa245b5b45291c18b037cc1fe5",
+      "priorBytes": 7740,
+      "priorSha256": "1f43a6e439b6146e76027f0477346f0f58762870062e58ab5e3a1b47da797a6d",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-auth-pages.js",
+      "status": "M",
+      "bytes": 31994,
+      "sha256": "a2ae0ad1b90b392eb45ed97e6709efeaf3e5bc039ad7da793fd22f4d1f878262",
+      "priorBytes": 28281,
+      "priorSha256": "a85f0624f17160d391cd1e249c36dcab618afd0cb65450f39f0c177cc6ed10e0",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-cloud-envelope.js",
+      "status": "A",
+      "bytes": 1387,
+      "sha256": "80d8d6adf93651415986257696bd76fb54108a3eb4e26e4fa6c50123c1374b71",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-owner-sync.js",
+      "status": "A",
+      "bytes": 10239,
+      "sha256": "eebce6b4977cf22a94c3b56fee4471190978c97b962cd5af9cfdc5dd71893de2",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/jade-v2/run-vis11.js",
+      "status": "A",
+      "bytes": 21491,
+      "sha256": "aaa00a00c0e0a406a2af35f73c3773ebd11bb0fa5eba8dfd5ae70620ff746171",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-foundation.js",
+      "status": "M",
+      "bytes": 33011,
+      "sha256": "4f9dbd91780ff3f502f4f9c066f9cf3b6a4885bc30e6c5ec9e9e2898dddcc28e",
+      "priorBytes": 32779,
+      "priorSha256": "1387b7f41ee1291bdc9e7a103aa70153504e4d6cfcfb21cc1e002e2b2387e0c1",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-progress.js",
+      "status": "M",
+      "bytes": 30457,
+      "sha256": "c5e92a46f326195f3d7f12091dd6fdc75ff0f79a82604f4d83f5be392f983a63",
+      "priorBytes": 30136,
+      "priorSha256": "c5ad85d35f606f98b9320ae8474c77a1950e88fd95405dce9e671f669fd9a00f",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-stats.js",
+      "status": "M",
+      "bytes": 83737,
+      "sha256": "4409ad512b037de54cf3d91466de041f3a932f07c985e3dd8cd4d68edff99329",
+      "priorBytes": 83524,
+      "priorSha256": "ae1933d01549d96dc5b7d66b3ec20dd2400c3575b829b0d8f382545fdecd76d9",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "status": "M",
+      "bytes": 233780,
+      "sha256": "582769725d37598492ec678f139aaf8d7d8f2493de966cb9e3aaf7fdfbfdc55c",
+      "priorBytes": 232996,
+      "priorSha256": "78aca060c89282ccccc68134973aa2d73f067e43544d8ccd4bb765c17109ea91",
+      "changed": true
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "status": "M",
+      "bytes": 472932,
+      "sha256": "2955113e5c23f49669270bc7574b24c6e400922a16ea4bbaa00c0a8cd3f65994",
+      "priorBytes": 469647,
+      "priorSha256": "492ec2beb9fb9eb603e33ac0e9646fc441d9b912d90854db00a6463c77788e42",
+      "changed": true
+    },
+    {
+      "path": "utils/config.js",
+      "status": "M",
+      "bytes": 27573,
+      "sha256": "e23020e0eafd82a61ffb45c97ecd777e1c46e530f6d645ad4ad7d79edd6b66b4",
+      "priorBytes": 27573,
+      "priorSha256": "b13ba319311807bad4aa9ef9038d0316e28cc647431d8163cb1850d091296e11",
+      "changed": true
+    }
+  ],
+  "docsFilesChanged": 7,
+  "docsFiles": [
+    {
+      "path": "docs/76-todo.md",
+      "status": "M",
+      "bytes": null,
+      "sha256": null,
+      "priorBytes": 251298,
+      "priorSha256": "7373504ec13d7235cffd3e4ce8ee3938c6e1406891a27a18b6aac01a1615ab67",
+      "changed": true
+    },
+    {
+      "path": "docs/77-handover-x.md",
+      "status": "M",
+      "bytes": null,
+      "sha256": null,
+      "priorBytes": 103217,
+      "priorSha256": "c7831834db1c667ccca0d4357fc41c85f5851e123585bf31feafe170f95d54fc",
+      "changed": true
+    },
+    {
+      "path": "docs/80-verification.md",
+      "status": "M",
+      "bytes": null,
+      "sha256": null,
+      "priorBytes": 611873,
+      "priorSha256": "819515d88bbacf5e9f7a777d4231921a3eb7034785fd4f592216bee5d8bce227",
+      "changed": true
+    },
+    {
+      "path": "docs/90-lessons-learned.md",
+      "status": "M",
+      "bytes": 21437,
+      "sha256": "72a4271a44a3f2fabf0891221b3e6c91c843b56f0a7cc25cf0a8d4e70c37244d",
+      "priorBytes": 18727,
+      "priorSha256": "a8ebddbe87231551a7f81d4e81dd62b09de53bd2e09b768e9ae85e9050ce26d9",
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2-candidate-r2.json",
+      "status": "A",
+      "bytes": 94599,
+      "sha256": "bc4553bc403f30687edac744896af4be4cb17d52f34d41974ac216a6c48df0a6",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/C01-R2.md",
+      "status": "A",
+      "bytes": 4180,
+      "sha256": "409327efee3326bba4521f6f3648f80587c4e3c674d8d3df0395a9d6d4a87541",
+      "priorBytes": null,
+      "priorSha256": null,
+      "changed": true
+    },
+    {
+      "path": "tasks/jade-v2/X02.md",
+      "status": "M",
+      "bytes": 49728,
+      "sha256": "506ff501eb65e9c5cff40c2dc994a5a37cb5b740908d47a94ee7ea0905a907a5",
+      "priorBytes": 5478,
+      "priorSha256": "143bf34418a71527f892d843b9f0d3a20bc80f44530f148dbe48da1ac1ba5a2a",
+      "changed": true
+    }
+  ],
+  "reviewInputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 9624,
+      "sha256": "abd16dce30f784e5d97dc39647231471ec3748e2174f8ef54f17bbb097e0c8b0"
+    },
+    {
+      "path": "docs/ui-redesign/art-direction.md",
+      "bytes": 9156,
+      "sha256": "8384a973e131f740f2e026e3b80306009b84c28853796a250b47f46cd799d138"
+    },
+    {
+      "path": "docs/ui-redesign/development-plan.md",
+      "bytes": 11320,
+      "sha256": "df28c4491f1faa04fd77028cc1706ef6b5a91b0ea5e36c7e9c6e62d7397a1ae4"
+    },
+    {
+      "path": "docs/ui-redesign/coordination.md",
+      "bytes": 8332,
+      "sha256": "e5da700d2ec22b4a8b1184c1b19a72ecaf68ead0eec8049ae0f94b1a5a489fe2"
+    },
+    {
+      "path": "docs/ui-redesign/error-history.md",
+      "bytes": 58416,
+      "sha256": "3f9b424e9330d52e1a10ee35686b02f87a64864f4c730cb5f73c9a67b99d5a1b"
+    },
+    {
+      "path": "docs/ui-redesign/v2/README.md",
+      "bytes": 2461,
+      "sha256": "9756a668df0afd675f0dec2ddd00fada85e2b53b55952a24775e5f59a4ba360c"
+    },
+    {
+      "path": "docs/ui-redesign/v2/page-catalog.md",
+      "bytes": 63687,
+      "sha256": "7a5ad35c9b419716adb6eb93e9a8a025c1a1adc9b0aa763d551f3243fcfad62f"
+    },
+    {
+      "path": "docs/ui-redesign/v2/api-contracts.md",
+      "bytes": 32659,
+      "sha256": "90ff70b004e41fd7a4b16e2ce777e0393cadc9ab6c92d3140fbd1c2077f3d302"
+    },
+    {
+      "path": "docs/ui-redesign/v2/numeric-acceptance.md",
+      "bytes": 32565,
+      "sha256": "54d456efe208b74f0a395192c88cc9e4e11cb6f7bae7249af95101985b512af4"
+    },
+    {
+      "path": "docs/ui-redesign/v2/decision-register.md",
+      "bytes": 4887,
+      "sha256": "43ede538b09ae1c9beeb5e277ff0b5e08b17829c67e53f589f9c1adfd456048c"
+    },
+    {
+      "path": "docs/ui-redesign/v2/implementation-plan.md",
+      "bytes": 9711,
+      "sha256": "3c68a49c1803e418b629266c1d2a1109b26f279c8154a5709ad9f04f9ccd81fa"
+    },
+    {
+      "path": ".agents/skills/lc-jade-art/SKILL.md",
+      "bytes": 2462,
+      "sha256": "a7d73a0ade6f97dae99322f65ce880fc43f41d4d76436bf15db812c9d560bfbf"
+    },
+    {
+      "path": ".agents/skills/lc-jade-delivery/SKILL.md",
+      "bytes": 2719,
+      "sha256": "e74415596d69aa155e38ff92992ab186dd5ad571ab1ff74de496e66813e8010a"
+    },
+    {
+      "path": "tasks/jade-v2/README.md",
+      "bytes": 2430,
+      "sha256": "2863bf4c247b8d6a0e3ae3680643bbb719a84a75a8667aa1af9cde979e705005"
+    },
+    {
+      "path": "tasks/jade-v2/X02.md",
+      "bytes": 49728,
+      "sha256": "506ff501eb65e9c5cff40c2dc994a5a37cb5b740908d47a94ee7ea0905a907a5"
+    },
+    {
+      "path": "tasks/jade-v2-candidate-r2.json",
+      "bytes": 94599,
+      "sha256": "bc4553bc403f30687edac744896af4be4cb17d52f34d41974ac216a6c48df0a6"
+    },
+    {
+      "path": "output/jade-v2-delivery/C01-R2/report.md",
+      "bytes": 10205,
+      "sha256": "de75c892b99fabcd579e584f80cc1dd27511a194169684e8367319434d1bfab6"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/X-F1/report.md",
+      "bytes": 3941,
+      "sha256": "957c77714eea27c8e5f586fa758ff4d548cb601daf8d6c1059953fecb160e5bb"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/X-O1/report.md",
+      "bytes": 2904,
+      "sha256": "3e1bab5b6f741448e4143c9fc66a8f55fe40fa59a8fa88ad410d3ba29acfce48"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/X-C-F1-close/report.md",
+      "bytes": 2476,
+      "sha256": "e9003a3386eccc6d7ff6790c669f4089ab6695ee485386fcb6df9d0e45a7c1ab"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/entry-repair-20261012/report.md",
+      "bytes": 3376,
+      "sha256": "6becf6121de07bb0452a04e3576276073cbef6f04a08e4c1691071320ed7fcce"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/owner-sync-20261012/report.md",
+      "bytes": 5391,
+      "sha256": "8a40ecf6d1c1384f1d15a0de37cae30cdc2ced67f261bf00447c086faa7a66a8"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/statistics-fix-20261012/closure.md",
+      "bytes": 2238,
+      "sha256": "bcd08d6a00eec687a2440496a079daf41213df5111641deb31fab160802450be"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/read-sweep-20261012/report.md",
+      "bytes": 2684,
+      "sha256": "7890172b08c35b3cd18206294c4fb4137221a41a5dfbd1e269433aa0b40d2b95"
+    },
+    {
+      "path": "output/jade-v2-delivery/X02/phone-feedback-20261012-1242/diagnosis.md",
+      "bytes": 4030,
+      "sha256": "4d6d0632c5fce1cb31f00d9528fe8269adef187b3e69a83efd71063842d77733"
+    },
+    {
+      "path": "output/jade-v2-spec/baseline.json",
+      "bytes": 134832,
+      "sha256": "a3666ecea50585345f15dc51f6093ba1ece719b35d16cf37d319000fd771133b"
+    }
+  ],
+  "inputPolicy": "reviewInputs 只含静态受审输入（规范/任务书/技能/报告/基线），取生成时的磁盘值（C 读到的即清单钉住的那一份）；docs/76、77、80 为易变状态文档，不列入冻结 hash。output/ 为机外证据目录，未入库。"
+}

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "绿创",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "brand-mark": "/components/brand-mark/brand-mark",
+    "login-sheet": "/components/login-sheet/login-sheet"
+  }
+}

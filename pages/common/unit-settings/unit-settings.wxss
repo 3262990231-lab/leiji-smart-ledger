@@ -1,0 +1,39 @@
+/* P-unit-settings（A07）：仅选项行布局；字号字重色值一律走全局语义类与 jade 令牌类。 */
+.jade-unit .jade-unit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+  box-sizing: border-box;
+}
+
+.jade-unit .jade-unit-row:last-of-type {
+  border-bottom: 0;
+}
+
+.jade-unit .jade-unit-row--on {
+  border-bottom-color: #2D6A55;
+}
+
+.jade-unit .jade-unit-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jade-unit .jade-unit-row__mark {
+  flex: none;
+  width: 20px;
+  text-align: right;
+  color: #2D6A55;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-unit .jade-unit-row,
+.jade-unit.jade--night .jade-unit-row { border-bottom-color: #425D4F; }
+.jade--night .jade-unit .jade-unit-row--on,
+.jade-unit.jade--night .jade-unit-row--on { border-bottom-color: #8EC8A8; }
+.jade--night .jade-unit .jade-unit-row__mark,
+.jade-unit.jade--night .jade-unit-row__mark { color: #8EC8A8; }

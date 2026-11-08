@@ -1,0 +1,71 @@
+/* P-books（A05）：仅布局/热区/中性容器；字号字重走全局语义类与 jade 令牌类。 */
+.jade-books .jade-main-panel {
+  margin-top: 14px;
+}
+
+.jade-books .books-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+  box-sizing: border-box;
+}
+
+.jade-books .books-item__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jade-books .books-item__name {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jade-books .books-item__sub {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jade-books .books-item__side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jade-books .books-item__state {
+  color: #2D6A55;
+}
+
+.jade-books .books-item__badge {
+  padding: 2px 8px;
+  border-radius: 999rpx;
+  background: #DFEBE4;
+  color: #203129;
+  font-size: 24rpx;
+}
+
+.jade-books .books-note {
+  margin: 12px 0;
+}
+
+.jade-books .jade-actions-panel {
+  margin-top: 12px;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-books .books-item,
+.jade-books.jade--night .books-item { border-bottom-color: #425D4F; }
+.jade--night .jade-books .books-item__state,
+.jade-books.jade--night .books-item__state { color: #8EC8A8; }
+.jade--night .jade-books .books-item__badge,
+.jade-books.jade--night .books-item__badge { background: #29473A; color: #EAF2EC; }

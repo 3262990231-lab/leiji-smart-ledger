@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "客户",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "bottom-nav": "/components/bottom-nav/bottom-nav",
+    "jade-state": "/components/jade-state/jade-state",
+    "tap-feedback": "/components/tap-feedback/tap-feedback",
+    "resume-notice": "/components/resume-notice/resume-notice"
+  }
+}

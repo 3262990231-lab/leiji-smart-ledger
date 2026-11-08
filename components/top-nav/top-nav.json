@@ -1,0 +1,4 @@
+{
+  "component": true,
+  "usingComponents": { "brand-mark": "/components/brand-mark/brand-mark" }
+}

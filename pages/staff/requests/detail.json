@@ -1,0 +1,12 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "订单详情",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "complete-sheet": "/components/complete-sheet/complete-sheet",
+    "jade-state": "/components/jade-state/jade-state",
+    "jade-dialog": "/components/jade-dialog/jade-dialog",
+    "jade-feedback": "/components/jade-feedback/jade-feedback"
+  }
+}

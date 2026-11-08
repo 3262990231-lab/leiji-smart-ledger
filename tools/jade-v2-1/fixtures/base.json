@@ -1,0 +1,11 @@
+{
+  "batchId": "V21-ACCEPT-001",
+  "fixtureVersion": "2.1",
+  "clock": "2026-10-13T12:00:00+08:00",
+  "tenantId": "v21test:tenant:isolated",
+  "environmentId": "offline-only",
+  "isolationMarker": "JADE-V21-ISOLATED",
+  "cloudAuthorized": false,
+  "credentials": [],
+  "loginCapable": false
+}

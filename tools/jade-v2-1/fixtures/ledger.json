@@ -1,0 +1,22 @@
+{
+  "spec": "JADE-V2.1-P00-20261013",
+  "batchId": "V21-ACCEPT-001",
+  "kind": "synthetic-template-no-credentials-no-cloud-apply",
+  "period": "2026-10",
+  "occurredAt": "2026-10-10T10:00:00+08:00",
+  "fixtures": {
+    "F-MNY-700": { "recordAlias": "r700", "orderAlias": "o700", "paidAmountCents": 50000, "debtAmountCents": 10000, "couponAmountCents": 10000, "actualLitres": 80, "auxiliaryCount": 1 },
+    "F-BOOK-2": { "A": { "incomeCents": 12345, "expenseCents": 2345, "balanceCents": 10000 }, "B": { "incomeCents": 999, "expenseCents": 0, "balanceCents": 999 } },
+    "F-STATE": { "statuses": ["pending", "accepted", "done-pending", "done-confirmed", "cancelled", "terminated"], "units": ["yuan", "litre", "legacy-litre"] },
+    "F-CPN": { "electronicStatuses": ["available", "reserved", "expired", "redeemed"], "paper": ["complete-local-verifier", "missing-photo", "missing-recheck", "untrusted-binding"] },
+    "F-EDGE": { "separatePeriod": "2026-09", "emptyPeriod": "2026-08", "largeAmountCents": 99999999, "longName": "隔离验收长名称客户，不与十月黄金账合并", "remark": "" }
+  },
+  "checkpoints": {
+    "G0": { "consumptionCents": 70000, "incomeCents": 60000, "expenseCents": 10000, "balanceCents": 50000, "currentDebtCents": 10000, "auxiliaryCount": 1 },
+    "G1": { "consumptionCents": 70000, "incomeCents": 60000, "expenseCents": 10000, "balanceCents": 50000, "currentDebtCents": 10000, "auxiliaryCount": 1 },
+    "G2": { "consumptionCents": 70000, "incomeCents": 65000, "expenseCents": 10000, "balanceCents": 55000, "currentDebtCents": 5000, "auxiliaryCount": 1 },
+    "G3": { "consumptionCents": 70000, "incomeCents": 70000, "expenseCents": 10000, "balanceCents": 60000, "currentDebtCents": 0, "auxiliaryCount": 1 }
+  },
+  "cloudState": "NOT_CREATED_NO_AUTHORIZATION",
+  "actual": null
+}

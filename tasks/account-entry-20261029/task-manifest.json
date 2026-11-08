@@ -1,0 +1,867 @@
+{
+  "schemaVersion": 1,
+  "taskId": "AE-20261029",
+  "specVersion": "AE-20261029-v1",
+  "generatedAt": "2026-10-29T13:02:53.685Z",
+  "status": "X01_LOCAL_HANDOFF_READY",
+  "parentCandidate": {
+    "path": "output/audit-fix-20261025/X/owner-binding-20261029/candidate.json",
+    "exists": true,
+    "bytes": 30676,
+    "sha256": "180f9f800601288cd7742326ad91b3a300313bd0dface0032286e8c83283a0e4"
+  },
+  "parentSourceDigest": "ed190d94b3a62d9f9f69a7be4d450bd75b4e318c7b59e01e4b2040c149b8388d",
+  "baseline": "output/account-entry-20261029/X/X00/baseline.json",
+  "effectiveBaselinePolicy": "Later packages must use X-received effective candidate; do not rerun historical full X00 source check after authorized edits.",
+  "productImplemented": true,
+  "independentReview": "NOT_RUN_STOPPED_BY_USER",
+  "dispatch": "USER_TRANSFER_ONLY",
+  "sequence": [
+    "X00",
+    "B01",
+    "A01",
+    "B02",
+    "A02",
+    "X01"
+  ],
+  "packages": [
+    {
+      "id": "X00",
+      "taskId": "AE-X00-20261029",
+      "owner": "X",
+      "dependsOn": [],
+      "taskbook": "tasks/account-entry-20261029/X00.md",
+      "status": "COMPLETED",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "tasks/account-entry-20261029/README.md",
+        "tasks/account-entry-20261029/implementation-plan.md",
+        "tasks/account-entry-20261029/api-contracts.md",
+        "tasks/account-entry-20261029/acceptance.md",
+        "tasks/account-entry-20261029/acceptance-cases.json",
+        "tasks/account-entry-20261029/configuration-handoff.md",
+        "tasks/account-entry-20261029/task-manifest.json",
+        "tasks/account-entry-20261029/file-ownership.json",
+        "tasks/account-entry-20261029/start-prompts.md",
+        "tasks/account-entry-20261029/X00.md",
+        "tasks/account-entry-20261029/B01.md",
+        "tasks/account-entry-20261029/A01.md",
+        "tasks/account-entry-20261029/B02.md",
+        "tasks/account-entry-20261029/A02.md",
+        "tasks/account-entry-20261029/X01.md",
+        "tasks/account-entry-20261029/research/reference-brief.md",
+        "docs/10-tech-design.md",
+        "docs/76-todo.md",
+        "docs/77-handover-x.md",
+        "docs/80-verification.md"
+      ],
+      "plannedNewPaths": [
+        "tasks/account-entry-20261029/acceptance.md",
+        "tasks/account-entry-20261029/acceptance-cases.json",
+        "tasks/account-entry-20261029/task-manifest.json",
+        "tasks/account-entry-20261029/file-ownership.json",
+        "tasks/account-entry-20261029/start-prompts.md",
+        "tasks/account-entry-20261029/X00.md",
+        "tasks/account-entry-20261029/B01.md",
+        "tasks/account-entry-20261029/A01.md",
+        "tasks/account-entry-20261029/B02.md",
+        "tasks/account-entry-20261029/A02.md",
+        "tasks/account-entry-20261029/X01.md"
+      ],
+      "receiptRoot": "output/account-entry-20261029/X/X00/receipt",
+      "implementationRoot": "output/account-entry-20261029/X/X00/implementation",
+      "caseIds": [],
+      "commands": []
+    },
+    {
+      "id": "B01",
+      "taskId": "AE-B01-20261029",
+      "owner": "B",
+      "dependsOn": [
+        "X00"
+      ],
+      "taskbook": "tasks/account-entry-20261029/B01.md",
+      "status": "ACCEPTED_LOCAL",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/device-grant.js",
+        "cloudfunctions/authAccount/lib/onboarding.js",
+        "tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+        "tools/local-test/jade-v2-1/run-account-lifecycle.js"
+      ],
+      "plannedNewPaths": [
+        "tools/local-test/account-entry-20261029/run-identity-backend.cjs"
+      ],
+      "receiptRoot": "output/account-entry-20261029/B/B01/receipt",
+      "implementationRoot": "output/account-entry-20261029/B/B01/implementation",
+      "caseIds": [
+        "AE-ID-01",
+        "AE-ID-02",
+        "AE-ID-03",
+        "AE-ID-04",
+        "AE-ID-05",
+        "AE-ID-06",
+        "AE-ID-07",
+        "AE-ID-08",
+        "AE-ID-09",
+        "AE-ID-10"
+      ],
+      "commands": [
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-account-lifecycle.js",
+          "runner": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-context-refresh.js",
+          "runner": "tools/local-test/jade-v2-1/run-context-refresh.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-onboarding.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "taskId": "AE-A01-20261029",
+      "owner": "A",
+      "dependsOn": [
+        "B01"
+      ],
+      "taskbook": "tasks/account-entry-20261029/A01.md",
+      "status": "ACCEPTED_LOCAL",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "utils/session-state.js",
+        "pages/index/index.js",
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "pages/account/security/security.wxss",
+        "tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+        "tools/local-test/jade-v2-1/run-r3-entry-pages.js"
+      ],
+      "plannedNewPaths": [
+        "tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs"
+      ],
+      "receiptRoot": "output/account-entry-20261029/A/A01/receipt",
+      "implementationRoot": "output/account-entry-20261029/A/A01/implementation",
+      "caseIds": [
+        "AE-ID-01",
+        "AE-ID-02",
+        "AE-ID-03",
+        "AE-ID-04",
+        "AE-ID-05",
+        "AE-ID-06",
+        "AE-ID-07",
+        "AE-ID-08",
+        "AE-ID-09",
+        "AE-ID-10",
+        "AE-UI-01",
+        "AE-UI-02",
+        "AE-UI-03",
+        "AE-UI-04",
+        "AE-UI-05",
+        "AE-UI-06",
+        "AE-UI-07",
+        "AE-UI-08"
+      ],
+      "commands": [
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r3-clock-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r3-clock-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/audit-fix-20261025/run-owner-binding.js",
+          "runner": "tools/local-test/audit-fix-20261025/run-owner-binding.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/run-pages.js",
+          "runner": "tools/local-test/run-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "taskId": "AE-B02-20261029",
+      "owner": "B",
+      "dependsOn": [
+        "A01"
+      ],
+      "taskbook": "tasks/account-entry-20261029/B02.md",
+      "status": "ACCEPTED_LOCAL",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/device-grant.js",
+        "cloudfunctions/authAccount/lib/onboarding.js",
+        "cloudfunctions/authAccount/lib/context-refresh.js",
+        "cloudfunctions/authAccount/lib/context-v2.js",
+        "cloudfunctions/authAccount/lib/session.js",
+        "cloudfunctions/authAccount/lib/entry-auth.js",
+        "cloudfunctions/authAccount/lib/phone-code.js",
+        "cloudfunctions/authAccount/lib/registration.js",
+        "cloudfunctions/authAccount/lib/account-security.js",
+        "cloudfunctions/authAccount/lib/password-state.js",
+        "cloudfunctions/authAccount/lib/request-proof.js",
+        "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+        "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+        "tools/local-test/account-entry-20261029/backend-fixtures.cjs",
+        "tools/local-test/jade-v2/run-auth.js",
+        "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+        "tools/local-test/jade-v2-1/run-r4-security-state.js",
+        "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+        "tools/local-test/jade-v2-1/run-account-lifecycle.js"
+      ],
+      "plannedNewPaths": [
+        "cloudfunctions/authAccount/lib/registration.js",
+        "cloudfunctions/authAccount/lib/account-security.js",
+        "cloudfunctions/authAccount/lib/password-state.js",
+        "cloudfunctions/authAccount/lib/request-proof.js",
+        "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+        "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+        "tools/local-test/account-entry-20261029/backend-fixtures.cjs"
+      ],
+      "receiptRoot": "output/account-entry-20261029/B/B02/receipt",
+      "implementationRoot": "output/account-entry-20261029/B/B02/implementation",
+      "caseIds": [
+        "AE-REG-01",
+        "AE-REG-02",
+        "AE-REG-03",
+        "AE-REG-04",
+        "AE-REG-05",
+        "AE-REG-06",
+        "AE-REG-07",
+        "AE-REG-08",
+        "AE-REG-09",
+        "AE-REG-10",
+        "AE-REG-11",
+        "AE-REG-12",
+        "AE-REG-13",
+        "AE-REG-14",
+        "AE-REG-15",
+        "AE-REG-16",
+        "AE-SEC-01",
+        "AE-SEC-02",
+        "AE-SEC-03",
+        "AE-SEC-04",
+        "AE-SEC-05",
+        "AE-SEC-06",
+        "AE-SEC-07",
+        "AE-SEC-08",
+        "AE-SEC-09",
+        "AE-SEC-10",
+        "AE-SEC-11",
+        "AE-SEC-12",
+        "AE-SEC-13",
+        "AE-SEC-14"
+      ],
+      "commands": [
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-security-backend.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2/run-auth.js",
+          "runner": "tools/local-test/jade-v2/run-auth.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-security-state.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-security-state.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-onboarding.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-profile-backend.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-profile-backend.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-account-lifecycle.js",
+          "runner": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-context-refresh.js",
+          "runner": "tools/local-test/jade-v2-1/run-context-refresh.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "taskId": "AE-A02-20261029",
+      "owner": "A",
+      "dependsOn": [
+        "B02"
+      ],
+      "taskbook": "tasks/account-entry-20261029/A02.md",
+      "status": "ACCEPTED_LOCAL",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "utils/session-state.js",
+        "utils/nav.js",
+        "utils/account-entry.js",
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "pages/account/register/register.js",
+        "pages/account/register/register.wxml",
+        "pages/account/register/register.wxss",
+        "pages/account/register/register.json",
+        "pages/account/security/security.js",
+        "pages/account/security/security.wxml",
+        "pages/account/security/security.wxss",
+        "pages/account/security/security.json",
+        "pages/account/recover/recover.js",
+        "pages/account/recover/recover.wxml",
+        "pages/account/recover/recover.wxss",
+        "pages/account/recover/recover.json",
+        "pages/account/identity/identity.js",
+        "pages/account/onboarding/onboarding.js",
+        "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-security-pages.cjs",
+        "tools/local-test/jade-v2/run-auth-pages.js",
+        "tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+        "tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+        "tools/local-test/run-jade-user.js"
+      ],
+      "plannedNewPaths": [
+        "utils/account-entry.js",
+        "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-security-pages.cjs"
+      ],
+      "receiptRoot": "output/account-entry-20261029/A/A02/receipt",
+      "implementationRoot": "output/account-entry-20261029/A/A02/implementation",
+      "caseIds": [
+        "AE-REG-01",
+        "AE-REG-02",
+        "AE-REG-03",
+        "AE-REG-04",
+        "AE-REG-05",
+        "AE-REG-06",
+        "AE-REG-07",
+        "AE-REG-08",
+        "AE-REG-09",
+        "AE-REG-10",
+        "AE-REG-11",
+        "AE-REG-12",
+        "AE-REG-13",
+        "AE-REG-14",
+        "AE-REG-15",
+        "AE-REG-16",
+        "AE-SEC-01",
+        "AE-SEC-02",
+        "AE-SEC-03",
+        "AE-SEC-04",
+        "AE-SEC-05",
+        "AE-SEC-06",
+        "AE-SEC-07",
+        "AE-SEC-08",
+        "AE-SEC-09",
+        "AE-SEC-10",
+        "AE-SEC-11",
+        "AE-SEC-12",
+        "AE-SEC-13",
+        "AE-SEC-14",
+        "AE-UI-01",
+        "AE-UI-02",
+        "AE-UI-03",
+        "AE-UI-04",
+        "AE-UI-05",
+        "AE-UI-06",
+        "AE-UI-07",
+        "AE-UI-08"
+      ],
+      "commands": [
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-security-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-security-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2/run-auth-pages.js",
+          "runner": "tools/local-test/jade-v2/run-auth-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/run-jade-user.js",
+          "runner": "tools/local-test/run-jade-user.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/audit-fix-20261025/run-owner-binding.js",
+          "runner": "tools/local-test/audit-fix-20261025/run-owner-binding.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/run-pages.js",
+          "runner": "tools/local-test/run-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "X01",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "dependsOn": [
+        "A02"
+      ],
+      "taskbook": "tasks/account-entry-20261029/X01.md",
+      "status": "LOCAL_HANDOFF_READY",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "docs/10-tech-design.md",
+        "docs/76-todo.md",
+        "docs/77-handover-x.md",
+        "docs/80-verification.md",
+        "tasks/account-entry-20261029/file-ownership.json",
+        "tasks/account-entry-20261029/task-manifest.json"
+      ],
+      "plannedNewPaths": [
+        "tasks/account-entry-20261029/file-ownership.json",
+        "tasks/account-entry-20261029/task-manifest.json"
+      ],
+      "receiptRoot": "output/account-entry-20261029/X/X01/receipt",
+      "implementationRoot": "output/account-entry-20261029/X/X01/implementation",
+      "caseIds": [
+        "AE-COMP-01",
+        "AE-COMP-02",
+        "AE-COMP-03",
+        "AE-COMP-04",
+        "AE-COMP-05",
+        "AE-COMP-06"
+      ],
+      "commands": [
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-account-lifecycle.js",
+          "runner": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-context-refresh.js",
+          "runner": "tools/local-test/jade-v2-1/run-context-refresh.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-onboarding.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r3-clock-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r3-clock-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/audit-fix-20261025/run-owner-binding.js",
+          "runner": "tools/local-test/audit-fix-20261025/run-owner-binding.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/run-pages.js",
+          "runner": "tools/local-test/run-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-security-backend.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2/run-auth.js",
+          "runner": "tools/local-test/jade-v2/run-auth.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-security-state.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-security-state.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-profile-backend.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-profile-backend.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/account-entry-20261029/run-security-pages.cjs",
+          "runner": "tools/local-test/account-entry-20261029/run-security-pages.cjs",
+          "status": "PLANNED_NOT_CREATED",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2/run-auth-pages.js",
+          "runner": "tools/local-test/jade-v2/run-auth-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+          "runner": "tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        },
+        {
+          "command": "node tools/local-test/run-jade-user.js",
+          "runner": "tools/local-test/run-jade-user.js",
+          "status": "EXISTING_NOT_RUN",
+          "expectedExitCode": 0
+        }
+      ],
+      "localDecision": "X01_LOCAL_HANDOFF_READY",
+      "localEvidence": "output/account-entry-20261029/X/X01/rework-r1/acceptance.json"
+    }
+  ],
+  "localSequenceComplete": true,
+  "x01LocalReview": {
+    "decision": "X01_LOCAL_HANDOFF_READY",
+    "activeLocks": 0,
+    "sourceSet": {
+      "count": 507,
+      "pathDigest": "f0ce6124b4b49a6429e11940005535dd1140f5a9edcdca0e4a3d40a3caa0f97d",
+      "contentDigest": "05b5ec30a468fb6c6fda2212f4bc4438dcaa6e7dcf525ddf12e9f43f4c40b701"
+    },
+    "commands": 25,
+    "cases": 48,
+    "findingClosure": {
+      "AE-X01-XR01": "CLOSED_LOCAL_TEST_FIXTURE_MIGRATION"
+    },
+    "compResults": {
+      "AE-COMP-01": "PASS_LOCAL_ID_AND_COUNTS",
+      "AE-COMP-02": "PASS_LOCAL_SOURCE_AND_MANIFESTS",
+      "AE-COMP-03": "PASS_LOCAL_MOCK_BUSINESS_ZERO_WRITE",
+      "AE-COMP-04": "HANDOFF_READY_REAL_CONFIG_UNKNOWN",
+      "AE-COMP-05": "PASS_LOCAL_MOCK_ROLLBACK_COMPAT",
+      "AE-COMP-06": "NOT_RUN"
+    },
+    "boundaries": {
+      "userPreviewConfirmation": "PENDING_USER",
+      "deployment": "USERNAME_REUSE_DEPLOYED_DOWNLOAD_MATCH",
+      "cloud": "NOT_RUN",
+      "realSms": "NOT_RUN",
+      "realHmac": "NOT_RUN",
+      "realTerms": "NOT_RUN",
+      "android": "NOT_RUN",
+      "iphone": "NOT_RUN",
+      "independentC": "NOT_RUN_STOPPED_BY_USER",
+      "gitCommit": "NOT_RUN",
+      "remainingImplementationPackages": 0
+    },
+    "evidence": {
+      "report": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/report.md",
+        "exists": true,
+        "bytes": 2381,
+        "sha256": "bbd69a92e9629f97803e7dcc67b7cace226d1f0e11915846f84fa896de558433"
+      },
+      "tests": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/test-results.json",
+        "exists": true,
+        "bytes": 13142,
+        "sha256": "d97f72ecb90c4c2948404ecc323fe051c3905d70639bf1d0767623b2c793c7e0"
+      },
+      "integrity": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/integrity.json",
+        "exists": true,
+        "bytes": 7055,
+        "sha256": "a3234b9c4e027dc56996b14c77b62c519feffa54f594ee1fac9c0edff8dda328"
+      },
+      "caseLineage": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/case-lineage.json",
+        "exists": true,
+        "bytes": 36602,
+        "sha256": "c2ab0ac2322c5e85cb4f2bce1810123c94b220c92c599879baff94f2503ec8cc"
+      },
+      "compResults": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/comp-results.json",
+        "exists": true,
+        "bytes": 1308,
+        "sha256": "6aec65b31a94875e423dc3df2ae5cebb6173c067d92224c4eefdc822376670b6"
+      },
+      "deploymentConfigMatrix": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/deployment-config-matrix.json",
+        "exists": true,
+        "bytes": 6184,
+        "sha256": "69488c082af3463d0784b1ee1d4720eb8d3e56e9fa10ea9b0b22dbb6905b1e99"
+      },
+      "deviceHandoff": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/device-handoff.md",
+        "exists": true,
+        "bytes": 1532,
+        "sha256": "1c4f8ef0f7b6d25f2eaad545fbef496a0d6e2d2d8c54b348ccaccfccdb444924"
+      },
+      "changedFiles": {
+        "path": "output/account-entry-20261029/X/X01/rework-r1/changed-files.json",
+        "exists": true,
+        "bytes": 4140,
+        "sha256": "e88bb7ef0dd6deeeb55fa1c3b6342137fc006f724fa20ad8c4b46e7a238558c3"
+      }
+    },
+    "postGovernanceChecks": "PASS_X01_FINAL_POST_GOVERNANCE_CHECKS"
+  },
+  "deploymentAttempt": {
+    "deploymentId": "AE-USERNAME-REUSE-SOFT-DELETE-20261104",
+    "status": "USERNAME_REUSE_DEPLOYED_DOWNLOAD_MATCH",
+    "functionName": "authAccount",
+    "sourceMatch": "18/18 MATCH",
+    "evidence": {
+      "report": {
+        "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/report.md",
+        "bytes": 1162,
+        "sha256": "1d02cc2e0efa042a8f1736c49af07fb8d1fde3e8d094303bf696a4199fcc4bb0"
+      },
+      "preflight": {
+        "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/preflight.json",
+        "bytes": 453,
+        "sha256": "631b14cf5d0d47c4d36e9885dfd6a486238d6cc470a3799fdb7b4b147ed98b39"
+      },
+      "comparison": {
+        "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/comparison.json",
+        "bytes": 342,
+        "sha256": "cba31d574dbe8466e44475d5be0d93fd2b900897bfff455952de1d092699785f"
+      },
+      "finalResult": {
+        "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/final-result.json",
+        "bytes": 479,
+        "sha256": "b5492a97e319c5b803e6c0b4a5bd16836ea84b0aa43bf18696fc32a4ef9d5025"
+      },
+      "manifest": {
+        "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/manifest.json",
+        "bytes": 8284,
+        "sha256": "337fb7b891e3c45481bae346c64638491acde575a5e57a962890579516f8248a"
+      }
+    },
+    "boundary": {
+      "independentTencentCloudUsed": "NO",
+      "accountsWrittenByProbe": "NO",
+      "smsSent": "NO",
+      "physicalDelete": "NO",
+      "gitCommit": "NO",
+      "accountDeletion": "ACCOUNT_SOFT_DELETED_AND_VERIFIED"
+    }
+  },
+  "previewAttempt": {
+    "previewId": "AE-PREVIEW-PASSWORD-MIN6-20261104",
+    "status": "PREVIEW_GENERATED_PENDING_USER",
+    "generatedAt": "2026-11-04T14:21:50.234Z",
+    "appid": "wx0844ba8848cfeec9",
+    "environment": "cloud1-d0gguty1261ae2317",
+    "packageSizeBytes": 1142085,
+    "qr": {
+      "path": "output/account-entry-20261029/X/X01/preview-password-min6-20261104/preview.jpg",
+      "bytes": 46931,
+      "sha256": "918b43700ed1d56146808ad49cd06b49c6959bee31af82a61fabe06bec49fb65"
+    },
+    "info": {
+      "path": "output/account-entry-20261029/X/X01/preview-password-min6-20261104/preview-info.json",
+      "bytes": 130,
+      "sha256": "704f76cd63ab9a200003e8e517c63750f96157755c2684e86b7667019b9b3fd1"
+    },
+    "log": {
+      "path": "output/account-entry-20261029/X/X01/preview-password-min6-20261104/logs/preview.log",
+      "bytes": 1207,
+      "sha256": "442d40c6f548603c421add74625b24f4df080a1b628d154cdc2074520fdbe295"
+    },
+    "deployedCandidate": {
+      "deploymentId": "AE-PASSWORD-MIN6-DEPLOY-20261104",
+      "sourceMatch": "18/18 MATCH",
+      "deploymentResult": "PASSWORD_MIN6_DEPLOYED_DOWNLOAD_MATCH_RUNTIME_PASS",
+      "password": {
+        "min": 6,
+        "max": 64
+      }
+    },
+    "userPreviewConfirmation": "PENDING_USER",
+    "deviceEvidence": {
+      "wechat": "NOT_RUN",
+      "android": "NOT_RUN",
+      "iphone": "NOT_RUN",
+      "systemKeyboard": "NOT_RUN"
+    }
+  },
+  "accountDeletionAttempt": {
+    "deletionId": "AE-ACCOUNT-DELETE-356-366-20261104",
+    "taskId": "AE-X01-20261029",
+    "owner": "X",
+    "status": "ACCOUNT_SOFT_DELETED_AND_VERIFIED",
+    "requestedUsernames": [
+      "356",
+      "366"
+    ],
+    "deletedUsername": "366",
+    "missingUsername": "356",
+    "accountId": "acct_3bf64af1e96c741016145b99b4fd94f8",
+    "finishedAt": "2026-11-04T15:16:30.3207359Z",
+    "physicalDelete": false,
+    "auditRetained": true,
+    "evidenceRoot": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/",
+    "evidence": {
+      "targetBefore": {
+        "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/target-before.json",
+        "bytes": 3106,
+        "sha256": "82ceb29123eae2daf8f731c4dba38c35af06c33eafbf4ae52906b97bc817f3c3"
+      },
+      "deleteResult": {
+        "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/delete-result.json",
+        "bytes": 3723,
+        "sha256": "9b9bb92236fd88e6da92c17ca8061efa50198385c197c946c3c91cdf1694e538"
+      },
+      "report": {
+        "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/report.md",
+        "bytes": 1375,
+        "sha256": "e8e58c06675ab75be20723f6de39bc76d38e316df660bfad64b894c4813bb365"
+      },
+      "manifest": {
+        "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/manifest.json",
+        "bytes": 14187,
+        "sha256": "db0bea5c1dbeb8409305c4590705b476ab5502e4886f6852f87a43702ae23c47"
+      }
+    }
+  }
+}

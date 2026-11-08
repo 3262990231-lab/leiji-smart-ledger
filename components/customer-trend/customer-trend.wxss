@@ -1,0 +1,219 @@
+/* JADE-03-A05：客户趋势（管理紧凑密度；轴字 12px 由 canvas 里画，这里是图例/文字数据） */
+
+.customer-trend {
+  width: 100%;
+}
+
+.customer-trend__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.customer-trend__switch {
+  display: flex;
+  align-items: center;
+  background: #DFEBE4;
+  border-radius: 10px;
+  padding: 0;
+}
+
+.customer-trend__switch-item {
+  min-width: 56px;
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #203129;
+}
+
+.customer-trend__switch-item--on {
+  background: #2D6A55;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.customer-trend__unit {
+  font-size: 13px;
+  color: #5D7066;
+}
+
+.customer-trend__wrap {
+  position: relative;
+  width: 100%;
+  height: 212px;
+}
+
+.customer-trend__canvas {
+  width: 100%;
+  height: 212px;
+}
+
+/* R3-G21 点读区：①标签 13/400/20.15＋②选择框 44/圆角8/#84988C/16
+   ＋③平铺读数行 14/400/23.8/padding 10 0 ＋⑤说明 13/400/muted（④查看文字数据沿用下方既有规则） */
+.customer-trend__readout-label {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #203129;
+}
+
+.customer-trend__selector {
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border: 1px solid #84988C;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #203129;
+  font-size: 16px;
+}
+
+.customer-trend__readout {
+  padding: 10px 0;
+  color: #203129;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.customer-trend__note {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #5D7066;
+}
+
+.customer-trend__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 12px;
+}
+
+.customer-trend__legend-item {
+  display: flex;
+  align-items: center;
+  margin-right: 18px;
+  font-size: 13px;
+  color: #5D7066;
+}
+
+.customer-trend__mark {
+  width: 16px;
+  height: 3px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.customer-trend__mark--consuming {
+  background: #2D6A55;
+}
+
+.customer-trend__mark--registered {
+  background: repeating-linear-gradient(90deg, #426B80 0, #426B80 5px, transparent 5px, transparent 9px);
+}
+
+.customer-trend__mark--dashed {
+  background: repeating-linear-gradient(90deg, #2D6A55 0, #2D6A55 5px, transparent 5px, transparent 9px);
+}
+
+.customer-trend__mark--consumption {
+  background: #2D6A55;
+}
+
+/* R4-R4 C01：唯一开启项被点击时的轻提示（1.6s 自动收；不弹确认、不清图）。 */
+.customer-trend__hint {
+  margin: -6px 0 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #5D7066;
+}
+
+.customer-trend__empty {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #5D7066;
+}
+
+.customer-trend__data-toggle {
+  min-height: 44px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #2D6A55;
+}
+
+.customer-trend__data {
+  border-top: 1px solid #D7E2DA;
+  padding-top: 8px;
+}
+
+.customer-trend__data-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #203129;
+}
+
+.customer-trend__data-date {
+  width: 76px;
+  flex: none;
+  color: #5D7066;
+}
+
+.customer-trend__data-value {
+  flex: 1;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .customer-trend__switch,
+.customer-trend__switch.jade--night { background: var(--a04-night-29473a,#203129); }
+.jade--night .customer-trend__switch-item,
+.customer-trend__switch-item.jade--night { color: var(--a04-night-eaf2ec,#203129); }
+.jade--night .customer-trend__switch-item--on,
+.customer-trend__switch-item--on.jade--night { background: var(--a04-night-8ec8a8,#203129); color: var(--a04-night-102a20,#203129); }
+.jade--night .customer-trend__unit,
+.customer-trend__unit.jade--night { color: var(--a04-night-b4c6bb,#203129); }
+.jade--night .customer-trend__readout-label,
+.customer-trend__readout-label.jade--night { color: var(--a04-night-eaf2ec,#203129); }
+.jade--night .customer-trend__selector,
+.customer-trend__selector.jade--night { border-color: var(--a04-night-8ca597,#203129); background: var(--a04-night-1b342a,#203129); color: var(--a04-night-eaf2ec,#203129); }
+.jade--night .customer-trend__readout,
+.customer-trend__readout.jade--night { color: var(--a04-night-eaf2ec,#203129); }
+.jade--night .customer-trend__note,
+.customer-trend__note.jade--night { color: var(--a04-night-b4c6bb,#203129); }
+.jade--night .customer-trend__legend-item,
+.customer-trend__legend-item.jade--night { color: var(--a04-night-b4c6bb,#203129); }
+.jade--night .customer-trend__mark--consuming,
+.customer-trend__mark--consuming.jade--night { background: var(--a04-night-8ec8a8,#203129); }
+.jade--night .customer-trend__mark--registered,
+.customer-trend__mark--registered.jade--night { background: repeating-linear-gradient(90deg, var(--a04-night-a6cddf,#203129) 0, var(--a04-night-a6cddf,#203129) 5px, transparent 5px, transparent 9px); }
+.jade--night .customer-trend__mark--dashed,
+.customer-trend__mark--dashed.jade--night { background: repeating-linear-gradient(90deg, var(--a04-night-8ec8a8,#203129) 0, var(--a04-night-8ec8a8,#203129) 5px, transparent 5px, transparent 9px); }
+.jade--night .customer-trend__mark--consumption,
+.customer-trend__mark--consumption.jade--night { background: var(--a04-night-8ec8a8,#203129); }
+.jade--night .customer-trend__hint,
+.customer-trend__hint.jade--night { color: var(--a04-night-b4c6bb,#203129); }
+.jade--night .customer-trend__empty,
+.customer-trend__empty.jade--night { color: var(--a04-night-b4c6bb,#203129); }
+.jade--night .customer-trend__data-toggle,
+.customer-trend__data-toggle.jade--night { color: var(--a04-night-8ec8a8,#203129); }
+.jade--night .customer-trend__data,
+.customer-trend__data.jade--night { border-top-color: var(--a04-night-425d4f,#203129); }
+.jade--night .customer-trend__data-row,
+.customer-trend__data-row.jade--night { color: var(--a04-night-eaf2ec,#203129); }
+.jade--night .customer-trend__data-date,
+.customer-trend__data-date.jade--night { color: var(--a04-night-b4c6bb,#203129); }

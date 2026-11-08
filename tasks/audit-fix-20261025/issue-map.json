@@ -1,0 +1,528 @@
+{
+  "planId": "AF-20261025",
+  "auditedIssueCount": 36,
+  "additionalTrackingCount": 5,
+  "issues": [
+    {
+      "id": "F01",
+      "priority": "P1",
+      "problem": "业务员分配limit100与后端50冲突，后页和无效成员未处理",
+      "owner": "A01",
+      "support": [
+        "B01"
+      ],
+      "cases": [
+        "AF-A01-04"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "F02",
+      "priority": "P2",
+      "problem": "核对入账读失败不可见、缺recordId转圈",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-06"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "F03",
+      "priority": "P2",
+      "problem": "账号偏好版本不能跨设备读取恢复",
+      "owner": "A02",
+      "support": [
+        "B01"
+      ],
+      "cases": [
+        "AF-B01-03",
+        "AF-A02-03"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "F04",
+      "priority": "P2待原生证实",
+      "problem": "客户行与勾选触摸可能双触发",
+      "owner": "A01",
+      "support": [],
+      "cases": [
+        "AF-A01-11"
+      ],
+      "closure": "L+W+D；原生未验不得关闭"
+    },
+    {
+      "id": "F05",
+      "priority": "P2",
+      "problem": "有效新代理码首次刷新没有二维码",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-08"
+      ],
+      "closure": "L+W+D"
+    },
+    {
+      "id": "F06",
+      "priority": "P2",
+      "problem": "旧注册桥等待期仍暴露无处理器表单",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-09"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "F07",
+      "priority": "P1",
+      "problem": "仅改编号连带写入手机占位和门店名地址；地址无法清空",
+      "owner": "A01",
+      "support": [
+        "B01"
+      ],
+      "cases": [
+        "AF-B01-01",
+        "AF-A01-01",
+        "AF-A01-02",
+        "AF-A01-03"
+      ],
+      "closure": "L实际前后端+W"
+    },
+    {
+      "id": "F08",
+      "priority": "P2",
+      "problem": "分配pending超时后丢失job，不能恢复进度",
+      "owner": "A01",
+      "support": [],
+      "cases": [
+        "AF-A01-05",
+        "AF-A01-06"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "BUG-01",
+      "priority": "P2",
+      "problem": "密码长度UTF16与Unicode码点不一致",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-01"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "BUG-02",
+      "priority": "P2",
+      "problem": "个人/门店冲突后保存仍可点且无响应",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-02"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "BUG-03",
+      "priority": "P2",
+      "problem": "备忘及两类客户列表的旧搜索响应覆盖新条件",
+      "owner": "A01",
+      "support": [],
+      "cases": [
+        "AF-A01-07"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "BUG-04",
+      "priority": "P2",
+      "problem": "上述三类列表分页失败不显示",
+      "owner": "A01",
+      "support": [],
+      "cases": [
+        "AF-A01-08"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "UI-01",
+      "priority": "P2",
+      "problem": "JSON冲突对照和英文内部角色暴露",
+      "owner": "A02",
+      "support": [
+        "A01",
+        "A03"
+      ],
+      "cases": [
+        "AF-A02-02",
+        "AF-A02-12",
+        "AF-A01-09",
+        "AF-A03-06"
+      ],
+      "closure": "L+P+W"
+    },
+    {
+      "id": "UI-02",
+      "priority": "P2",
+      "problem": "旧记录页布局及夜间部分覆盖",
+      "owner": "A04",
+      "support": [
+        "A02"
+      ],
+      "cases": [
+        "AF-A04-01",
+        "AF-A04-02",
+        "AF-A02-11"
+      ],
+      "closure": "P+W+D；与U01合并"
+    },
+    {
+      "id": "UI-03",
+      "priority": "P2",
+      "problem": "验证码发送缺倒计时与禁用原因",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-10"
+      ],
+      "closure": "L+W+D"
+    },
+    {
+      "id": "UI-04",
+      "priority": "P1",
+      "problem": "代理资料读取失败没有本区重试",
+      "owner": "A02",
+      "support": [
+        "B01",
+        "X02"
+      ],
+      "cases": [
+        "AF-A02-04",
+        "AF-X02-03"
+      ],
+      "closure": "L+W+CLOUD；与UI-S05合并"
+    },
+    {
+      "id": "UI-S01",
+      "priority": "P2",
+      "problem": "发券卡片类无定义，标题压在深浅背景交界",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-01"
+      ],
+      "closure": "P+W+D"
+    },
+    {
+      "id": "UI-S02",
+      "priority": "P2",
+      "problem": "日期值和含当天被挤断行",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-02"
+      ],
+      "closure": "P+W+D"
+    },
+    {
+      "id": "UI-S03",
+      "priority": "P2",
+      "problem": "0人发券按钮仍呈可用外观",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-01"
+      ],
+      "closure": "L+P+W"
+    },
+    {
+      "id": "UI-S04",
+      "priority": "P2",
+      "problem": "7页18控件缺输入基础样式",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-03"
+      ],
+      "closure": "P+W+D"
+    },
+    {
+      "id": "UI-S05",
+      "priority": "P1",
+      "problem": "代理资料无法加载/保存，真实根因未核",
+      "owner": "A02",
+      "support": [
+        "B01",
+        "X02"
+      ],
+      "cases": [
+        "AF-B01-07",
+        "AF-A02-04",
+        "AF-X02-03"
+      ],
+      "closure": "UI恢复与云根因分别验收"
+    },
+    {
+      "id": "UI-S06",
+      "priority": "P2",
+      "problem": "身份页返回入口贴边并割开hero",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-05"
+      ],
+      "closure": "P+W+D"
+    },
+    {
+      "id": "UI-S07",
+      "priority": "P2",
+      "problem": "身份两项同绿大按钮缺单选反馈",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-04"
+      ],
+      "closure": "L+P+W+D"
+    },
+    {
+      "id": "UI-S08",
+      "priority": "P1",
+      "problem": "NOT_FOUND、旧代理名称和可点确认同时存在",
+      "owner": "A02",
+      "support": [
+        "B01",
+        "A03",
+        "X02"
+      ],
+      "cases": [
+        "AF-A02-05",
+        "AF-B01-07",
+        "AF-X02-03"
+      ],
+      "closure": "状态修复与真实绑定分层"
+    },
+    {
+      "id": "UI-S09",
+      "priority": "P2",
+      "problem": "绑定次要操作尺寸层级压过主流程",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-05"
+      ],
+      "closure": "P+W+D"
+    },
+    {
+      "id": "UI-S10",
+      "priority": "P3",
+      "problem": "用户文案暴露服务端/协议/凭证实现术语",
+      "owner": "A03",
+      "support": [
+        "A02"
+      ],
+      "cases": [
+        "AF-A03-06"
+      ],
+      "closure": "P+W"
+    },
+    {
+      "id": "UI-S11",
+      "priority": "P2",
+      "problem": "深绿系统状态栏仍黑字黑图标",
+      "owner": "A04",
+      "support": [],
+      "cases": [
+        "AF-A04-03"
+      ],
+      "closure": "W+D双平台"
+    },
+    {
+      "id": "U01",
+      "priority": "P2",
+      "problem": "31模板未绑定夜间，含25当前页和6兼容路线",
+      "owner": "A04",
+      "support": [],
+      "cases": [
+        "AF-A04-01",
+        "AF-A04-02",
+        "AF-A04-06"
+      ],
+      "closure": "36当前日夜+6兼容矩阵"
+    },
+    {
+      "id": "U02",
+      "priority": "P2",
+      "problem": "核对/订单纸券裁切缩略图没有原图入口",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-07"
+      ],
+      "closure": "L+W+D"
+    },
+    {
+      "id": "U03",
+      "priority": "P2",
+      "problem": "最近记录[]空态不出现，无权被当空",
+      "owner": "A01",
+      "support": [],
+      "cases": [
+        "AF-A01-10"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "U04",
+      "priority": "P2",
+      "problem": "财务/业务员客户详情仍老板抬头及无权动作",
+      "owner": "A01",
+      "support": [],
+      "cases": [
+        "AF-A01-09"
+      ],
+      "closure": "L+W"
+    },
+    {
+      "id": "U05",
+      "priority": "P2",
+      "problem": "找回/安全返回文字与hero重叠",
+      "owner": "A03",
+      "support": [],
+      "cases": [
+        "AF-A03-05"
+      ],
+      "closure": "P四宽+W+D"
+    },
+    {
+      "id": "GAP-01",
+      "priority": "未实现",
+      "problem": "真实短信sender恒null，无真实供应商适配",
+      "owner": "B02",
+      "support": [
+        "X01"
+      ],
+      "cases": [
+        "AF-B02-01",
+        "AF-B02-02",
+        "AF-B02-03",
+        "AF-B02-07"
+      ],
+      "closure": "资源/离线/发送送达分别验收"
+    },
+    {
+      "id": "GAP-02",
+      "priority": "未实现",
+      "problem": "正式条款隐私无公开读取和明确版本同意",
+      "owner": "A06",
+      "support": [
+        "X01",
+        "B02"
+      ],
+      "cases": [
+        "AF-B02-04",
+        "AF-B02-05",
+        "AF-B02-06",
+        "AF-A06-01",
+        "AF-A06-02",
+        "AF-A06-03",
+        "AF-A06-04",
+        "AF-A06-05"
+      ],
+      "closure": "正式输入+L+W+D"
+    },
+    {
+      "id": "GAP-03",
+      "priority": "未实现",
+      "problem": "staff/sales记录页我的入口未接R3-A03",
+      "owner": "A02",
+      "support": [],
+      "cases": [
+        "AF-A02-11",
+        "AF-A02-12"
+      ],
+      "closure": "R3-F01至16实际页面事件链"
+    },
+    {
+      "id": "GAP-04",
+      "priority": "未实现",
+      "problem": "分配全筛选快照未接，当前页/200上限伪全选风险",
+      "owner": "A05",
+      "support": [],
+      "cases": [
+        "AF-A05-01",
+        "AF-A05-02",
+        "AF-A05-03",
+        "AF-A05-04"
+      ],
+      "closure": "L+W；容量另验"
+    },
+    {
+      "id": "TEST-OWNER-SYNC",
+      "priority": "回归夹具",
+      "problem": "合法来源夹具缺APPID/ENV，27/1",
+      "owner": "B03",
+      "support": [],
+      "cases": [
+        "AF-B03-01",
+        "AF-B03-02",
+        "AF-B03-03"
+      ],
+      "closure": "28/0且非法来源仍拒绝"
+    },
+    {
+      "id": "TEST-JADE-USER",
+      "priority": "旧流程迁移",
+      "problem": "JU十项旧交互断言导致102/10",
+      "owner": "A07",
+      "support": [],
+      "cases": [
+        "AF-A07-01",
+        "AF-A07-03"
+      ],
+      "closure": "原ID意图不减少、全执行FAIL0"
+    },
+    {
+      "id": "TEST-SETTINGS",
+      "priority": "旧流程迁移",
+      "problem": "AUTH-04冲突动作序列错误，中止后5例",
+      "owner": "A07",
+      "support": [],
+      "cases": [
+        "AF-A07-02",
+        "AF-A07-03"
+      ],
+      "closure": "原5例实际执行、NOT_RUN0/FAIL0"
+    },
+    {
+      "id": "RISK-CAPACITY-P1",
+      "priority": "既有独立P1",
+      "problem": "撤销容量和个人主体前置未解决",
+      "owner": "X02",
+      "support": [],
+      "cases": [
+        "AF-X02-06"
+      ],
+      "closure": "沿原独立任务；本轮不冒称已修"
+    },
+    {
+      "id": "EVIDENCE-GAPS",
+      "priority": "未验",
+      "problem": "运行配置、真实云根因、42页/五岗位/双平台和C证据",
+      "owner": "X02",
+      "support": [
+        "C01",
+        "X01"
+      ],
+      "cases": [
+        "AF-X02-01",
+        "AF-X02-02",
+        "AF-X02-03",
+        "AF-X02-04",
+        "AF-X02-05"
+      ],
+      "closure": "各层逐格记录，未执行不填PASS"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+/* P-note-edit · 布局与色值（字号走 styles/jade.wxss 语义类）。 */
+
+.jne-body { min-height: 240px; height: 240px; }
+.jne-count { margin-top: 4px; color: #5D7066; text-align: right; }
+
+.jne-pin { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 0; border-bottom: 1px solid #D7E2DA; color: #203129; }
+.jne-pin--on { color: #2D6A55; }
+.jne-pin__mark { color: #5D7066; }
+
+.jne-btn { display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 12px; border-radius: 15px; box-sizing: border-box; }
+.jne-btn--primary { background: #2D6A55; color: #FFFFFF; }
+.jne-btn--disabled { background: #E9EDEB; color: #54665B; }
+.jne-btn--ghost { border: 1px solid #2D6A55; color: #2D6A55; background: #FFFFFF; }
+.jne-btn--danger { border: 1px solid #C5221F; color: #C5221F; background: #FFFFFF; }
+.jne-conflict-actions { margin-top: 8px; }
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jne-count,
+.jne-count.jade--night { color: #B4C6BB; }
+.jade--night .jne-pin,
+.jne-pin.jade--night { border-bottom-color: #425D4F; color: #EAF2EC; }
+.jade--night .jne-pin--on,
+.jne-pin--on.jade--night { color: #8EC8A8; }
+.jade--night .jne-pin__mark,
+.jne-pin__mark.jade--night { color: #B4C6BB; }
+.jade--night .jne-btn--primary,
+.jne-btn--primary.jade--night { background: #8EC8A8; color: #102A20; }
+.jade--night .jne-btn--disabled,
+.jne-btn--disabled.jade--night { background: #31453A; color: #BDCDC2; }
+.jade--night .jne-btn--ghost,
+.jne-btn--ghost.jade--night { border-color: #8EC8A8; color: #8EC8A8; background: #1B342A; }
+.jade--night .jne-btn--danger,
+.jne-btn--danger.jade--night { border-color: #FFABA3; color: #FFABA3; background: #1B342A; }

@@ -1,0 +1,72 @@
+<!--
+  自制的底部固定条（docs/72 B9）。尺寸/色值无字面量：
+  图标路径 / 颜色 / 字号 / 高度全部由 utils/config.js 生成，这里只搬运。
+  换主题、换图标、调字号 → 只改 utils/config.js 一处。
+  结构 = 撑高占位（spacer）+ 固定在底部的条（bar）。
+  P3仅jade增加三个布局/测量类和条件选中标记；旧模式仍不挂jade类。
+-->
+<view>
+  <view style="{{spacerStyle}}"></view>
+  <!--
+    R4-R2：jade + cover 分支改用 cover-view/cover-image 原生覆盖层。
+    WebView 渲染下 canvas 在原生层，普通 view 盖不住它（统计页图表会画进底栏）；
+    cover-view 在原生层之上，是官方自定义 tabBar 的推荐做法。几何/色值同源，
+    绑定（bindtap/data-key/aria）与 4/2/2/4 一并与 view 分支保持一致。
+  -->
+  <cover-view
+    wx:if="{{jade && cover}}"
+    class="{{jade ? 'jade-nav-bar' : ''}}"
+    style="{{barStyle}}"
+  >
+    <cover-view style="{{lineStyle}}" aria-hidden="{{true}}"></cover-view>
+    <cover-view
+      wx:for="{{items}}"
+      wx:key="key"
+      data-part="jade-nav-item"
+      style="{{item.style}}"
+      data-key="{{item.key}}"
+      bindtap="onTap"
+      aria-role="button"
+      aria-label="{{item.label + (item.key === active ? '，当前页面' : '')}}"
+    >
+      <cover-image
+        data-part="jade-nav-icon"
+        src="{{item.selected ? item.iconActive : item.icon}}"
+        style="{{iconStyle}}"
+        mode="aspectFit"
+        aria-hidden="{{true}}"
+      />
+      <cover-view class="{{jade ? 'jade-nav-label' : ''}}" style="{{labelStyle}}" data-key="{{item.key}}">{{item.label}}</cover-view>
+      <cover-view class="jade-nav-marker" wx:if="{{jade && item.selected}}" style="{{markerStyle}}" aria-hidden="{{true}}"></cover-view>
+    </cover-view>
+  </cover-view>
+
+  <view wx:else class="{{jade ? 'jade-nav-bar' : ''}}" style="{{barStyle}}">
+    <view
+      wx:for="{{items}}"
+      wx:key="key"
+      style="{{item.style}}"
+      data-key="{{item.key}}"
+      bindtap="onTap"
+      role="button"
+      aria-label="{{item.label + (item.key === active ? '，当前页面' : '')}}"
+    >
+      <image
+        src="{{item.selected ? item.iconActive : item.icon}}"
+        style="{{iconStyle}}"
+        mode="aspectFit"
+        aria-hidden="{{true}}"
+      />
+      <view class="{{jade ? 'jade-nav-label' : ''}}" style="{{labelStyle}}" data-key="{{item.key}}">{{item.label}}</view>
+      <view class="jade-nav-marker" wx:if="{{jade && item.selected}}" style="{{markerStyle}}" aria-hidden="{{true}}"></view>
+    </view>
+  </view>
+
+  <!-- JADE-02-A03-R3：jade 分支的“打开失败”提示（系统 toast 只留在旧分支） -->
+  <jade-feedback
+    wx:if="{{jade}}"
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+  />
+</view>

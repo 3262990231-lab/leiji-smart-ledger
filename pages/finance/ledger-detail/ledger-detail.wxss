@@ -1,0 +1,19 @@
+/*
+ * JADE-02-A03-R2：账目详情 / 记一笔（T2 30/31、39/40）。
+ * 颜色与字号走 styles/jade.wxss 的令牌类；本文件只留页面级排版。
+ */
+.jade-ledger-detail-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+/* A02-I05：更正编辑区的日期/时间双列布局（字号色值走全局类）。 */
+.jade-field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.jade-field-row > picker {
+  flex: 1 1 0;
+  min-width: 0;
+}

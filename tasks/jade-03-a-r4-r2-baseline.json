@@ -1,0 +1,277 @@
+{
+  "round": "JADE-03-A05-R4-R2",
+  "createdAt": "2026-10-08T10:10:55.125Z",
+  "head": "db77f66b7bfdd2d5c018299be0fa610c63b77a3e",
+  "candidateUncommitted": true,
+  "allowedCount": 13,
+  "files": [
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.js",
+      "bytes": 34171,
+      "sha256": "fea74137970e7db9d72326f0e52a7854d3c55fcff9f87c0e53a7e5b375709ac9",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/ledger-stats/ledger-stats.js",
+      "allowed": true
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxml",
+      "bytes": 11100,
+      "sha256": "8c5864469b1a1a1ea9b433c513fc4d0d1f072cc157ad0ab863ee81b8b35e6d8a",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/ledger-stats/ledger-stats.wxml",
+      "allowed": true
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxss",
+      "bytes": 4048,
+      "sha256": "4c883ff2dbc1adb44a423856dd1552bcc2cfed1df4bb63fd57a2198dfd0e981b",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/ledger-stats/ledger-stats.wxss",
+      "allowed": true
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.json",
+      "bytes": 477,
+      "sha256": "c936c099a63a63359377c938ea5aee6a369845c2cd83969ac2173a4498f290f1",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/ledger-stats/ledger-stats.json",
+      "allowed": false
+    },
+    {
+      "path": "components/customer-trend/customer-trend.js",
+      "bytes": 15096,
+      "sha256": "acbf01bd73c132db94b6861cf92ed32c9e67f2fd4226f7770e81ff38cf404ce6",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/customer-trend/customer-trend.js",
+      "allowed": true
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxml",
+      "bytes": 2994,
+      "sha256": "7fdec4a2b833962ea11d86d8eb0f1dd53c015202f2b80afba1cbbe863707d719",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/customer-trend/customer-trend.wxml",
+      "allowed": true
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxss",
+      "bytes": 2742,
+      "sha256": "20e39cdf6427317c08044121a3721ab0b4e0e3c73029d96d0609f67c143f4970",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/customer-trend/customer-trend.wxss",
+      "allowed": true
+    },
+    {
+      "path": "components/customer-trend/customer-trend.json",
+      "bytes": 106,
+      "sha256": "19a6f2a5c6f83abd68de4f0330358114912964a5d3f5803ca15daac45c4c6cd8",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/customer-trend/customer-trend.json",
+      "allowed": false
+    },
+    {
+      "path": "pages/finance/summary/summary.wxml",
+      "bytes": 11705,
+      "sha256": "c7aa10715d2f8bc66f916f405e1e91a64e6bdd9e39225f61c6e12f13a19e62fc",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/summary/summary.wxml",
+      "allowed": false
+    },
+    {
+      "path": "pages/finance/summary/summary.wxss",
+      "bytes": 16414,
+      "sha256": "7038650993ed7899d88108ff9f564276546f3a1595880991f31755e02fd2a2aa",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/summary/summary.wxss",
+      "allowed": false
+    },
+    {
+      "path": "pages/finance/summary/summary.js",
+      "bytes": 70374,
+      "sha256": "23630f527e0ec914550107e14436f20177704487b46404b9dfdb8bf0c53890c6",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/finance/summary/summary.js",
+      "allowed": false
+    },
+    {
+      "path": "pages/staff/requests/requests.wxml",
+      "bytes": 7822,
+      "sha256": "4cfc98234941f91b30f6fea26c3fede5d12befe1a87d3156da09fa8e5ea1262e",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/staff/requests/requests.wxml",
+      "allowed": false
+    },
+    {
+      "path": "pages/staff/requests/requests.wxss",
+      "bytes": 6946,
+      "sha256": "abf9c2dd4cb4e2a021ed8d5002b552b93b75bb8f9e6ba2904188fd5b2c7b2b1d",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/staff/requests/requests.wxss",
+      "allowed": false
+    },
+    {
+      "path": "pages/staff/requests/requests.js",
+      "bytes": 52031,
+      "sha256": "5fa79acc4b997900494bf3f7cf13bb4cc787130803d90f0214721439959740a9",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/staff/requests/requests.js",
+      "allowed": false
+    },
+    {
+      "path": "styles/jade.wxss",
+      "bytes": 32937,
+      "sha256": "7276f825f2cf4aba10ea12d2e31119e6fb9cf38d8b88a6da29c718d1f571aa26",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/styles/jade.wxss",
+      "allowed": true
+    },
+    {
+      "path": "pages/admin/users/users.js",
+      "bytes": 16342,
+      "sha256": "3e8961e35ad61a0597adf70bfee74639e00745d74f5daf5d62e66910491a0b7b",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/admin/users/users.js",
+      "allowed": false
+    },
+    {
+      "path": "pages/admin/users/users.wxml",
+      "bytes": 8681,
+      "sha256": "60cf6688bfeca04de47e010406c7a88b2e285f19ea18c80680f1a67fb46524fc",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/admin/users/users.wxml",
+      "allowed": false
+    },
+    {
+      "path": "pages/admin/users/users.wxss",
+      "bytes": 3035,
+      "sha256": "c5f7102b1b7645bf234a8a361aa0fe46d6577ddc06d0cd10e2dc4ed9fd55d3fa",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/admin/users/users.wxss",
+      "allowed": false
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxml",
+      "bytes": 9502,
+      "sha256": "5ad91be9df795a267879f13469505b17e7bd14425dd1085e21ce49d1d0664625",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/admin/user-detail/user-detail.wxml",
+      "allowed": false
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxss",
+      "bytes": 2562,
+      "sha256": "e76e754c08ce5ed127d03d392461b46b4f7d03683389f6af21677494cc37cc9e",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/pages/admin/user-detail/user-detail.wxss",
+      "allowed": false
+    },
+    {
+      "path": "utils/statistics.js",
+      "bytes": 22333,
+      "sha256": "72e27f1512e48db52d064c23c9c5c39e5c5420aa2946e95fc30222614386b9ec",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/utils/statistics.js",
+      "allowed": false
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "bytes": 442206,
+      "sha256": "ea0efe572b3546407a76f56bf00aec634047540d17298dc7d7db11a1c95d1fd4",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/tools/local-test/run-pages.js",
+      "allowed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-stats.js",
+      "bytes": 46444,
+      "sha256": "324a9a6ce910d99a76823ef6e2e517177f467e6082542797cbf295577ccb9336",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/tools/local-test/run-jade-stats.js",
+      "allowed": true
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "bytes": 213533,
+      "sha256": "b33a42cdf7f56e32dd2deb44643db2fc88adf09e05b92e9a54d4e6531be9c19c",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/tools/local-test/run-jade-user.js",
+      "allowed": true
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.js",
+      "bytes": 7858,
+      "sha256": "a1292c52d9da28daeb44a99e24a3e846b39d6351be60816f89129324f9a9016a",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/bottom-nav/bottom-nav.js",
+      "allowed": true
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxml",
+      "bytes": 1456,
+      "sha256": "80de24d4941f0e5ec21722215bda7c1186393485625289944e6cd85fc4d57147",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/bottom-nav/bottom-nav.wxml",
+      "allowed": true
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxss",
+      "bytes": 903,
+      "sha256": "e2fcbdcea204c31e23f504af4e5f195a8625a0486464680cb96582516122b85f",
+      "snapshot": "tmp/jade-a05-r4-r1-x-review/candidate-r4-r2/components/bottom-nav/bottom-nav.wxss",
+      "allowed": true
+    }
+  ],
+  "previewScenes": [
+    {
+      "id": "bill",
+      "title": "账单",
+      "note": "四格底栏已显示；只读模拟数据",
+      "path": "tmp/jade-a05-r4-r1-x-review/preview/raw/bill.png",
+      "bytes": 77903,
+      "sha256": "5e35dfc1faca3e06a9732104250e9ef2f90ec8bc57bd063bef76c0322d053b19",
+      "width": 552,
+      "height": 1193,
+      "source": "C:/Users/180423/.codex/visualizations/2026/10/08/01a11951-5a81-7761-9e04-0728a833a5f2/jade-r4-complete/04-bill-with-nav.png"
+    },
+    {
+      "id": "orders",
+      "title": "订单",
+      "note": "四格底栏已显示；只读模拟数据",
+      "path": "tmp/jade-a05-r4-r1-x-review/preview/raw/orders.png",
+      "bytes": 63249,
+      "sha256": "67ba0455a584669d862c080034e38526082ad2f645fce8709dc9d459a468c4d6",
+      "width": 552,
+      "height": 1193,
+      "source": "C:/Users/180423/.codex/visualizations/2026/10/08/01a11951-5a81-7761-9e04-0728a833a5f2/jade-r4-complete/05-orders-with-nav.png"
+    },
+    {
+      "id": "money",
+      "title": "金额统计",
+      "note": "图表文字越过底栏：已证实待修",
+      "path": "tmp/jade-a05-r4-r1-x-review/preview/raw/money.png",
+      "bytes": 65493,
+      "sha256": "b3b927f63209b1a7265d904dfb30323471afea03f02a2016cf359abc13b65feb",
+      "width": 552,
+      "height": 1193,
+      "source": "C:/Users/180423/.codex/visualizations/2026/10/08/01a11951-5a81-7761-9e04-0728a833a5f2/jade-r4-customers/01-statistics-money.png"
+    },
+    {
+      "id": "people",
+      "title": "客户人数",
+      "note": "实际点击客户统计进入；图线覆盖底栏待修",
+      "path": "tmp/jade-a05-r4-r1-x-review/preview/raw/people.png",
+      "bytes": 68703,
+      "sha256": "5d1b5326c7b28d5073dee6a7db5d195f723172bd391c5dc9ca0802a31041b510",
+      "width": 552,
+      "height": 1193,
+      "source": "C:/Users/180423/.codex/visualizations/2026/10/08/01a11951-5a81-7761-9e04-0728a833a5f2/jade-r4-customers/02-statistics-customers.png"
+    },
+    {
+      "id": "consumption",
+      "title": "消费金额",
+      "note": "程序调用切到消费状态，仅展示；真实消费点击仍未验证",
+      "path": "tmp/jade-a05-r4-r1-x-review/preview/raw/consumption.png",
+      "bytes": 67808,
+      "sha256": "8e9d3100e7e1bf78ee3e1b5fe80f37d9597c03051083b775e038a73615445f30",
+      "width": 552,
+      "height": 1193,
+      "source": "C:/Users/180423/.codex/visualizations/2026/10/08/01a11951-5a81-7761-9e04-0728a833a5f2/jade-r4-customers/03-statistics-consumption-programmatic.png"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "tasks/round-jade-03-a-r4-r2.md",
+      "bytes": 7900,
+      "sha256": "58775b411cbf00d049d40bde0c5d502862e26ad24045172807b2a199f662f0f4"
+    },
+    {
+      "path": "tasks/delivery-jade-03-a-r4-r1.md",
+      "bytes": 39894,
+      "sha256": "e44b1f7f0973f4fede37393d925f57aa1b7b54feab6ce0a17ec2137eed928fb0"
+    },
+    {
+      "path": "docs/ui-redesign/visual-standard-r4.md",
+      "bytes": 25025,
+      "sha256": "d0aba22e3dce5dd946cf968249d38a17235e76a9a9370dfa0860d183edf126d3"
+    },
+    {
+      "path": "docs/ui-redesign/coordination.md",
+      "bytes": 19681,
+      "sha256": "e3e5538f7362591dac69a8600ab611b0e59b2e03a9acef4b6a412e5a2756da6a"
+    }
+  ]
+}

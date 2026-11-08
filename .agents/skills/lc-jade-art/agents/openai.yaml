@@ -1,0 +1,7 @@
+interface:
+  display_name: "绿创墨玉美术"
+  short_description: "按新版墨玉规范锁定五岗位界面、字号色号、功能入口与数值视觉验收"
+  brand_color: "#173E32"
+  default_prompt: "使用 $lc-jade-art，按 JADE-V2.1 R4 当前任务设计登录浮窗、首次双身份资料及个人/代理资料；保留品牌13px/500和既有字号，先确认预览，未验证不报通过，不自动改生产。"
+policy:
+  allow_implicit_invocation: true

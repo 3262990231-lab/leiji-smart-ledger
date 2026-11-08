@@ -1,0 +1,9 @@
+{
+  "name": "statistics",
+  "version": "1.0.0",
+  "description": "统计与客户：老板端只读统计四 action（DEV-05 契约版本1）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

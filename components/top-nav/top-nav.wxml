@@ -1,0 +1,30 @@
+<!--
+  全页顶部导航（第 11 轮）。零字面量：颜色 / 高度 / 胶囊让位全部来自 {{…}} 数据绑定，
+  由 top-nav.js 用 utils/navbar.js + CONFIG 拼好；类名以 top-nav.wxss 为准。
+  结构：固定的条（.top-nav）+ 页面流里的占位（.top-nav__spacer，把内容顶下去）。
+-->
+<view class="{{a04NightClass}}">
+  <view class="top-nav {{jadeClasses}}" style="{{navStyle}}">
+    <view class="top-nav__bar" style="{{navBarStyle}}">
+      <!-- 第 20 轮 B20-4：没有上一页时不渲染返回键（canBack 由 JS 按 getCurrentPages() 判） -->
+      <view class="top-nav__back" style="{{touchStyle}}" wx:if="{{showBack && canBack}}" bindtap="onBack" role="button" aria-label="返回">
+        <image class="top-nav__icon" style="{{backIconStyle}}" src="{{icons.back}}" mode="aspectFit" aria-hidden="true" />
+      </view>
+      <view wx:if="{{jade && showBrand}}" class="top-nav__brand" style="{{brandStyle}}">
+        <brand-mark agent-name="{{agentName}}" tone="{{tone}}" />
+      </view>
+      <view wx:elif="{{jade}}" class="top-nav__title jade-nav-title">
+        <text>{{title}}</text>
+      </view>
+      <view wx:else class="top-nav__title fs-40 fw-700">
+        <text>{{title}}</text>
+      </view>
+      <view class="top-nav__acts" style="{{navActionStyle}}">
+        <view class="top-nav__act" style="{{touchStyle}}" wx:if="{{showRefresh}}" bindtap="onRefresh" role="button" aria-label="刷新">
+          <image class="top-nav__icon" src="{{icons.refresh}}" mode="aspectFit" aria-hidden="true" />
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="top-nav__spacer" style="{{navSpacerStyle}}"></view>
+</view>

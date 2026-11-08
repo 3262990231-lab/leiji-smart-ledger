@@ -1,0 +1,651 @@
+{
+  "generatedAt": "2026-10-03T16:25:05.319Z",
+  "source": "jade-design-atlas.html",
+  "count": 84,
+  "pages": [
+    {
+      "id": "palette",
+      "name": "色彩与组件",
+      "group": "设计系统",
+      "folder": "01-palette",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 202253
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 192129
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 203655
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "name": "进入与登录",
+      "group": "基础",
+      "folder": "02-login",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 111205
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 113386
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 127647
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "name": "完善资料",
+      "group": "基础",
+      "folder": "03-register",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 180706
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 166799
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 151566
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "name": "我要加油",
+      "group": "客户",
+      "folder": "04-fuel-request",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 156101
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 161836
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 162143
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "name": "我的申报",
+      "group": "客户",
+      "folder": "05-request-progress",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 153432
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 116452
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 133867
+        }
+      ]
+    },
+    {
+      "id": "customer-order",
+      "name": "申报详情",
+      "group": "客户",
+      "folder": "06-customer-request-detail",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 131742
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 127950
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 133271
+        }
+      ]
+    },
+    {
+      "id": "mine",
+      "name": "我的用油",
+      "group": "客户",
+      "folder": "07-customer-home",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 194929
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 192814
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 170518
+        }
+      ]
+    },
+    {
+      "id": "oil-record",
+      "name": "记录一次加油",
+      "group": "客户",
+      "folder": "08-oil-record",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 129547
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 115898
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 94398
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "name": "了解绿创",
+      "group": "客户",
+      "folder": "09-about",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 192791
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 187506
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 201925
+        }
+      ]
+    },
+    {
+      "id": "bind-agent",
+      "name": "代理绑定与变更",
+      "group": "客户",
+      "folder": "10-agent-binding",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 171049
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 158236
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 165923
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "name": "订单中心",
+      "group": "运营",
+      "folder": "11-orders",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 246445
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 206633
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 256333
+        }
+      ]
+    },
+    {
+      "id": "order-detail",
+      "name": "订单详情",
+      "group": "运营",
+      "folder": "12-order-detail",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 196585
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 151795
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 188670
+        }
+      ]
+    },
+    {
+      "id": "order-edit",
+      "name": "编辑订单",
+      "group": "运营",
+      "folder": "13-order-edit",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 177839
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 150934
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 125369
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "name": "完成并记账",
+      "group": "运营",
+      "folder": "14-complete-and-ledger",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 192876
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 163872
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 186689
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "工作记录",
+      "group": "运营",
+      "folder": "15-staff-notes",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 142726
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 130201
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 165491
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "name": "账面",
+      "group": "财务",
+      "folder": "16-ledger",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 177356
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 162300
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 217955
+        }
+      ]
+    },
+    {
+      "id": "ledger-detail",
+      "name": "账目详情",
+      "group": "财务",
+      "folder": "17-ledger-detail",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 189172
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 174429
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 194371
+        }
+      ]
+    },
+    {
+      "id": "ledger-entry",
+      "name": "记一笔",
+      "group": "财务",
+      "folder": "18-ledger-entry",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 161837
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 144327
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 99484
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "name": "独立统计",
+      "group": "财务",
+      "folder": "19-statistics",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 237369
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 206619
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 221093
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "name": "待确认账目",
+      "group": "财务",
+      "folder": "20-pending-confirmation",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 167149
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 150015
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 162511
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "name": "用户管理",
+      "group": "管理",
+      "folder": "21-users",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 147060
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 120553
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 171867
+        }
+      ]
+    },
+    {
+      "id": "customer-detail",
+      "name": "用户详情",
+      "group": "管理",
+      "folder": "22-user-detail",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 205165
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 165891
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 171588
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "name": "修改角色",
+      "group": "管理",
+      "folder": "23-role-change",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 139529
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 120145
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 141083
+        }
+      ]
+    },
+    {
+      "id": "agent-code",
+      "name": "代理码",
+      "group": "管理",
+      "folder": "24-agent-code",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 153959
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 139060
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 186953
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "name": "归属申请审核",
+      "group": "管理",
+      "folder": "25-tenant-transfer",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 132617
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 122899
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 152154
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "name": "欠款与临时解锁",
+      "group": "管理",
+      "folder": "26-debt-settlement",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 173285
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 148975
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 160120
+        }
+      ]
+    },
+    {
+      "id": "states",
+      "name": "加载 / 空白 / 失败 / 无权限",
+      "group": "通用",
+      "folder": "27-common-states",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 104885
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 102748
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 114034
+        }
+      ]
+    },
+    {
+      "id": "danger",
+      "name": "终止 / 停用 / 注销确认",
+      "group": "通用",
+      "folder": "28-danger-confirmation",
+      "variants": [
+        {
+          "name": "墨玉层叠",
+          "file": "01-jade-layered.png",
+          "bytes": 133408
+        },
+        {
+          "name": "墨玉秩序",
+          "file": "02-jade-ordered.png",
+          "bytes": 124813
+        },
+        {
+          "name": "墨玉专注",
+          "file": "03-jade-focused.png",
+          "bytes": 146441
+        }
+      ]
+    }
+  ]
+}

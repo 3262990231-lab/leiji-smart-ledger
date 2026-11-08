@@ -1,0 +1,58 @@
+/*
+ * 页面级样式：**选店页**（`pages/user/store`，第 22 轮 B22-4.4 建 → 线 A22-1 落样式）。
+ *
+ * 本页的 js / json / wxml 归线 B；这里只写外观，字号一律沿用 app.wxss 的适老刻度：
+ *   · 门店行：一行 = 名称（占满剩余宽度、超长省略）+「选它」；行高 **≥88rpx**（适老点按）；
+ *   · 行与行之间靠 `.card` 的 24rpx 间距 + 轻阴影分隔（沿用全站卡片口径，不另造分隔线）；
+ *   · 主操作（选它）用**主题绿**，点按区 ≥88rpx；空态沿用全局 `.empty`，不留白屏；
+ *   · 底部让出 `env(safe-area-inset-bottom)`，最后一颗「先不选，直接开始」不贴 Home 条；
+ *   · **一屏一任务**：不加任何多余动画 / 装饰（任务书 A22-1 明写）。
+ *
+ * ⚠️ 主题绿 = `utils/config.js` 的 `CONFIG.THEME.primary`（'#7EDA84'）。页面 `.wxss` 读不到 config，
+ *    只能照抄同一个值 —— 与 `app.wxss` 的 `.btn`、`pages/finance/ledger-stats/ledger-stats.wxss:360`
+ *    是**同一个色号**，不是新色。
+ */
+
+/* 底部安全区（先给老基础库一个 rpx 兜底，再写 env） */
+.page {
+  padding-bottom: 24rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+/* 门店行：名称 + 主操作，行高 ≥88rpx */
+[data-part="store-row"] .dline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+}
+
+/* 名称列：占满剩余宽度；超长门店名单行省略，不把「选它」挤出去 */
+[data-part="store-row"] .dline > view:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 主操作「选它」：主题绿底 + 深色字（与 .btn 同口径，不用白字）、≥88rpx 点按区 */
+[data-part="store-row"] .dline > .tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  margin-left: 20rpx;
+  background: #7eda84;
+  color: inherit;
+  box-sizing: border-box;
+}
+
+/* 归属行（本页第一张卡里的「归属：…」）：单行省略；说明行是同一张卡的最后一行，保持可换行 */
+.page > .card:first-child > .muted.fs-32:not(:last-child) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

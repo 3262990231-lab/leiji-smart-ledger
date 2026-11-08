@@ -1,0 +1,2050 @@
+{
+  "schemaVersion": 1,
+  "taskId": "AE-20261029",
+  "specVersion": "AE-20261029-v1",
+  "activeLocks": [],
+  "activeReviews": [],
+  "activeDeployments": [],
+  "currentSourceWriteOrder": [],
+  "productionWritesAuthorized": false,
+  "testWritesAuthorized": false,
+  "cloudWritesAuthorized": false,
+  "deploymentAuthorized": false,
+  "previewUploadAuthorized": false,
+  "gitCommitAuthorized": false,
+  "automaticDispatchAuthorized": false,
+  "readonlyReceipt": {
+    "package": "A02",
+    "allowedEvidenceRoot": "output/account-entry-20261029/A/A02/receipt/",
+    "sourceWrites": false,
+    "testWrites": false,
+    "cloudCalls": false,
+    "command": "node output/account-entry-20261029/X/A02-handoff-20261101/verify-inputs.cjs",
+    "then": "Return the A02 receipt to X; product/test write authority requires a separate exact X implementation lock.",
+    "reviewDecision": "PASS_A02_RECEIPT_WITH_SCOPE_AMENDMENT",
+    "baseline": "output/account-entry-20261029/X/A02-handoff-20261101/baseline.json",
+    "reviewedAt": "2026-11-01T13:47:07.456Z",
+    "supersededByLock": "AE-A02-IMPL-20261101"
+  },
+  "packages": [
+    {
+      "id": "X00",
+      "owner": "X",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "tasks/account-entry-20261029/README.md",
+        "tasks/account-entry-20261029/implementation-plan.md",
+        "tasks/account-entry-20261029/api-contracts.md",
+        "tasks/account-entry-20261029/acceptance.md",
+        "tasks/account-entry-20261029/acceptance-cases.json",
+        "tasks/account-entry-20261029/configuration-handoff.md",
+        "tasks/account-entry-20261029/task-manifest.json",
+        "tasks/account-entry-20261029/file-ownership.json",
+        "tasks/account-entry-20261029/start-prompts.md",
+        "tasks/account-entry-20261029/X00.md",
+        "tasks/account-entry-20261029/B01.md",
+        "tasks/account-entry-20261029/A01.md",
+        "tasks/account-entry-20261029/B02.md",
+        "tasks/account-entry-20261029/A02.md",
+        "tasks/account-entry-20261029/X01.md",
+        "tasks/account-entry-20261029/research/reference-brief.md",
+        "docs/10-tech-design.md",
+        "docs/76-todo.md",
+        "docs/77-handover-x.md",
+        "docs/80-verification.md"
+      ]
+    },
+    {
+      "id": "B01",
+      "owner": "B",
+      "implementationAuthorized": false,
+      "activeLockId": null,
+      "candidateWritePaths": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/device-grant.js",
+        "cloudfunctions/authAccount/lib/onboarding.js",
+        "tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+        "tools/local-test/jade-v2-1/run-account-lifecycle.js"
+      ],
+      "acceptedImplementationManifest": "output/account-entry-20261029/B/B01/implementation/manifest.json",
+      "acceptedReworkManifest": "output/account-entry-20261029/B/B01/rework-r1/manifest.json"
+    },
+    {
+      "id": "A01",
+      "owner": "A",
+      "implementationAuthorized": false,
+      "readonlyReceiptAuthorized": false,
+      "readonlyReceiptRoot": "output/account-entry-20261029/A/A01/receipt/",
+      "candidateWritePaths": [
+        "utils/session-state.js",
+        "pages/index/index.js",
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "pages/account/security/security.wxss",
+        "tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+        "tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+        "tools/local-test/run-pages.js",
+        "tools/local-test/audit-fix-20261025/run-owner-binding.js",
+        "tools/local-test/jade-v2-1/run-r3-clock-pages.js"
+      ],
+      "activeLockId": null,
+      "acceptedImplementationManifest": "output/account-entry-20261029/A/A01/implementation/manifest.json",
+      "acceptedReworkManifest": "output/account-entry-20261029/A/A01/rework-r1/manifest.json"
+    },
+    {
+      "id": "B02",
+      "owner": "B",
+      "implementationAuthorized": false,
+      "readonlyReceiptAuthorized": false,
+      "readonlyReceiptRoot": "output/account-entry-20261029/B/B02/receipt/",
+      "candidateWritePaths": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/device-grant.js",
+        "cloudfunctions/authAccount/lib/onboarding.js",
+        "cloudfunctions/authAccount/lib/context-refresh.js",
+        "cloudfunctions/authAccount/lib/context-v2.js",
+        "cloudfunctions/authAccount/lib/session.js",
+        "cloudfunctions/authAccount/lib/entry-auth.js",
+        "cloudfunctions/authAccount/lib/phone-code.js",
+        "cloudfunctions/authAccount/lib/registration.js",
+        "cloudfunctions/authAccount/lib/account-security.js",
+        "cloudfunctions/authAccount/lib/password-state.js",
+        "cloudfunctions/authAccount/lib/request-proof.js",
+        "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+        "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+        "tools/local-test/account-entry-20261029/backend-fixtures.cjs",
+        "tools/local-test/jade-v2/run-auth.js",
+        "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+        "tools/local-test/jade-v2-1/run-r4-security-state.js",
+        "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+        "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+        "cloudfunctions/login/index.js",
+        "tools/local-test/run-pages.js"
+      ],
+      "plannedNewPaths": [
+        "cloudfunctions/authAccount/lib/registration.js",
+        "cloudfunctions/authAccount/lib/account-security.js",
+        "cloudfunctions/authAccount/lib/password-state.js",
+        "cloudfunctions/authAccount/lib/request-proof.js",
+        "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+        "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+        "tools/local-test/account-entry-20261029/backend-fixtures.cjs"
+      ],
+      "activeLockId": null,
+      "acceptedImplementationManifest": "output/account-entry-20261029/B/B02/implementation/manifest.json",
+      "acceptedReworkManifest": "output/account-entry-20261029/B/B02/rework-r1/manifest.json"
+    },
+    {
+      "id": "A02",
+      "owner": "A",
+      "implementationAuthorized": false,
+      "readonlyReceiptAuthorized": false,
+      "readonlyReceiptRoot": "output/account-entry-20261029/A/A02/receipt/",
+      "candidateWritePaths": [
+        "utils/session-state.js",
+        "utils/nav.js",
+        "utils/account-entry.js",
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "pages/account/register/register.js",
+        "pages/account/register/register.wxml",
+        "pages/account/register/register.wxss",
+        "pages/account/register/register.json",
+        "pages/account/security/security.js",
+        "pages/account/security/security.wxml",
+        "pages/account/security/security.wxss",
+        "pages/account/security/security.json",
+        "pages/account/recover/recover.js",
+        "pages/account/recover/recover.wxml",
+        "pages/account/recover/recover.wxss",
+        "pages/account/recover/recover.json",
+        "pages/account/identity/identity.js",
+        "pages/account/onboarding/onboarding.js",
+        "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-security-pages.cjs",
+        "tools/local-test/jade-v2/run-auth-pages.js",
+        "tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+        "tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+        "tools/local-test/run-jade-user.js",
+        "utils/cloud.js"
+      ],
+      "plannedNewPaths": [
+        "utils/account-entry.js",
+        "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+        "tools/local-test/account-entry-20261029/run-security-pages.cjs"
+      ],
+      "activeLockId": null,
+      "acceptedImplementationManifest": "output/account-entry-20261029/A/A02/implementation/manifest.json",
+      "acceptedReworkManifest": "output/account-entry-20261029/A/A02/rework-r1/manifest.json"
+    },
+    {
+      "id": "X01",
+      "owner": "X",
+      "implementationAuthorized": false,
+      "candidateWritePaths": [
+        "docs/10-tech-design.md",
+        "docs/76-todo.md",
+        "docs/77-handover-x.md",
+        "docs/80-verification.md",
+        "tasks/account-entry-20261029/file-ownership.json",
+        "tasks/account-entry-20261029/task-manifest.json"
+      ],
+      "activeLockId": null,
+      "localHandoffReady": true,
+      "localDecision": "X01_LOCAL_HANDOFF_READY",
+      "localEvidence": "output/account-entry-20261029/X/X01/rework-r1/acceptance.json"
+    }
+  ],
+  "sharedPaths": [
+    {
+      "path": "cloudfunctions/authAccount/index.js",
+      "sequence": [
+        "B01",
+        "B02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "cloudfunctions/authAccount/lib/device-grant.js",
+      "sequence": [
+        "B01",
+        "B02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "cloudfunctions/authAccount/lib/onboarding.js",
+      "sequence": [
+        "B01",
+        "B02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+      "sequence": [
+        "B01",
+        "B02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "utils/session-state.js",
+      "sequence": [
+        "A01",
+        "A02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "components/login-sheet/login-sheet.js",
+      "sequence": [
+        "A01",
+        "A02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "components/login-sheet/login-sheet.wxml",
+      "sequence": [
+        "A01",
+        "A02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "components/login-sheet/login-sheet.wxss",
+      "sequence": [
+        "A01",
+        "A02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    },
+    {
+      "path": "pages/account/security/security.wxss",
+      "sequence": [
+        "A01",
+        "A02"
+      ],
+      "policy": "Strictly serial, X receive and new effective baseline between packages"
+    }
+  ],
+  "protectedOldOwnership": {
+    "path": "tasks/audit-fix-20261025/file-ownership.json",
+    "exists": true,
+    "bytes": 207076,
+    "sha256": "1771ce326610f29b69cb7a87ff9994712a1ef538dae97fe5d2ef015b3ca36905"
+  },
+  "note": "authAccount username reuse is deployed with 18/18 download match. Username 366 account was soft deleted and verified; username 356 did not exist. Physical deletion was not used.",
+  "closedLocks": [
+    {
+      "lockId": "AE-B01-IMPL-20261030",
+      "taskId": "AE-B01-20261029",
+      "package": "B01",
+      "owner": "B",
+      "status": "CLOSED_ACCEPTED",
+      "scope": "LOCAL_BACKEND_AND_DIRECTED_TESTS_ONLY",
+      "authorizedAt": "2026-10-30T19:55:21.5366163+08:00",
+      "acceptedAt": "2026-10-30T22:28:15.8767438+08:00",
+      "acceptanceLevel": "LOCAL_BACKEND_MOCK",
+      "candidate": {
+        "files": [
+          {
+            "path": "cloudfunctions/authAccount/lib/device-grant.js",
+            "bytes": 26296,
+            "sha256": "ba1cf5daf19ad85565a931febc6f69a0e5b59b08c791703d07da2dc0bd26316b"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-identity-backend.cjs",
+            "bytes": 22123,
+            "sha256": "876c2a54ead65c343b1649968f7660df5c1a437e1d39a84178baf9a06b9b1b3e"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+            "bytes": 29654,
+            "sha256": "2e09e62e1b69c7d389ac44dc1eb8bafd9df9ed5496484b5f95cb0185f6764d27"
+          }
+        ],
+        "excludedCandidatesUnchanged": [
+          {
+            "path": "cloudfunctions/authAccount/index.js",
+            "bytes": 73146,
+            "sha256": "1c9c448dafa1d1af2c87e60e6f62c79ba8b24b2435022b4823bc730bba68a891"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/onboarding.js",
+            "bytes": 11519,
+            "sha256": "2fa416d854caab4bd45cc54a7621563d8ba9fed4a1f465994bcc2ef6b542fa33"
+          }
+        ]
+      },
+      "implementationManifest": {
+        "path": "output/account-entry-20261029/B/B01/implementation/manifest.json",
+        "bytes": 6084,
+        "sha256": "b4fb05c2661ce8eaf39d48fb71d562bc19a5dc5b02f8d199cfbaa51bd51171b6",
+        "matched": 27,
+        "mismatches": 0
+      },
+      "reworkManifest": {
+        "path": "output/account-entry-20261029/B/B01/rework-r1/manifest.json",
+        "bytes": 6189,
+        "sha256": "e3ab38382f471050892ce7c09a95d0d1066a0be4024dba0202e4d24017c3e674",
+        "matched": 28,
+        "mismatches": 0
+      },
+      "report": "output/account-entry-20261029/X/B01-review-r1-20261030/report.md",
+      "findingClosure": {
+        "AE-B01-XR01": "CLOSED_LOCAL_BACKEND",
+        "AE-B01-XR02": "CLOSED_LOCAL_BACKEND"
+      }
+    },
+    {
+      "lockId": "AE-A01-IMPL-20261030",
+      "taskId": "AE-A01-20261029",
+      "package": "A01",
+      "owner": "A",
+      "status": "CLOSED_ACCEPTED",
+      "scope": "LOCAL_FRONTEND_AND_DIRECTED_TESTS_ONLY",
+      "authorizedAt": "2026-10-30T14:55:30.070Z",
+      "acceptedAt": "2026-10-30T16:21:25.303Z",
+      "acceptanceLevel": "L_FRONTEND_MOCK_WITH_PARTIAL_BROWSER",
+      "candidate": {
+        "allowedPathCount": 12,
+        "roundChangedCount": 2,
+        "files": [
+          {
+            "path": "utils/session-state.js",
+            "exists": true,
+            "bytes": 63990,
+            "sha256": "88ad97bc00870dca6afc2ac6dabe839313263f47f82a38ab241f35c709eaf88c"
+          },
+          {
+            "path": "pages/index/index.js",
+            "exists": true,
+            "bytes": 4002,
+            "sha256": "4ccaa6da9bdef570df645129d41f6a25a13cf3947c10116121b7d1e68f9cc1f6"
+          },
+          {
+            "path": "components/login-sheet/login-sheet.js",
+            "exists": true,
+            "bytes": 13715,
+            "sha256": "568d851929a4536b5dece7a27e6016a3bb251d27f1fe0cab44f9d47465b82378"
+          },
+          {
+            "path": "components/login-sheet/login-sheet.wxml",
+            "exists": true,
+            "bytes": 4196,
+            "sha256": "c11484f244c928c0f883d6fec3c1cdb280dff66077bde08f818f38899c9ae1cb"
+          },
+          {
+            "path": "components/login-sheet/login-sheet.wxss",
+            "exists": true,
+            "bytes": 4251,
+            "sha256": "a916d7f38cf2a7014472bb7f00f6770e7529d90172ddb8231810de767b582672"
+          },
+          {
+            "path": "pages/account/security/security.wxss",
+            "exists": true,
+            "bytes": 948,
+            "sha256": "b2825f4897c91314df80a2d392ceebf145fb1a2682182148a68896add61a16f9"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-identity-pages.cjs",
+            "exists": true,
+            "bytes": 19786,
+            "sha256": "94ada3ee508f46850420e6bdb4b7c1a4c97544d1dc140f7e552b2f001ad6b66d"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+            "exists": true,
+            "bytes": 16965,
+            "sha256": "698a5690f5405d49be63f21645c34311c93e19a9a29eaa93b2ac72bd8285464d"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+            "exists": true,
+            "bytes": 9137,
+            "sha256": "f0cd5191368e72c45191eecae2e140f083aec78c6b9b376b38756093656a3b6b"
+          },
+          {
+            "path": "tools/local-test/run-pages.js",
+            "exists": true,
+            "bytes": 508124,
+            "sha256": "d21375b88c30e0195ef6e005606e50325972f7f3622365252fc356585575f37d"
+          },
+          {
+            "path": "tools/local-test/audit-fix-20261025/run-owner-binding.js",
+            "exists": true,
+            "bytes": 19083,
+            "sha256": "1668760ed04f51ed87d9ca61ab5ba587a1b69ff617b8177977b15c1255bb8c87"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r3-clock-pages.js",
+            "exists": true,
+            "bytes": 21749,
+            "sha256": "68fabcdc35b11089b76a652c99ac8ce7137c37da82f29ccb79897ace227403e6"
+          }
+        ],
+        "roundChangedFiles": [
+          {
+            "path": "components/login-sheet/login-sheet.js",
+            "exists": true,
+            "bytes": 13715,
+            "sha256": "568d851929a4536b5dece7a27e6016a3bb251d27f1fe0cab44f9d47465b82378"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-keyboard-pages.cjs",
+            "exists": true,
+            "bytes": 16965,
+            "sha256": "698a5690f5405d49be63f21645c34311c93e19a9a29eaa93b2ac72bd8285464d"
+          }
+        ]
+      },
+      "receiptManifest": {
+        "path": "output/account-entry-20261029/A/A01/receipt/manifest.json",
+        "matched": 25,
+        "declared": 25,
+        "artifactSetDigest": "32827502022285a6854a15c559915eeb23591b10d300dcfbd1ccc68edbea22f1"
+      },
+      "implementationManifest": {
+        "path": "output/account-entry-20261029/A/A01/implementation/manifest.json",
+        "matched": 25,
+        "declared": 25,
+        "artifactSetDigest": "9e7a80a44b9e2acc41b259ec3e3885fd03023d10735cf0f8f2757b59f002a8a9"
+      },
+      "reworkManifest": {
+        "path": "output/account-entry-20261029/A/A01/rework-r1/manifest.json",
+        "matched": 26,
+        "declared": 26,
+        "artifactSetDigest": "195d7535ed3d1dc78bb46fb2b123eda5e4901594f27c9523f669a91aa608b4e1"
+      },
+      "xArtifactVerification": {
+        "path": "output/account-entry-20261029/X/A01-review-r1-20261031/artifact-verification.json",
+        "bytes": 19008,
+        "sha256": "8e09c8f2f37baee57b62c39689b6276d1630e8b2111107a71e67a4f3c7728f00"
+      },
+      "xTestResults": {
+        "path": "output/account-entry-20261029/X/A01-review-r1-20261031/test-results.json",
+        "bytes": 3020,
+        "sha256": "16b58524a9759ac4219d5bd9aa6a40b26f47c92c01ffe87ddf257293aa0eef87"
+      },
+      "xKeyboardProbes": {
+        "path": "output/account-entry-20261029/X/A01-review-r1-20261031/keyboard-probes.json",
+        "bytes": 770,
+        "sha256": "49e1f5a3268edcd2352fbabc96cdbe67a61248edf6d0323c68db44980e6bbae0"
+      },
+      "report": "output/account-entry-20261029/X/A01-review-r1-20261031/report.md",
+      "findingClosure": {
+        "AE-A01-XR01": "CLOSED_LOCAL",
+        "AE-A01-XR02": "CLOSED_LOCAL",
+        "AE-A01-XR03": "CLOSED_LOCAL"
+      },
+      "layers": {
+        "L": "PASS_WITH_A02_DEFERRALS",
+        "P": "PARTIAL_LAYOUT_ONLY",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "DEPLOY_MATCH": "NOT_RUN",
+        "C": "NOT_RUN_STOPPED_BY_USER"
+      },
+      "boundaries": {
+        "keyboardPhysicalAcceptance": "NOT_RUN",
+        "keyboardRootCause": "UNKNOWN",
+        "a02": "CLOSED",
+        "b02": "CLOSED",
+        "backendWrites": "NOT_AUTHORIZED",
+        "cloudWrites": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "previewUpload": "NOT_RUN",
+        "gitCommit": "NOT_RUN",
+        "independentC": "NOT_RUN_STOPPED_BY_USER"
+      }
+    },
+    {
+      "lockId": "AE-B02-IMPL-20261101",
+      "taskId": "AE-B02-20261029",
+      "package": "B02",
+      "owner": "B",
+      "status": "CLOSED_ACCEPTED",
+      "scope": "LOCAL_BACKEND_AND_DIRECTED_TESTS_ONLY",
+      "authorizedAt": "2026-11-01T08:18:47.686Z",
+      "acceptedAt": "2026-11-01T13:01:47.569Z",
+      "acceptanceLevel": "L_BACKEND_MOCK_WITH_SELFCHECK",
+      "candidate": {
+        "finalPathCount": 24,
+        "implementationPathCount": 22,
+        "r1TestPathCount": 2,
+        "files": [
+          {
+            "path": "cloudfunctions/authAccount/index.js",
+            "bytes": 80449,
+            "sha256": "2c9fc9f75aada96d63c04649219c69c2a072725f1741bfd1e03d26b8f47ee98d"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/device-grant.js",
+            "bytes": 26437,
+            "sha256": "785de054c61f100d2f6f6870bb062403b630494ca585365e02d6d98ff5d6953d"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/onboarding.js",
+            "bytes": 11986,
+            "sha256": "7ccfba624f50e4c3878b0279f964be4dd5bb5fdbd3add8383e4b088c1ca6b9a5"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/context-refresh.js",
+            "bytes": 14902,
+            "sha256": "796a8fa88ef165646a76ec7d01d58691a144bc67dbb2956c9d33a1fca5cfe388"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/context-v2.js",
+            "bytes": 10358,
+            "sha256": "36fed010d9adb113bbb289a58db443e7dade760dc8a7b80ed574cf3bd07fa439"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/session.js",
+            "bytes": 5245,
+            "sha256": "9081401ba6eca3a89a9ef19e5784273c50d10ef46b01ff6492ba64568cb98d4e"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/entry-auth.js",
+            "bytes": 16526,
+            "sha256": "63c8f2bf81ab4b995c3f1989a9e0d5b6ab6133643ed215fd1b7018b0730a4f26"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/phone-code.js",
+            "bytes": 3081,
+            "sha256": "24be0308a17f35e610f7f84527833e67b721e493fcb257da28c9ce6a3109f57d"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/registration.js",
+            "bytes": 18115,
+            "sha256": "6061aaf563be8b9363143516bba6b766925820611e2eb828d1c9031af75ef573"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/account-security.js",
+            "bytes": 36260,
+            "sha256": "e7dbd41fc30cbea736cb658613528d7217698998cb2b75634b3422f6138ce751"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/password-state.js",
+            "bytes": 6045,
+            "sha256": "cb706eea49976521118e5f13fb8c9d193f693643680fc6822df31ecbe6dc069c"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/request-proof.js",
+            "bytes": 1993,
+            "sha256": "5d0f838e1973baa9634d184763f3227c39e7943a760620c914a2c783f2bd52c5"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+            "bytes": 19267,
+            "sha256": "4b07a05255ecd5984ac7bc2debac5b338ad254f4feb2ef120703e1f86fcfa90d"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+            "bytes": 34135,
+            "sha256": "57c464df3476606b9295c9d9e1b0959dbf3e254e475793db6dc8975588b9d413"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/backend-fixtures.cjs",
+            "bytes": 12538,
+            "sha256": "3e6828e42ac97268e914b1dc48a5f39c68bd8a8eda091749c4eb5b93ad5f258b"
+          },
+          {
+            "path": "tools/local-test/jade-v2/run-auth.js",
+            "bytes": 46059,
+            "sha256": "8cf2085a29373b69495f013a302d0ed014137db284e9d96ae6f097fb43955b56"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+            "bytes": 18902,
+            "sha256": "ff0d0f7ba405dffb62d2445d0852fd93cd7e30fd08fa7b4c583966cba7c1f6ed"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-security-state.js",
+            "bytes": 20637,
+            "sha256": "2824e9328268e9a322dce73a50ce5c4cbe293da3940666572089f0aec1f81f1e"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+            "bytes": 18122,
+            "sha256": "fcd56e69459a5187347ab55582c581fe14dc1b05ada7d829b74e5219c2932c89"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+            "bytes": 33957,
+            "sha256": "c037ceb34f3231255def7f1b9b8ade9e1231d1c899240fd7fdf39e75580e1b55"
+          },
+          {
+            "path": "cloudfunctions/login/index.js",
+            "bytes": 17818,
+            "sha256": "b987276b560ef9ff076f83c12745d336cf8cbd4ad9c595d32923fc0c8325cbe0"
+          },
+          {
+            "path": "tools/local-test/run-pages.js",
+            "bytes": 508480,
+            "sha256": "0c1174e9be3c9e23f8714c6439345afe5cd0fe0b1e3c2352a48b0aa5194b72b5"
+          },
+          {
+            "path": "tools/local-test/run-cases.js",
+            "bytes": 70713,
+            "sha256": "33a288a29a885392dc77a284bf44ad0492b42325453b702b219f791f15e96d95"
+          },
+          {
+            "path": "tools/local-test/run-features.js",
+            "bytes": 23582,
+            "sha256": "de6650810abd9a9de3a4dc98e15962a7f101f17708079af50162f8f37994302d"
+          }
+        ],
+        "implementationFiles": [
+          {
+            "path": "cloudfunctions/authAccount/index.js",
+            "bytes": 80449,
+            "sha256": "2c9fc9f75aada96d63c04649219c69c2a072725f1741bfd1e03d26b8f47ee98d"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/device-grant.js",
+            "bytes": 26437,
+            "sha256": "785de054c61f100d2f6f6870bb062403b630494ca585365e02d6d98ff5d6953d"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/onboarding.js",
+            "bytes": 11986,
+            "sha256": "7ccfba624f50e4c3878b0279f964be4dd5bb5fdbd3add8383e4b088c1ca6b9a5"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/context-refresh.js",
+            "bytes": 14902,
+            "sha256": "796a8fa88ef165646a76ec7d01d58691a144bc67dbb2956c9d33a1fca5cfe388"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/context-v2.js",
+            "bytes": 10358,
+            "sha256": "36fed010d9adb113bbb289a58db443e7dade760dc8a7b80ed574cf3bd07fa439"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/session.js",
+            "bytes": 5245,
+            "sha256": "9081401ba6eca3a89a9ef19e5784273c50d10ef46b01ff6492ba64568cb98d4e"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/entry-auth.js",
+            "bytes": 16526,
+            "sha256": "63c8f2bf81ab4b995c3f1989a9e0d5b6ab6133643ed215fd1b7018b0730a4f26"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/phone-code.js",
+            "bytes": 3081,
+            "sha256": "24be0308a17f35e610f7f84527833e67b721e493fcb257da28c9ce6a3109f57d"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/registration.js",
+            "bytes": 18115,
+            "sha256": "6061aaf563be8b9363143516bba6b766925820611e2eb828d1c9031af75ef573"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/account-security.js",
+            "bytes": 36260,
+            "sha256": "e7dbd41fc30cbea736cb658613528d7217698998cb2b75634b3422f6138ce751"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/password-state.js",
+            "bytes": 6045,
+            "sha256": "cb706eea49976521118e5f13fb8c9d193f693643680fc6822df31ecbe6dc069c"
+          },
+          {
+            "path": "cloudfunctions/authAccount/lib/request-proof.js",
+            "bytes": 1993,
+            "sha256": "5d0f838e1973baa9634d184763f3227c39e7943a760620c914a2c783f2bd52c5"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-registration-backend.cjs",
+            "bytes": 19267,
+            "sha256": "4b07a05255ecd5984ac7bc2debac5b338ad254f4feb2ef120703e1f86fcfa90d"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-security-backend.cjs",
+            "bytes": 34135,
+            "sha256": "57c464df3476606b9295c9d9e1b0959dbf3e254e475793db6dc8975588b9d413"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/backend-fixtures.cjs",
+            "bytes": 12538,
+            "sha256": "3e6828e42ac97268e914b1dc48a5f39c68bd8a8eda091749c4eb5b93ad5f258b"
+          },
+          {
+            "path": "tools/local-test/jade-v2/run-auth.js",
+            "bytes": 46059,
+            "sha256": "8cf2085a29373b69495f013a302d0ed014137db284e9d96ae6f097fb43955b56"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+            "bytes": 18902,
+            "sha256": "ff0d0f7ba405dffb62d2445d0852fd93cd7e30fd08fa7b4c583966cba7c1f6ed"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-security-state.js",
+            "bytes": 20637,
+            "sha256": "2824e9328268e9a322dce73a50ce5c4cbe293da3940666572089f0aec1f81f1e"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-onboarding.js",
+            "bytes": 18122,
+            "sha256": "fcd56e69459a5187347ab55582c581fe14dc1b05ada7d829b74e5219c2932c89"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-account-lifecycle.js",
+            "bytes": 33957,
+            "sha256": "c037ceb34f3231255def7f1b9b8ade9e1231d1c899240fd7fdf39e75580e1b55"
+          },
+          {
+            "path": "cloudfunctions/login/index.js",
+            "bytes": 17818,
+            "sha256": "b987276b560ef9ff076f83c12745d336cf8cbd4ad9c595d32923fc0c8325cbe0"
+          },
+          {
+            "path": "tools/local-test/run-pages.js",
+            "bytes": 508480,
+            "sha256": "0c1174e9be3c9e23f8714c6439345afe5cd0fe0b1e3c2352a48b0aa5194b72b5"
+          }
+        ],
+        "r1ChangedFiles": [
+          {
+            "path": "tools/local-test/run-cases.js",
+            "bytes": 70713,
+            "sha256": "33a288a29a885392dc77a284bf44ad0492b42325453b702b219f791f15e96d95"
+          },
+          {
+            "path": "tools/local-test/run-features.js",
+            "bytes": 23582,
+            "sha256": "de6650810abd9a9de3a4dc98e15962a7f101f17708079af50162f8f37994302d"
+          }
+        ]
+      },
+      "receiptManifest": {
+        "path": "output/account-entry-20261029/B/B02/receipt/manifest.json",
+        "matched": 44,
+        "declared": 44
+      },
+      "implementationManifest": {
+        "path": "output/account-entry-20261029/B/B02/implementation/manifest.json",
+        "matched": 36,
+        "declared": 36,
+        "artifactSetDigest": "14bc933c30db84cb1f11421eb225a0c6ebe1235c98e3cb2795a313e382c58f5a"
+      },
+      "reworkManifest": {
+        "path": "output/account-entry-20261029/B/B02/rework-r1/manifest.json",
+        "matched": 36,
+        "declared": 36
+      },
+      "xArtifactVerification": {
+        "path": "output/account-entry-20261029/X/B02-review-r1-20261101/artifact-verification.json",
+        "bytes": 3216,
+        "sha256": "b71ec35dd2bd686e1ba835ca33b8b512d5ca31461d1c12b9a1c5bf2de294c62a"
+      },
+      "xTestResults": {
+        "path": "output/account-entry-20261029/X/B02-review-r1-20261101/test-results.json",
+        "bytes": 5244,
+        "sha256": "a937b9abd72d44fa08aec28870eeb8192afbd59e37a03e2283a6aed0875f51ac"
+      },
+      "report": "output/account-entry-20261029/X/B02-review-r1-20261101/report.md",
+      "findingClosure": {
+        "AE-B02-XR01": "CLOSED_LOCAL_TEST"
+      },
+      "sourceSet": {
+        "count": 504,
+        "digest": "f13341ed1073d181c202819a425ec5ba71005c236234a40b619ea827edfb866c",
+        "sourceMismatches": 0,
+        "unexpectedPaths": 0
+      },
+      "layers": {
+        "L": "PASS_LOCAL_BACKEND_MOCK",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "DEPLOY_MATCH": "NOT_RUN",
+        "C": "NOT_RUN_STOPPED_BY_USER"
+      },
+      "boundaries": {
+        "realSms": "NOT_RUN",
+        "smsProvider": "NOT_INSTALLED",
+        "hmacConfig": "NOT_CONFIGURED",
+        "cloudConfig": "UNKNOWN",
+        "cloudWrites": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "previewUpload": "NOT_RUN",
+        "p": "NOT_RUN",
+        "w": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "c": "NOT_RUN_STOPPED_BY_USER",
+        "gitCommit": "NOT_RUN",
+        "a02": "NOT_STARTED"
+      }
+    },
+    {
+      "lockId": "AE-A02-IMPL-20261101",
+      "taskId": "AE-A02-20261029",
+      "package": "A02",
+      "owner": "A",
+      "status": "CLOSED_ACCEPTED",
+      "scope": "LOCAL_FRONTEND_AND_DIRECTED_TESTS_ONLY",
+      "authorizedAt": "2026-11-01T13:47:07.456Z",
+      "acceptedAt": "2026-11-03T09:16:31.014Z",
+      "acceptanceLevel": "L_FRONTEND_MOCK_WITH_BROWSER_P",
+      "candidate": {
+        "finalPathCount": 28,
+        "previousPathCount": 27,
+        "additions": [
+          "tools/local-test/run-pages.js"
+        ],
+        "r1ChangedPathCount": 0,
+        "files": [
+          {
+            "path": "utils/session-state.js",
+            "bytes": 68872,
+            "sha256": "7e9a358e7de814bc9f52500814394c8d04592df0c20f7c8d494053371dfbe145"
+          },
+          {
+            "path": "utils/nav.js",
+            "bytes": 7932,
+            "sha256": "dc519f94b81b89755044a8abc8930051ab233e53c7f633f534ee0ba413c49eca"
+          },
+          {
+            "path": "utils/account-entry.js",
+            "bytes": 11638,
+            "sha256": "d7498b4f5783789a8c06099a0cdd1c5ca374e9e8dae19480fa021706e95093b0"
+          },
+          {
+            "path": "components/login-sheet/login-sheet.js",
+            "bytes": 16400,
+            "sha256": "9ddbf89d21c78b5f1ac86f2ba2f978e844b8ecf8866a2f82307d32c65d653ea8"
+          },
+          {
+            "path": "components/login-sheet/login-sheet.wxml",
+            "bytes": 4924,
+            "sha256": "e703a58bf97e1db5a1e3adc496e1cc12d38c77ea8e0c7f2b668140ea66e278cd"
+          },
+          {
+            "path": "components/login-sheet/login-sheet.wxss",
+            "bytes": 5371,
+            "sha256": "422721655c8e096f6008db2cab73020fb77af3385edd516d703dad448d61275b"
+          },
+          {
+            "path": "pages/account/register/register.js",
+            "bytes": 13941,
+            "sha256": "e5b3318029679cbc852e9a7c040abdb89d8caec99f33953aab928e95fe0c030b"
+          },
+          {
+            "path": "pages/account/register/register.wxml",
+            "bytes": 6835,
+            "sha256": "521e3448b8ce06da4b2ff8e2377848b3dd0adfcf91fa43a9e58695971fa649af"
+          },
+          {
+            "path": "pages/account/register/register.wxss",
+            "bytes": 4540,
+            "sha256": "416e1e3f0bc5eebf4dcff6b8e13a9c07b32f3003ea9214dcd48e3a89330465b6"
+          },
+          {
+            "path": "pages/account/register/register.json",
+            "bytes": 200,
+            "sha256": "6b999c97539f9f4978baf1c5afa0b1001773c09c2c4e31bd4ff0e086aae251dd"
+          },
+          {
+            "path": "pages/account/security/security.js",
+            "bytes": 21045,
+            "sha256": "2d9ec0ab45d25439b0eb40205a0c78f7340b527822dcd370c42e62bdb0f3c0ff"
+          },
+          {
+            "path": "pages/account/security/security.wxml",
+            "bytes": 13240,
+            "sha256": "f29394355f6a2cbc80ad16abd5ea8dc8c5574bb229db766a0e637e162a82258e"
+          },
+          {
+            "path": "pages/account/security/security.wxss",
+            "bytes": 2863,
+            "sha256": "284497be7972113ebe88d1f67f18e8e1a91d7eb6d407c697d856226ec9d8c4cd"
+          },
+          {
+            "path": "pages/account/security/security.json",
+            "bytes": 151,
+            "sha256": "01f5e3ee34b7666b7d110be06883a5ffcb13ebaaf97239c91afc1a183fe61bd1"
+          },
+          {
+            "path": "pages/account/recover/recover.js",
+            "bytes": 7070,
+            "sha256": "63827eab7d1b495731bba336b34c42bd4a4faad562c0cf0fad0dc13c12cf503a"
+          },
+          {
+            "path": "pages/account/recover/recover.wxml",
+            "bytes": 3185,
+            "sha256": "4702837b6ff090a29c37ca88ad8236f7899d1b96db79458f34852ea89e792e96"
+          },
+          {
+            "path": "pages/account/recover/recover.wxss",
+            "bytes": 846,
+            "sha256": "e0154850b63fb5db052f8815cc4dc7bf4d36bdd7e2a9f33d50f07eb3d8aa01d9"
+          },
+          {
+            "path": "pages/account/recover/recover.json",
+            "bytes": 151,
+            "sha256": "a335748e46e8b2fb205f7bbc5303820a1870f65e671fd193a86bcbc8d6c26214"
+          },
+          {
+            "path": "pages/account/identity/identity.js",
+            "bytes": 2451,
+            "sha256": "1d2e9b90ec9e8ad3cfa398494ec9491e42ba10b52a53836d56091e3487826686"
+          },
+          {
+            "path": "pages/account/onboarding/onboarding.js",
+            "bytes": 6673,
+            "sha256": "87e76fd982a946e9157bfeccd1896e5a5b4cbb9ce442ea59f6607ff6966d5d0c"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-registration-pages.cjs",
+            "bytes": 25301,
+            "sha256": "6ba2c92021379e6f4e09b5ead37835df1a5a051998a8feeaf9d06d5b644665fe"
+          },
+          {
+            "path": "tools/local-test/account-entry-20261029/run-security-pages.cjs",
+            "bytes": 27060,
+            "sha256": "5c6427720aab89d31f6306a62c2adba038bfa8a71a506749a991f34015b77db9"
+          },
+          {
+            "path": "tools/local-test/jade-v2/run-auth-pages.js",
+            "bytes": 49969,
+            "sha256": "a133dfc8f36b962ff541c6372c1771a770fef421cb9259254b0cc2e866d8b217"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+            "bytes": 30263,
+            "sha256": "7fca509f5e72f413239bc063db44ae5cf0ad5a7de80fc769e48c2e847713b42b"
+          },
+          {
+            "path": "tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+            "bytes": 35049,
+            "sha256": "5936ed7e3d9575edb7e8e134a28dfa0548aef35da6a9fad719b4a57ca8285a3e"
+          },
+          {
+            "path": "tools/local-test/run-jade-user.js",
+            "bytes": 256002,
+            "sha256": "40a0c7eeb5e5af0977fb26742f23877109948e66877c85e60594665ce9187ace"
+          },
+          {
+            "path": "utils/cloud.js",
+            "bytes": 10056,
+            "sha256": "24551ca0080ca782a696de83b0959ce2a44bcd5c76cdd4c1be810ed200b3d83b"
+          },
+          {
+            "path": "tools/local-test/run-pages.js",
+            "bytes": 510015,
+            "sha256": "ed33e0cee31b01c991249fdf6c57073e3c1526d58191ea346295d4150deac885"
+          }
+        ]
+      },
+      "receiptManifest": {
+        "path": "output/account-entry-20261029/A/A02/receipt/manifest.json",
+        "declared": 28,
+        "matched": 28,
+        "artifactSetDigest": "6180469faf3470dc0b4b848c01a28d66772abcf8c8f9514ef580dffa18f0bd7e"
+      },
+      "implementationManifest": {
+        "path": "output/account-entry-20261029/A/A02/implementation/manifest.json",
+        "declared": 41,
+        "matched": 41,
+        "artifactSetDigest": "2681bc491a2c26e776cdcddccce8bceedb233b7d8412519711e9f4928a27e7d2"
+      },
+      "reworkManifest": {
+        "path": "output/account-entry-20261029/A/A02/rework-r1/manifest.json",
+        "declared": 83,
+        "matched": 83,
+        "artifactSetDigest": "52a0a05796608b8d52a6a7f2aa93358684c4c7e6d49c3abe14e5d2bf3f284edd"
+      },
+      "xArtifactVerification": {
+        "path": "output/account-entry-20261029/X/A02-review-r1-20261102/artifact-verification.json",
+        "bytes": 6072,
+        "sha256": "ca4aa76c1ac01e30494239b9ade3fa274378aa46775b06f0d3dc995d43c4ba99"
+      },
+      "xBrowserVerification": {
+        "path": "output/account-entry-20261029/X/A02-review-r1-20261102/browser-verification.json",
+        "bytes": 55208,
+        "sha256": "755c57ab856ec0a52388fa8defe5a82cf8c8bca09f014d514eedb9d59271b9e2"
+      },
+      "xRunPagesVerification": {
+        "path": "output/account-entry-20261029/X/A02-review-r1-20261102/run-pages-verification.json",
+        "bytes": 2646,
+        "sha256": "08012f392002f435d57bae32ddb3e591c081c30d405744d09952e4acd7d2d67a"
+      },
+      "xTestResults": {
+        "path": "output/account-entry-20261029/X/A02-review-r1-20261102/test-results.json",
+        "bytes": 7122,
+        "sha256": "d3a8d71217ceaf1577ecb8feedc89cc4fe75646e9828b9cee055a86b9a28df2f"
+      },
+      "xIsolatedBrowserResults": {
+        "path": "output/account-entry-20261029/X/A02-review-r1-20261102/browser-isolated/browser/results.json",
+        "bytes": 54658,
+        "sha256": "cf0d9e23145fa94b1231719ed599dc9ffdf7341c4252e4ffeb01b8b0115b427e"
+      },
+      "report": "output/account-entry-20261029/X/A02-review-r1-20261102/report.md",
+      "findingClosure": {
+        "AE-A02-XR01": "CLOSED_LOCAL_SCOPE_DISCLOSED",
+        "AE-A02-XR02": "CLOSED_LOCAL_BROWSER_P"
+      },
+      "sourceSet": {
+        "count": 507,
+        "digest": "f0ce6124b4b49a6429e11940005535dd1140f5a9edcdca0e4a3d40a3caa0f97d",
+        "expectedPathCount": 28,
+        "matchedPathCount": 28,
+        "changedInR1Count": 0,
+        "sourceChangesDuringXReview": 0
+      },
+      "layers": {
+        "L": "PASS_LOCAL_FRONTEND_MOCK",
+        "P": "PASS_BROWSER_LAYOUT_ONLY",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "DEPLOY_MATCH": "NOT_RUN",
+        "C": "NOT_RUN_STOPPED_BY_USER"
+      },
+      "boundaries": {
+        "userPreviewConfirmation": "PENDING_USER",
+        "nativeWechatPreview": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "realCloud": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "previewUpload": "NOT_RUN",
+        "realSms": "NOT_RUN",
+        "realHmac": "NOT_RUN",
+        "termsConfiguration": "NOT_RUN",
+        "realAccountMutation": "NOT_RUN",
+        "independentC": "NOT_RUN_STOPPED_BY_USER",
+        "gitCommit": "NOT_RUN",
+        "b02": "CLOSED_ACCEPTED",
+        "nextPackageAutoStarted": false
+      }
+    },
+    {
+      "lockId": "AE-X01-LOCAL-20261103",
+      "taskId": "AE-X01-20261029",
+      "package": "X01",
+      "owner": "X",
+      "status": "CLOSED_LOCAL_HANDOFF_READY",
+      "scope": "LOCAL_JOINT_REVIEW_AND_HANDOFF_ONLY",
+      "authorizedAt": "2026-11-03T09:37:56.191Z",
+      "acceptedAt": "2026-11-03T10:33:19.728Z",
+      "acceptanceLevel": "X01_LOCAL_HANDOFF_READY",
+      "sourceSet": {
+        "count": 507,
+        "pathDigest": "f0ce6124b4b49a6429e11940005535dd1140f5a9edcdca0e4a3d40a3caa0f97d",
+        "contentDigest": "05b5ec30a468fb6c6fda2212f4bc4438dcaa6e7dcf525ddf12e9f43f4c40b701"
+      },
+      "commandCount": 25,
+      "caseCount": 48,
+      "findingClosure": {
+        "AE-X01-XR01": "CLOSED_LOCAL_TEST_FIXTURE_MIGRATION"
+      },
+      "compResults": {
+        "AE-COMP-01": "PASS_LOCAL_ID_AND_COUNTS",
+        "AE-COMP-02": "PASS_LOCAL_SOURCE_AND_MANIFESTS",
+        "AE-COMP-03": "PASS_LOCAL_MOCK_BUSINESS_ZERO_WRITE",
+        "AE-COMP-04": "HANDOFF_READY_REAL_CONFIG_UNKNOWN",
+        "AE-COMP-05": "PASS_LOCAL_MOCK_ROLLBACK_COMPAT",
+        "AE-COMP-06": "NOT_RUN"
+      },
+      "layers": {
+        "L": "PASS_X01_LOCAL_RERUN",
+        "P": "PASS_A02_BROWSER_LAYOUT_ONLY_USER_PENDING",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "DEPLOY_MATCH": "NOT_RUN",
+        "C": "NOT_RUN_STOPPED_BY_USER"
+      },
+      "boundaries": {
+        "userPreviewConfirmation": "PENDING_USER",
+        "deployment": "NOT_RUN",
+        "cloud": "NOT_RUN",
+        "realSms": "NOT_RUN",
+        "realHmac": "NOT_RUN",
+        "realTerms": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "independentC": "NOT_RUN_STOPPED_BY_USER",
+        "gitCommit": "NOT_RUN",
+        "remainingImplementationPackages": 0
+      },
+      "report": "output/account-entry-20261029/X/X01/rework-r1/report.md"
+    }
+  ],
+  "deploymentHistory": [
+    {
+      "deploymentId": "AE-DEPLOY-20261103",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "DEPLOYED_DOWNLOAD_MATCH",
+      "authorizedAt": "2026-11-03T10:56:37.761Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount",
+        "login"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-20261103/",
+      "authority": {
+        "source": "user message 部署",
+        "exactScope": "Deploy current accepted authAccount and login cloud functions only to the existing AppID/environment.",
+        "functions": [
+          "authAccount",
+          "login"
+        ],
+        "environment": "cloud1-d0gguty1261ae2317",
+        "appid": "wx0844ba8848cfeec9",
+        "configChangesAuthorized": false,
+        "collectionChangesAuthorized": false,
+        "realAccountWritesAuthorized": false,
+        "realSmsAuthorized": false,
+        "previewUploadAuthorized": false,
+        "gitCommitAuthorized": false
+      },
+      "finishedAt": "2026-11-03T12:39:46.009Z",
+      "result": "DEPLOYED_DOWNLOAD_MATCH_AFTER_USER_AUTHORIZED_IDE_RESTART",
+      "preDeployBackup": "PASS_AFTER_IDE_RESTART",
+      "deployment": "PASS",
+      "downloadBack": "PASS_19_OF_19",
+      "cloudStateChanged": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "command": {
+            "combinedLog": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\account-entry-20261029\\X\\X01\\deploy-20261103\\logs\\before-authAccount-attempt1.log",
+            "exitCode": 0,
+            "arguments": [
+              "cloud",
+              "functions",
+              "download",
+              "--env",
+              "cloud1-d0gguty1261ae2317",
+              "--name",
+              "authAccount",
+              "--path",
+              "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\account-entry-20261029\\X\\X01\\deploy-20261103\\before\\authAccount",
+              "--project",
+              "C:\\Users\\180423\\WeChatProjects\\miniprogram-7"
+            ],
+            "startedAt": "2026-11-03T11:42:26.1314982Z",
+            "name": "authAccount",
+            "endedAt": "2026-11-03T11:42:40.2950259Z",
+            "executable": "C:\\Program Files (x86)\\Tencent\\微信web开发者工具\\cli.bat",
+            "phase": "before"
+          },
+          "log": {
+            "path": "output/account-entry-20261029/X/X01/deploy-20261103/logs/before-authAccount-attempt1.log",
+            "exists": true,
+            "bytes": 1330,
+            "sha256": "606961b4b868303432d6f773d332f8143a69839b6b46aa3137ab447b1256fa65"
+          },
+          "classification": "CLI_FETCH_CLOUD_ENV_ECONNRESET",
+          "cloudFunctionDownloaded": false,
+          "cloudUploadStarted": false
+        },
+        {
+          "attempt": 2,
+          "command": {
+            "combinedLog": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\account-entry-20261029\\X\\X01\\deploy-20261103\\logs\\before-authAccount-attempt2.log",
+            "exitCode": 0,
+            "arguments": [
+              "cloud",
+              "functions",
+              "download",
+              "--env",
+              "cloud1-d0gguty1261ae2317",
+              "--name",
+              "authAccount",
+              "--path",
+              "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\account-entry-20261029\\X\\X01\\deploy-20261103\\before\\authAccount",
+              "--project",
+              "C:\\Users\\180423\\WeChatProjects\\miniprogram-7"
+            ],
+            "startedAt": "2026-11-03T11:44:11.7600334Z",
+            "name": "authAccount",
+            "endedAt": "2026-11-03T11:44:17.2541375Z",
+            "executable": "C:\\Program Files (x86)\\Tencent\\微信web开发者工具\\cli.bat",
+            "phase": "before"
+          },
+          "log": {
+            "path": "output/account-entry-20261029/X/X01/deploy-20261103/logs/before-authAccount-attempt2.log",
+            "exists": true,
+            "bytes": 1258,
+            "sha256": "03673a0bf0bb458ad84318e32e3379ab5c34d50a884883126217177ffcfe314d"
+          },
+          "classification": "CLI_FETCH_CLOUD_ENV_ECONNRESET",
+          "cloudFunctionDownloaded": false,
+          "cloudUploadStarted": false
+        },
+        {
+          "attempt": 3,
+          "command": {
+            "combinedLog": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\account-entry-20261029\\X\\X01\\deploy-20261103\\logs\\before-authAccount-attempt3.log",
+            "exitCode": 0,
+            "arguments": [
+              "cloud",
+              "functions",
+              "download",
+              "--env",
+              "cloud1-d0gguty1261ae2317",
+              "--name",
+              "authAccount",
+              "--path",
+              "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\account-entry-20261029\\X\\X01\\deploy-20261103\\before\\authAccount",
+              "--project",
+              "C:\\Users\\180423\\WeChatProjects\\miniprogram-7"
+            ],
+            "startedAt": "2026-11-03T11:51:35.3983716Z",
+            "name": "authAccount",
+            "endedAt": "2026-11-03T11:51:35.9849859Z",
+            "executable": "C:\\Program Files (x86)\\Tencent\\微信web开发者工具\\cli.bat",
+            "phase": "before"
+          },
+          "log": {
+            "path": "output/account-entry-20261029/X/X01/deploy-20261103/logs/before-authAccount-attempt3.log",
+            "bytes": 1686,
+            "sha256": "8508bbb00c82a23fe453dc0688c4fd5a96a0d5c894dbbdaab519b7ab690f6fa2"
+          },
+          "classification": "DEVTOOLS_STALE_PROXY_127_0_0_1_7890_REFUSED",
+          "cloudFunctionDownloaded": false,
+          "cloudUploadStarted": false
+        }
+      ],
+      "rootCause": {
+        "status": "KNOWN_LOCAL_TOOL_PROXY_STALE",
+        "detail": "WeChat DevTools attempted HTTPS through 127.0.0.1:7890; no process is listening on that port.",
+        "environmentProxyVariables": [],
+        "winHttpProxy": "DIRECT",
+        "cliProxyOverrideSupported": false,
+        "safeAutomaticRemedy": "Restart WeChat DevTools only with user permission because closing it may affect unsaved IDE work."
+      },
+      "recovery": {
+        "priorBlockedAttempts": 3,
+        "userAuthorizedIdeRestart": true,
+        "gracefulQuit": true,
+        "serverStopped": true,
+        "backupRetryAttempt": 4
+      },
+      "sourceMatch": {
+        "matched": 19,
+        "total": 19,
+        "mismatches": []
+      },
+      "deploySuccess": {
+        "authAccount": {
+          "success": true,
+          "filesCount": 16,
+          "packSize": "65.6 KB"
+        },
+        "login": {
+          "success": true,
+          "filesCount": 3,
+          "packSize": "11.0 KB"
+        }
+      },
+      "boundary": {
+        "deploymentMatch": "PASS",
+        "configurationReadBack": "NOT_RUN",
+        "realAuthentication": "NOT_RUN",
+        "realAccountWrite": "NOT_RUN",
+        "realSms": "NOT_RUN",
+        "previewUpload": "NOT_RUN",
+        "wechat": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "independentC": "NOT_RUN_STOPPED_BY_USER",
+        "gitCommit": "NOT_RUN",
+        "userPreviewConfirmation": "PENDING_USER"
+      }
+    },
+    {
+      "deploymentId": "AE-DEPLOY-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "DEPLOYED_DOWNLOAD_MATCH",
+      "authorizedAt": "2026-11-04T12:00:00.000Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount",
+        "login"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-20261104/",
+      "authority": {
+        "source": "user message 部署",
+        "exactScope": "Redeploy current accepted authAccount and login cloud functions only to the existing AppID/environment.",
+        "functions": [
+          "authAccount",
+          "login"
+        ],
+        "environment": "cloud1-d0gguty1261ae2317",
+        "appid": "wx0844ba8848cfeec9",
+        "configChangesAuthorized": false,
+        "collectionChangesAuthorized": false,
+        "privacyPolicyConfigChangesAuthorized": false,
+        "realAccountWritesAuthorized": false,
+        "realSmsAuthorized": false,
+        "previewUploadAuthorized": false,
+        "gitCommitAuthorized": false
+      },
+      "finishedAt": "2026-11-04T12:15:13.208Z",
+      "result": "DEPLOYED_DOWNLOAD_MATCH_AFTER_ONE_RETRY",
+      "preDeployBackup": "PASS",
+      "deployment": "PASS_ON_SECOND_ATTEMPT",
+      "downloadBack": "PASS_19_OF_19",
+      "cloudStateChanged": true,
+      "attempts": [
+        {
+          "phase": "deploy",
+          "attempt": 1,
+          "classification": "CLI_FETCH_CLOUD_ENV_ECONNRESET",
+          "cloudUploadStarted": false,
+          "log": {
+            "path": "output/account-entry-20261029/X/X01/deploy-20261104/logs/deploy-attempt1.log",
+            "bytes": 919,
+            "sha256": "a8fd590dfa344823e4a346c2ba3d423b7b6265992131ca8f35f1b0acfa48d375"
+          }
+        },
+        {
+          "phase": "deploy",
+          "attempt": 2,
+          "classification": "PASS_DEPLOY_BOTH_FUNCTIONS",
+          "cloudUploadStarted": true,
+          "log": {
+            "path": "output/account-entry-20261029/X/X01/deploy-20261104/logs/deploy-attempt2.log",
+            "bytes": 1868,
+            "sha256": "c58f604a071504520294a28db45353a80d80e493ea4559df4770581b1fae9d62"
+          }
+        }
+      ],
+      "sourceMatch": {
+        "matched": 19,
+        "total": 19,
+        "mismatches": []
+      },
+      "deploySuccess": {
+        "authAccount": {
+          "success": true,
+          "filesCount": 16,
+          "packSize": "65.6 KB"
+        },
+        "login": {
+          "success": true,
+          "filesCount": 3,
+          "packSize": "11.0 KB"
+        }
+      },
+      "metadata": {
+        "authAccount": {
+          "status": "Active",
+          "timeoutSeconds": 3,
+          "runtime": "Nodejs16.13"
+        },
+        "login": {
+          "status": "Active",
+          "timeoutSeconds": 3,
+          "runtime": "Nodejs16.13"
+        }
+      },
+      "evidence": {
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/deploy-20261104/report.md",
+          "bytes": 2635,
+          "sha256": "96ee093ff52f64582231120186d0b6b09962609497a53461b59f7aafaea97858"
+        },
+        "preflight": {
+          "path": "output/account-entry-20261029/X/X01/deploy-20261104/preflight.json",
+          "bytes": 1752,
+          "sha256": "a9503e0d7e6d316c7e248820bccc3bc19a00cb181eab6a1d27f46dba95b37102"
+        },
+        "comparison": {
+          "path": "output/account-entry-20261029/X/X01/deploy-20261104/comparison.json",
+          "bytes": 1424,
+          "sha256": "d94f5b19fec111c3232f2603af95f7e15f296e2ad61e9343c5750fed1157f6f9"
+        },
+        "result": {
+          "path": "output/account-entry-20261029/X/X01/deploy-20261104/deployment-result.json",
+          "bytes": 5589187,
+          "sha256": "f75a19a9612ac72a78519e80d8b4f15bba90294dd74638160e260154c121a16d"
+        },
+        "selfchecks": {
+          "path": "output/account-entry-20261029/X/X01/deploy-20261104/final-selfchecks.json",
+          "bytes": 1122,
+          "sha256": "6c418637b4a2af5a82e9ab17a272b1218c48964c59f532613bbdd63ed292e70d"
+        },
+        "postDeployResult": {
+          "path": "output/account-entry-20261029/X/X01/post-deploy-20261104/result.json",
+          "bytes": 1411,
+          "sha256": "8231bfc5afb711b6a28d6aff24d6204e8d48121b92e06c7cc49f43580c0c1da5"
+        }
+      },
+      "boundary": {
+        "deploymentMatch": "PASS",
+        "configurationReadBack": "NOT_RUN",
+        "privacyPolicyDeployment": "NOT_APPLICABLE_DOCUMENT_ONLY",
+        "realAuthentication": "NOT_RUN",
+        "realAccountWrite": "NOT_RUN",
+        "realSms": "NOT_RUN",
+        "previewUpload": "NOT_RUN",
+        "wechat": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "independentC": "NOT_RUN",
+        "gitCommit": "NOT_RUN"
+      }
+    },
+    {
+      "deploymentId": "AE-LEGAL-R1-DEPLOY-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "LEGAL_R1_DEPLOYED_DOWNLOAD_MATCH",
+      "authorizedAt": "2026-11-04T12:45:00.000Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/",
+      "authority": {
+        "source": "user message 全部",
+        "exactScope": "Deploy formal service terms and privacy policy into the existing WeChat built-in cloud for authAccount, using WeChat DevTools CLI only.",
+        "independentTencentCloudAllowed": false,
+        "collectionsChanged": false,
+        "realAccountsWritten": false,
+        "smsSent": false,
+        "gitCommit": false
+      },
+      "finishedAt": "2026-11-04T13:11:51.402Z",
+      "legal": {
+        "termsVersion": "terms-20261104-v1",
+        "privacyVersion": "privacy-20261104-v1",
+        "termsBytes": 9687,
+        "privacyBytes": 14866,
+        "deliveryMode": "BUNDLED_IN_AUTHACCOUNT_SOURCE"
+      },
+      "sourceMatch": {
+        "matched": 18,
+        "total": 18,
+        "mismatches": []
+      },
+      "runtime": {
+        "result": "PASS_RUNTIME_LEGAL_AND_REGISTRATION_METHODS",
+        "legalAvailable": true,
+        "usernameAvailable": true,
+        "wechatAvailable": true,
+        "phoneCodeAvailable": false,
+        "phoneCodeReason": "PROVIDER_UNAVAILABLE"
+      },
+      "metadata": {
+        "authAccount": {
+          "status": "Active",
+          "timeoutSeconds": 3,
+          "runtime": "Nodejs16.13"
+        }
+      },
+      "evidence": {
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/report.md",
+          "bytes": 2166,
+          "sha256": "2c4f4c765524de4bf4697ea10787c2a6cf30841dc0ae53402637c8c4553c3ceb"
+        },
+        "preflight": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/preflight.json",
+          "bytes": 726,
+          "sha256": "1310bbae4e381fa0d6e1a9a792108794f705f5c5637e278e575af58082ab6463"
+        },
+        "comparison": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/comparison.json",
+          "bytes": 455,
+          "sha256": "7e348ba8f263784527946cdb8206b64b038cde7c20ea895aae0a53b3b6c97e42"
+        },
+        "deploymentResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/deployment-result.json",
+          "bytes": 1129,
+          "sha256": "0be2cfb7cebfc70f5a91604a5f5e8438811518be282cf014385cf211ef6c2548"
+        },
+        "runtimeResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/runtime-result.json",
+          "bytes": 677,
+          "sha256": "bf654c6080e45e927b60dc7a8d2b1565b045935a6485227e8469d2f96187c4a6"
+        },
+        "metadataResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/metadata-result.json",
+          "bytes": 350,
+          "sha256": "8c065c9b94354506857ada13c803961813999222586743ea60bd12789d5f4adc"
+        },
+        "selfchecks": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/selfchecks.json",
+          "bytes": 877,
+          "sha256": "1e5faf25bc96574631004a81651439cb6910c2023436b46b48545a66e212c761"
+        },
+        "secretHandling": {
+          "path": "output/account-entry-20261029/X/X01/deploy-legal-r1-20261104/secret-handling.json",
+          "bytes": 579,
+          "sha256": "2e61fb61fae454f827ad5f57873bf8fec8cc3d394992e75f97fb6f0f0cb0cc29"
+        }
+      },
+      "boundary": {
+        "deploymentMatch": "PASS",
+        "independentTencentCloudUsed": "NO",
+        "collectionsChanged": "NO",
+        "accountsWritten": "NO",
+        "smsSent": "NO",
+        "runtimeProbe": "PASS_REAL_CLOUD_REGISTRATION_OPTIONS",
+        "gitCommit": "NO"
+      }
+    },
+    {
+      "deploymentId": "AE-USERNAME-UX-DEPLOY-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "USERNAME_UX_DEPLOYED_DOWNLOAD_MATCH_RUNTIME_PASS",
+      "authorizedAt": "2026-11-04T13:54:00.000Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/",
+      "authority": {
+        "source": "user message 部署",
+        "exactScope": "Deploy authAccount only to apply the relaxed username validation and keep the error message under the create button in the current client source.",
+        "independentTencentCloudAllowed": false,
+        "collectionsChanged": false,
+        "realAccountsWritten": false,
+        "smsSent": false,
+        "gitCommit": false
+      },
+      "finishedAt": "2026-11-04T13:57:08.590Z",
+      "sourceMatch": "18/18 MATCH",
+      "username": {
+        "min": 2,
+        "max": 24,
+        "pattern": "^[0-9A-Za-z_\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]{2,24}$",
+        "caseSensitive": false
+      },
+      "runtime": {
+        "result": "PASS_RUNTIME_USERNAME_UX_RULE",
+        "usernameAvailable": true,
+        "wechatAvailable": true,
+        "phoneCodeAvailable": false,
+        "phoneCodeReason": "PROVIDER_UNAVAILABLE"
+      },
+      "metadata": "ACTIVE",
+      "evidence": {
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/report.md",
+          "bytes": 1700,
+          "sha256": "41338bc8ebca28579c0a97f9389673e94138d7cdb3e44e50fb561e04ff775983"
+        },
+        "manifest": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/manifest.json",
+          "bytes": 10648,
+          "sha256": "d31263355026d1dee7b2743faacb376d35aece80864eadee72753b60f1e0e553"
+        },
+        "preflight": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/preflight.json",
+          "bytes": 683,
+          "sha256": "2d345ef3823610813b1f14c820f45679c98b0eb25be2d3dbd58ee9dd48d6e3d2"
+        },
+        "comparison": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/comparison.json",
+          "bytes": 458,
+          "sha256": "d3850ff45ea3ef064780d2fcde343b5b2c0d746eacbebb1306e098d46e7d062f"
+        },
+        "deploymentResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/deployment-result.json",
+          "bytes": 690,
+          "sha256": "b029493449683f1578f02b5f2befe2238f84a7c071c0bf5d23ef3305a9f24685"
+        },
+        "runtimeResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/runtime-result.json",
+          "bytes": 766,
+          "sha256": "aa4cbdb4de27cc3461a485619ad608c61adae0cbd8e19c89fbdf340602509a9c"
+        },
+        "metadataResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/metadata-result.json",
+          "bytes": 448,
+          "sha256": "794b8cddc66a9f868b4db0152efdb81b3a818552dd348de0f5ff501da6c2506c"
+        },
+        "finalResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-username-ux-20261104/final-result.json",
+          "bytes": 1806,
+          "sha256": "21301b6adbff0f5c749d3f6a6ad9491f4f053dc795b3b970a326bd3ee8c1b9e4"
+        }
+      },
+      "boundary": {
+        "independentTencentCloudUsed": "NO",
+        "collectionsChanged": "NO",
+        "accountsWritten": "NO",
+        "smsSent": "NO",
+        "previewGenerated": "NO",
+        "deviceVerified": "NO",
+        "gitCommit": "NO",
+        "independentReview": "NO"
+      }
+    },
+    {
+      "deploymentId": "AE-PASSWORD-MIN6-DEPLOY-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "PASSWORD_MIN6_DEPLOYED_DOWNLOAD_MATCH_RUNTIME_PASS",
+      "authorizedAt": "2026-11-04T14:15:00.000Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/",
+      "authority": {
+        "source": "user message 部署",
+        "exactScope": "Deploy authAccount only to apply the 6-64 Unicode password length rule.",
+        "independentTencentCloudAllowed": false,
+        "collectionsChanged": false,
+        "realAccountsWritten": false,
+        "smsSent": false,
+        "gitCommit": false
+      },
+      "finishedAt": "2026-11-04T14:19:44.021Z",
+      "sourceMatch": "18/18 MATCH",
+      "password": {
+        "min": 6,
+        "max": 64
+      },
+      "runtime": "PASS_RUNTIME_PASSWORD_MIN6",
+      "metadata": "ACTIVE",
+      "evidence": {
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/report.md",
+          "bytes": 1466,
+          "sha256": "9a957db72f81304bc9e5de1a25ea76b8cc1d564af36405a4718dcd7640796176"
+        },
+        "manifest": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/manifest.json",
+          "bytes": 10328,
+          "sha256": "642df8e517d36c91e544827ab585ae84049b112444bfefb4a21e1a445d9254aa"
+        },
+        "preflight": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/preflight.json",
+          "bytes": 629,
+          "sha256": "ccd1e3b25d62cc4d5db4b1a32735cd242a3da1d9e328df020db3c458694f8a5c"
+        },
+        "comparison": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/comparison.json",
+          "bytes": 460,
+          "sha256": "95e27195ab148b54104bd5d3b9f5ff3dfd49e238dabd5385e4e17b6f3d604194"
+        },
+        "deploymentResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/deployment-result.json",
+          "bytes": 662,
+          "sha256": "8123e6e7356ea1ee8ed0ac38e939a3a4a9a7677f4aa51117c8fb2f3baa0046ef"
+        },
+        "runtimeResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/runtime-result.json",
+          "bytes": 698,
+          "sha256": "b88669cb8f77e9e40a1ec866bc80482230b821f0afbf517ecc2a3f71866182a4"
+        },
+        "metadataResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/metadata-result.json",
+          "bytes": 452,
+          "sha256": "0459e9e0cd65ad9a9fcdfe84641ac089ba37709b62866130f61dbd24ba104384"
+        },
+        "finalResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-password-min6-20261104/final-result.json",
+          "bytes": 1378,
+          "sha256": "a35e09207994983df123f96876e5a83665283673629ff47a7858b42f76b35a44"
+        }
+      },
+      "boundary": {
+        "independentTencentCloudUsed": "NO",
+        "accountsWritten": "NO",
+        "smsSent": "NO",
+        "previewGenerated": "NO",
+        "deviceVerified": "NO",
+        "gitCommit": "NO"
+      }
+    },
+    {
+      "deploymentId": "AE-REGISTRATION-RESPONSE-DEPLOY-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "REGISTRATION_RESPONSE_DEPLOYED_DOWNLOAD_MATCH_RUNTIME_ACTIVE",
+      "authorizedAt": "2026-11-04T15:02:00.000Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/",
+      "authority": {
+        "source": "user message 部署并删除注册的账号",
+        "exactScope": "Deploy authAccount registration response fix. Account deletion remains blocked pending exact username/accountId; no physical delete.",
+        "independentTencentCloudAllowed": false,
+        "collectionsChanged": false,
+        "realAccountsDeleted": false,
+        "smsSent": false,
+        "gitCommit": false
+      },
+      "finishedAt": "2026-11-04T15:07:34.783Z",
+      "sourceMatch": "18/18 MATCH",
+      "runtime": "PASS_RUNTIME_AUTHACCOUNT_ACTIVE",
+      "metadata": "ACTIVE",
+      "evidence": {
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/report.md",
+          "bytes": 1398,
+          "sha256": "4ba6fcf2e8d3e7df85c3fdd6249cbcf632cc418f5deb19c31f52c7f174f8c185"
+        },
+        "manifest": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/manifest.json",
+          "bytes": 10336,
+          "sha256": "eb45820cfe8541604e87aca36787737046b4af0f82a70f8faef7c94f3e5967c1"
+        },
+        "preflight": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/preflight.json",
+          "bytes": 646,
+          "sha256": "11920b2c7ef3961486b9781c6a4aea73217883e738115c23d946b1ae702e2b75"
+        },
+        "comparison": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/comparison.json",
+          "bytes": 468,
+          "sha256": "44960c15d8d309353dddb6725621f25411556547cc689a4778e828b5b2aa543f"
+        },
+        "deploymentResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/deployment-result.json",
+          "bytes": 592,
+          "sha256": "5df7fb668106d305a8e9a6b702446f36154cd0447fb86cedb7295fa336772f4b"
+        },
+        "runtimeResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/runtime-result.json",
+          "bytes": 591,
+          "sha256": "d8e092673ec8e80716dbeb0324658adfdf401b6d7375ff055cf9d5e5d972acf0"
+        },
+        "metadataResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/metadata-result.json",
+          "bytes": 468,
+          "sha256": "fe5d83fba474865de5ec3b2e47275c2638c24234057d8c6264f72ca262e2db0a"
+        },
+        "finalResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-registration-response-20261104/final-result.json",
+          "bytes": 1442,
+          "sha256": "2ad2069f417875dfef9b56746450adc0e36907738729f996e25585b24e1e447c"
+        }
+      },
+      "boundary": {
+        "independentTencentCloudUsed": "NO",
+        "accountsWrittenByProbe": "NO",
+        "smsSent": "NO",
+        "previewGenerated": "NO",
+        "deviceVerified": "NO",
+        "gitCommit": "NO",
+        "accountDeletion": "BLOCKED_PENDING_EXACT_USERNAME_OR_ACCOUNT_ID"
+      }
+    },
+    {
+      "deploymentId": "AE-USERNAME-REUSE-SOFT-DELETE-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "USERNAME_REUSE_DEPLOYED_DOWNLOAD_MATCH",
+      "authorizedAt": "2026-11-04T15:08:00.000Z",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "appid": "wx0844ba8848cfeec9",
+      "functions": [
+        "authAccount"
+      ],
+      "evidenceRoot": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/",
+      "authority": {
+        "source": "user message 部署并删除注册的账号",
+        "exactScope": "Deploy authAccount username-reuse fix after soft deleting username 366; physical deletion prohibited.",
+        "independentTencentCloudAllowed": false,
+        "collectionsChanged": true,
+        "realAccountsDeleted": true,
+        "smsSent": false,
+        "gitCommit": false
+      },
+      "finishedAt": "2026-11-04T15:17:07.359Z",
+      "sourceMatch": "18/18 MATCH",
+      "evidence": {
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/report.md",
+          "bytes": 1162,
+          "sha256": "1d02cc2e0efa042a8f1736c49af07fb8d1fde3e8d094303bf696a4199fcc4bb0"
+        },
+        "preflight": {
+          "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/preflight.json",
+          "bytes": 453,
+          "sha256": "631b14cf5d0d47c4d36e9885dfd6a486238d6cc470a3799fdb7b4b147ed98b39"
+        },
+        "comparison": {
+          "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/comparison.json",
+          "bytes": 342,
+          "sha256": "cba31d574dbe8466e44475d5be0d93fd2b900897bfff455952de1d092699785f"
+        },
+        "finalResult": {
+          "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/final-result.json",
+          "bytes": 479,
+          "sha256": "b5492a97e319c5b803e6c0b4a5bd16836ea84b0aa43bf18696fc32a4ef9d5025"
+        },
+        "manifest": {
+          "path": "output/account-entry-20261029/X/X01/deploy-reuse-soft-delete-20261104/manifest.json",
+          "bytes": 8284,
+          "sha256": "337fb7b891e3c45481bae346c64638491acde575a5e57a962890579516f8248a"
+        }
+      },
+      "boundary": {
+        "independentTencentCloudUsed": "NO",
+        "accountsWrittenByProbe": "NO",
+        "smsSent": "NO",
+        "physicalDelete": "NO",
+        "gitCommit": "NO",
+        "accountDeletion": "ACCOUNT_SOFT_DELETED_AND_VERIFIED"
+      }
+    }
+  ],
+  "previewHistory": [
+    {
+      "previewId": "AE-PREVIEW-20261103",
+      "status": "PREVIEW_GENERATED_PENDING_USER",
+      "generatedAt": "2026-11-03T15:22:59.807Z",
+      "appid": "wx0844ba8848cfeec9",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "packageSizeBytes": 1141966,
+      "qr": {
+        "path": "output/account-entry-20261029/X/X01/preview-20261103/preview.jpg",
+        "bytes": 47620,
+        "sha256": "ca0157215e4d1641557c3c33575d169d7d9beec3872b8c294c54fd37e4927ed7"
+      },
+      "info": {
+        "path": "output/account-entry-20261029/X/X01/preview-20261103/preview-info.json",
+        "bytes": 130,
+        "sha256": "46f06189a8a8206530ce2b076792153cff1bae6b984f01fde226435038c1886c"
+      },
+      "log": {
+        "path": "output/account-entry-20261029/X/X01/preview-20261103/logs/preview.log",
+        "bytes": 1199,
+        "sha256": "8835d90f80915beddf579011eb871455e10d5f8a79b3942b6aa1fbb826af9c3a"
+      },
+      "userPreviewConfirmation": "PENDING_USER",
+      "deviceEvidence": {
+        "wechat": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "systemKeyboard": "NOT_RUN"
+      }
+    },
+    {
+      "previewId": "AE-PREVIEW-20261104",
+      "status": "PREVIEW_GENERATED_PENDING_USER",
+      "generatedAt": "2026-11-04T12:35:17.517Z",
+      "appid": "wx0844ba8848cfeec9",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "packageSizeBytes": 1141966,
+      "qr": {
+        "path": "output/account-entry-20261029/X/X01/preview-20261104/preview.jpg",
+        "bytes": 47289,
+        "sha256": "403efe882aa632eafe8df97587ef29043de5ed98dcd89623d0f51d1f61dbc11e"
+      },
+      "info": {
+        "path": "output/account-entry-20261029/X/X01/preview-20261104/preview-info.json",
+        "bytes": 130,
+        "sha256": "46f06189a8a8206530ce2b076792153cff1bae6b984f01fde226435038c1886c"
+      },
+      "log": {
+        "path": "output/account-entry-20261029/X/X01/preview-20261104/logs/preview.log",
+        "bytes": 1193,
+        "sha256": "ad9085ef266f0cc87c9a1a9fc1afbb10ba1d999066a961d40e59dd83e2357823"
+      },
+      "userPreviewConfirmation": "PENDING_USER",
+      "deviceEvidence": {
+        "wechat": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "systemKeyboard": "NOT_RUN"
+      },
+      "runtimeConfiguration": {
+        "terms": "UNKNOWN_NOT_READ",
+        "privacyPolicyRuntimeConfig": "NOT_DEPLOYED",
+        "hmac": "UNKNOWN_NOT_READ",
+        "trustedSource": "UNKNOWN_NOT_READ",
+        "smsProvider": "UNIMPLEMENTED"
+      }
+    },
+    {
+      "previewId": "AE-PREVIEW-USERNAME-UX-20261104",
+      "status": "PREVIEW_GENERATED_PENDING_USER",
+      "generatedAt": "2026-11-04T14:05:00.412Z",
+      "appid": "wx0844ba8848cfeec9",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "packageSizeBytes": 1142101,
+      "qr": {
+        "path": "output/account-entry-20261029/X/X01/preview-username-ux-20261104/preview.jpg",
+        "bytes": 47562,
+        "sha256": "9f90f4832721698cf6002a8a2c902faf4934aeaa38d76b4e777bf0505399e5a5"
+      },
+      "info": {
+        "path": "output/account-entry-20261029/X/X01/preview-username-ux-20261104/preview-info.json",
+        "bytes": 130,
+        "sha256": "8675cdc076095fc8fa3d7d27f5f065209c0393ea16e8316687a4c25900bbb4c0"
+      },
+      "log": {
+        "path": "output/account-entry-20261029/X/X01/preview-username-ux-20261104/logs/preview.log",
+        "bytes": 1205,
+        "sha256": "3122243af8a36ba1619130b810ed4d44e71e7b7dd92e767e4aed5e8864e81ca9"
+      },
+      "deployedCandidate": {
+        "deploymentId": "AE-USERNAME-UX-DEPLOY-20261104",
+        "sourceMatch": "18/18 MATCH",
+        "deploymentResult": "USERNAME_UX_DEPLOYED_DOWNLOAD_MATCH_RUNTIME_PASS",
+        "username": {
+          "min": 2,
+          "max": 24,
+          "pattern": "^[0-9A-Za-z_\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]{2,24}$",
+          "caseSensitive": false
+        }
+      },
+      "userPreviewConfirmation": "PENDING_USER",
+      "deviceEvidence": {
+        "wechat": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "systemKeyboard": "NOT_RUN"
+      }
+    },
+    {
+      "previewId": "AE-PREVIEW-PASSWORD-MIN6-20261104",
+      "status": "PREVIEW_GENERATED_PENDING_USER",
+      "generatedAt": "2026-11-04T14:21:50.234Z",
+      "appid": "wx0844ba8848cfeec9",
+      "environment": "cloud1-d0gguty1261ae2317",
+      "packageSizeBytes": 1142085,
+      "qr": {
+        "path": "output/account-entry-20261029/X/X01/preview-password-min6-20261104/preview.jpg",
+        "bytes": 46931,
+        "sha256": "918b43700ed1d56146808ad49cd06b49c6959bee31af82a61fabe06bec49fb65"
+      },
+      "info": {
+        "path": "output/account-entry-20261029/X/X01/preview-password-min6-20261104/preview-info.json",
+        "bytes": 130,
+        "sha256": "704f76cd63ab9a200003e8e517c63750f96157755c2684e86b7667019b9b3fd1"
+      },
+      "log": {
+        "path": "output/account-entry-20261029/X/X01/preview-password-min6-20261104/logs/preview.log",
+        "bytes": 1207,
+        "sha256": "442d40c6f548603c421add74625b24f4df080a1b628d154cdc2074520fdbe295"
+      },
+      "deployedCandidate": {
+        "deploymentId": "AE-PASSWORD-MIN6-DEPLOY-20261104",
+        "sourceMatch": "18/18 MATCH",
+        "deploymentResult": "PASSWORD_MIN6_DEPLOYED_DOWNLOAD_MATCH_RUNTIME_PASS",
+        "password": {
+          "min": 6,
+          "max": 64
+        }
+      },
+      "userPreviewConfirmation": "PENDING_USER",
+      "deviceEvidence": {
+        "wechat": "NOT_RUN",
+        "android": "NOT_RUN",
+        "iphone": "NOT_RUN",
+        "systemKeyboard": "NOT_RUN"
+      }
+    }
+  ],
+  "accountDeletionHistory": [
+    {
+      "deletionId": "AE-ACCOUNT-DELETE-356-366-20261104",
+      "taskId": "AE-X01-20261029",
+      "owner": "X",
+      "status": "ACCOUNT_SOFT_DELETED_AND_VERIFIED",
+      "requestedUsernames": [
+        "356",
+        "366"
+      ],
+      "deletedUsername": "366",
+      "missingUsername": "356",
+      "accountId": "acct_3bf64af1e96c741016145b99b4fd94f8",
+      "finishedAt": "2026-11-04T15:16:30.3207359Z",
+      "physicalDelete": false,
+      "auditRetained": true,
+      "evidenceRoot": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/",
+      "evidence": {
+        "targetBefore": {
+          "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/target-before.json",
+          "bytes": 3106,
+          "sha256": "82ceb29123eae2daf8f731c4dba38c35af06c33eafbf4ae52906b97bc817f3c3"
+        },
+        "deleteResult": {
+          "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/delete-result.json",
+          "bytes": 3723,
+          "sha256": "9b9bb92236fd88e6da92c17ca8061efa50198385c197c946c3c91cdf1694e538"
+        },
+        "report": {
+          "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/report.md",
+          "bytes": 1375,
+          "sha256": "e8e58c06675ab75be20723f6de39bc76d38e316df660bfad64b894c4813bb365"
+        },
+        "manifest": {
+          "path": "output/account-entry-20261029/X/X01/account-delete-356-366-20261104/manifest.json",
+          "bytes": 14187,
+          "sha256": "db0bea5c1dbeb8409305c4590705b476ab5502e4886f6852f87a43702ae23c47"
+        }
+      }
+    }
+  ]
+}

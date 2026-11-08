@@ -1,0 +1,59 @@
+<view class="jade jade--manage jade-staff-detail {{nightClass}}" data-part="staff-detail-page">
+  <top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="员工详情" />
+
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
+  <jade-state wx:elif="{{notFound}}" state="forbidden" title="对象不可用"
+    message="该员工不存在，或不在当前租户。" action-text="返回客户" bind:action="onBackToCustomers" />
+  <jade-state wx:elif="{{loading}}" state="loading" message="正在读取员工…" />
+  <jade-state wx:elif="{{failed}}" state="error" message="{{errorText}}" bind:action="onRetry" />
+
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note">员工</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{member.displayName || '未填名称'}}</view>
+      <view class="jade-main-sub jade-header-note">{{roleText}} · {{member.isActive === false ? '已停用' : '正常'}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jsd-card">
+        <view class="jd-row"><text class="jd-row__label jade-cd-data__label">岗位</text><text class="jd-row__value jade-cd-data__value">{{roleText}}</text></view>
+        <view class="jd-row"><text class="jd-row__label jade-cd-data__label">状态</text><text class="jd-row__value jade-cd-data__value">{{member.isActive === false ? '已停用' : '正常'}}</text></view>
+        <view class="jd-row"><text class="jd-row__label jade-cd-data__label">职责范围</text><text class="jd-row__value jade-cd-data__value">{{dutyText || '—'}}</text></view>
+      </view>
+
+      <view class="jsd-card">
+        <view class="jsd-card__title jade-section-title">可用操作</view>
+        <view class="jcl-note jade-order-row__line" wx:if="{{operateHint}}">{{operateHint}}</view>
+        <view class="jd-action jade-cd-fold__title" wx:if="{{canChangeRole}}" bindtap="onOpenRoleSheet" role="button" aria-label="修改岗位">
+          修改岗位
+          <view class="jd-action__meta jade-order-row__line">当前：{{roleText}} · 可含业务员（sales）</view>
+        </view>
+        <view class="jd-action jd-action--off jade-order-row__line" wx:else>{{roleHint}}</view>
+        <view class="jd-action jade-cd-fold__title" wx:if="{{canSetActive}}" bindtap="onToggleActive" role="button"
+          aria-label="{{member.isActive === false ? '启用成员' : '停用成员'}}">
+          {{member.isActive === false ? '启用成员' : '停用成员'}}
+          <view class="jd-action__meta jade-order-row__line">仅本代理成员资格 · 二次确认</view>
+        </view>
+        <view class="jd-action jd-action--off jade-order-row__line" wx:else>{{activeHint}}</view>
+        <view class="jcl-note jade-order-row__line">私人备忘不在管理端展示；岗位与老板资格、代理变更不在本页。</view>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </block>
+
+  <view class="sheet-mask" wx:if="{{roleSheetShow}}" bindtap="onRoleSheetClose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet__title jade-section-title">修改岗位</view>
+      <view class="jade-error" wx:if="{{errorText}}">{{errorText}}</view>
+      <button class="jade-main-link" wx:if="{{errorText}}" disabled="{{operating}}" bindtap="onRetry">重新读取成员</button>
+      <view class="sheet__row fs-36 {{roleSheetPick === item.value ? 'sheet__row--on' : ''}}" wx:for="{{roleOptions}}" wx:key="value" data-value="{{item.value}}" bindtap="onRolePick">{{item.label}}</view>
+      <view class="sheet__actions">
+        <view class="sheet__btn sheet__btn--ghost fs-36" bindtap="onRoleSheetClose" role="button" aria-label="取消">取消</view>
+        <view class="sheet__btn sheet__btn--primary fs-36" bindtap="onRoleSave" role="button" aria-label="保存岗位">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <jade-feedback toast-visible="{{jadeToastVisible}}" toast-text="{{jadeToastText}}" toast-kind="{{jadeToastKind}}" loading-visible="{{jadeLoadingVisible}}" loading-text="{{jadeLoadingText}}" />
+  <jade-dialog visible="{{jadeDialog.visible}}" title="{{jadeDialog.title}}" subject="{{jadeDialog.subject}}" message="{{jadeDialog.message}}" confirm-text="{{jadeDialog.confirmText}}" cancel-text="{{jadeDialog.cancelText}}" danger="{{jadeDialog.danger}}" bind:confirm="onJadeDialogConfirm" bind:cancel="onJadeDialogCancel" />
+</view>

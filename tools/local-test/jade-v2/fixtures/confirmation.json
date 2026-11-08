@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "task": "JADE-V2-B07",
+    "spec": "JADE-V2.0",
+    "base": 1791604800000,
+    "period": "2026-10",
+    "periodPrev": "2026-09"
+  },
+  "identities": {
+    "accounts": [
+      { "_id": "acct-owner-a", "accountId": "acct-owner-a", "status": "active", "authVersion": 1 },
+      { "_id": "acct-finance-a", "accountId": "acct-finance-a", "status": "active", "authVersion": 1 },
+      { "_id": "acct-staff-a", "accountId": "acct-staff-a", "status": "active", "authVersion": 1 },
+      { "_id": "acct-user-a", "accountId": "acct-user-a", "status": "active", "authVersion": 1 },
+      { "_id": "acct-user-b", "accountId": "acct-user-b", "status": "active", "authVersion": 1 },
+      { "_id": "acct-finance-b", "accountId": "acct-finance-b", "status": "active", "authVersion": 1 }
+    ],
+    "memberships": [
+      { "_id": "mem-finance-a", "memberId": "mem-finance-a", "accountId": "acct-finance-a", "tenantId": "leicheng", "role": "finance", "isActive": true, "version": 1 },
+      { "_id": "mem-staff-a", "memberId": "mem-staff-a", "accountId": "acct-staff-a", "tenantId": "leicheng", "role": "staff", "isActive": true, "version": 1 },
+      { "_id": "mem-user-a", "memberId": "mem-user-a", "accountId": "acct-user-a", "tenantId": "leicheng", "role": "user", "isActive": true, "version": 1 },
+      { "_id": "mem-user-b", "memberId": "mem-user-b", "accountId": "acct-user-b", "tenantId": "leicheng", "role": "user", "isActive": true, "version": 1 },
+      { "_id": "mem-finance-b", "memberId": "mem-finance-b", "accountId": "acct-finance-b", "tenantId": "yincheng", "role": "finance", "isActive": true, "version": 1 }
+    ],
+    "entitlements": [
+      { "_id": "ent_acct-owner-a", "accountId": "acct-owner-a", "tenantId": "leicheng", "state": "active" }
+    ],
+    "tenantSettings": [
+      { "_id": "leicheng", "tenantId": "leicheng", "defaultRequestUnit": "yuan", "version": 1 },
+      { "_id": "yincheng", "tenantId": "yincheng", "defaultRequestUnit": "yuan", "version": 1 }
+    ],
+    "users": [
+      {
+        "_id": "u-admin", "_openid": "openid-admin-a", "tenant_id": "leicheng",
+        "accountId": "acct-owner-a", "role": "admin", "nick_name": "老板甲", "namePinyinKey": "LAOBANJIA",
+        "registered_at": 1774324800000, "created_at": 1774324800000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "u-fin", "_openid": "openid-fin-a", "tenant_id": "leicheng",
+        "accountId": "acct-finance-a", "role": "finance", "nick_name": "财务甲", "namePinyinKey": "CAIWUJIA",
+        "registered_at": 1774324800000, "created_at": 1774324800000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "u-staff", "_openid": "openid-staff-a", "tenant_id": "leicheng",
+        "accountId": "acct-staff-a", "role": "staff", "nick_name": "职员甲", "namePinyinKey": "ZHIYUANJIA",
+        "registered_at": 1774324800000, "created_at": 1774324800000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "cust-self-a", "_openid": "openid-self-a", "tenant_id": "leicheng",
+        "accountId": "acct-user-a", "role": "user", "nick_name": "自助甲", "namePinyinKey": "ZIZHUA",
+        "registered_at": 1774324800000, "created_at": 1774324800000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "cust-self-b", "_openid": "openid-self-b", "tenant_id": "leicheng",
+        "accountId": "acct-user-b", "role": "user", "nick_name": "自助乙", "namePinyinKey": "ZIZHUB",
+        "registered_at": 1774324800000, "created_at": 1774324800000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "c01", "_openid": "openid-c01", "tenant_id": "leicheng",
+        "accountId": "", "role": "user", "nick_name": "客户01", "namePinyinKey": "KEHU01",
+        "registered_at": 1791518400000, "created_at": 1791518400000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "c02", "_openid": "openid-c02", "tenant_id": "leicheng",
+        "accountId": "", "role": "user", "nick_name": "客户02", "namePinyinKey": "KEHU02",
+        "registered_at": 1791518400000, "created_at": 1791518400000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "c03", "_openid": "openid-c03", "tenant_id": "leicheng",
+        "accountId": "", "role": "user", "nick_name": "同名客户", "namePinyinKey": "TONGMINGKEHU",
+        "registered_at": 1791518400000, "created_at": 1791518400000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "c04", "_openid": "openid-c04", "tenant_id": "leicheng",
+        "accountId": "", "role": "user", "nick_name": "同名客户", "namePinyinKey": "TONGMINGKEHU",
+        "registered_at": 1791518400000, "created_at": 1791518400000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      },
+      {
+        "_id": "cust-yc-b", "_openid": "openid-yc-b", "tenant_id": "yincheng",
+        "accountId": "acct-finance-b", "role": "user", "nick_name": "乙市客户", "namePinyinKey": "YISHIKEHU",
+        "registered_at": 1774324800000, "created_at": 1774324800000,
+        "is_active": true, "deleted": false, "debt_settled_total": 0, "profile_version": 1
+      }
+    ]
+  },
+  "mny06": {
+    "orderRecordedAt": 1790783999000,
+    "sameNameIds": ["c03", "c04"]
+  }
+}

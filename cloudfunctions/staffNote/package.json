@@ -1,0 +1,9 @@
+{
+  "name": "staffNote",
+  "version": "1.0.0",
+  "description": "个人云端备忘：list/detail/create/update/pin/remove（JADE-V2 B04；仅本人有效 staff/sales）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

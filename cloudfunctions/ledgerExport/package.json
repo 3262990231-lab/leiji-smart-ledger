@@ -1,0 +1,10 @@
+{
+  "name": "ledgerExport",
+  "version": "1.0.0",
+  "description": "账本 XLSX 导出：create/status/download（JADE-V2 B05；export_jobs 持久化＋单活令牌）",
+  "main": "index.js",
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "wx-server-sdk": "~2.6.3"
+  }
+}

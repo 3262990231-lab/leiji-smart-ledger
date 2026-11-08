@@ -1,0 +1,261 @@
+.ae-register {
+  min-height: 100vh;
+  background: #F1F5F2;
+  color: #203129;
+}
+
+.ae-register__page {
+  box-sizing: border-box;
+  padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+}
+
+.ae-register__back {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #173E32;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.ae-register__back::after,
+.ae-register__reload::after,
+.ae-register__submit::after {
+  border: 0;
+}
+
+.ae-register__title {
+  margin: 20px 0 8px;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ae-register__note,
+.ae-register__hint {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #5D7066;
+  overflow-wrap: anywhere;
+}
+
+.ae-register__hint {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.ae-register__card {
+  box-sizing: border-box;
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #FFFFFF;
+}
+
+.ae-register__section {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ae-register label {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.ae-register input,
+.ae-register textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 12px;
+  border: 1px solid #84988C;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #203129;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.ae-register textarea {
+  height: 120px;
+}
+
+.ae-register button {
+  box-sizing: border-box;
+  margin: 0;
+  white-space: normal;
+}
+
+.ae-register button[disabled] {
+  opacity: 0.55;
+}
+
+.ae-register__identities {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ae-register__identity {
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 16px;
+  border: 2px solid #D7E2DA;
+  border-radius: 16px;
+  background: #FFFFFF;
+}
+
+.ae-register__identity--on {
+  border-color: #2D6A55;
+  background: #F1F7F3;
+}
+
+.ae-register__identity-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ae-register__identity-head text:last-child {
+  flex: 0 0 auto;
+  color: #2D6A55;
+  font-weight: 500;
+}
+
+.ae-register__terms {
+  box-sizing: border-box;
+  max-height: 160px;
+  margin-top: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid #D7E2DA;
+  border-radius: 10px;
+  background: #F8FAF8;
+  color: #35483E;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ae-register__terms--privacy {
+  margin-top: 8px;
+}
+
+.ae-register__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.ae-register__consent checkbox {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+.ae-register__submit,
+.ae-register__reload {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 20px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #2D6A55;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.ae-register__submit:active {
+  background: #103027;
+}
+
+.ae-register__reload {
+  background: #F1F5F2;
+  color: #173E32;
+}
+
+.ae-register__error {
+  margin-top: 16px;
+  color: #C5221F;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ae-register__safe {
+  height: calc(20px + env(safe-area-inset-bottom));
+}
+
+.ae-register.jade--night {
+  background: #10221B;
+  color: #EAF2EC;
+}
+
+.ae-register.jade--night .ae-register__card,
+.ae-register.jade--night input,
+.ae-register.jade--night textarea,
+.ae-register.jade--night .ae-register__identity {
+  border-color: #425D4F;
+  background: #1B342A;
+  color: #EAF2EC;
+}
+
+.ae-register.jade--night .ae-register__identity--on {
+  border-color: #8EC8A8;
+  background: #29473A;
+}
+
+.ae-register.jade--night .ae-register__note,
+.ae-register.jade--night .ae-register__hint {
+  color: #B4C6BB;
+}
+
+.ae-register.jade--night .ae-register__back,
+.ae-register.jade--night .ae-register__identity-head text:last-child {
+  color: #8EC8A8;
+}
+
+.ae-register.jade--night .ae-register__terms {
+  border-color: #425D4F;
+  background: #10221B;
+  color: #D7E5DC;
+}
+
+.ae-register.jade--night .ae-register__submit {
+  background: #8EC8A8;
+  color: #102A20;
+}
+
+.ae-register.jade--night .ae-register__submit:active {
+  background: #102A20;
+  color: #8EC8A8;
+}
+
+.ae-register.jade--night .ae-register__reload {
+  background: #29473A;
+  color: #EAF2EC;
+}
+
+.ae-register.jade--night .ae-register__error {
+  color: #FFABA3;
+}

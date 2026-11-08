@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "编辑备忘",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-feedback": "/components/jade-feedback/jade-feedback",
+    "jade-dialog": "/components/jade-dialog/jade-dialog"
+  }
+}

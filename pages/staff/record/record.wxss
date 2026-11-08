@@ -1,0 +1,94 @@
+/*
+ * 页面级样式：记录页（备忘录 —— 跟金额、订单、账面都无关，见 docs/76 §三 B-14）。
+ *
+ * A-6 占位建立 2026-09-28；A-13 当天收口：WXML 里的内联字号已全部搬走。
+ * 公用刻度（.fs-32 / .fs-36 / .fs-40 / .btn--xl）在 `app.wxss`；
+ * 本文件只放**本页独有**的样式。
+ */
+
+/* 备忘录输入框：比普通单行输入高一截，方便上年纪的人写字 */
+.textarea-lg {
+  width: 100%;
+  min-height: 160rpx;
+}
+
+/*
+ * 第 24 轮 A24-4：**代理码入口行**（B24-2.3 把本页的"代理码大卡"改成一行入口，点击进里页
+ * `pages/admin/agent-code/`）。类名由 B 定：`.entry-row / .entry-icon / .entry-main / .entry-arrow`。
+ * ⚠️ 第 23 轮那份 `.agent-code-image` / `[data-part="record-agent-code"] .fs-56` 随大卡一起**删除**
+ *    （本页已无这些节点；`.agent-code-image` 现在只在里页文档里用，规则在里页自己的 `.wxss`）。
+ */
+.entry-row {
+  display: flex;
+  align-items: center;
+  min-height: 88rpx;
+}
+
+.entry-icon {
+  flex: 0 0 auto;
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 20rpx;
+}
+
+.entry-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.entry-main .muted {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entry-arrow {
+  flex: 0 0 auto;
+  margin-left: 16rpx;
+  color: #9aa1ab;   /* = app.wxss 的 .muted 灰 */
+}
+
+/*
+ * 第 25 轮 A25-10：记录行套 `tap-feedback`（单击涟漪 / 双击进账目详情）——
+ * 行的 flex 排版下沉到组件内层（组件已开 addGlobalClass）。
+ */
+.row > .tap-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+}
+
+.row > .tap-feedback > view:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* A03：备忘行（置顶由服务端排序在前；行内只显示标题/摘要，编辑在 note-edit） */
+.note-row {
+  display: flex;
+  flex-direction: column;
+  padding: 8rpx 0;
+  width: 100%;
+}
+.note-row__title {
+  overflow-wrap: anywhere;
+}
+.note-row__excerpt {
+  margin-top: 6rpx;
+  overflow-wrap: anywhere;
+}
+
+/* A03：加载更多（可点文字 ≥36rpx 达成走 fs-36 刻度类） */
+.note-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  margin-top: 12rpx;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .entry-arrow,
+.entry-arrow.jade--night { color: #B4C6BB; }

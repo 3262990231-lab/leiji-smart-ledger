@@ -1,0 +1,42 @@
+<view class="jade jade--user jade--layer {{nightClass}}" data-part="note-edit-page">
+  <top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="{{mode === 'create' ? '新建备忘' : '编辑备忘'}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">记录</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{mode === 'create' ? '新建备忘' : '编辑备忘'}}</view>
+      <view class="jade-main-note jade-main-sub">仅自己可见</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel">
+        <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+        <view class="jade-error" wx:if="{{conflict}}">
+          {{conflictText}}
+          <view class="jne-conflict-actions">
+            <view class="jne-btn jne-btn--ghost fs-36" bindtap="onReload" role="button" aria-label="重新载入">重新载入最新版本</view>
+          </view>
+          <view class="jade-main-note">本地输入已保留；重载会覆盖本地内容，请先自行复制。</view>
+        </view>
+        <view class="jade-main-note" wx:if="{{notice}}">{{notice}}</view>
+        <view class="jade-main-field">
+          <text class="jade-main-field-label">标题（可空，最多 50 字）</text>
+          <input class="jade-input jade-main-input {{errorMessage || conflict ? 'jade-input--error' : ''}}" value="{{title}}" maxlength="80" placeholder="不填则取正文第一行" bindinput="onInput" data-field="title" disabled="{{saving || removing}}" />
+          <view class="jne-count jade-cd-record__meta">{{titleCount}}/50</view>
+        </view>
+        <view class="jade-main-field">
+          <text class="jade-main-field-label">正文（1—5000 字）</text>
+          <textarea class="jade-input jade-main-input jne-body {{errorMessage || conflict ? 'jade-input--error' : ''}}" value="{{body}}" maxlength="6000" placeholder="写点什么…" bindinput="onInput" data-field="body" disabled="{{saving || removing}}" />
+          <view class="jne-count jade-cd-record__meta">{{bodyCount}}/5000</view>
+        </view>
+        <view class="jne-pin fs-36 {{pinned ? 'jne-pin--on' : ''}}" bindtap="onTogglePin" role="switch" aria-checked="{{pinned}}">
+          <text>置顶到列表最前</text><text class="jne-pin__mark jade-order-row__line">{{pinned ? '已置顶' : '未置顶'}}</text>
+        </view>
+        <view class="jne-btn jne-btn--primary fs-36 {{saving || removing || conflict ? 'jne-btn--disabled' : ''}}" bindtap="onSave" role="button" aria-label="保存">{{saving ? '保存中…' : '保存'}}</view>
+        <view class="jne-btn jne-btn--danger fs-36" wx:if="{{mode === 'edit'}}" bindtap="onRemove" role="button" aria-label="删除">{{removing ? '删除中…' : '删除这条备忘'}}</view>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+  <jade-feedback toast-visible="{{jadeToastVisible}}" toast-text="{{jadeToastText}}" toast-kind="{{jadeToastKind}}" loading-visible="{{jadeLoadingVisible}}" loading-text="{{jadeLoadingText}}" />
+  <jade-dialog visible="{{jadeDialog.visible}}" title="{{jadeDialog.title}}" subject="{{jadeDialog.subject}}" message="{{jadeDialog.message}}" confirm-text="{{jadeDialog.confirmText}}" cancel-text="{{jadeDialog.cancelText}}" danger="{{jadeDialog.danger}}" bind:confirm="onJadeDialogConfirm" bind:cancel="onJadeDialogCancel" />
+</view>

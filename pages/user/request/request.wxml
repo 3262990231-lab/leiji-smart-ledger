@@ -1,0 +1,65 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" variant="layer" show-brand="{{true}}" agent-name="{{agentName}}" />
+  <resume-notice />
+  <view class="page page--swipe jade-page" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">用油服务</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">今天需要多少油？</view>
+      <view class="jade-main-note jade-main-sub">{{profileName || '姓名未填写'}} · {{attributionText || '归属待确认'}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel jade-error" wx:if="{{!identityReady && !browseMode}}">
+        <view class="jade-body">{{errorMessage}}</view><button class="jade-button jade-main-primary" bindtap="onEnter">{{reentryText}}</button>
+      </view>
+      <block wx:else>
+        <view class="jade-main-panel" wx:if="{{browseMode}}"><view class="jade-body">尚未绑定代理，可浏览公开外框；提交前需要绑定。</view><button class="jade-main-link" bindtap="onEnter">填写代理码</button></view>
+        <view class="jade-main-panel jade-request-form">
+          <view class="jade-debt-warning jade-alert" wx:if="{{debtText}}">当前欠款 {{debtText}} 元</view>
+          <view class="jade-fuel-units">
+            <view class="jade-fuel-unit {{unitOn.yuan ? 'jade-fuel-unit--on' : ''}}" data-unit="yuan" bindtap="onUnitTap" role="button" aria-label="按金额申报">按金额（元）</view>
+            <view class="jade-fuel-unit {{unitOn.litre ? 'jade-fuel-unit--on' : ''}}" data-unit="litre" bindtap="onUnitTap" role="button" aria-label="按升申报">按升</view>
+          </view>
+          <label for="requestAmount" class="jade-main-field-label jade-main-label">{{unit === 'yuan' ? '要多少（元）' : '要多少（升）'}}<text class="jade-main-note jade-main-optional">必填</text></label>
+          <view class="jade-main-quantity">
+            <input id="requestAmount" class="jade-main-quantity-input" type="digit" placeholder="{{unit === 'yuan' ? '填写金额' : '填写油量'}}" placeholder-class="jade-main-quantity-placeholder"
+              value="{{form.amount}}" data-field="amount" bindinput="onInput" disabled="{{submitting || submittedWithoutId}}" aria-label="申报数量，必填" />
+            <text class="jade-main-unit" aria-hidden="{{true}}">{{unit === 'yuan' ? '元' : '升'}}</text>
+          </view>
+          <view id="quantityLongHint" class="jade-main-note" wx:if="{{quantityLong}}">内容较长</view>
+          <view class="jade-fuel-coupon" bindtap="onOpenCoupons" role="button" aria-label="选择代金券">
+            <view class="jade-fuel-coupon__main">{{coupon ? '已选代金券 ' + coupon.faceText : '选择代金券（可选）'}}</view>
+            <view class="jade-main-link" wx:if="{{coupon}}" catchtap="onClearCoupon" role="button" aria-label="清除已选券">清除</view>
+            <view class="jade-order-row__num" wx:else>›</view>
+          </view>
+          <view class="jade-main-note" wx:if="{{coupon}}">提交成功后才显示预留；整张抵扣、不找零。</view>
+          <view class="jade-main-field">
+            <label for="expectAt" class="jade-main-field-label jade-main-label">什么时候要<text class="jade-main-note jade-main-optional">选填</text></label>
+            <input id="expectAt" class="jade-input jade-main-input" value="{{form.expectAt}}" data-field="expectAt" bindinput="onInput"
+              maxlength="20" placeholder="例如：明天上午" disabled="{{submitting || submittedWithoutId}}" aria-label="期望时间，选填" />
+          </view>
+          <view class="jade-main-field">
+            <label for="requestRemark" class="jade-main-field-label jade-main-label">备注<text class="jade-main-note jade-main-optional">选填</text></label>
+            <textarea id="requestRemark" class="jade-input jade-main-input jade-main-textarea" value="{{form.remark}}" data-field="remark" bindinput="onInput"
+              maxlength="100" placeholder="补充说明" disabled="{{submitting || submittedWithoutId}}" aria-label="申请备注，选填" />
+          </view>
+          <view class="jade-error jade-body" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+          <button class="jade-button jade-main-primary" bindtap="onSubmit" disabled="{{submitting || !identityReady || submittedWithoutId}}">{{submitting ? '提交中…' : '提交加油申报'}}</button>
+        </view>
+        <view class="jade-main-panel jade-main-latest">
+          <view class="jade-main-row-main">
+            <view class="jade-main-section-title">最近一单</view>
+            <view class="jade-main-note" wx:if="{{latestState === 'loading'}}">正在加载…</view>
+            <view class="jade-main-note" wx:elif="{{latestState === 'error'}}">{{latestError}}</view>
+            <view class="jade-main-note" wx:elif="{{latestState === 'empty'}}">还没有加油申报</view>
+            <view class="jade-main-note" wx:elif="{{latestState === 'ready'}}">{{latest.amountText ? latest.amountText + ' 升 · ' : ''}}<text class="jade-latest-date">{{latest.dateText}}</text></view>
+          </view>
+          <view class="jade-latest-actions"><button class="jade-main-link" bindtap="onViewProgress" disabled="{{submitting}}">查看进度 ›</button>
+            <button class="jade-main-link jade-order-tool" wx:if="{{latestState === 'error'}}" bindtap="loadLatest">重试最近一单</button></view>
+        </view>
+      </block>
+    </view>
+    <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+  </view>
+  <login-sheet id="login-sheet" bind:visibility="onSheetVisibility" />
+</view>

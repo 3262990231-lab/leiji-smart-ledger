@@ -1,0 +1,1275 @@
+{
+  "taskId": "AE-20261029",
+  "specVersion": "AE-20261029-v1",
+  "productCasesRun": 0,
+  "cases": [
+    {
+      "caseId": "AE-ID-01",
+      "title": "关联grant切老板后再恢复",
+      "input": "同一账号原客户grant，显式切owner并重新启动",
+      "expected": "返回synchronized且恢复owner；无代理码要求",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-02",
+      "title": "短会话与旧客户grant分离",
+      "input": "当前短会话无grantId，本地另有旧user材料，切owner",
+      "expected": "返回reissueRequired；旧材料不得作为恢复来源",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-03",
+      "title": "主动切回客户",
+      "input": "老板主动选择user并重进",
+      "expected": "保持user；需要资料时仅提示客户资料",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-04",
+      "title": "持久存储写失败",
+      "input": "切换标记/新grant写入分别抛存储错误",
+      "expected": "标记失败不发切换；新grant失败保留有效业务上下文但禁旧grant",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-05",
+      "title": "切身份响应丢失",
+      "input": "服务端已提交但客户端超时",
+      "expected": "不自动重发/猜客户；保留待确认标记",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-06",
+      "title": "不同账号切换",
+      "input": "甲的恢复材料残留，乙登录",
+      "expected": "不得恢复甲或继承甲的owner/tenant",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-07",
+      "title": "资格和来源校验",
+      "input": "撤销owner；分别伪造AppID/ENV/OPENID",
+      "expected": "明确拒绝，业务上下文和越权写0",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-08",
+      "title": "双设备范围",
+      "input": "甲设备切owner，乙原user会话/授权存在",
+      "expected": "乙身份不被自动改成owner；失效如实重认证",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-09",
+      "title": "完整认证窗口",
+      "input": "短会话完整认证超过5分钟后重启用",
+      "expected": "不延长时间；当前有效上下文仍可用时提示重认证",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-ID-10",
+      "title": "资料与新设备",
+      "input": "所选owner资料未完；另一新设备完整登录",
+      "expected": "走owner资料；新完整登录读取服务端最后选择",
+      "packages": [
+        "B01",
+        "A01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-01",
+      "title": "普通用户名注册",
+      "input": "短信/微信授权方式不可用但来源及条款/服务端密钥有效",
+      "expected": "普通注册可完成；不自动建手机/微信凭证",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-02",
+      "title": "微信新用户汇合",
+      "input": "同意条款并验证未映射微信",
+      "expected": "同账号pending进入统一页，用户名密码资料均必填",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-03",
+      "title": "短信新用户汇合",
+      "input": "使用仅本地mock成功的entry证明",
+      "expected": "同账号pending进统一页；不能称真实短信通过",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-04",
+      "title": "旧账号兼容",
+      "input": "有资格的legacy/R4账号没有username字段",
+      "expected": "不强制重注册，不修改资格",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-05",
+      "title": "用户名标准化冲突",
+      "input": "Test_user与test_user并发提交",
+      "expected": "仅一个用户名映射和账号成功；另一个明确占用",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-06",
+      "title": "用户名及密码边界",
+      "input": "无字母开头/3或25位名；11或65字符密码",
+      "expected": "按冻结规则拒绝，不trim密码",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-07",
+      "title": "事务失败回滚",
+      "input": "账号/用户名/密码/资料写入任一步失败",
+      "expected": "无半账号/半凭证/半完成状态",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-08",
+      "title": "重复和未知结果",
+      "input": "重复同key同载荷、不同载荷、提交丢响应",
+      "expected": "无重复账号；不同载荷冲突；秘密不重发",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-09",
+      "title": "注册中断恢复",
+      "input": "验证后关闭页再用原凭证认证",
+      "expected": "回同一pending注册，不新建",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-10",
+      "title": "状态与旧入口绕过",
+      "input": "pending请求旧register/wechatRegister/refresh/enable/业务入口",
+      "expected": "无新弱账号、无业务上下文、无设备持久授权",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-11",
+      "title": "条款缺失和变化",
+      "input": "正文缺一项、未同意、版本变化",
+      "expected": "新注册阻止；老账号登录不受新条款阻塞",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-12",
+      "title": "联系与认证手机分离",
+      "input": "资料填写11位联系号码",
+      "expected": "phoneCredentialBound仍false；不得用该号登录/找回",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-13",
+      "title": "身份权限分离",
+      "input": "新注册选择owner，提交完成",
+      "expected": "只有资料完成与activateOwner，无owner资格/经营权限",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-14",
+      "title": "完成注册CAS",
+      "input": "同pending账号并发不同profile/version",
+      "expected": "只接受合法版本；不覆盖已完成账号密码",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-15",
+      "title": "三种必填与秘密清理",
+      "input": "普通/微信/SMS任一路用户名或密码空，返回/卸载",
+      "expected": "不放行；密码/验证码无草稿/路由/存储",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-REG-16",
+      "title": "无暗中合并",
+      "input": "用户名或联系方式相似的两账号",
+      "expected": "拒绝冲突或创建独立合法账号，不按昵称/联系手机关联",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-01",
+      "title": "无手机有密码",
+      "input": "username账号有canonical密码无手机",
+      "expected": "状态显示有密码，手机未绑定",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-02",
+      "title": "旧密码改密",
+      "input": "正确及错误旧密码分别提交",
+      "expected": "正确可改；错误无修改；新旧别名共享新密码",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-03",
+      "title": "首次设密证明",
+      "input": "legacy无密码，绑定微信或原验证手机重新核验",
+      "expected": "可首次设置；只有设备续登录不可代替证明",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-04",
+      "title": "首次设密登录名",
+      "input": "legacy无手机无用户名提交首次密码",
+      "expected": "必须同时创建唯一用户名，不产生无法密码登录状态",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-05",
+      "title": "控制权proof绑定",
+      "input": "换账号/来源/用途/新号码/版本重放proof",
+      "expected": "全部拒绝；证明不作普通session",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-06",
+      "title": "proof与验证码期限",
+      "input": "过期、已用、超5次错码",
+      "expected": "拒绝；错误计数真实提交",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-07",
+      "title": "换绑新手机",
+      "input": "当前账号控制证明+目标号码验证码",
+      "expected": "原绑定与新绑定/消费/版本同事务变更",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-08",
+      "title": "目标占用与失败",
+      "input": "新号其他账号占用或事务故障",
+      "expected": "旧绑定保留，不合并、不抢绑",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-09",
+      "title": "验证码用途隔离",
+      "input": "entry/bindPhone/recover等码用于changePhone/securityReauth",
+      "expected": "拒绝；跨用途频控仍共享",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-10",
+      "title": "全凭据失效",
+      "input": "构造250条旧session/context/grant及遗漏枚举项",
+      "expected": "改密换绑后均因权威版本失效；不假称历史容量问题已关闭",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-11",
+      "title": "老密码懒迁移",
+      "input": "仅phone.password旧账号成功登录；并发改密",
+      "expected": "迁移前重验版本；有canonical后绝不回退旧hash",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-12",
+      "title": "找回与别名一致",
+      "input": "recoverPassword后分别用用户名和验证手机登录",
+      "expected": "均只能用新密码；旧手机号被撤销不能登录",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-13",
+      "title": "安全写未知结果",
+      "input": "改密/换绑提交后丢响应",
+      "expected": "自动重发0；重新认证后读取本人状态",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-SEC-14",
+      "title": "不可用与秘密",
+      "input": "真实sender为空；扫描页面data/日志/存储/错误",
+      "expected": "不可用提示准确；不假发、不回显秘密",
+      "packages": [
+        "B02",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-01",
+      "title": "浮层收键盘",
+      "input": "Android/iPhone系统返回/完成按钮收起键盘",
+      "expected": "底部无深灰空洞/残留偏移，按钮可达",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-02",
+      "title": "切输入与方式",
+      "input": "手机号到密码、切短信/微信、连续开关",
+      "expected": "不双重上移；高度归零不误伤仍打开的键盘",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-03",
+      "title": "前后台生命周期",
+      "input": "有键盘时退后台再回来、卸载重进",
+      "expected": "本组件监听成对释放；无残留遮罩和触摸阻塞",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-04",
+      "title": "最右注册",
+      "input": "三种登录模式分别查看底部",
+      "expected": "注册始终最右；找回密码位于密码区域",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-05",
+      "title": "注册字段顺序",
+      "input": "三种新用户进入统一页",
+      "expected": "按计划顺序、身份整卡单选、辅助名称完整",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-06",
+      "title": "安全页颜色",
+      "input": "日/夜查看返回栏与墨玉头部",
+      "expected": "背景连续、文字对比清楚、安全区和44px点击区保留",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-07",
+      "title": "小屏大字体",
+      "input": "320/375/390/430宽及系统大字体",
+      "expected": "不裁表单/按钮，不缩字号；横向溢出0",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-UI-08",
+      "title": "可用状态文案",
+      "input": "短信/条款不可用、登录失败、已核验未完成",
+      "expected": "使用用户语言；无旧注册流程等内部实现说明",
+      "packages": [
+        "A01",
+        "A02"
+      ],
+      "requiredEvidence": [
+        "L",
+        "P",
+        "W",
+        "ANDROID",
+        "IPHONE"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-COMP-01",
+      "title": "旧ID完整性",
+      "input": "每套旧runner逐caseId前后映射",
+      "expected": "原ID全执行；迁移有行级理由，不删红项",
+      "packages": [
+        "X01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-COMP-02",
+      "title": "受保护来源",
+      "input": "每包核基线、候选及旧证据",
+      "expected": "仅授权路径变化；不重写父证据/他人dirty",
+      "packages": [
+        "X01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-COMP-03",
+      "title": "账号业务不变",
+      "input": "合成账本/订单/成员/资格前后快照",
+      "expected": "注册/安全变更只动认证与本人资料，业务0漂移",
+      "packages": [
+        "X01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-COMP-04",
+      "title": "部署与配置分层",
+      "input": "冻结源码、真实配置、上传和设备验收分别记",
+      "expected": "缺资源明列；部署MATCH不等于业务PASS",
+      "packages": [
+        "X01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-COMP-05",
+      "title": "回退兼容",
+      "input": "懒迁移账号及新username账号使用回退候选",
+      "expected": "新canonical仍可读；旧密码不复活",
+      "packages": [
+        "X01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    },
+    {
+      "caseId": "AE-COMP-06",
+      "title": "用户本机验收",
+      "input": "000先owner再user冷启动，注册、安全与键盘路线",
+      "expected": "记录原图/版本/步骤/实际结果；未执行不关闭",
+      "packages": [
+        "X01"
+      ],
+      "requiredEvidence": [
+        "L"
+      ],
+      "layers": {
+        "L": "NOT_RUN",
+        "P": "NOT_RUN",
+        "W": "NOT_RUN",
+        "ANDROID": "NOT_RUN",
+        "IPHONE": "NOT_RUN",
+        "CLOUD": "NOT_RUN",
+        "C": "NOT_RUN"
+      },
+      "note": "X00 defines expected results only; no product execution in this package."
+    }
+  ]
+}

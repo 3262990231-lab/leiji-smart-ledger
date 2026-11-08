@@ -1,0 +1,242 @@
+{
+  "date": "2026-10-08",
+  "role": "X",
+  "verdict": "NOT_ACCEPTED: offline pass; runtime/restore unverified; scoped R4-R1 corrections required",
+  "headAtIntake": "568377a16b7d28ca97b2fa990024b364970ab908",
+  "authorReport": {
+    "path": "tasks/delivery-jade-03-a-r4.md",
+    "bytes": 110036,
+    "sha256": "dc8bed3b87a188df00192a4cafd91961224590352404e595bb23cfd998b9ae8f"
+  },
+  "files": [
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.js",
+      "bytes": 33586,
+      "sha256": "ead328679e68b23043152cc9ea5f7fc6aff3eae1528ec5a83e9ec1e40593dff4",
+      "baselineSha256": "9a0cd45b5b4e128de4ab070ac06b5c0281abf86d1834991583de6099e28453e3",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/ledger-stats/ledger-stats.js"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxml",
+      "bytes": 11100,
+      "sha256": "8c5864469b1a1a1ea9b433c513fc4d0d1f072cc157ad0ab863ee81b8b35e6d8a",
+      "baselineSha256": "6dbce13b3fd9e34016456df2537565decdd92e704dd8113e62a1dde52998d0d3",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/ledger-stats/ledger-stats.wxml"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxss",
+      "bytes": 4048,
+      "sha256": "4c883ff2dbc1adb44a423856dd1552bcc2cfed1df4bb63fd57a2198dfd0e981b",
+      "baselineSha256": "a87f66829dcc6d818ad7e129687e23739827c36ac78bdfd23fcd6232844915d3",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/ledger-stats/ledger-stats.wxss"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.json",
+      "bytes": 477,
+      "sha256": "c936c099a63a63359377c938ea5aee6a369845c2cd83969ac2173a4498f290f1",
+      "baselineSha256": "c936c099a63a63359377c938ea5aee6a369845c2cd83969ac2173a4498f290f1",
+      "changed": false,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/ledger-stats/ledger-stats.json"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.js",
+      "bytes": 15096,
+      "sha256": "acbf01bd73c132db94b6861cf92ed32c9e67f2fd4226f7770e81ff38cf404ce6",
+      "baselineSha256": "dacc6d22368010108d7e774e8797d64648a51c8fe7cca3c00588e66ea34c677c",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/components/customer-trend/customer-trend.js"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxml",
+      "bytes": 2994,
+      "sha256": "7fdec4a2b833962ea11d86d8eb0f1dd53c015202f2b80afba1cbbe863707d719",
+      "baselineSha256": "f80cd6e850905caf0f0dae54d119bb1db0bc0578c08a4f87ada72729214ff8b7",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/components/customer-trend/customer-trend.wxml"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxss",
+      "bytes": 2742,
+      "sha256": "20e39cdf6427317c08044121a3721ab0b4e0e3c73029d96d0609f67c143f4970",
+      "baselineSha256": "07710390840e24a9ac05adb0cbe910180af70c1397face1a7a257e65ed40bfd2",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/components/customer-trend/customer-trend.wxss"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.json",
+      "bytes": 106,
+      "sha256": "19a6f2a5c6f83abd68de4f0330358114912964a5d3f5803ca15daac45c4c6cd8",
+      "baselineSha256": "19a6f2a5c6f83abd68de4f0330358114912964a5d3f5803ca15daac45c4c6cd8",
+      "changed": false,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/components/customer-trend/customer-trend.json"
+    },
+    {
+      "path": "pages/finance/summary/summary.wxml",
+      "bytes": 11705,
+      "sha256": "c7aa10715d2f8bc66f916f405e1e91a64e6bdd9e39225f61c6e12f13a19e62fc",
+      "baselineSha256": "f5be93d3f500c98992da06e52a036e0c6e2377804d6d41be6ca3f5d5641890e4",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/summary/summary.wxml"
+    },
+    {
+      "path": "pages/finance/summary/summary.wxss",
+      "bytes": 16414,
+      "sha256": "7038650993ed7899d88108ff9f564276546f3a1595880991f31755e02fd2a2aa",
+      "baselineSha256": "b1ed4d4cf2605b4d8051e866a4e18ccd89fd43b86fb1cbeeff873b08b0686724",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/summary/summary.wxss"
+    },
+    {
+      "path": "pages/finance/summary/summary.js",
+      "bytes": 70374,
+      "sha256": "23630f527e0ec914550107e14436f20177704487b46404b9dfdb8bf0c53890c6",
+      "baselineSha256": "def8425f8e55f01bedae7465fcab0f65ce416522242ed11a9fc07ddd739521c5",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/finance/summary/summary.js"
+    },
+    {
+      "path": "pages/staff/requests/requests.wxml",
+      "bytes": 7822,
+      "sha256": "4cfc98234941f91b30f6fea26c3fede5d12befe1a87d3156da09fa8e5ea1262e",
+      "baselineSha256": "51abbe36f97819dcacf7126cf88a16ffc5229c46af14acf325f30974469a70d9",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/staff/requests/requests.wxml"
+    },
+    {
+      "path": "pages/staff/requests/requests.wxss",
+      "bytes": 6946,
+      "sha256": "abf9c2dd4cb4e2a021ed8d5002b552b93b75bb8f9e6ba2904188fd5b2c7b2b1d",
+      "baselineSha256": "abf9c2dd4cb4e2a021ed8d5002b552b93b75bb8f9e6ba2904188fd5b2c7b2b1d",
+      "changed": false,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/staff/requests/requests.wxss"
+    },
+    {
+      "path": "pages/staff/requests/requests.js",
+      "bytes": 52031,
+      "sha256": "5fa79acc4b997900494bf3f7cf13bb4cc787130803d90f0214721439959740a9",
+      "baselineSha256": "853ea01c65ab3c231d1b3885495314cf11e97fd66f98b7b9e04c72d4bbae559f",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/staff/requests/requests.js"
+    },
+    {
+      "path": "styles/jade.wxss",
+      "bytes": 32521,
+      "sha256": "f610dea5dd94e3f202ec9f02a49ff8a89e06daf99aaf4107313480c366e34bac",
+      "baselineSha256": "3cdd23cb0eba50b1c05a48e5980f99cffa95803789ca0ff4b8372c71378b8c90",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/styles/jade.wxss"
+    },
+    {
+      "path": "pages/admin/users/users.js",
+      "bytes": 12993,
+      "sha256": "a2e82aa7d2c23eccdc5c5b7a6224c720f323a31b43b2cd038b381a2e6cd44b03",
+      "baselineSha256": "9df23808bef39822b9aac26434ef00720fdacde6852c5dfad2e74c2625e0b74e",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/admin/users/users.js"
+    },
+    {
+      "path": "pages/admin/users/users.wxml",
+      "bytes": 7495,
+      "sha256": "eeed69a5d2bf8bf77205ef6708a631f71803578f59bc0a8fa9242c26d0e9b17f",
+      "baselineSha256": "b951404e473d54323a63272e933aaee2800c40c0cbb3f851c1ed6601a3b2ab03",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/admin/users/users.wxml"
+    },
+    {
+      "path": "pages/admin/users/users.wxss",
+      "bytes": 2706,
+      "sha256": "edea299ab09d59edd0857ddd5b8a9fe612351342da06eff65115130c0ecae0f3",
+      "baselineSha256": "f7bbf34ce9253c82caee4831f86d0e09fd34a11b259cece3f120bc7dcbee03fb",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/admin/users/users.wxss"
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxml",
+      "bytes": 9502,
+      "sha256": "5ad91be9df795a267879f13469505b17e7bd14425dd1085e21ce49d1d0664625",
+      "baselineSha256": "e6b436d1eda943be4022ea3f973c6465dcd71fe5fc525082c4fe73b3412df1c0",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/admin/user-detail/user-detail.wxml"
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxss",
+      "bytes": 2562,
+      "sha256": "e76e754c08ce5ed127d03d392461b46b4f7d03683389f6af21677494cc37cc9e",
+      "baselineSha256": "4380b0ecf83c670a2d62387ffe39b67c26ae4c922e678d0a859a9e11a9659870",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/pages/admin/user-detail/user-detail.wxss"
+    },
+    {
+      "path": "utils/statistics.js",
+      "bytes": 21763,
+      "sha256": "147ff31aadf50a452ea4dd493b02d68a51954ac35c52eaad2d860b83de77d653",
+      "baselineSha256": "b53e47651831340c171877e2e1d78e8c42ef59d499bd14b6a4269f49749f2303",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/utils/statistics.js"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "bytes": 440160,
+      "sha256": "3d3f62d0537c84878a2c2b889d47e4315da3c86460137cb17184faf88bb3939a",
+      "baselineSha256": "9b9affd105fea6675b63feccc8768d171b9cbd58f81c5ec04a4bacfbb11f1f3d",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/tools/local-test/run-pages.js"
+    },
+    {
+      "path": "tools/local-test/run-jade-stats.js",
+      "bytes": 35947,
+      "sha256": "c5234ede1a47e1b502261181f71138275d3a3cfbf8b061ad1187e7855812cf97",
+      "baselineSha256": "60a00364de59171176bfaf388d22ec32911b0c3f90ffe8b4412904edcb7767ff",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/tools/local-test/run-jade-stats.js"
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "bytes": 210574,
+      "sha256": "43029f76beae13a81b9ba21ab67823452cb66cff69ea68e4389efd11df9a8af4",
+      "baselineSha256": "d1dd85e9b0365fa5a48e928c6e2bd2b8f92d60452fde2857cfe636bdc6eb7882",
+      "changed": true,
+      "snapshot": "tmp/jade-a05-r4-x-review/candidate/tools/local-test/run-jade-user.js"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "tmp/jade-a05-r4-x-review/intake.json",
+      "bytes": 19924,
+      "sha256": "1a4c5968b81f9266b6cf30cd49d8ae3f6711cdd3b8b532ba3332c2e17515df8e"
+    },
+    {
+      "path": "tmp/jade-a05-r4-x-review/offline-results.json",
+      "bytes": 1776,
+      "sha256": "5c398d829b756ca18867f32f652d244c864cd8abdce2e6a7e4450fd132db7804"
+    },
+    {
+      "path": "tmp/jade-a05-r4-x-review/counterexamples.json",
+      "bytes": 1054,
+      "sha256": "4c626ba5bb4ec18bd7c1a266260afbe60a685bacfd44982a78c54074b08b82e0"
+    },
+    {
+      "path": "tmp/jade-a05-r4-x-review/counterexamples-first.json",
+      "bytes": 953,
+      "sha256": "20b9d2fe74b4a6a281c0e799f060060f5ccedad86e9bca9656776289f983f642"
+    },
+    {
+      "path": "tmp/jade-a05-r4-x-review/readonly-runtime-first.json",
+      "bytes": 227,
+      "sha256": "e01293a0552568292f07ae88a8c3217f29b888cdcc8b828b6914b119e787270d"
+    },
+    {
+      "path": "tmp/jade-a05-r4-x-review/readonly-runtime.json",
+      "bytes": 159,
+      "sha256": "c8b5434308be5aa799e10f38f3b02000393626caf23cfb28a31abd6072f66d93"
+    }
+  ],
+  "userDecision": {
+    "customerFilters": "loaded accounts only; new registration=current month in Asia/Shanghai; explicit loaded-only notice"
+  },
+  "independentCReview": false,
+  "productionCommitted": false
+}

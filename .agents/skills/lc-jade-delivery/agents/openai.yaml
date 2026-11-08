@@ -1,0 +1,7 @@
+interface:
+  display_name: "绿创墨玉开发统筹"
+  short_description: "按新版四线任务冻结身份权限、券账统计契约并执行证据化验收交接"
+  brand_color: "#173E32"
+  default_prompt: "使用 $lc-jade-delivery，先核 JADE-V2.1 R4 阶段、X/A/B/C 身份和准确写集；新认证先C-S新SHA及X核对，预览须需求方确认，逐包交回，不自动派发、续包、提交或部署。"
+policy:
+  allow_implicit_invocation: true

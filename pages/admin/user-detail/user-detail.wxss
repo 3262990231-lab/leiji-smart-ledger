@@ -1,0 +1,225 @@
+/* JADE-03-A05 · UI-23 客户详情 / UI-25 客户管理（R4-R4 D01 按 S42/S49 重排）
+   ⚠️ 适老审计（P-56）禁止在用页面级 .wxss 出现 font-size / font-weight ——
+   字号全部走全局刻度类与 styles/jade.wxss 的 jade-cd-* 语义类，本文件只管布局与颜色。 */
+
+.jade-customer-detail {
+  min-height: 100vh;
+  background: #F1F5F2;
+}
+
+/* 抬头：S42-N007 的 padding 10/18/34（hero 底色/字号走公共类；选择器压过 .jade--manage 的 16px） */
+.jade.jade--manage.jade-customer-detail .jade-cd-hero {
+  padding: 10px 18px 34px;
+}
+
+/* 后续卡：左右18、宽W−36、圆角20、内距18、间隔14（去掉旧 12 圆角/14 内距/12 卡距） */
+.jade-cd-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.jade-cd-card__title {
+  margin-bottom: 12px;
+}
+
+.jade-cd-name {
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* A06 VIS-13：超大金额不穿透右侧、可读完整值（自然换行，不缩字）。 */
+.jade-customer-detail .jade-cd-hero-value {
+  overflow-wrap: anywhere;
+}
+
+.jade-cd-tag {
+  margin-left: 8px;
+}
+
+.jade-cd-tag--state {
+  color: #DFEBE4;
+}
+
+.jade-cd-meta {
+  margin-top: 4px;
+}
+
+.jade-cd-note {
+  margin-top: 8px;
+}
+
+/* 期间两项：44 高、圆角 10、gap7、标题后 12（字号 15 在 styles/jade.wxss） */
+.jade-cd-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+/* 说明/资料行：label 92、值右对齐、gap10、上下10、分隔1（字号在公共语义类） */
+.jade-cd-data {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #D7E2DA;
+}
+
+.jade-cd-fold-body .jade-cd-data:last-child {
+  border-bottom: 0;
+}
+
+/* 折叠卡：52 高折叠行；展开内容底部 18（卡壳本身 0 18，折叠行即整卡收起高度） */
+.jade-cd-card--fold {
+  padding: 0 18px;
+}
+
+.jade-cd-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.jade-cd-fold__mark {
+  margin-left: 8px;
+}
+
+.jade-cd-fold-body {
+  padding-bottom: 18px;
+}
+
+/* 最近记录：行上下12；对象/状态与日期/量在左、真实金额在右 */
+.jade-cd-record {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+}
+
+.jade-cd-record:last-child {
+  border-bottom: 0;
+}
+
+.jade-cd-record__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.jade-cd-action {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+  color: #203129;
+}
+
+.jade-cd-action:last-child {
+  border-bottom: 0;
+}
+
+.jade-cd-action--danger {
+  color: #C5221F;
+}
+
+.jade-cd-action__meta {
+  margin-top: 2px;
+}
+
+/* 既有四档选择层（P-137 结构类名保留：sheet-mask / sheet__row--on / bindtap=onRoleSave） */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(23, 62, 50, 0.45);
+  z-index: 110;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+}
+
+.sheet__title {
+  margin-bottom: 8px;
+}
+
+.sheet__row {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  color: #203129;
+  border-bottom: 1px solid #D7E2DA;
+}
+
+.sheet__row--on {
+  color: #2D6A55;
+}
+
+.sheet__actions {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.sheet__btn {
+  flex: 1;
+}
+
+.sheet__btn--ghost {
+  margin-right: 12px;
+}
+
+/* A03：备注编号弹层字段与次要按钮 */
+.sheet__btn--primary {
+  background: #2D6A55;
+  color: #FFFFFF;
+}
+.cmd-field { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #D7E2DA; }
+.cmd-label { flex: none; width: 96px; color: #5D7066; }
+.cmd-input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid #84988C; border-radius: 10px; box-sizing: border-box; color: #203129; background: #FFFFFF; }
+.cmd-note { margin-top: 10px; color: #5D7066; }
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-customer-detail,
+.jade-customer-detail.jade--night { background: #10221B; }
+.jade--night .jade-cd-card,
+.jade-cd-card.jade--night { background: #1B342A; }
+.jade--night .jade-cd-tag--state,
+.jade-cd-tag--state.jade--night { color: #29473A; }
+.jade--night .jade-cd-data,
+.jade-cd-data.jade--night { border-bottom-color: #425D4F; }
+.jade--night .jade-cd-record,
+.jade-cd-record.jade--night { border-bottom-color: #425D4F; }
+.jade--night .jade-cd-action,
+.jade-cd-action.jade--night { border-bottom-color: #425D4F; color: #EAF2EC; }
+.jade--night .jade-cd-action--danger,
+.jade-cd-action--danger.jade--night { color: #FFABA3; }
+.jade--night .sheet,
+.sheet.jade--night { background: #1B342A; }
+.jade--night .sheet__row,
+.sheet__row.jade--night { color: #EAF2EC; border-bottom-color: #425D4F; }
+.jade--night .sheet__row--on,
+.sheet__row--on.jade--night { color: #8EC8A8; }
+.jade--night .sheet__btn--primary,
+.sheet__btn--primary.jade--night { background: #8EC8A8; color: #102A20; }
+.jade--night .cmd-field,
+.cmd-field.jade--night { border-bottom-color: #425D4F; }
+.jade--night .cmd-label,
+.cmd-label.jade--night { color: #B4C6BB; }
+.jade--night .cmd-input,
+.cmd-input.jade--night { border-color: #8CA597; color: #EAF2EC; background: #1B342A; }
+.jade--night .cmd-note,
+.cmd-note.jade--night { color: #B4C6BB; }

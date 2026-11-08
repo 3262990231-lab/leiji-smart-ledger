@@ -1,0 +1,2829 @@
+{
+  "schemaVersion": 1,
+  "id": "JADE-01-P3-T2-PDF-V1",
+  "kind": "visual-reference-and-pre-rework-evidence",
+  "date": "2026-10-04",
+  "head": "7a4217d78f985aea229cabf23605e4222a56b5db",
+  "authorization": "User explicitly selected this PDF as visual acceptance criteria after rejecting A visual result.",
+  "pdf": {
+    "path": "output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf",
+    "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf",
+    "bytes": 6516285,
+    "sha256": "7fd86abcbf4fe810f30f249a0375a1b7081cfc800a1f774fe3159002ffb7767a"
+  },
+  "preview": {
+    "path": "../../.codex/visualizations/2026/10/03/01a1023f-9d28-7051-97fd-ab198e3d4699/jade-selected-preview.html",
+    "absolutePath": "C:/Users/180423/.codex/visualizations/2026/10/03/01a1023f-9d28-7051-97fd-ab198e3d4699/jade-selected-preview.html",
+    "bytes": 86400,
+    "sha256": "a831e5ba14b0cbcac93958d7b27661387d1be27d36f9a6e756c8968a5dd07ee1"
+  },
+  "referenceManifest": {
+    "path": "tmp/pdfs/jade-acceptance-t2-model/manifest.json",
+    "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/manifest.json",
+    "bytes": 668890,
+    "sha256": "5f8619150d2dbfb11a5f79dea57670c2bf77a6c21c1c2373a72c898804635580"
+  },
+  "authorReport": {
+    "path": "tasks/delivery-jade-01-a.md",
+    "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-a.md",
+    "bytes": 70570,
+    "sha256": "83913576919963c5679ca515d71517390da5f40b23b1edcef183992d5510c979"
+  },
+  "authorRuntime": {
+    "path": "../../AppData/Local/Temp/jade-01-a02-simulator-C6xOuv/runtime-result.json",
+    "absolutePath": "C:/Users/180423/AppData/Local/Temp/jade-01-a02-simulator-C6xOuv/runtime-result.json",
+    "bytes": 6004,
+    "sha256": "4c22139870358578392ad447dd711ff62dcb34511e306ea43e91dbe09f655bd6"
+  },
+  "authorRuntimeLimit": "Successful older runner 48211 bytes aa113ba80aaaea9c51d84e264aaa0cc457cf7b7abb054d55d8f00d1e8178490d; current 49368-byte runner has additional uncompleted diagnostics. X reviewed saved evidence, did not rerun WeChat.",
+  "assets": [
+    {
+      "path": "output/jade-01-p3-visual-review/reference/01-user-fuel.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/01-user-fuel.png",
+      "bytes": 107469,
+      "sha256": "bd6c877bc967b749a6908197a80bde20adfabc3230318d1d46368cfcb32c6a6e",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/01-user-fuel.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/02-request.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/02-request.png",
+      "bytes": 29586,
+      "sha256": "8ebf618fb4427be7ec87b799a3596d7ce586e290eb500c6cc19db441e1bdb047",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\02-request.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/02-user-progress.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/02-user-progress.png",
+      "bytes": 76459,
+      "sha256": "d144706254ec663d088092952a7e125326d8f46481591abb6ba7b478f2fa549d",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/02-user-progress.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/03-progress.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/03-progress.png",
+      "bytes": 29656,
+      "sha256": "17c68f846d44882cf63be65cc9f57b41a7954afa7b50d35ed4736c52b89314b3",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\03-progress.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/04-user-mine.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/04-user-mine.png",
+      "bytes": 122117,
+      "sha256": "dde13b9051bdfa251a17a64da7d75c085eb9e11ee4793fe3b7df541d6d9a7cc3",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/04-user-mine.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/05-home.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/05-home.png",
+      "bytes": 29272,
+      "sha256": "466f252ea4701d8a9882eb00a87c43591717f549825bc48286ccfa3a1c490385",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\05-home.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/03-user-about.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/03-user-about.png",
+      "bytes": 56396,
+      "sha256": "5c7da9ac63f9e6fcf5516eb58b5f8661141ae619dc0466bd92ff0f803b87132d",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/03-user-about.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/07-about.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/07-about.png",
+      "bytes": 12341,
+      "sha256": "b8150d81c846932350b4ab0dc1f03a775797d779e9b9de672d83b7646eafb574",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\07-about.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/13-user-enter.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/13-user-enter.png",
+      "bytes": 74939,
+      "sha256": "f4a793ceeaa28518b2cfd7f5b50cfe0f50927f016d0e31e182395119f7739842",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/13-user-enter.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/01-enter.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/01-enter.png",
+      "bytes": 22648,
+      "sha256": "646c25b400fdafd6fb5c0934e064ca6ab8cae96678098bbec2370b9b4623dd23",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\01-enter.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/14-user-register.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/14-user-register.png",
+      "bytes": 119073,
+      "sha256": "42440219c10cec1fd34303bd6c24a027e8dc8ed5f51f002aa0ff5f43a43cbd5d",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/14-user-register.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/08-register.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/08-register.png",
+      "bytes": 34005,
+      "sha256": "ff285fc378f8f86b3d84a9c90a757067483fccc5844d7cabe24a432da8c32c79",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\08-register.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/15-user-request-detail.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/15-user-request-detail.png",
+      "bytes": 79062,
+      "sha256": "1959f5e689bc20c1dbe77a98a66032da028454ba6decff8307a9d5d165570373",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/15-user-request-detail.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/04-detail.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/04-detail.png",
+      "bytes": 22484,
+      "sha256": "7a642edc601f05f45675e25047ebfa00b60cc0e3c5330374a25e8f3c35a48331",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\04-detail.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/16-user-oil-record.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/16-user-oil-record.png",
+      "bytes": 86730,
+      "sha256": "c71c4ae5912a499e8484a6f392205f6d228daacf32309dd51dcc2202d677a7be",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/16-user-oil-record.png",
+      "kind": "reference-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/actual/06-record-sheet.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/actual/06-record-sheet.png",
+      "bytes": 26745,
+      "sha256": "a25d4d0d8add5f6f00aaee3912df23532e6ca228d58ddb9437e4408954496c2a",
+      "source": "C:\\Users\\180423\\AppData\\Local\\Temp\\jade-01-a02-simulator-C6xOuv\\06-record-sheet.png",
+      "kind": "author-simulator-original"
+    },
+    {
+      "path": "output/jade-01-p3-visual-review/reference/17-user-agent-bind.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3-visual-review/reference/17-user-agent-bind.png",
+      "bytes": 116077,
+      "sha256": "ae1be4daf8d6094b68524cd66158875610e54040d8f44cc6644252dd0c63649e",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/pdfs/jade-acceptance-t2-model/17-user-agent-bind.png",
+      "kind": "reference-original"
+    }
+  ],
+  "cases": [
+    {
+      "ui": "UI-01",
+      "name": "加油",
+      "pdfVisualPage": 8,
+      "pdfSemanticPage": 9,
+      "reference": "reference/01-user-fuel.png",
+      "actual": "actual/02-request.png",
+      "note": "缺少白卡上叠、独立大油量与右侧单位；主按钮变窄，最近一单入口层次丢失。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 913.859375,
+      "typography": [
+        {
+          "text": "绿创 · 磊城",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            17.9,
+            261,
+            20.1
+          ]
+        },
+        {
+          "text": "今天需要多少油？",
+          "className": "",
+          "size": "27px",
+          "weight": "600",
+          "lineHeight": "35.1px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            109.6,
+            352,
+            35.1
+          ]
+        },
+        {
+          "text": "老李饭店 · 磊城代理",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(195, 214, 202)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            152.7,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "要多少，单位升",
+          "className": "",
+          "size": "48px",
+          "weight": "500",
+          "lineHeight": "67.2px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            244.7,
+            288,
+            67.2
+          ]
+        },
+        {
+          "text": "什么时候要 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            381.3,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "备注 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            482.6,
+            316,
+            79.8
+          ]
+        },
+        {
+          "text": "提交加油申报",
+          "className": "ja-btn cursor-interaction ja-btn-primary ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(45, 106, 85)",
+          "rect": [
+            37,
+            578.4,
+            316,
+            54
+          ]
+        },
+        {
+          "text": "加油",
+          "className": "ja-nav cursor-interaction is-active",
+          "size": "14px",
+          "weight": "600",
+          "lineHeight": "21.7px",
+          "color": "rgb(45, 106, 85)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            11,
+            805.3,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "进度",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            103,
+            805.3,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "了解我们",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            195,
+            805.3,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "我的",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            287,
+            805.3,
+            92,
+            53
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "要多少，单位升",
+          "tag": "input",
+          "type": "number",
+          "attrs": {
+            "data-field": "amount",
+            "aria-label": "要多少，单位升"
+          },
+          "value": "",
+          "placeholder": "填写油量",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            244.7,
+            288,
+            67.2
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "什么时候要 选填",
+          "tag": "input",
+          "type": "text",
+          "attrs": {
+            "data-field": "expect"
+          },
+          "value": "",
+          "placeholder": "例如：明天上午",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            381.3,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "备注 选填",
+          "tag": "textarea",
+          "type": "textarea",
+          "attrs": {
+            "data-field": "remark"
+          },
+          "value": "",
+          "placeholder": "补充说明",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            482.6,
+            316,
+            79.8
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "提交加油申报",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "fuel-submit"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            578.4,
+            316,
+            54
+          ]
+        },
+        {
+          "id": "E05",
+          "label": "最近一单 500 升 · 9 月 28 日 查看进度",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "progress"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            682.4,
+            316,
+            76.9
+          ]
+        },
+        {
+          "id": "E06",
+          "label": "加油",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "fuel",
+            "aria-current": "page"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            11,
+            805.3,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E07",
+          "label": "进度",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "progress"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            103,
+            805.3,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E08",
+          "label": "了解我们",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "about"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            195,
+            805.3,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E09",
+          "label": "我的",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "mine"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            287,
+            805.3,
+            92,
+            53
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-02",
+      "name": "进度",
+      "pdfVisualPage": 10,
+      "pdfSemanticPage": 11,
+      "reference": "reference/02-user-progress.png",
+      "actual": "actual/03-progress.png",
+      "note": "应是白底紧凑分区与单层行；当前变成白卡套彩色卡、每行大按钮，当前和历史难以快速扫描。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 710.4375,
+      "typography": [
+        {
+          "text": "绿创 · 磊城",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            17.9,
+            265,
+            20.1
+          ]
+        },
+        {
+          "text": "我的进度",
+          "className": "",
+          "size": "23px",
+          "weight": "600",
+          "lineHeight": "29.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            101.6,
+            356,
+            29.9
+          ]
+        },
+        {
+          "text": "自己的申报，清楚可查",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            139.5,
+            356,
+            21.7
+          ]
+        },
+        {
+          "text": "当前申报",
+          "className": "",
+          "size": "17px",
+          "weight": "600",
+          "lineHeight": "25.5px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            208.2,
+            68,
+            25.5
+          ]
+        },
+        {
+          "text": "历史申报",
+          "className": "",
+          "size": "17px",
+          "weight": "600",
+          "lineHeight": "25.5px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            361.6,
+            68,
+            25.5
+          ]
+        },
+        {
+          "text": "加油",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            11,
+            601.8,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "进度",
+          "className": "ja-nav cursor-interaction is-active",
+          "size": "14px",
+          "weight": "600",
+          "lineHeight": "21.7px",
+          "color": "rgb(45, 106, 85)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            103,
+            601.8,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "了解我们",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            195,
+            601.8,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "我的",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            287,
+            601.8,
+            92,
+            53
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "500 升 今天上午 已接单",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "request-detail"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            17,
+            245.7,
+            356,
+            76.9
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "加油",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "fuel"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            11,
+            601.8,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "进度",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "progress",
+            "aria-current": "page"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            103,
+            601.8,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "了解我们",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "about"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            195,
+            601.8,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E05",
+          "label": "我的",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "mine"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            287,
+            601.8,
+            92,
+            53
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-04",
+      "name": "我的",
+      "pdfVisualPage": 14,
+      "pdfSemanticPage": 15,
+      "reference": "reference/04-user-mine.png",
+      "actual": "actual/05-home.png",
+      "note": "墨玉提醒主卡被换成青瓷卡；缺少独立“我要加油”动作及历史折叠；空态与真实记录同屏。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 988.328125,
+      "typography": [
+        {
+          "text": "绿创 · 磊城",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(23, 62, 50)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            19.9,
+            261,
+            20.1
+          ]
+        },
+        {
+          "text": "老李饭店",
+          "className": "",
+          "size": "24px",
+          "weight": "600",
+          "lineHeight": "31.2px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            98.6,
+            352,
+            31.2
+          ]
+        },
+        {
+          "text": "我的用油与服务归属",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            137.8,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "记录一次加油",
+          "className": "ja-btn cursor-interaction ",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(23, 62, 50)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            42,
+            366,
+            306,
+            54
+          ]
+        },
+        {
+          "text": "我要加油",
+          "className": "ja-btn cursor-interaction ja-btn-primary ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(45, 106, 85)",
+          "rect": [
+            37,
+            475,
+            316,
+            54
+          ]
+        },
+        {
+          "text": "加油",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            11,
+            879.7,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "进度",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            103,
+            879.7,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "了解我们",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            195,
+            879.7,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "我的",
+          "className": "ja-nav cursor-interaction is-active",
+          "size": "14px",
+          "weight": "600",
+          "lineHeight": "21.7px",
+          "color": "rgb(45, 106, 85)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            287,
+            879.7,
+            92,
+            53
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "记录一次加油",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "oil-record"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            42,
+            366,
+            306,
+            54
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "我要加油",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "fuel"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            475,
+            316,
+            54
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "历史记录",
+          "tag": "summary",
+          "type": "",
+          "attrs": {},
+          "value": null,
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": true,
+          "rect": [
+            37,
+            561,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "我的资料与代理",
+          "tag": "summary",
+          "type": "",
+          "attrs": {},
+          "value": null,
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": false,
+          "rect": [
+            37,
+            799.7,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E05",
+          "label": "加油",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "fuel"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            11,
+            879.7,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E06",
+          "label": "进度",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "progress"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            103,
+            879.7,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E07",
+          "label": "了解我们",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "about"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            195,
+            879.7,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E08",
+          "label": "我的",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "mine",
+            "aria-current": "page"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            287,
+            879.7,
+            92,
+            53
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-03",
+      "name": "了解我们",
+      "pdfVisualPage": 12,
+      "pdfSemanticPage": 13,
+      "reference": "reference/03-user-about.png",
+      "actual": "actual/07-about.png",
+      "note": "内容留空正确；深绿抬头过浅、白色工作面过短且没有层叠，留白结构与原稿不同。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 690,
+      "typography": [
+        {
+          "text": "绿创 · 磊城",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            17.9,
+            261,
+            20.1
+          ]
+        },
+        {
+          "text": "了解我们",
+          "className": "",
+          "size": "27px",
+          "weight": "600",
+          "lineHeight": "35.1px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            109.6,
+            352,
+            35.1
+          ]
+        },
+        {
+          "text": "绿创 · 磊城",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(195, 214, 202)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            152.7,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "加油",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            11,
+            569.4,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "进度",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            103,
+            569.4,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "了解我们",
+          "className": "ja-nav cursor-interaction is-active",
+          "size": "14px",
+          "weight": "600",
+          "lineHeight": "21.7px",
+          "color": "rgb(45, 106, 85)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            195,
+            569.4,
+            92,
+            53
+          ]
+        },
+        {
+          "text": "我的",
+          "className": "ja-nav cursor-interaction ",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            287,
+            569.4,
+            92,
+            53
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "加油",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "fuel"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            11,
+            569.4,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "进度",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "progress"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            103,
+            569.4,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "了解我们",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "about",
+            "aria-current": "page"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            195,
+            569.4,
+            92,
+            53
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "我的",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "mine"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            287,
+            569.4,
+            92,
+            53
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-10",
+      "name": "进入",
+      "pdfVisualPage": 32,
+      "pdfSemanticPage": 33,
+      "reference": "reference/13-user-enter.png",
+      "actual": "actual/01-enter.png",
+      "note": "原稿的墨玉层叠抬头、身份说明卡、独立全宽进入按钮被压成短抬头和一张通用卡。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 690,
+      "typography": [
+        {
+          "text": "进入",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            57,
+            17.9,
+            223,
+            20.1
+          ]
+        },
+        {
+          "text": "绿创",
+          "className": "",
+          "size": "27px",
+          "weight": "600",
+          "lineHeight": "35.1px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            109.6,
+            352,
+            35.1
+          ]
+        },
+        {
+          "text": "服务与记录，清楚有序",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(195, 214, 202)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            152.7,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "绿创 · 磊城",
+          "className": "ja-chrome-label js-brand-light",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            37,
+            214.4,
+            62.3,
+            17
+          ]
+        },
+        {
+          "text": "微信身份进入",
+          "className": "ja-btn cursor-interaction ja-btn-primary ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(45, 106, 85)",
+          "rect": [
+            37,
+            361.5,
+            316,
+            54
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "返回",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "back",
+            "aria-label": "返回"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            9,
+            7,
+            40,
+            42
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "微信身份进入",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "register"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            361.5,
+            316,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-11",
+      "name": "完善资料",
+      "pdfVisualPage": 34,
+      "pdfSemanticPage": 35,
+      "reference": "reference/14-user-register.png",
+      "actual": "actual/08-register.png",
+      "note": "深绿抬头和层叠完全缺失；基本资料、服务归属与提交三层结构需按图恢复。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 1040.234375,
+      "typography": [
+        {
+          "text": "完善资料",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            57,
+            17.9,
+            223,
+            20.1
+          ]
+        },
+        {
+          "text": "完善资料",
+          "className": "",
+          "size": "27px",
+          "weight": "600",
+          "lineHeight": "35.1px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            109.6,
+            352,
+            35.1
+          ]
+        },
+        {
+          "text": "只登记服务需要的信息",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(195, 214, 202)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            152.7,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "基本资料",
+          "className": "",
+          "size": "17px",
+          "weight": "600",
+          "lineHeight": "25.5px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            37,
+            208.4,
+            68,
+            25.5
+          ]
+        },
+        {
+          "text": "门店 / 姓名",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            279.2,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "手机号 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            380.6,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "门店地址 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            481.9,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "容器容量 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            583.3,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "服务归属",
+          "className": "",
+          "size": "17px",
+          "weight": "600",
+          "lineHeight": "25.5px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            37,
+            685.3,
+            68,
+            25.5
+          ]
+        },
+        {
+          "text": "有代理码，确认绑定",
+          "className": "ja-btn cursor-interaction ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(45, 106, 85)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            800.6,
+            316,
+            54
+          ]
+        },
+        {
+          "text": "完成登记",
+          "className": "ja-btn cursor-interaction ja-btn-primary ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(45, 106, 85)",
+          "rect": [
+            37,
+            904.6,
+            316,
+            54
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "返回",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "back",
+            "aria-label": "返回"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            9,
+            7,
+            40,
+            42
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "门店 / 姓名",
+          "tag": "input",
+          "type": "text",
+          "attrs": {
+            "data-field": "name"
+          },
+          "value": "",
+          "placeholder": "例如：老李饭店",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            279.2,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "手机号 选填",
+          "tag": "input",
+          "type": "tel",
+          "attrs": {
+            "data-field": "phone"
+          },
+          "value": "",
+          "placeholder": "11 位手机号",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            380.6,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "门店地址 选填",
+          "tag": "input",
+          "type": "text",
+          "attrs": {
+            "data-field": "address"
+          },
+          "value": "",
+          "placeholder": "选填",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            481.9,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E05",
+          "label": "容器容量 选填",
+          "tag": "input",
+          "type": "number",
+          "attrs": {
+            "data-field": "capacity"
+          },
+          "value": "",
+          "placeholder": "单位：升",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            583.3,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E06",
+          "label": "有代理码，确认绑定",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-go": "agent-bind"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            800.6,
+            316,
+            54
+          ]
+        },
+        {
+          "id": "E07",
+          "label": "完成登记",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "register-save"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            904.6,
+            316,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-12",
+      "name": "申报详情",
+      "pdfVisualPage": 36,
+      "pdfSemanticPage": 37,
+      "reference": "reference/15-user-request-detail.png",
+      "actual": "actual/04-detail.png",
+      "note": "原稿是白底键值行、状态小标签和进度时间线；当前为大色块数量卡和通用弹层。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 737.328125,
+      "typography": [
+        {
+          "text": "申报详情",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            55,
+            17.9,
+            227,
+            20.1
+          ]
+        },
+        {
+          "text": "申报详情",
+          "className": "",
+          "size": "23px",
+          "weight": "600",
+          "lineHeight": "29.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            101.6,
+            356,
+            29.9
+          ]
+        },
+        {
+          "text": "当前申报 · 老李饭店",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            139.5,
+            356,
+            21.7
+          ]
+        },
+        {
+          "text": "处理进度",
+          "className": "",
+          "size": "17px",
+          "weight": "600",
+          "lineHeight": "25.5px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            17,
+            498.5,
+            68,
+            25.5
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "返回",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "back",
+            "aria-label": "返回"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            7,
+            7,
+            40,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-13",
+      "name": "记录加油",
+      "pdfVisualPage": 38,
+      "pdfSemanticPage": 39,
+      "reference": "reference/16-user-oil-record.png",
+      "actual": "actual/06-record-sheet.png",
+      "note": "缺少独立数量工作面、右侧升、选填信息折叠和全宽保存动作。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 822.0625,
+      "typography": [
+        {
+          "text": "记录加油",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(23, 62, 50)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            57,
+            19.9,
+            223,
+            20.1
+          ]
+        },
+        {
+          "text": "记录一次加油",
+          "className": "",
+          "size": "24px",
+          "weight": "600",
+          "lineHeight": "31.2px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            98.6,
+            352,
+            31.2
+          ]
+        },
+        {
+          "text": "用于自己的用油提醒",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            137.8,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "本次加油量，单位升",
+          "className": "",
+          "size": "48px",
+          "weight": "500",
+          "lineHeight": "67.2px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            234.8,
+            288,
+            67.2
+          ]
+        },
+        {
+          "text": "当前剩余 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            455.3,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "备注 选填",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            556.7,
+            316,
+            79.8
+          ]
+        },
+        {
+          "text": "保存用油记录",
+          "className": "ja-btn cursor-interaction ja-btn-primary ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(45, 106, 85)",
+          "rect": [
+            37,
+            686.5,
+            316,
+            54
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "返回",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "back",
+            "aria-label": "返回"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            9,
+            9,
+            40,
+            42
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "本次加油量，单位升",
+          "tag": "input",
+          "type": "number",
+          "attrs": {
+            "data-field": "amount",
+            "aria-label": "本次加油量，单位升"
+          },
+          "value": "",
+          "placeholder": "填写油量",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            234.8,
+            288,
+            67.2
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "剩余量与备注",
+          "tag": "summary",
+          "type": "",
+          "attrs": {},
+          "value": null,
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": true,
+          "rect": [
+            37,
+            370,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "当前剩余 选填",
+          "tag": "input",
+          "type": "number",
+          "attrs": {
+            "data-field": "remain"
+          },
+          "value": "",
+          "placeholder": "单位：升",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            455.3,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E05",
+          "label": "备注 选填",
+          "tag": "textarea",
+          "type": "textarea",
+          "attrs": {
+            "data-field": "remark"
+          },
+          "value": "",
+          "placeholder": "补充说明",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            556.7,
+            316,
+            79.8
+          ]
+        },
+        {
+          "id": "E06",
+          "label": "保存用油记录",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "oil-save"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            686.5,
+            316,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "ui": "UI-14",
+      "name": "代理归属",
+      "pdfVisualPage": 40,
+      "pdfSemanticPage": 41,
+      "reference": "reference/17-user-agent-bind.png",
+      "actual": null,
+      "note": "A未交对应展开状态截图，不能判为视觉已还原；需补当前归属、解析与确认、等待审批状态。",
+      "referenceLogicalWidth": 390,
+      "referenceLogicalHeight": 801.796875,
+      "typography": [
+        {
+          "text": "代理归属",
+          "className": "ja-chrome-label",
+          "size": "13px",
+          "weight": "500",
+          "lineHeight": "20.15px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            57,
+            17.9,
+            223,
+            20.1
+          ]
+        },
+        {
+          "text": "服务归属",
+          "className": "",
+          "size": "27px",
+          "weight": "600",
+          "lineHeight": "35.1px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            109.6,
+            352,
+            35.1
+          ]
+        },
+        {
+          "text": "核对代理后再确认",
+          "className": "ja-hero-sub",
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "21.7px",
+          "color": "rgb(195, 214, 202)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            19,
+            152.7,
+            352,
+            21.7
+          ]
+        },
+        {
+          "text": "6 位代理码",
+          "className": "",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            302.1,
+            316,
+            52
+          ]
+        },
+        {
+          "text": "扫码填入",
+          "className": "ja-btn cursor-interaction ",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(45, 106, 85)",
+          "background": "rgb(255, 255, 255)",
+          "rect": [
+            37,
+            370.1,
+            153,
+            54
+          ]
+        },
+        {
+          "text": "核对归属",
+          "className": "ja-btn cursor-interaction ja-btn-primary",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(45, 106, 85)",
+          "rect": [
+            200,
+            370.1,
+            153,
+            54
+          ]
+        },
+        {
+          "text": "核对结果",
+          "className": "",
+          "size": "17px",
+          "weight": "600",
+          "lineHeight": "25.5px",
+          "color": "rgb(32, 49, 41)",
+          "background": "rgba(0, 0, 0, 0)",
+          "rect": [
+            37,
+            474.1,
+            68,
+            25.5
+          ]
+        },
+        {
+          "text": "确认绑定",
+          "className": "ja-btn cursor-interaction ja-btn-primary ja-wide",
+          "size": "18px",
+          "weight": "400",
+          "lineHeight": "27.9px",
+          "color": "rgb(93, 112, 102)",
+          "background": "rgb(231, 236, 232)",
+          "rect": [
+            37,
+            633,
+            316,
+            54
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "id": "E01",
+          "label": "返回",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "back",
+            "aria-label": "返回"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            9,
+            7,
+            40,
+            42
+          ]
+        },
+        {
+          "id": "E02",
+          "label": "首次绑定",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-pick": "bind",
+            "data-value": "first",
+            "aria-pressed": "true"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            208.4,
+            94,
+            46.3
+          ]
+        },
+        {
+          "id": "E03",
+          "label": "申请更换",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-pick": "bind",
+            "data-value": "change",
+            "aria-pressed": "false"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            138,
+            208.4,
+            94,
+            46.3
+          ]
+        },
+        {
+          "id": "E04",
+          "label": "6 位代理码",
+          "tag": "input",
+          "type": "text",
+          "attrs": {
+            "data-field": "code"
+          },
+          "value": "",
+          "placeholder": "例如 DEMO01",
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            302.1,
+            316,
+            52
+          ]
+        },
+        {
+          "id": "E05",
+          "label": "扫码填入",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "scan"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            37,
+            370.1,
+            153,
+            54
+          ]
+        },
+        {
+          "id": "E06",
+          "label": "核对归属",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "resolve"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": false,
+          "open": null,
+          "rect": [
+            200,
+            370.1,
+            153,
+            54
+          ]
+        },
+        {
+          "id": "E07",
+          "label": "确认绑定",
+          "tag": "button",
+          "type": "button",
+          "attrs": {
+            "data-action": "bind"
+          },
+          "value": "",
+          "placeholder": null,
+          "checked": null,
+          "disabled": true,
+          "open": null,
+          "rect": [
+            37,
+            633,
+            316,
+            54
+          ]
+        }
+      ]
+    }
+  ],
+  "preReworkFiles": [
+    {
+      "path": "styles/jade.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/styles/jade.wxss",
+      "bytes": 5129,
+      "sha256": "d028a999a417d6367f4a67e01a6ffa4f7c98a3e4a57a8e876bb7d48e1032811e"
+    },
+    {
+      "path": "utils/config.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/config.js",
+      "bytes": 25466,
+      "sha256": "2f8babdc23da465bc38015334ee167ec8c8464d454c668aaada76a04a46b7cde"
+    },
+    {
+      "path": "components/top-nav/top-nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.js",
+      "bytes": 6075,
+      "sha256": "5e840d30e8130843cd22209e76ab8b80773f0c98d54e983abc1e7803078dcec5"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxml",
+      "bytes": 1655,
+      "sha256": "303407e5f030e7d8c509421a0cd9516f02ddd49378d80097a5dad6ce17ecd01b"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxss",
+      "bytes": 2481,
+      "sha256": "997371c5c812117c6f15450a9b66d0ac183d521293a418304aa23e153aebf907"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.js",
+      "bytes": 6516,
+      "sha256": "4027d7b63643ac3e4404ce8ee8dd2a3a874788de93f0d89a2a1e8aa79c8ff075"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.wxml",
+      "bytes": 899,
+      "sha256": "ad9b3c80709ec71135f6c1bfe34d8cbfbbea680c11cafddadbfbf76e3f5048e3"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.wxss",
+      "bytes": 686,
+      "sha256": "f3b151f627a2a7e97983c620c3cd97e0a7351f3303d34886b533a8b701f3b0ad"
+    },
+    {
+      "path": "pages/user/request/request.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.js",
+      "bytes": 5165,
+      "sha256": "93d412d1d5e3460b1d779be7dd1f561e12a3e48443c5b868c5942006219d2c0a"
+    },
+    {
+      "path": "pages/user/request/request.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.wxml",
+      "bytes": 2636,
+      "sha256": "ea01fa38c9c817b34c1ed663dd8f06401c5efb82bc46dfee5e1679f75464f736"
+    },
+    {
+      "path": "pages/user/request/request.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/progress/progress.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.js",
+      "bytes": 9877,
+      "sha256": "8c265caea2841c3b55b24aa26285eabe910d4356c0dfcafe2cfe825b49b996f1"
+    },
+    {
+      "path": "pages/user/progress/progress.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.wxml",
+      "bytes": 5181,
+      "sha256": "b6087b9c8ab3af6e900579c806cda293626d8f1640c8d92ec4b853100f89346c"
+    },
+    {
+      "path": "pages/user/progress/progress.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.wxss",
+      "bytes": 95,
+      "sha256": "a5575cbf587286dfa2aefe202751fc92c3b3e3585982b349e8c4e46325dd4b01"
+    },
+    {
+      "path": "pages/user/home/home.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.js",
+      "bytes": 12023,
+      "sha256": "28105c26f059ea6aa50af12a38f41323dbedda78d066fdba05aa7e20078e3d09"
+    },
+    {
+      "path": "pages/user/home/home.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.wxml",
+      "bytes": 7310,
+      "sha256": "1ac716f71de8f399e9c8485ba2659bcfd1524b081224b850c3f728e17967a4ef"
+    },
+    {
+      "path": "pages/user/home/home.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/index/index.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.wxml",
+      "bytes": 921,
+      "sha256": "7d71845df0abecee666c7da9d48ddb0d27f2cf9dc2c9c3f44f7b825383772ba4"
+    },
+    {
+      "path": "pages/index/index.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/register/register.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.js",
+      "bytes": 8559,
+      "sha256": "23ddf7a27b927e7e4d6c0a25ffa5c1a9cd0481544085796beebe29b0cb20c505"
+    },
+    {
+      "path": "pages/register/register.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.wxml",
+      "bytes": 3567,
+      "sha256": "cf76a98838580c8a30b98e7bdda8fddd35f0f6c98fba55e34703384ab2b38226"
+    },
+    {
+      "path": "pages/register/register.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/service/service.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.wxml",
+      "bytes": 727,
+      "sha256": "3a60cb07fc8e1e1f7071937489e750b454aac0b8a20f3efe1bae109a79e6afd1"
+    },
+    {
+      "path": "pages/user/service/service.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "tools/local-test/run-jade-foundation.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-foundation.js",
+      "bytes": 27595,
+      "sha256": "d03230b52b775a7e1c0c3a677b7823ed2f6ac1fc9de025b2b5126befa57079c2"
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-user.js",
+      "bytes": 49368,
+      "sha256": "104995faae7c6648877c39f3bf481f6e7c1c540047e2b948765a9c17bd4dc0a1"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-pages.js",
+      "bytes": 371723,
+      "sha256": "9c986562eeea7fe1b4d9ac7fab9f6e51e44b924d2aec89d206ab965cca9fff42"
+    },
+    {
+      "path": "tools/local-test/scale-map.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/scale-map.js",
+      "bytes": 16289,
+      "sha256": "2976cfda3a129772070f67d2bb6a7e59583d99341594a248d3db4730ba7a66d1"
+    },
+    {
+      "path": "tasks/delivery-jade-01-a.md",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-a.md",
+      "bytes": 70570,
+      "sha256": "83913576919963c5679ca515d71517390da5f40b23b1edcef183992d5510c979"
+    }
+  ],
+  "authorSourceFiles": [
+    {
+      "path": "app.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/app.js",
+      "bytes": 2134,
+      "sha256": "a2385ac236874cadfe74831bee651b91f5c892cd49594d2ea5bbcf4f79c7b391"
+    },
+    {
+      "path": "app.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/app.json",
+      "bytes": 917,
+      "sha256": "f1e70508c257e9303b4d63e4e61ff49bf618dc398048dd4160e22e9b4c2dc552"
+    },
+    {
+      "path": "app.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/app.wxss",
+      "bytes": 4956,
+      "sha256": "f4a5e5443229da96d6caee50a8968676e35299f0c66aba5a8a4fbfa85b9ab2f7"
+    },
+    {
+      "path": "utils/config.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/config.js",
+      "bytes": 25466,
+      "sha256": "2f8babdc23da465bc38015334ee167ec8c8464d454c668aaada76a04a46b7cde"
+    },
+    {
+      "path": "utils/nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/nav.js",
+      "bytes": 1935,
+      "sha256": "e6cc6fcf7e472a150593d27e9918d28fb0afeb8e02b6b00921d80194b8a9aa40"
+    },
+    {
+      "path": "utils/cloud.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/cloud.js",
+      "bytes": 2293,
+      "sha256": "292b6953743e76ea7b77b92a255e38fb0793f2667364df763d437964f0d998f2"
+    },
+    {
+      "path": "utils/cache.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/cache.js",
+      "bytes": 3461,
+      "sha256": "2adab42dd131296bf043c992f1fa43427613bd7650c13730a02f17ac31f12b1a"
+    },
+    {
+      "path": "utils/session-state.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/session-state.js",
+      "bytes": 8005,
+      "sha256": "968b3108ceecb0222b5772b1ffc435937a8d229555463f4880a23c8a2e6366f0"
+    },
+    {
+      "path": "utils/swipe.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/swipe.js",
+      "bytes": 4492,
+      "sha256": "34d90434a4d22d5f578f26e4ba6029a594c702ae8250dbc560d2de1ccc904819"
+    },
+    {
+      "path": "styles/jade.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/styles/jade.wxss",
+      "bytes": 5129,
+      "sha256": "d028a999a417d6367f4a67e01a6ffa4f7c98a3e4a57a8e876bb7d48e1032811e"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.js",
+      "bytes": 800,
+      "sha256": "fa6b140c1d95a087da2747778d76e2c9d7e028c2211f7088ee05e74aa01e927e"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.json",
+      "bytes": 24,
+      "sha256": "3cac147888c7f1804ca5c8fd5aeca071cc29e1a776c6c7c6d52d823c4f568ef3"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.wxml",
+      "bytes": 144,
+      "sha256": "b68438bac75cd03b0a71ac11d370c4172ecc191c01c88386747cff55e698573b"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.wxss",
+      "bytes": 260,
+      "sha256": "d5033de842edf66b41d00a49fe27fdd81d2687471c147f879d1b18bdcadb4ce0"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.js",
+      "bytes": 6516,
+      "sha256": "4027d7b63643ac3e4404ce8ee8dd2a3a874788de93f0d89a2a1e8aa79c8ff075"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.wxml",
+      "bytes": 899,
+      "sha256": "ad9b3c80709ec71135f6c1bfe34d8cbfbbea680c11cafddadbfbf76e3f5048e3"
+    },
+    {
+      "path": "components/top-nav/top-nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.js",
+      "bytes": 6075,
+      "sha256": "5e840d30e8130843cd22209e76ab8b80773f0c98d54e983abc1e7803078dcec5"
+    },
+    {
+      "path": "components/top-nav/top-nav.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.json",
+      "bytes": 100,
+      "sha256": "7a28ce12f7b63bc277def87fb0b6935ee395ce4681c64258ac5184d43d757385"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxml",
+      "bytes": 1655,
+      "sha256": "303407e5f030e7d8c509421a0cd9516f02ddd49378d80097a5dad6ce17ecd01b"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxss",
+      "bytes": 2481,
+      "sha256": "997371c5c812117c6f15450a9b66d0ac183d521293a418304aa23e153aebf907"
+    },
+    {
+      "path": "pages/index/index.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.js",
+      "bytes": 4126,
+      "sha256": "13c735951f41e7e5d623bd81561fafda46cb2a0c513aa50b6400f421525b5e8b"
+    },
+    {
+      "path": "pages/index/index.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.json",
+      "bytes": 145,
+      "sha256": "9a09e3032db0e2f0a21e3ee97998b5ba923a3e338561bcb050afe82665744f5b"
+    },
+    {
+      "path": "pages/index/index.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.wxml",
+      "bytes": 921,
+      "sha256": "7d71845df0abecee666c7da9d48ddb0d27f2cf9dc2c9c3f44f7b825383772ba4"
+    },
+    {
+      "path": "pages/index/index.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/register/register.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.js",
+      "bytes": 8559,
+      "sha256": "23ddf7a27b927e7e4d6c0a25ffa5c1a9cd0481544085796beebe29b0cb20c505"
+    },
+    {
+      "path": "pages/register/register.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.wxml",
+      "bytes": 3567,
+      "sha256": "cf76a98838580c8a30b98e7bdda8fddd35f0f6c98fba55e34703384ab2b38226"
+    },
+    {
+      "path": "pages/register/register.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/request/request.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.js",
+      "bytes": 5165,
+      "sha256": "93d412d1d5e3460b1d779be7dd1f561e12a3e48443c5b868c5942006219d2c0a"
+    },
+    {
+      "path": "pages/user/request/request.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.json",
+      "bytes": 206,
+      "sha256": "31d8e967e3fa949b7d8874788c46362730d8807f84c59203d93fcc47d383cad9"
+    },
+    {
+      "path": "pages/user/request/request.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.wxml",
+      "bytes": 2636,
+      "sha256": "ea01fa38c9c817b34c1ed663dd8f06401c5efb82bc46dfee5e1679f75464f736"
+    },
+    {
+      "path": "pages/user/request/request.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/home/home.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.js",
+      "bytes": 12023,
+      "sha256": "28105c26f059ea6aa50af12a38f41323dbedda78d066fdba05aa7e20078e3d09"
+    },
+    {
+      "path": "pages/user/home/home.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.json",
+      "bytes": 233,
+      "sha256": "bf157b6cee2b4af69173e7bbdfb0806e9e568faf5fdf967b21d2e2bb0f892089"
+    },
+    {
+      "path": "pages/user/home/home.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.wxml",
+      "bytes": 7310,
+      "sha256": "1ac716f71de8f399e9c8485ba2659bcfd1524b081224b850c3f728e17967a4ef"
+    },
+    {
+      "path": "pages/user/home/home.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/service/service.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.js",
+      "bytes": 1657,
+      "sha256": "faa3e6f435c7bd55ea0584bfa8e9ded754d4ee9ad081ec5886bb92ade0f7dc18"
+    },
+    {
+      "path": "pages/user/service/service.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.wxml",
+      "bytes": 727,
+      "sha256": "3a60cb07fc8e1e1f7071937489e750b454aac0b8a20f3efe1bae109a79e6afd1"
+    },
+    {
+      "path": "pages/user/service/service.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/progress/progress.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.js",
+      "bytes": 9877,
+      "sha256": "8c265caea2841c3b55b24aa26285eabe910d4356c0dfcafe2cfe825b49b996f1"
+    },
+    {
+      "path": "pages/user/progress/progress.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.json",
+      "bytes": 233,
+      "sha256": "f2dc6d178ae00c7be6d42d187e87877b667c4a9368e588c1df3e1b3291645135"
+    },
+    {
+      "path": "pages/user/progress/progress.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.wxml",
+      "bytes": 5181,
+      "sha256": "b6087b9c8ab3af6e900579c806cda293626d8f1640c8d92ec4b853100f89346c"
+    },
+    {
+      "path": "pages/user/progress/progress.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.wxss",
+      "bytes": 95,
+      "sha256": "a5575cbf587286dfa2aefe202751fc92c3b3e3585982b349e8c4e46325dd4b01"
+    },
+    {
+      "path": "tools/local-test/run-jade-foundation.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-foundation.js",
+      "bytes": 27595,
+      "sha256": "d03230b52b775a7e1c0c3a677b7823ed2f6ac1fc9de025b2b5126befa57079c2"
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-user.js",
+      "bytes": 49368,
+      "sha256": "104995faae7c6648877c39f3bf481f6e7c1c540047e2b948765a9c17bd4dc0a1"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-pages.js",
+      "bytes": 371723,
+      "sha256": "9c986562eeea7fe1b4d9ac7fab9f6e51e44b924d2aec89d206ab965cca9fff42"
+    },
+    {
+      "path": "tools/local-test/run-session.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-session.js",
+      "bytes": 8744,
+      "sha256": "7e477fa7ac0fdd3b8bd1f8280e296faa84115e6dec899c3e6ff4b176183f37ae"
+    },
+    {
+      "path": "tools/local-test/scale-map.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/scale-map.js",
+      "bytes": 16289,
+      "sha256": "2976cfda3a129772070f67d2bb6a7e59583d99341594a248d3db4730ba7a66d1"
+    }
+  ],
+  "acceptance": "Visual FAIL / repair required. Reference selection is not acceptance of the implementation. No C/cloud/device acceptance."
+}

@@ -1,0 +1,58 @@
+<view class="jade jade--manage jade-customer-assign {{nightClass}}" data-part="customer-assign-page">
+  <top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="分配业务员" />
+
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
+  <jade-state wx:elif="{{loading}}" state="loading" message="正在读取业务员…" />
+  <jade-state wx:elif="{{failed}}" state="error" message="{{errorText}}" bind:action="onRetry" />
+
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note">客户</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">分配业务员</view>
+      <view class="jade-main-sub jade-header-note">已选 {{customerCount}} 位客户</view>
+      <view class="jca-scope jade-header-note">{{selectionId ? '已确认当前筛选全部客户' : '已确认逐个勾选的客户'}}</view>
+      <view class="jca-scope jade-header-note" wx:if="{{selectionId && selectionExpiresAt}}">范围有效至 {{selectionExpiresAt}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jca-card">
+        <view class="jca-title jade-section-title">转交影响</view>
+        <view class="jca-note jade-order-row__line">确认后：原业务员下一次请求即刻失权；新业务员可查看当前代理内的完整历史。客户数据不迁移、不改注册时间。</view>
+      </view>
+
+      <view class="jca-card">
+        <view class="jca-title jade-section-title">选择业务员</view>
+        <jade-state wx:if="{{salesEmpty}}" state="empty" title="还没有业务员"
+          message="请先由老板在员工详情里把成员岗位设为业务员。" />
+        <block wx:else>
+          <view class="jca-option fs-36 {{pickedMemberId === item.memberId ? 'jca-option--on' : ''}}"
+            wx:for="{{salesList}}" wx:key="memberId" data-id="{{item.memberId}}" bindtap="onPick" role="radio" aria-checked="{{pickedMemberId === item.memberId}}" aria-disabled="{{submitting || done || jobActive || unknownWrite || reconciliationRequired}}">
+            {{item.name}}
+            <view class="jca-option__mark jade-order-row__line">{{pickedMemberId === item.memberId ? '已选' : ''}}</view>
+          </view>
+          <view class="jca-note jade-order-row__line" wx:if="{{salesLoadingMore}}">正在读取后页业务员…</view>
+          <view class="jca-note jade-order-row__line" wx:elif="{{salesPageError}}">{{salesPageError}}</view>
+          <view class="jca-note jade-order-row__line" wx:if="{{salesPageError}}" bindtap="onRetrySalesPage" role="button">重试读取后页</view>
+          <view class="jca-note jade-order-row__line" wx:elif="{{salesHasMore && !salesLoadingMore}}" bindtap="onLoadMoreSales" role="button">加载更多业务员</view>
+        </block>
+      </view>
+
+      <view class="jca-card" wx:if="{{jobText}}">
+        <view class="jca-title jade-section-title">执行结果</view>
+        <view class="jca-note jade-order-row__line">{{jobText}}</view>
+        <view class="jca-note jade-order-row__line" wx:if="{{job && job.itemsErrors && job.itemsErrors.length}}">失败明细（前 3 条）：{{job.itemsErrors[0].customerId}} {{job.itemsErrors[0].code}}</view>
+        <view class="jca-note jade-order-row__line" wx:if="{{job && job.failed > 0}}">失败客户未转交，请按明细核对后重新选择提交。</view>
+      </view>
+
+      <view class="jca-card">
+        <view class="jca-btn fs-36 {{submitting || done || (salesEmpty && !jobActive && !unknownWrite) || reconciliationRequired || selectionInvalid ? 'jca-btn--disabled' : ''}}" bindtap="onConfirm" role="button" aria-disabled="{{submitting || done || (salesEmpty && !jobActive && !unknownWrite) || reconciliationRequired || selectionInvalid}}" aria-label="{{reconciliationRequired ? '原结果待核对' : (jobActive ? '继续查询分配进度' : (unknownWrite ? '重试原分配请求' : '确认转交'))}}">{{reconciliationRequired ? '原结果待核对' : (selectionInvalid ? '请返回重新选择' : (submitting ? '处理中…' : (done ? '已完成' : (jobActive ? '继续查询进度' : (unknownWrite ? '重试原请求' : '确认转交')))))}}</view>
+        <view class="jca-note jade-order-row__line" wx:if="{{jobActive}}">只查询同一个分配作业，不会再次发起业务写。</view>
+        <view class="jca-note jade-order-row__line" wx:if="{{unknownWrite && !reconciliationRequired}}">上次响应未知；手动重试固定复用原请求键与原载荷。</view>
+        <view class="jca-note jade-order-row__line">进度暂存于当前会话；退出小程序或换设备后不保证恢复。</view>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </block>
+
+  <jade-feedback toast-visible="{{jadeToastVisible}}" toast-text="{{jadeToastText}}" toast-kind="{{jadeToastKind}}" loading-visible="{{jadeLoadingVisible}}" loading-text="{{jadeLoadingText}}" />
+</view>

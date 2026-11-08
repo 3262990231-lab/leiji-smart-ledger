@@ -1,0 +1,53 @@
+{
+  "round": "JADE-03-A05-R4-R3",
+  "verifiedAt": "2026-10-08T12:40:00.000Z",
+  "report": { "path": "tasks/delivery-jade-03-a-r4-r3.md", "bytes": 12137, "sha256": "84b33f39b603b1a0f873f6616f2dfec01771931654dce7cd808c8c94234fed47", "match": true },
+  "files": [
+    { "path": "pages/finance/ledger-stats/ledger-stats.js", "bytes": 41006, "sha256": "ac349cd6313d49059f07a103890cf3fd163be4a50bb823935f18eda8fb02bbaf", "match": true },
+    { "path": "pages/finance/ledger-stats/ledger-stats.wxml", "bytes": 12177, "sha256": "8a5d5d09f2f6f44e75a136c0ab890f336a1898df9bf5ea84d01b2aba942f1eff", "match": true },
+    { "path": "pages/finance/ledger-stats/ledger-stats.wxss", "bytes": 4226, "sha256": "af46f2d3659b7ab532d53cc17856071d5bc804122ebeba5496b21a2364622044", "match": true },
+    { "path": "components/customer-trend/customer-trend.js", "bytes": 17315, "sha256": "0f90f24339d00bda1ced1564233c3b80b301dbfe07a01b7f5593eef265422f7f", "match": true },
+    { "path": "components/customer-trend/customer-trend.wxml", "bytes": 3221, "sha256": "a829b941e206988bee5c4ee8e8b88a4fcd95e667a410b0c4c64647859e269470", "match": true },
+    { "path": "components/customer-trend/customer-trend.wxss", "bytes": 2981, "sha256": "c2040b0e9eb6a9fb68ce4980ed193e50dcd6b9abcbe22877510cbc385504736a", "match": true },
+    { "path": "styles/jade.wxss", "bytes": 33139, "sha256": "dddd15a8e35200c7016f69bd1d31913d3d83d22bc8fdd0f94fbc83a7e3afad94", "match": true },
+    { "path": "tools/local-test/run-jade-stats.js", "bytes": 64000, "sha256": "55531523dc22b4581b43bda220f4d0c37aa75b9585a0d63875a379effad24064", "match": true },
+    { "path": "tools/local-test/run-pages.js", "bytes": 446976, "sha256": "0142c113d78a85b70f1fe2d1362435c2c5968867e36fbdffd4cb4c22056fcb14", "match": true },
+    { "path": "tools/local-test/run-jade-user.js", "bytes": 225504, "sha256": "450e0f73ca1531476650ec3ba10fbf259b96a28e05d2aa82f978a9eab091ea0e", "match": true, "note": "A 交付原样核对通过；X 随后两处工具热修 → 有效版 225925/274c800f9cfd78675cc2b616c1db22a0cfe02682a0c20619f8d7a0b424cb2af7" }
+  ],
+  "checkedCount": 11,
+  "frozenDrift": 0,
+  "whitelistViolations": 0,
+  "note": "与 R4-R2 27 文件基线交叉：12 处变化＝R4-R2 六件（bottom-nav.js/.wxml、ledger-stats.wxml、三 runner）＋本包十件；无白名单外改动。",
+  "offline": {
+    "selfcheckPS51": "FAIL=0 WARN=1",
+    "selfcheckPwsh7": "FAIL=0 WARN=1",
+    "run-pages": "194/0",
+    "run-jade-stats": "45/0",
+    "run-jade-user": "111/0（热修后复跑）",
+    "run-jade-foundation": "54/0",
+    "run-jade-progress": "66/0",
+    "run-jade-finance": "11/0",
+    "run-ledger": "43/0",
+    "run-requests": "67/0",
+    "gitDiffCheck": "EXIT=0"
+  },
+  "runtime": {
+    "outputArchived": "tmp/jade-a05-r4-r3/x-runtime/",
+    "runs": 3,
+    "run1": "工具 bug（offset() 无 height → overlap=NaN），非产品缺陷",
+    "finalRun": { "passed": true, "screenshots": 13, "stages": 239, "failedStages": 0, "cleanupOverall": true, "system": "390x844 p3 SDK3.17.3 devtools" },
+    "measurements": {
+      "heroTop": 103,
+      "heroHeight": 246.92709350585938,
+      "kpiRowTop": 331.9270935058594,
+      "kpiTopFromNavBottom": 228.92709350585938,
+      "moneyBarCanvas": { "width": 884.5416870117188, "height": 140 },
+      "barDragProbe": { "before": -1, "after": 29, "changed": true },
+      "trendDragProbe": { "changed": false, "reason": "合成触摸不产生 CanvasTouch.x，补 x/y 入参仍无效 → 未验证" }
+    },
+    "t08": { "verdict": "fail-in-simulator", "evidence": "12-people-nav / 13-consumption-nav 折线与轴字穿入底栏带（精确色 110px，x43..71）；11-money-nav 该滚动位无墨迹（非反例）" },
+    "navProbe": { "jadeNavBarFoundInDom": false, "note": "cover-view 为原生层，不在 WebView DOM；底栏带判定用安全区估算 navTop=738" }
+  },
+  "unverified": ["T08 真机是否同样穿透", "折线拖动（真机/人工手势）", "支出构成环实图", "客户点读区实图", "320/375/430", "大字/读屏/键盘", "C 独立审查", "用户最终视觉验收"],
+  "verdict": "字节接收通过；离线全绿；运行量值 R3-01/02/03 命中、R3-07 金额侧通过；T08 模拟器未过、折线拖动与两处实图未取证；候选不得冻结，先交需求方扫码判真机。"
+}

@@ -1,0 +1,34 @@
+<view class="jade {{isManager ? 'jade--manage' : 'jade--user'}} jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="我的" show-back="{{true}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">账号</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">我的</view>
+      <view class="jade-main-note jade-main-sub">{{identityText}} {{roleText}}</view>
+    </view>
+    <view class="jade-main-work">
+      <jade-state wx:if="{{loading}}" state="loading" message="正在读取账号…" />
+      <jade-state wx:elif="{{loadError}}" state="error" message="{{loadError}}" action-text="重新加载" bind:action="onRetry" />
+      <block wx:else>
+        <view class="jade-main-panel"><view class="jade-main-note">当前代理：{{tenantText}}</view></view>
+        <view class="jade-main-panel" data-part="personal-primary">
+          <button class="jade-main-link" bindtap="onOpenProfile">个人资料 ›</button>
+          <view class="jade-detail-row jade-mine-night" data-part="night-mode">
+            <text class="jade-main-field-label">夜间模式</text>
+            <switch checked="{{night}}" disabled="{{saveBusy || !themeReadable}}" bindchange="onNightChange" color="#2D6A55" aria-label="夜间模式" />
+          </view>
+          <view class="jade-error" wx:if="{{saveError}}">{{saveError}}</view>
+          <button class="jade-main-link" wx:if="{{!themeReadable}}" bindtap="onRetryPreferences" disabled="{{saveBusy}}">重新读取云端偏好</button>
+          <button class="jade-main-link" bindtap="onOpenSecurity">账号安全 ›</button>
+          <button class="jade-main-link" wx:if="{{isOwner}}" bindtap="onOpenMigration">迁移账号映射 ›</button>
+        </view>
+        <view class="jade-main-panel" data-part="personal-secondary">
+          <button class="jade-main-link" bindtap="onOpenContact">联系我们 ›</button>
+          <button class="jade-main-link" bindtap="onOpenRecommend">推荐程序 ›</button>
+        </view>
+      </block>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

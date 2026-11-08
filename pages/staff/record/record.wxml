@@ -1,0 +1,74 @@
+<view class="a04-page {{nightClass}}">
+<!--
+  记录 = 备忘录（需求方 2026-09-28 明确）。跟金额、订单、账面都无关。
+  适老化：正文 ≥ 32rpx、按钮 ≥ 44rpx；字号收在 app.wxss 的"适老字号刻度"里（A-13）。
+-->
+<top-nav title="记录" />
+<view class="page">
+  <!--
+    第 24 轮 B24-2.3：代理码从"本页大卡"改成**入口行** —— 点击进里页；
+    数据（status/image）只在里页取。类名给线 A 配样式（见 tasks/round-24-a.md）。
+  -->
+  <view class="card entry-row" data-part="record-agent-code" bindtap="onOpenAgentCode">
+    <image class="entry-icon" src="{{icons.qr}}" mode="aspectFit" aria-label="代理码" />
+    <view class="entry-main">
+      <view class="fs-36 fw-600">代理码</view>
+      <view class="muted fs-32">给客户扫码注册，自动归到本代理</view>
+    </view>
+    <view class="entry-arrow fs-36">›</view>
+  </view>
+
+  <view class="card entry-row" data-part="record-mine" bindtap="onOpenMine">
+    <image class="entry-icon" src="{{icons.tool}}" mode="aspectFit" aria-label="我的" />
+    <view class="entry-main">
+      <view class="fs-36 fw-600">我的</view>
+      <view class="muted fs-32">资料、账号安全与身份</view>
+    </view>
+    <view class="entry-arrow fs-36">›</view>
+  </view>
+
+  <view class="card">
+    <view class="card__title fs-40">记录</view>
+    <view class="muted fs-32">给自己记个备忘，随手写下来。仅本人可见。</view>
+    <view class="field">
+      <input class="field__input fs-36" placeholder="搜索本人备忘" value="{{query}}" bindinput="onKeywordInput" bindconfirm="onSearch" confirm-type="search" />
+    </view>
+    <button class="btn btn--xl" bindtap="onNewNote">新建备忘</button>
+  </view>
+
+  <view class="card">
+    <view class="card__title fs-40">写过的（{{total}}）</view>
+    <view class="empty fs-32" wx:if="{{loading && !items.length}}">正在读取…</view>
+    <view class="jade-error" wx:elif="{{failed}}">
+      <view class="fs-32">{{errorText}}</view>
+      <button class="btn btn--md" bindtap="onSearch">重试</button>
+    </view>
+    <view class="empty fs-32" wx:elif="{{!items.length}}">{{query ? '没有匹配的备忘' : '还没有记过东西'}}</view>
+    <block wx:else>
+      <tap-feedback
+        class="row"
+        wx:for="{{items}}"
+        wx:key="noteId"
+        index="{{index}}"
+        item-id="{{item.noteId}}"
+        data-id="{{item.noteId}}"
+        bind:dbltap="onOpenNote"
+      >
+        <view class="note-row">
+          <view class="fs-36 note-row__title">{{item.pinnedMark}}{{item.titleText}}</view>
+          <view class="muted fs-32 note-row__excerpt" wx:if="{{item.excerptText}}">{{item.excerptText}}</view>
+        </view>
+      </tap-feedback>
+      <view class="jade-error" wx:if="{{pageErrorText}}">
+        <view class="fs-32">{{pageErrorText}}</view>
+        <button class="btn btn--md" bindtap="onRetryPage">重试读取失败页</button>
+      </view>
+      <view class="note-more fs-36" wx:elif="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loading ? '加载中…' : '加载更多'}}</view>
+    </block>
+  </view>
+
+  <!-- 底部固定条（B-11）：四角色共用，图标/颜色/格数全在 utils/config.js -->
+  <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+</view>
+
+</view>

@@ -1,0 +1,82 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="个人资料" show-back="{{true}}" />
+  <resume-notice />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">账号</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">个人资料</view>
+      <view class="jade-main-note jade-main-sub">{{tenantText}}</view>
+      <view class="jade-main-note">{{identityText}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-note" wx:if="{{loading}}">正在读取资料…</view>
+      <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+      <button class="jade-main-link" wx:if="{{!loaded && !loading}}" bindtap="onReload">重新读取资料</button>
+      <block wx:if="{{loaded}}">
+        <view class="jade-main-panel">
+          <view class="jade-main-caption jade-section-title">个人资料</view>
+          <view class="jade-main-field">
+            <label for="personalName" class="jade-main-field-label jade-main-label">个人称呼</label>
+            <input id="personalName" class="jade-input jade-main-input" maxlength="100" value="{{form.displayName}}" data-field="displayName" bindinput="onInput" disabled="{{busy}}" aria-label="个人称呼，1至50字" />
+          </view>
+          <view class="jade-main-field">
+            <label for="personalPhone" class="jade-main-field-label jade-main-label">联系手机号（选填）</label>
+            <input id="personalPhone" class="jade-input jade-main-input" maxlength="11" type="number" value="{{form.contactPhone}}" data-field="contactPhone" bindinput="onInput" disabled="{{busy}}" />
+          </view>
+          <view class="jade-error" wx:if="{{sectionErrors.personal}}">{{sectionErrors.personal}}</view>
+          <view class="jade-main-note" wx:if="{{conflicts.personal}}">个人资料版本冲突：保存已禁用。请读取远端资料作中文字段对照，核对后再重新读取。</view>
+          <button class="jade-button jade-main-primary" bindtap="onSave" disabled="{{busy || !personalLoaded || conflicts.personal}}">保存个人资料</button>
+          <button class="jade-main-link" wx:if="{{pending.personal}}" bindtap="onRetryPersonal" disabled="{{busy || conflicts.personal}}">重试原个人资料保存</button>
+        </view>
+        <view class="jade-main-panel" wx:if="{{hasService}}">
+          <view class="jade-main-caption jade-section-title">门店服务资料</view>
+            <view class="jade-main-field"><label for="shopName" class="jade-main-field-label">门店名称</label><input id="shopName" class="jade-input jade-main-input {{sectionErrors.service || conflicts.service ? 'jade-input--error' : ''}}" maxlength="60" value="{{serviceForm.shopName}}" data-area="service" data-field="shopName" bindinput="onInput" disabled="{{busy}}" /></view>
+          <view class="jade-main-field"><label for="shopAddress" class="jade-main-field-label">门店地址（选填）</label><input id="shopAddress" class="jade-input jade-main-input {{sectionErrors.service || conflicts.service ? 'jade-input--error' : ''}}" maxlength="120" value="{{serviceForm.shopAddress}}" data-area="service" data-field="shopAddress" bindinput="onInput" disabled="{{busy}}" /></view>
+          <view class="jade-main-field"><label for="shopPhone" class="jade-main-field-label">服务联系手机（选填）</label><input id="shopPhone" class="jade-input jade-main-input {{sectionErrors.service || conflicts.service ? 'jade-input--error' : ''}}" maxlength="11" type="number" value="{{serviceForm.contactPhone}}" data-area="service" data-field="contactPhone" bindinput="onInput" disabled="{{busy}}" /></view>
+          <view class="jade-error" wx:if="{{sectionErrors.service}}">{{sectionErrors.service}}</view>
+          <view class="jade-main-note" wx:if="{{conflicts.service}}">门店服务资料版本冲突：保存已禁用。请读取远端资料作中文字段对照，核对后再重新读取。</view>
+          <button class="jade-button jade-main-primary" bindtap="onSaveService" disabled="{{busy || !serviceLoaded || conflicts.service}}">保存门店服务资料</button>
+          <button class="jade-main-link" wx:if="{{pending.service}}" bindtap="onRetryService" disabled="{{busy || conflicts.service}}">重试原服务资料保存</button>
+        </view>
+        <view class="jade-main-panel" wx:if="{{hasAgent}}">
+          <view class="jade-section-title">代理资料</view>
+          <view class="jade-main-note" wx:if="{{agentLoading}}">正在读取代理资料…</view>
+          <view class="jade-error" wx:if="{{agentError}}">{{agentError}}</view>
+          <button class="jade-main-link" wx:if="{{!agentLoaded && !agentLoading}}" bindtap="onRetryAgentRead" disabled="{{busy}}">重新读取代理资料</button>
+          <view class="jade-main-field" wx:if="{{agentLoaded}}">
+            <label for="agentName" class="jade-main-field-label">代理名称（1—50字）</label>
+            <input id="agentName" class="jade-input jade-main-input {{sectionErrors.agent || conflicts.agent ? 'jade-input--error' : ''}}" maxlength="100" value="{{agentForm.tenantDisplayName}}" data-area="agent" data-field="tenantDisplayName" bindinput="onInput" disabled="{{busy}}" />
+          </view>
+          <view class="jade-main-note">公开代理码（只读）：{{agentLoaded ? publicAgentCode : '暂不可用'}}</view>
+          <view class="jade-main-note" wx:if="{{conflicts.agent}}">代理资料版本冲突：保存已禁用。请读取远端代理名称作对照，核对后再重新读取。</view>
+          <button class="jade-button jade-main-primary" bindtap="onSaveAgent" disabled="{{busy || !agentLoaded || agentLoading || conflicts.agent}}">保存代理资料</button>
+          <button class="jade-main-link" wx:if="{{pending.agent}}" bindtap="onRetryAgent" disabled="{{busy || conflicts.agent}}">重试原代理资料保存</button>
+          <view class="jade-main-note">仅修改显示名称，不改变公开码、所有者或客户归属。</view>
+        </view>
+        <view class="jade-main-panel" wx:if="{{needsActivation}}">
+          <view class="jade-section-title">代理资料草稿</view><view class="jade-main-note">{{ownerDraft || agentError || '正在核对草稿'}}</view>
+          <button class="jade-main-link" bindtap="onContinueActivation">继续开通</button>
+        </view>
+        <view class="jade-main-panel" wx:if="{{conflicts.personal || conflicts.service || conflicts.agent || pending.personal || pending.service || pending.agent}}">
+          <view class="jade-main-note">本地输入保留。先核对远端差异，再明确采用版本；不会自动重提，也不会自动保存。</view>
+          <button class="jade-main-link" bindtap="onCheckRemote" disabled="{{busy || checking}}">读取远端资料作核对</button>
+          <view class="jade-main-note profile-remote" wx:if="{{remoteText}}">{{remoteText}}</view>
+          <button class="jade-main-link" wx:if="{{remoteText}}" bindtap="onAdoptVersions" disabled="{{busy || checking}}">核对后保留输入并采用远端版本</button>
+        </view>
+        <view class="jade-main-panel">
+          <view class="jade-main-caption jade-section-title">用于登录的手机号</view>
+          <view class="jade-main-note">{{maskedCredentialPhone}}</view>
+          <view class="jade-main-note">联系手机与门店手机不会改变用于登录的手机号。</view>
+          <button class="jade-main-link" bindtap="onOpenSecurity" disabled="{{busy || logoutBusy}}">账号安全</button>
+        </view>
+      </block>
+      <view class="jade-main-note" wx:if="{{savedMessage}}">{{savedMessage}}</view>
+      <view class="jade-main-panel">
+        <button class="jade-main-link" bindtap="onOpenIdentity" disabled="{{busy || logoutBusy}}">切换身份</button>
+        <button class="jade-main-link" bindtap="onLogout" disabled="{{busy || logoutBusy}}">{{logoutBusy ? '退出中…' : '退出登录'}}</button>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,73 @@
+/* P-confirm（A04）：仅布局；字号/字重走全局语义类。 */
+.jade-confirm-check {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 88rpx;
+  margin: 12rpx 0;
+}
+
+.jade-confirm-check__box {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #84988C;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.jade-confirm-check__box--on {
+  border-color: #1F6E4A;
+  background: #1F6E4A;
+  color: #FFFFFF;
+}
+
+.jade-confirm-check__label {
+  flex: 1;
+}
+
+.jade-confirm {
+  min-height: 100vh;
+}
+
+.jade-confirm-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-top: 12rpx;
+}
+
+.jade-confirm-value {
+  flex: 1;
+  text-align: right;
+  word-break: break-all;
+}
+
+.jade-confirm-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin: 12rpx 0;
+}
+
+.jade-confirm-photo {
+  width: 160rpx;
+  height: 160rpx;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 8px;
+}
+
+.jade-button--disabled {
+  opacity: 0.6;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-confirm-check__box,
+.jade-confirm-check__box.jade--night { border-color: #8CA597; background: #1B342A; }
+.jade--night .jade-confirm-check__box--on,
+.jade-confirm-check__box--on.jade--night { border-color: #8EC8A8; background: #8EC8A8; color: #102A20; }
+.jade--night .jade-confirm-photo,
+.jade-confirm-photo.jade--night { border-color: #425D4F; }

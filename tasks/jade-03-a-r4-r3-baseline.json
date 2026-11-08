@@ -1,0 +1,50 @@
+{
+  "round": "JADE-03-A05-R4-R3",
+  "createdAt": "2026-10-08T12:05:00.000Z",
+  "head": "db77f66b7bfdd2d5c018299be0fa610c63b77a3e",
+  "candidateUncommitted": true,
+  "note": "起点=R4-R2未提交候选；HEAD仍是db77f66，不能只用HEAD判断源码版本。R4-R2的6个文件保持不回退。",
+  "whitelistCount": 10,
+  "files": [
+    { "path": "pages/finance/ledger-stats/ledger-stats.js", "bytes": 34171, "sha256": "fea74137970e7db9d72326f0e52a7854d3c55fcff9f87c0e53a7e5b375709ac9", "allowed": true, "purpose": "抬头文案字段/按日柱宽与画布/拖动点读/支出环绘制与点选/asOfText 传组件" },
+    { "path": "pages/finance/ledger-stats/ledger-stats.wxml", "bytes": 11117, "sha256": "1009b5830ff632837ed0e36512b4dbdfde0793912c1cbe8a3775775c00aa0030", "allowed": true, "purpose": "抬头粒度文案绑定/图卡拖动事件/支出环结构/customer-trend 新 prop" },
+    { "path": "pages/finance/ledger-stats/ledger-stats.wxss", "bytes": 4048, "sha256": "4c883ff2dbc1adb44a423856dd1552bcc2cfed1df4bb63fd57a2198dfd0e981b", "allowed": true, "purpose": "期间行热区/支出环布局" },
+    { "path": "components/customer-trend/customer-trend.js", "bytes": 15096, "sha256": "acbf01bd73c132db94b6861cf92ed32c9e67f2fd4226f7770e81ff38cf404ce6", "allowed": true, "purpose": "轴标题/点读区数据（平铺读数行+说明）/拖动点读" },
+    { "path": "components/customer-trend/customer-trend.wxml", "bytes": 2994, "sha256": "7fdec4a2b833962ea11d86d8eb0f1dd53c015202f2b80afba1cbbe863707d719", "allowed": true, "purpose": "点读区结构；删 .customer-trend__tip 框" },
+    { "path": "components/customer-trend/customer-trend.wxss", "bytes": 2742, "sha256": "20e39cdf6427317c08044121a3721ab0b4e0e3c73029d96d0609f67c143f4970", "allowed": true, "purpose": "点读区样式（13/44-8-#84988C-16/14-23.8/说明13）；图高212不变" },
+    { "path": "styles/jade.wxss", "bytes": 32937, "sha256": "7276f825f2cf4aba10ea12d2e31119e6fb9cf38d8b88a6da29c718d1f571aa26", "allowed": true, "purpose": "抬头 label margin/趋势图例12/构成金额15-400/环心22" },
+    { "path": "tools/local-test/run-jade-stats.js", "bytes": 48807, "sha256": "112043c517e84727b2a72dbe33e1886d2e6543c7dc2c75ae57d509a19c2ad1ce", "allowed": true, "purpose": "新增/改写断言（原ID只增不减）" },
+    { "path": "tools/local-test/run-pages.js", "bytes": 444523, "sha256": "09a37d455da878bddefcb94ea5402ce1cf71821f7b93eeebd5796564b9dcf3e1", "allowed": true, "purpose": "新增/改写结构断言（原ID只增不减）" },
+    { "path": "tools/local-test/run-jade-user.js", "bytes": 223092, "sha256": "a2204bb8d5f0a482f43810dc48fa266830fc6498dae4aef4d3fe999f83ad9497", "allowed": true, "purpose": "运行取证 runner（项目外输出、恢复守卫原样；原ID只增不减）" },
+    { "path": "pages/finance/ledger-stats/ledger-stats.json", "bytes": 477, "sha256": "c936c099a63a63359377c938ea5aee6a369845c2cd83969ac2173a4498f290f1", "allowed": false },
+    { "path": "components/customer-trend/customer-trend.json", "bytes": 106, "sha256": "19a6f2a5c6f83abd68de4f0330358114912964a5d3f5803ca15daac45c4c6cd8", "allowed": false },
+    { "path": "components/bottom-nav/bottom-nav.js", "bytes": 8967, "sha256": "b8408db244070a30c849707f7b3fb4cfc8bfcfceb29360bb1afc5c20e72101e4", "allowed": false, "note": "R4-R2 成果，不回退" },
+    { "path": "components/bottom-nav/bottom-nav.wxml", "bytes": 2872, "sha256": "b3e687d1a978ad4d9d3e74fcc0914ca12807375bba5e6f0eba77ac425792b75b", "allowed": false, "note": "R4-R2 成果，不回退" },
+    { "path": "components/bottom-nav/bottom-nav.wxss", "bytes": 903, "sha256": "e2fcbdcea204c31e23f504af4e5f195a8625a0486464680cb96582516122b85f", "allowed": false },
+    { "path": "utils/statistics.js", "bytes": 22333, "sha256": "72e27f1512e48db52d064c23c9c5c39e5c5420aa2946e95fc30222614386b9ec", "allowed": false, "note": "granularityText 保持按日/按月" },
+    { "path": "utils/config.js", "bytes": 25586, "sha256": "5210bb4b67f4c80b1ac47d822e2e844e06d185f1103163fbe6efa20ffcfb8dfe", "allowed": false },
+    { "path": "pages/finance/summary/summary.js", "bytes": 70374, "sha256": "23630f527e0ec914550107e14436f20177704487b46404b9dfdb8bf0c53890c6", "allowed": false },
+    { "path": "pages/staff/requests/requests.js", "bytes": 52031, "sha256": "5fa79acc4b997900494bf3f7cf13bb4cc787130803d90f0214721439959740a9", "allowed": false },
+    { "path": "pages/admin/users/users.js", "bytes": 16342, "sha256": "3e8961e35ad61a0597adf70bfee74639e00745d74f5daf5d62e66910491a0b7b", "allowed": false },
+    { "path": "pages/admin/user-detail/user-detail.wxml", "bytes": 9502, "sha256": "5ad91be9df795a267879f13469505b17e7bd14425dd1085e21ce49d1d0664625", "allowed": false }
+  ],
+  "inputs": [
+    { "path": "tasks/round-jade-03-a-r4-r3.md", "bytes": 13441, "sha256": "91f0d2dda47194d4e709b9aee42707c934947cf242b387569982a87d3716eec4" },
+    { "path": "docs/ui-redesign/visual-standard-r4.md", "bytes": 28174, "sha256": "fed996bcc91a75925afada633ee56da722c7588a5219e9d525c7905e190d7556" },
+    { "path": "docs/ui-redesign/coordination.md", "bytes": 20603, "sha256": "9b59c37bd9338fc85975a05dc51f7fa9e6f156f1f18de53504e146c2082c6b9f" },
+    { "path": "docs/ui-redesign/t2-page-standard-index.md", "bytes": 673888, "sha256": "27307413718f114e21a380b8caf51aa6f6a77adcc1640f8eda791b3cec1eb768" }
+  ],
+  "baselineSuites": {
+    "selfcheckPS51": "FAIL=0 WARN=1",
+    "selfcheckPwsh7": "FAIL=0 WARN=1",
+    "run-pages": 193,
+    "run-jade-stats": 39,
+    "run-jade-user": 111,
+    "run-jade-foundation": 54,
+    "run-jade-progress": 66,
+    "run-jade-finance": 11,
+    "run-ledger": 43,
+    "run-requests": 67
+  },
+  "baselineSuitesCorrection": "2026-10-08 X 更正：初值 192/38/110 是 R4-R2 之前的口径；工作区实际入包前为 193/39/111（含 R4-R2 的 P-197/JS-39/JU-111）。A 复述时指出，责任记 X。"
+}

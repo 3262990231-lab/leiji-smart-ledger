@@ -1,0 +1,17 @@
+# 依赖
+node_modules/
+miniprogram_npm/
+cloudfunctions/**/node_modules/
+cloudfunctions/authAccount/lib/request-proof-key.js
+
+# 微信开发者工具的本地私有配置（官方建议不入库）
+project.private.config.json
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
+
+# 构建产物
+dist/
+miniprogram_dist/

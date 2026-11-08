@@ -1,0 +1,1039 @@
+/* JADE-1.0-T2：仅jade根类生效，不重染尚未改造的管理页面。 */
+.jade {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #F1F5F2;
+  color: #203129;
+  box-sizing: border-box;
+  line-height: 1.6;
+}
+.jade--user { font-size: 18px; }
+.jade--manage { font-size: 16px; }
+.jade .jade-title { font-size: 26px; font-weight: 600; line-height: 1.5; }
+.jade--manage .jade-title { font-size: 24px; }
+.jade .jade-body { font-size: 18px; }
+.jade--manage .jade-body { font-size: 16px; }
+.jade .jade-note { font-size: 16px; color: #5D7066; }
+.jade--manage .jade-note { font-size: 14px; }
+.jade .jade-value { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.jade--manage .jade-value { font-size: 26px; }
+.jade .jade-button { box-sizing: border-box; min-height: 54px; font-size: 18px; padding: 12px 20px; border-radius: 12px; background: #2D6A55; color: #FFFFFF; }
+.jade--manage .jade-button { min-height: 48px; font-size: 16px; }
+.jade .jade-button:active { background: #103027; }
+.jade .jade-button[disabled] { background: #E9EDEB; color: #54665B; }
+.jade .jade-ghost { background: #FFFFFF; color: #2D6A55; border: 1px solid #2D6A55; }
+.jade .jade-tap { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.jade--manage .jade-tap { min-width: 44px; min-height: 44px; }
+.jade .jade-input { min-height: 48px; font-size: 20px; border: 1px solid #84988C; border-radius: 12px; background: #FFFFFF; color: #203129; padding: 12px; box-sizing: border-box; }
+.jade--manage .jade-input { min-height: 44px; font-size: 16px; }
+.jade .jade-input--quantity { font-size: 40px; }
+.jade .jade-input:focus { outline: 2px solid #2D6A55; }
+.jade .jade-surface { background: #FFFFFF; padding: 20px; margin-bottom: 20px; border-radius: 20px; box-sizing: border-box; }
+.jade--manage .jade-surface { padding: 16px; }
+.jade .jade-celadon { background: #DFEBE4; color: #173E32; }
+.jade .jade-header { background: #173E32; color: #FFFFFF; }
+.jade .jade-header-note { color: #C3D6CA; }
+.jade .jade-divider { border-bottom: 1px solid #D7E2DA; }
+.jade .jade-gold { color: #80612F; background: #F4ECDD; }
+.jade .jade-accent { border-top: 2px solid #B79A63; width: 24px; }
+.jade .jade-row { padding: 16px 0; border-bottom: 1px solid #D7E2DA; }
+.jade--manage .jade-row { padding: 12px 0; }
+.jade .jade-money { font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.jade .jade-income { color: #2D6A55; }
+.jade .jade-expense { color: #896142; }
+.jade .jade-debt { color: #C5221F; }
+.jade .jade-debt-warning { background: #FCEBEA; color: #C5221F; }
+.jade .jade-pending { background: #FFF1D9; color: #936321; border-left: 4px solid #936321; }
+.jade .jade-accepted { background: #E9F1F5; color: #426B80; border-left: 4px solid #426B80; }
+.jade .jade-confirmed { background: #DFEBE4; color: #2D6A55; border-left: 4px solid #2D6A55; }
+.jade .jade-closed { background: #E9EDEB; color: #54665B; border-left: 4px solid #54665B; }
+.jade .jade-error { color: #203129; background: #FFF1D9; padding: 16px; }
+.jade .jade-content { padding: 20px; }
+.jade--manage .jade-content { padding: 16px; }
+.jade .jade-safe-end { height: 20px; }
+.jade .jade-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(23,62,50,.45); }
+.jade .jade-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: #FFFFFF; color: #203129; }
+/* 用户页面布局；不借用旧页字号覆盖，长文/金额允许自然换行。 */
+.jade .jade-page { padding: 0; min-height: 100vh; font-size: 18px; overflow-wrap: anywhere; box-sizing: border-box; }
+.jade .page--swipe { min-height: calc(100vh - 72px); }
+.jade .jade-hero { padding: 12px 20px 32px; }
+.jade .jade-heading { margin-bottom: 20px; }
+.jade .jade-label { display: block; margin-bottom: 8px; }
+.jade .jade-field { margin: 24px 0; }
+.jade .jade-input { width: 100%; }
+.jade .jade-input--quantity { min-height: 80px; height: 80px; }
+.jade .jade-textarea { min-height: 100px; height: 100px; }
+.jade .jade-gap { margin-top: 16px; }
+.jade .jade-alert { padding: 12px; border-radius: 12px; }
+.jade .jade-blank { min-height: 280px; }
+.jade .jade-sheet { box-sizing: border-box; border-radius: 20px 20px 0 0; }
+.jade .jade-sheet-heading { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+.jade .jade-sheet-heading .jade-title { flex: 1; min-width: 0; }
+.jade .jade-sheet-heading .jade-button { flex-shrink: 0; margin: 0; }
+.jade .jade-record-value { font-size: 20px; font-weight: 600; }
+.jade .jade-order { padding: 16px; border-radius: 12px; margin: 12px 0; }
+.jade .jade-order-amount { font-size: 26px; font-weight: 600; }
+.jade .jade-order-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.jade .jade-order-actions { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.jade .jade-order-actions .jade-button { flex: 1; margin: 0; min-width: 100px; }
+.jade .jade-button { line-height: 1.6; overflow-wrap: anywhere; }
+.jade .jade-button::after { border: none; }
+
+/* P3-A：主面专用类；不借根变体覆盖既有UI-12/13/14弹层。 */
+.jade .jade-nav-title { font-size: 13px; font-weight: 500; line-height: 1.55; }
+/* R4-D1（2026-10-06）：大标题全站 700 —— 真机上部分 Android/微信字体无 Semibold 字面，
+   600 会被渲染成接近常规的粗细（X：目标稿墨迹 196.2‰ vs 当前 189.7‰，差异在真机）。
+   字号不变（层叠 27 / 秩序 23 / 专注 24 / 管理 27）；X 已同步 ART-03 600→700。 */
+.jade .jade-main-title { font-weight: 700; line-height: 1.3; }
+.jade.jade--layer .jade-main-title { font-size: 27px; }
+.jade.jade--order .jade-main-title { font-size: 23px; }
+.jade.jade--focus .jade-main-title { font-size: 24px; }
+.jade .jade-main-note { font-size: 14px; color: #5D7066; line-height: 1.55; }
+.jade .jade-main-caption { font-size: 15px; color: #5D7066; line-height: 1.55; }
+.jade .jade-main-label { font-size: 18px; line-height: 1.55; }
+.jade .jade-main-section-title { font-size: 18px; font-weight: 600; line-height: 1.5; }
+.jade .jade-main-hero { padding: 10px 18px 34px; }
+.jade .jade-main-eyebrow { margin-bottom: 8px; }
+.jade .jade-main-gold { width: 25px; height: 3px; border-radius: 3px; background: #B79A63; margin-bottom: 15px; }
+.jade .jade-main-sub { margin-top: 8px; }
+.jade .jade-main-hero.jade-header .jade-main-note { color: #C3D6CA; }
+.jade .jade-main-work { padding: 0 18px 20px; }
+.jade.jade--layer .jade-main-work { position: relative; margin-top: -18px; }
+.jade .jade-main-panel { padding: 18px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-sizing: border-box; min-width: 0; }
+.jade .jade-main-primary { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 54px; margin: 0; font-size: 18px; font-weight: 400; padding: 10px 16px; }
+.jade .jade-main-field { margin-bottom: 16px; }
+.jade .jade-main-field-label { display: block; margin-bottom: 7px; }
+.jade .jade-main-optional { margin-left: 5px; }
+.jade .jade-main-input { height: 52px; min-height: 52px; font-size: 18px; padding: 11px 12px; border-radius: 12px; }
+.jade .jade-main-textarea { height: 80px; min-height: 80px; }
+.jade .jade-main-quantity { display: flex; align-items: baseline; gap: 10px; padding: 10px 0 17px; border-bottom: 1px solid #D7E2DA; margin-bottom: 18px; }
+.jade .jade-main-quantity-input { flex: 1; min-width: 0; width: 100%; height: 68px; min-height: 68px; font-size: 48px; font-weight: 500; line-height: 1.4; padding: 0; border: 0; border-radius: 0; color: #203129; background: #FFFFFF; font-variant-numeric: tabular-nums; }
+.jade .jade-main-quantity-placeholder { font-size: 32px; font-weight: 400; color: #84988C; }
+.jade .jade-main-unit { flex-shrink: 0; font-size: 18px; color: #5D7066; }
+.jade .jade-main-latest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 77px; }
+.jade .jade-latest-date { display: inline-block; white-space: nowrap; }
+.jade .jade-latest-actions { flex-shrink: 0; }
+.jade .jade-main-row-main { flex: 1; min-width: 0; }
+.jade .jade-main-link { margin: 0; min-width: 48px; min-height: 48px; padding: 10px 0; font-size: 18px; line-height: 1.55; background: transparent; color: #203129; border: 0; text-align: left; }
+.jade .jade-main-link::after { border: 0; }
+.jade .jade-main-link[disabled] { color: #54665B; background: transparent; }
+/* R4-D7：用户「加油」页最近一单的「查看进度 ›」——旧口径 text-align:left 让文字停在 184×48 盒左侧、
+   距卡片右内距 ~80px；目标稿（01-user-fuel）为右对齐：文字右缘与卡片右内距对齐、垂直居中。 */
+.jade .jade-latest-actions .jade-main-link { text-align: right; }
+.jade.jade--order { background: #FFFFFF; }
+.jade .jade-order-main { background: #FFFFFF; }
+.jade .jade-order-hero { padding: 20px 16px 17px; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-order-work { padding: 0 16px 20px; }
+.jade .jade-order-section { padding: 19px 0; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-order-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.jade .jade-order-tool { min-height: 48px; font-size: 15px; color: #2D6A55; padding: 10px 0; }
+.jade .jade-progress-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; min-height: 77px; box-sizing: border-box; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-progress-amount { font-size: 20px; font-weight: 600; line-height: 1.5; }
+.jade .jade-main-row-end { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.jade .jade-progress-state { padding: 4px 8px; border-radius: 7px; border-left: 3px solid; font-size: 14px; line-height: 1.55; }
+.jade .jade-progress-state.jade-pending { background: #FFF1D9; color: #936321; border-left-color: #936321; }
+.jade .jade-progress-state.jade-accepted { background: #E9F1F5; color: #426B80; border-left-color: #426B80; }
+.jade .jade-progress-state.jade-confirmed { background: #DFEBE4; color: #2D6A55; border-left-color: #2D6A55; }
+.jade .jade-progress-state.jade-closed { background: #E9EDEB; color: #54665B; border-left-color: #54665B; }
+.jade .jade-progress-state.jade-state-plain { padding: 0; border-left: 0; background: transparent; color: #203129; font-size: 18px; }
+.jade .jade-focus-hero { padding: 17px 18px 21px; }
+.jade .jade-focus-card { padding: 23px; border-radius: 22px; margin-bottom: 14px; background: #173E32; color: #FFFFFF; }
+.jade .jade-focus-card .jade-main-note { color: #C3D6CA; }
+.jade .jade-focus-card .jade-main-gold { margin-bottom: 18px; }
+.jade .jade-focus-value { margin: 12px 0 5px; font-size: 36px; font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.jade .jade-focus-record-button { margin-top: 18px; color: #173E32; background: #FFFFFF; }
+.jade .jade-focus-record-button:active { background: #DFEBE4; }
+.jade .jade-focus-record-button[disabled] { background: #E9EDEB; color: #54665B; }
+.jade .jade-focus-fold { padding-top: 0; padding-bottom: 0; }
+.jade .jade-focus-summary { width: 100%; min-height: 52px; padding: 14px 0; font-size: 15px; font-weight: 500; text-align: left; box-sizing: border-box; }
+.jade .jade-focus-history { padding-bottom: 18px; }
+.jade .jade-focus-record { display: flex; align-items: center; gap: 12px; }
+.jade .jade-focus-debt { margin-top: 12px; padding: 12px; border-radius: 12px; color: #C5221F; background: #FCEBEA; }
+.jade .jade-history-empty { padding: 12px 0; }
+.jade .jade-request-form { position: relative; }
+
+/* P5：P3-B六面（进入/注册/介绍/UI-12/13/14）变体；只由本包页面使用，不动旧默认。 */
+.jade .jade-section-title { font-size: 17px; font-weight: 600; line-height: 1.5; }
+.jade .jade-enter-note { font-size: 18px; color: #5D7066; line-height: 1.55; }
+.jade .jade-agent-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-agent-name { font-size: 18px; font-weight: 600; line-height: 1.5; }
+.jade .jade-agent-badge { font-size: 14px; color: #5D7066; line-height: 1.55; }
+.jade .jade-agent-result { padding: 14px; border-radius: 12px; background: #E9F1F5; }
+.jade .jade-agent-result-title { font-size: 16px; font-weight: 600; color: #426B80; line-height: 1.5; }
+.jade .jade-sheet--page { background: #F1F5F2; }
+.jade .jade-sheet-work { padding: 0; }
+.jade .jade-sheet-head { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-bottom: 2px; }
+.jade .jade-sheet-back { width: 48px; min-width: 48px; min-height: 48px; margin: 0; padding: 0; font-size: 24px; line-height: 1; color: #203129; background: transparent; border: 0; text-align: center; }
+.jade .jade-sheet-back::after { border: 0; }
+.jade .jade-sheet-kicker { font-size: 14px; font-weight: 500; color: #203129; }
+.jade .jade-sheet-hero { margin: 2px 0 16px; }
+.jade .jade-sheet .jade-sheet-title-27 { font-size: 27px; }
+.jade .jade-sheet-summary { width: 100%; min-height: 52px; margin: 0; padding: 12px 0; font-size: 18px; font-weight: 600; line-height: 1.5; text-align: left; background: transparent; color: #203129; border: 0; }
+.jade .jade-sheet-summary::after { border: 0; }
+.jade .jade-detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-detail-label { flex-shrink: 0; font-size: 18px; color: #5D7066; }
+.jade .jade-detail-value { font-size: 18px; color: #203129; text-align: right; overflow-wrap: anywhere; }
+.jade .jade-detail-step { position: relative; padding: 0 0 18px 20px; }
+.jade .jade-detail-step:last-child { padding-bottom: 0; }
+.jade .jade-detail-dot { position: absolute; left: 0; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: #2D6A55; }
+.jade .jade-detail-line { position: absolute; left: 4px; top: -16px; height: 18px; border-left: 1px solid #D7E2DA; }
+.jade .jade-detail-step-title { font-size: 18px; font-weight: 600; line-height: 1.5; }
+
+/* JADE-02-A03：管理层（订单/账面）+ 本包变体；只在 jade--manage 根类生效。 */
+.jade.jade--manage .jade-main-hero { padding: 10px 16px 34px; }
+.jade.jade--manage .jade-main-work { padding: 0 20px 20px; margin-top: -17.5px; }
+.jade.jade--manage .jade-main-title { font-size: 27px; }
+/* R4-D6：hero 小字统一 13px/400（颜色由 .jade-header-note = #C3D6CA 提供）。
+   WXML 仍带 fs-32（32rpx≈16.6px），由本条更具体的规则覆盖；用户侧 14px 不动。 */
+.jade.jade--manage .jade-main-eyebrow { font-size: 13px; font-weight: 400; }
+.jade.jade--manage .jade-main-sub { font-size: 13px; font-weight: 400; }
+.jade.jade--manage .jade-main-panel { padding: 18px; border-radius: 20px; }
+.jade.jade--manage.jade-orders { background: #F1F5F2; }
+.jade.jade--manage.jade-ledger { background: #F1F5F2; }
+.jade.jade--manage.jade-order-detail { background: #F1F5F2; }
+.jade .jade-order-detail-state { display: block; padding: 0 20px; }
+.jade--manage .jade-order-detail-page { min-height: 100vh; box-sizing: border-box; }
+.jade.jade--manage.jade-ledger-detail { background: #F1F5F2; }
+.jade--manage .jade-orders-page { min-height: 100vh; box-sizing: border-box; }
+.jade--manage .jade-main-input { height: 48px; min-height: 48px; font-size: 16px; padding: 10px 12px; }
+.jade--manage .jade-main-label { font-size: 16px; }
+.jade--manage .jade-main-link { min-height: 44px; font-size: 15px; }
+.jade--manage .jade-orders-search { display: flex; align-items: center; gap: 12px; }
+.jade--manage .jade-orders-search-input { flex: 1; min-width: 0; }
+.jade--manage .jade-orders-list-panel { padding-top: 16px; padding-bottom: 4px; }
+.jade--manage .jade-orders-list-panel .jade-section-title { margin-bottom: 12px; }
+.jade--manage .order { margin-top: 12px; border-radius: 12px; overflow: hidden; }
+.jade--manage .order__addr { margin-top: 6px; }
+
+/* ===== JADE-02-A03-R2：T2 订单 / 账面八面公共变体（只在 jade 作用域生效） ===== */
+.jade .jade-stats { display: flex; gap: 10px; margin-bottom: 14px; }
+.jade .jade-stat { flex: 1 1 0; min-width: 0; padding: 15px 14px; border-radius: 16px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-stat__label { font-size: 13px; line-height: 1.5; color: #5D7066; }
+.jade .jade-stat__value { margin-top: 8px; font-size: 19px; font-weight: 600; line-height: 1.3; color: #203129; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* R3 选中态：默认白底深字 → 选中 action 绿底白字（底色由 JS 按 THEME.jade.action 拼，这里只管文字反色） */
+.jade .jade-stat--selected .jade-stat__label { color: #FFFFFF; }
+.jade .jade-stat--selected .jade-stat__value { color: #FFFFFF; }
+/* R3 §2.11：账面“收入 / 支出”卡与统计卡同一对选中态（白底深字 → action 绿底白字） */
+.jade .jade-ledger-card--selected .jade-ledger-card__label { color: #FFFFFF; }
+.jade .jade-ledger-card--selected .jade-ledger-card__value { color: #FFFFFF; }
+.jade .jade-chips { display: flex; flex-wrap: wrap; margin-bottom: 6px; }
+.jade .jade-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; margin: 0 8px 10px 0; border: 1px solid; border-radius: 10px; font-size: 15px; line-height: 1.5; box-sizing: border-box; }
+.jade .jade-orders-note { padding: 12px 4px; font-size: 14px; line-height: 1.6; color: #5D7066; }
+.jade .jade-orders-search { display: flex; align-items: center; gap: 10px; }
+.jade .jade-orders-search-card { display: block; }
+.jade .jade-orders-search-label { margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: #5D7066; }
+.jade .jade-orders-search-input { flex: 1 1 auto; min-width: 0; }
+.jade .jade-orders-search-button { flex: 0 0 auto; width: 52px; min-width: 0; height: 46px; display: flex; align-items: center; justify-content: center; border: 1px solid #84988C; border-radius: 12px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-orders-search-img { width: 22px; height: 22px; }
+/* R3 第 2 项：订单条目硬角（T2 量取 0px）；左 4px 状态条保留 */
+.jade .jade-order-row { position: relative; display: flex; margin: 0 0 12px; border-radius: 0; overflow: hidden; }
+.jade-order-row > .tap-feedback { display: flex; width: 100%; }
+.jade .jade-order-row__bar { flex: 0 0 4px; width: 4px; }
+.jade .jade-order-row__body { flex: 1 1 auto; min-width: 0; padding: 14px 16px; }
+.jade .jade-order-row__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.jade .jade-order-row__shop { flex: 1 1 auto; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.45; color: #203129; overflow-wrap: anywhere; }
+.jade .jade-order-row__status { flex: 0 0 auto; font-size: 13px; line-height: 1.5; }
+.jade .jade-order-row__fields { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.jade .jade-order-row__volume { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.jade .jade-order-row__num { font-size: 22px; font-weight: 600; line-height: 1.3; color: #203129; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-order-row__unit { font-size: 13px; color: #5D7066; }
+.jade .jade-order-row__time { flex: 0 0 auto; max-width: 60%; text-align: right; font-size: 13px; color: #5D7066; overflow-wrap: anywhere; }
+.jade .jade-order-row__line { margin-top: 6px; font-size: 13px; line-height: 1.55; color: #5D7066; overflow-wrap: anywhere; }
+.jade .jade-order-row__debt { color: #C5221F; }
+.jade .jade-order-row__ops { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+.jade .jade-order-link { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; padding: 0 2px; font-size: 15px; color: #203129; }
+.jade .jade-order-link__icon { width: 16px; height: 16px; }
+.jade .jade-order-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; border-radius: 10px; background: #2D6A55; color: #FFFFFF; font-size: 15px; line-height: 1.5; }
+.jade .jade-order-primary:active { background: #103027; }
+.jade .jade-status-pill { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 8px; border-left: 4px solid; font-size: 14px; line-height: 1.55; }
+.jade .jade-status-pill.jade-pending { background: #FFF1D9; color: #936321; border-left-color: #936321; }
+.jade .jade-status-pill.jade-accepted { background: #E9F1F5; color: #426B80; border-left-color: #426B80; }
+.jade .jade-status-pill.jade-confirmed { background: #DFEBE4; color: #2D6A55; border-left-color: #2D6A55; }
+.jade .jade-status-pill.jade-closed { background: #E9EDEB; color: #54665B; border-left-color: #54665B; }
+.jade .jade-fold { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; color: #203129; }
+.jade .jade-muted-line { margin: 6px 0; font-size: 14px; line-height: 1.6; color: #5D7066; overflow-wrap: anywhere; }
+.jade .jade-note-line { margin: 6px 0; font-size: 14px; line-height: 1.6; color: #203129; overflow-wrap: anywhere; }
+.jade .jade-ops { display: flex; gap: 12px; margin-top: 10px; }
+.jade .jade-ops > view { flex: 1 1 0; min-width: 0; }
+.jade .jade-primary-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; border-radius: 15px; background: #2D6A55; color: #FFFFFF; font-size: 16px; line-height: 1.5; box-sizing: border-box; }
+.jade .jade-primary-btn:active { background: #103027; }
+.jade .jade-ghost-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; border: 1px solid #2D6A55; border-radius: 15px; background: #FFFFFF; color: #2D6A55; font-size: 16px; line-height: 1.5; box-sizing: border-box; }
+.jade .jade-danger-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; border: 1px solid #C5221F; border-radius: 15px; background: #FFFFFF; color: #C5221F; font-size: 16px; line-height: 1.5; box-sizing: border-box; }
+.jade .jade-primary-btn--block { width: 100%; }
+.jade .jade-actions-panel .jade-primary-btn--block + .jade-primary-btn--block { margin-top: 12px; }
+.jade .jade-ops-sub { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px; margin-top: 8px; }
+.jade .jade-item-row { padding: 10px 0; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-item-row:last-of-type { border-bottom: 0; }
+.jade .jade-item-row .jade-order-link { color: #C5221F; }
+.jade--manage .jade-field { margin-bottom: 14px; }
+.jade--manage .jade-field:last-child { margin-bottom: 0; }
+.jade--manage .jade-field .jade-input { width: 100%; }
+
+/* 账面（UI-07）与账目小页（UI-20/21/22） */
+.jade .jade-ledger-cards { display: flex; gap: 10px; margin-bottom: 14px; }
+.jade .jade-ledger-card { flex: 1 1 0; min-width: 0; padding: 15px 14px; border-radius: 16px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-ledger-card__label { font-size: 13px; line-height: 1.5; color: #5D7066; }
+.jade .jade-ledger-card__value { margin-top: 8px; font-size: 19px; font-weight: 600; line-height: 1.3; color: #203129; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-pending-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-pending-entry__main { flex: 1 1 auto; min-width: 0; }
+.jade .jade-pending-entry__title { font-size: 16px; font-weight: 600; line-height: 1.5; color: #203129; }
+.jade .jade-pending-entry__side { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.jade .jade-pending-badge { padding: 2px 8px; border-radius: 8px; background: #F4ECDD; color: #80612F; font-size: 14px; line-height: 1.55; }
+.jade .jade-day-card { padding: 16px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-day-title { margin-bottom: 4px; font-size: 16px; font-weight: 600; line-height: 1.5; color: #203129; }
+.jade .jade-ledger-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #D7E2DA; }
+.jade .jade-ledger-row:last-child { border-bottom: 0; }
+.jade .jade-ledger-row__main { flex: 1 1 auto; min-width: 0; }
+.jade .jade-ledger-row__name { font-size: 16px; font-weight: 600; line-height: 1.45; color: #203129; overflow-wrap: anywhere; }
+.jade .jade-ledger-row__sub { margin-top: 2px; font-size: 13px; line-height: 1.5; color: #5D7066; }
+.jade .jade-ledger-row__amount { flex: 0 0 auto; text-align: right; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-fab { position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 18px; border-radius: 26px; background: #2D6A55; color: #FFFFFF; font-size: 16px; line-height: 1.5; box-shadow: 0 8px 24px rgba(23, 62, 50, .14); }
+.jade .jade-fab:active { background: #103027; }
+.jade .jade-fab__plus { font-size: 20px; font-weight: 600; }
+.jade .jade-filter-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: 13px; color: #5D7066; }
+.jade .jade-ledger-filterbar { display: flex; align-items: center; justify-content: flex-end; padding: 0 4px; }
+.jade .jade-pending-card { padding: 16px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-pending-actions { display: flex; gap: 12px; margin-top: 12px; }
+.jade .jade-pending-actions > view { flex: 1 1 0; min-width: 0; }
+.jade .jade-pending-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #D7E2DA; }
+.jade-pending-item > .tap-feedback { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
+.jade .jade-pending-item:last-child { border-bottom: 0; }
+.jade .jade-pending-item__name { font-size: 16px; font-weight: 600; line-height: 1.45; color: #203129; }
+.jade .jade-pending-item__sub { margin-top: 2px; font-size: 13px; line-height: 1.5; color: #5D7066; }
+.jade .jade-pending-item__amount { flex: 0 0 auto; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-ledger-summary { padding: 14px 16px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-ledger-amount { margin-bottom: 10px; font-size: 34px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-picker-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #84988C; border-radius: 12px; background: #FFFFFF; color: #203129; font-size: 16px; box-sizing: border-box; }
+.jade .jade-store-result { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-bottom: 1px solid #D7E2DA; color: #203129; font-size: 15px; overflow-wrap: anywhere; }
+
+/* JADE-03-A05-R4：只作用于本包的共同 K/P/H/T 节点，不重染其他主模板。 */
+.jade.jade-orders .jade-main-hero,
+.jade.jade-ledger .jade-main-hero,
+.jade.jade-statistics .jade-main-hero { padding: 10px 18px 34px; }
+.jade.jade-orders .jade-main-eyebrow, .jade.jade-orders .jade-main-sub,
+.jade.jade-ledger .jade-main-eyebrow, .jade.jade-ledger .jade-main-sub,
+.jade.jade-statistics .jade-main-eyebrow, .jade.jade-statistics .jade-main-sub { font-size: 13px; font-weight: 400; line-height: 1.55; }
+.jade.jade--manage .jade-r4-work { padding: 0 18px 14px; margin-top: -18px; }
+.jade .jade-kpi-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px; width: 100%; box-sizing: border-box; }
+.jade .jade-kpi { flex: 1 1 0; min-width: 0; min-height: 82px; padding: 14px 10px; border: 0; border-radius: 15px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-kpi__label { font-size: 12px; font-weight: 400; line-height: 18.6px; color: #5D7066; }
+.jade .jade-kpi__value { margin-top: 6px; font-size: 19px; font-weight: 500; line-height: 29.45px; color: #203129; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-kpi--selected { background: #2D6A55; }
+.jade .jade-kpi--selected .jade-kpi__label,
+.jade .jade-kpi--selected .jade-kpi__value { color: #FFFFFF; }
+.jade .jade-kpi-row--single { flex-direction: column; }
+.jade .jade-kpi-row--single .jade-kpi { flex: none; width: 100%; }
+.jade .jade-r4-first-card { min-height: 114px; padding: 18px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-sizing: border-box; }
+.jade .jade-r4-first-card.jade-orders-search-card { display: flex; flex-direction: column; justify-content: center; }
+.jade .jade-r4-first-card .jade-orders-search { gap: 8px; }
+.jade .jade-r4-first-card .jade-orders-search-input { height: 46px; min-height: 46px; padding: 0 12px; }
+.jade .jade-r4-first-card .jade-orders-search-label { font-size: 13px; line-height: 20.15px; margin-bottom: 8px; }
+.jade.jade-orders .jade-orders-list-panel { padding: 18px; }
+.jade.jade-orders .jade-order-row__body { padding: 14px 12px; }
+.jade.jade-orders .jade-order-row:last-child { margin-bottom: 0; }
+.jade.jade-ledger .jade-day-card { padding: 18px; margin-bottom: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: none; }
+.jade.jade-ledger .jade-ledger-row { padding: 12px 0; min-height: 0; }
+.jade-ledger .jade-ledger-row > .tap-feedback { flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.jade-ledger .jade-ledger-row__main { min-width: 100px; }
+.jade-ledger .jade-ledger-row__amount { margin-left: auto; }
+.jade .jade-statistics-hero-label { margin-top: 16px; margin-bottom: 8px; font-size: 13px; font-weight: 400; line-height: 1.55; color: #C3D6CA; }
+.jade .jade-statistics-hero-value { margin-top: 7px; font-size: 39px; font-weight: 500; line-height: 1.25; font-variant-numeric: tabular-nums; color: #FFFFFF; overflow-wrap: normal; }
+.jade .jade-statistics-hero-unit { margin-left: 5px; font-size: 18px; font-weight: 400; }
+.jade .jade-stats-period__text { font-size: 13px; font-weight: 400; line-height: 1.55; color: #C3D6CA; }
+.jade .jade-stats-seg__item { font-size: 15px; font-weight: 500; line-height: 1.55; color: #2D6A55; }
+.jade .jade-stats-seg__item--on { color: #FFFFFF; }
+.jade .jade-stats-seg__item--on { background: #2D6A55; }
+.jade .jade-stats-period__dot { color: #C3D6CA; font-size: 13px; }
+.jade .jade-stats-card__title { font-size: 17px; font-weight: 600; line-height: 25.5px; color: #203129; }
+.jade .jade-stats-card__desc, .jade .jade-stats-empty,
+.jade .jade-stats-note__line, .jade .jade-stats-rank__meta,
+.jade .jade-stats-rank__foot,
+.jade .jade-stats-legend__share { font-size: 13px; font-weight: 400; line-height: 1.55; color: #5D7066; }
+.jade .jade-stats-chart-legend { font-size: 12px; font-weight: 400; line-height: 1.55; color: #5D7066; }
+.jade .jade-stats-legend__name { font-size: 15px; font-weight: 600; line-height: 1.55; color: #203129; }
+.jade .jade-stats-legend__amount { font-size: 15px; font-weight: 400; line-height: 1.55; color: #203129; font-variant-numeric: tabular-nums; }
+.jade .jade-stats-rank__amount { font-size: 16px; font-weight: 500; line-height: 1.55; color: #203129; font-variant-numeric: tabular-nums; }
+.jade .jade-stats-donut-share { font-size: 22px; font-weight: 400; line-height: 1.3; color: #203129; }
+.jade .jade-stats-donut-label { font-size: 12px; font-weight: 400; line-height: 1.55; color: #5D7066; }
+.jade .jade-stats-rank__name { font-size: 17px; font-weight: 600; line-height: 1.55; color: #203129; }
+.jade .jade-stats-rank__no { font-size: 13px; font-weight: 500; color: #5D7066; }
+.jade .jade-stats-rank__more, .jade .jade-stats-rank__fold { font-size: 15px; font-weight: 400; line-height: 1.55; color: #2D6A55; }
+.jade .jade-stats-note-toggle { font-size: 15px; font-weight: 500; line-height: 1.55; color: #203129; }
+.jade .jade-stats-tip { font-size: 13px; font-weight: 400; line-height: 1.55; color: #203129; }
+.jade .jade-stats-tip__title { font-weight: 600; }
+.jade .jade-cd-cell__label { font-size: 13px; font-weight: 400; line-height: 1.5; color: #5D7066; }
+.jade .jade-cd-cell__value { margin-top: 8px; font-size: 19px; font-weight: 600; line-height: 1.3; color: #203129; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jade .jade-cd-cell__value--debt { color: #C5221F; }
+.jade-customers .jade-customers-filter { font-size: 15px; font-weight: 400; line-height: 1.55; background: #DFEBE4; color: #2D6A55; }
+.jade-customers .jade-customers-filter--selected { background: #2D6A55; color: #FFFFFF; }
+.jade-customers .jade-customers-filter-note { font-size: 13px; font-weight: 400; line-height: 1.55; color: #5D7066; }
+
+/* ===== R4-R4 B01/B02：账单月统计条（固定条 + 流内条）语义字号 =====
+   页面级 .wxss 不许写字号（P-56 在用页硬查），故 12/13 两档收在这里。 */
+.jade .jade-month-bar__month { font-size: 13px; font-weight: 600; line-height: 20px; color: #FFFFFF; }
+.jade .jade-month-bar__label { font-size: 12px; font-weight: 400; line-height: 20px; color: #C3D6CA; }
+.jade .jade-month-bar__amount { font-size: 12px; font-weight: 400; line-height: 20px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.jade .jade-month-sep__month { font-size: 13px; font-weight: 600; line-height: 20px; color: #203129; }
+.jade .jade-month-sep__label { font-size: 12px; font-weight: 400; line-height: 20px; color: #5D7066; }
+.jade .jade-month-sep__amount { font-size: 12px; font-weight: 400; line-height: 20px; color: #203129; font-variant-numeric: tabular-nums; }
+
+/* ===== R4-R4 L11：客户页搜索/管理/行尾语义字号（页面 .wxss 只留布局） ===== */
+.jade .jade-customers-search__label { font-size: 14px; font-weight: 500; line-height: 1.5; color: #203129; }
+.jade .jade-customers-search__input { font-size: 16px; color: #203129; }
+.jade .jade-customers-tool__name { font-size: 15px; font-weight: 600; line-height: 1.45; color: #203129; overflow-wrap: anywhere; }
+.jade .jade-customers-tool__meta { margin-top: 2px; font-size: 13px; line-height: 1.55; color: #5D7066; overflow-wrap: anywhere; }
+.jade .jade-customers-status { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 7px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.jade .jade-customers-status--normal { background: #DFEBE4; color: #2D6A55; }
+.jade .jade-customers-status--off { background: #E9EDEB; color: #54665B; }
+.jade .jade-customers-status--debt { background: #FCEBEA; color: #C5221F; }
+.jade .jade-customers-tool__arrow, .jade .jade-customers-row__arrow { font-size: 18px; font-weight: 400; line-height: 1.4; color: #5D7066; }
+
+/* ===== R4-R4 D01：客户详情（墨玉抬头/折叠卡/期间说明/最近记录）语义字号 ===== */
+.jade .jade-cd-hero-label { margin-top: 16px; margin-bottom: 8px; font-size: 13px; font-weight: 400; line-height: 1.55; color: #C3D6CA; }
+.jade .jade-cd-hero-value { font-size: 39px; font-weight: 500; line-height: 1.25; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.jade .jade-cd-hero-sub { margin-top: 8px; font-size: 13px; font-weight: 400; line-height: 1.55; color: #C3D6CA; }
+.jade .jade-cd-fold__title { font-size: 15px; font-weight: 500; line-height: 1.5; color: #203129; }
+.jade .jade-cd-fold__mark { font-size: 13px; color: #5D7066; }
+.jade .jade-cd-data__label { flex: none; width: 92px; font-size: 14px; font-weight: 400; line-height: 1.55; color: #5D7066; }
+.jade .jade-cd-data__value { flex: 1; min-width: 0; font-size: 15px; font-weight: 400; line-height: 1.55; color: #203129; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.jade .jade-cd-choice { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D7E2DA; background: #FFFFFF; font-size: 15px; font-weight: 400; line-height: 1.55; color: #5D7066; box-sizing: border-box; }
+.jade .jade-cd-choice--on { border-color: #2D6A55; background: #2D6A55; color: #FFFFFF; }
+.jade .jade-cd-record__title { font-size: 15px; font-weight: 600; line-height: 1.5; color: #203129; }
+.jade .jade-cd-record__meta { margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.5; color: #5D7066; }
+.jade .jade-cd-record__amount { flex: none; margin-left: 12px; font-size: 15px; font-weight: 400; line-height: 1.5; color: #203129; font-variant-numeric: tabular-nums; }
+.jade .jade-kpi__value--debt { color: #C5221F; }
+
+/* ===== JADE-V2-A01：输入焦点（ART-04） =====
+   焦点用 outline（2px 主操作描边）——不参与布局、不改内容尺寸；
+   .jade-input:focus 已在上面，这里补齐主输入类。 */
+.jade .jade-main-input:focus { outline: 2px solid #2D6A55; }
+
+/* ===== JADE-V2-A01：夜间令牌（ART-03） =====
+   生效条件：根类 `.jade--night`（账号偏好驱动；A07 接入设置页，本包先落地令牌）。
+   铁律：**只切颜色** —— 不含 font-size / font-weight / padding / margin / 宽高 / 圆角 /
+   布局 / 顺序 / 金额格式；与日间逐项同字号同布局（VIS-14 只换颜色）。
+   色值逐条照 ART-03 九行令牌表；品牌墨玉面（.jade-header / .jade-focus-card）保持品牌色。
+   ⚠️ 本区块内禁止出现任何尺寸/字重声明——run-foundation.js 会静态扫描守住这条。 */
+
+/* 页面底 / 主字 */
+.jade.jade--night { background: #10221B; color: #EAF2EC; }
+
+/* 内容面 / 辅助面：#1B342A / #29473A */
+.jade.jade--night .jade-main-panel,
+.jade.jade--night .jade-surface,
+.jade.jade--night .jade-sheet,
+.jade.jade--night .jade-order-main,
+.jade.jade--night .jade-kpi,
+.jade.jade--night .jade-stat,
+.jade.jade--night .jade-ledger-card,
+.jade.jade--night .jade-day-card,
+.jade.jade--night .jade-r4-first-card,
+.jade.jade--night .jade-pending-card,
+.jade.jade--night .jade-pending-entry,
+.jade.jade--night .jade-ledger-summary,
+.jade.jade--night .jade-orders-search-button,
+.jade.jade--night .jade-picker-row,
+.jade.jade--night .jade-input,
+.jade.jade--night .jade-main-input { background: #1B342A; }
+.jade.jade--night .jade-celadon,
+.jade.jade--night .jade-cd-choice,
+.jade.jade--night .jade-customers-filter { background: #29473A; }
+
+/* 主字 / 辅助字：#EAF2EC / #B4C6BB */
+.jade.jade--night .jade-input,
+.jade.jade--night .jade-main-quantity-input,
+.jade.jade--night .jade-main-link,
+.jade.jade--night .jade-sheet-back,
+.jade.jade--night .jade-sheet-kicker,
+.jade.jade--night .jade-sheet-summary,
+.jade.jade--night .jade-detail-value,
+.jade.jade--night .jade-order-link,
+.jade.jade--night .jade-fold,
+.jade.jade--night .jade-note-line,
+.jade.jade--night .jade-stat__value,
+.jade.jade--night .jade-ledger-card__value,
+.jade.jade--night .jade-order-row__shop,
+.jade.jade--night .jade-order-row__num,
+.jade.jade--night .jade-pending-entry__title,
+.jade.jade--night .jade-day-title,
+.jade.jade--night .jade-ledger-row__name,
+.jade.jade--night .jade-pending-item__name,
+.jade.jade--night .jade-kpi__value,
+.jade.jade--night .jade-stats-card__title,
+.jade.jade--night .jade-stats-legend__name,
+.jade.jade--night .jade-stats-legend__amount,
+.jade.jade--night .jade-stats-rank__amount,
+.jade.jade--night .jade-stats-rank__name,
+.jade.jade--night .jade-stats-donut-share,
+.jade.jade--night .jade-stats-note-toggle,
+.jade.jade--night .jade-stats-tip,
+.jade.jade--night .jade-cd-cell__value,
+.jade.jade--night .jade-cd-data__value,
+.jade.jade--night .jade-cd-record__title,
+.jade.jade--night .jade-cd-record__amount,
+.jade.jade--night .jade-cd-fold__title,
+.jade.jade--night .jade-customers-search__label,
+.jade.jade--night .jade-customers-search__input,
+.jade.jade--night .jade-customers-tool__name,
+.jade.jade--night .jade-month-sep__month,
+.jade.jade--night .jade-month-sep__amount,
+.jade.jade--night .jade-store-result,
+.jade.jade--night .jade-progress-state.jade-state-plain { color: #EAF2EC; }
+
+.jade.jade--night .jade-note,
+.jade.jade--night .jade-main-note,
+.jade.jade--night .jade-main-caption,
+.jade.jade--night .jade-main-unit,
+.jade.jade--night .jade-main-optional,
+.jade.jade--night .jade-detail-label,
+.jade.jade--night .jade-kpi__label,
+.jade.jade--night .jade-stat__label,
+.jade.jade--night .jade-ledger-card__label,
+.jade.jade--night .jade-order-row__unit,
+.jade.jade--night .jade-order-row__time,
+.jade.jade--night .jade-order-row__line,
+.jade.jade--night .jade-orders-note,
+.jade.jade--night .jade-orders-search-label,
+.jade.jade--night .jade-ledger-row__sub,
+.jade.jade--night .jade-pending-item__sub,
+.jade.jade--night .jade-stats-card__desc,
+.jade.jade--night .jade-stats-empty,
+.jade.jade--night .jade-stats-note__line,
+.jade.jade--night .jade-stats-rank__meta,
+.jade.jade--night .jade-stats-rank__foot,
+.jade.jade--night .jade-stats-rank__no,
+.jade.jade--night .jade-stats-legend__share,
+.jade.jade--night .jade-stats-chart-legend,
+.jade.jade--night .jade-stats-donut-label,
+.jade.jade--night .jade-cd-cell__label,
+.jade.jade--night .jade-cd-data__label,
+.jade.jade--night .jade-cd-record__meta,
+.jade.jade--night .jade-cd-fold__mark,
+.jade.jade--night .jade-customers-filter-note,
+.jade.jade--night .jade-customers-tool__meta,
+.jade.jade--night .jade-customers-tool__arrow,
+.jade.jade--night .jade-customers-row__arrow,
+.jade.jade--night .jade-enter-note,
+.jade.jade--night .jade-agent-badge,
+.jade.jade--night .jade-muted-line,
+.jade.jade--night .jade-month-sep__label,
+.jade.jade--night .jade-filter-link { color: #B4C6BB; }
+.jade.jade--night .jade-main-quantity-placeholder { color: #8CA597; }
+
+/* 分隔 / 边界：#425D4F / #8CA597 */
+.jade.jade--night .jade-row,
+.jade.jade--night .jade-divider,
+.jade.jade--night .jade-detail-row,
+.jade.jade--night .jade-detail-line,
+.jade.jade--night .jade-ledger-row,
+.jade.jade--night .jade-pending-item,
+.jade.jade--night .jade-agent-row,
+.jade.jade--night .jade-order-hero,
+.jade.jade--night .jade-order-section,
+.jade.jade--night .jade-progress-row,
+.jade.jade--night .jade-main-quantity,
+.jade.jade--night .jade-store-result { border-color: #425D4F; }
+.jade.jade--night .jade-input,
+.jade.jade--night .jade-main-input,
+.jade.jade--night .jade-orders-search-button,
+.jade.jade--night .jade-picker-row,
+.jade.jade--night .jade-cd-choice { border-color: #8CA597; }
+
+/* 主操作：#8EC8A8 / #102A20 */
+.jade.jade--night .jade-button,
+.jade.jade--night .jade-fab,
+.jade.jade--night .jade-focus-record-button,
+.jade.jade--night .jade-stats-seg__item--on,
+.jade.jade--night .jade-kpi--selected,
+.jade.jade--night .jade-cd-choice--on,
+.jade.jade--night .jade-customers-filter--selected { background: #8EC8A8; color: #102A20; }
+.jade.jade--night .jade-kpi--selected .jade-kpi__label,
+.jade.jade--night .jade-kpi--selected .jade-kpi__value { color: #102A20; }
+.jade.jade--night .jade-button:active,
+.jade.jade--night .jade-fab:active,
+.jade.jade--night .jade-focus-record-button:active { background: #102A20; color: #8EC8A8; }
+.jade.jade--night .jade-button[disabled] { background: #31453A; color: #BDCDC2; }
+.jade.jade--night .jade-ghost,
+.jade.jade--night .jade-primary-btn { background: #1B342A; border-color: #8EC8A8; color: #8EC8A8; }
+.jade.jade--night .jade-danger-btn { background: #1B342A; border-color: #FFABA3; color: #FFABA3; }
+.jade.jade--night .jade-income,
+.jade.jade--night .jade-customers-filter { color: #8EC8A8; }
+
+/* 金字 / 金底：#E2C189 / #443B27 */
+.jade.jade--night .jade-gold,
+.jade.jade--night .jade-pending-badge { background: #443B27; color: #E2C189; }
+.jade.jade--night .jade-main-gold { background: #E2C189; }
+.jade.jade--night .jade-accent { border-color: #E2C189; }
+
+/* 待处理 / 信息 / 关闭 / 欠款/支出 */
+.jade.jade--night .jade-pending,
+.jade.jade--night .jade-progress-state.jade-pending,
+.jade.jade--night .jade-error { background: #493A24; color: #F0C886; border-color: #F0C886; }
+.jade.jade--night .jade-accepted,
+.jade.jade--night .jade-progress-state.jade-accepted { background: #243F4A; color: #A6CDDF; border-color: #A6CDDF; }
+.jade.jade--night .jade-confirmed,
+.jade.jade--night .jade-progress-state.jade-confirmed { background: #29473A; color: #8EC8A8; border-color: #8EC8A8; }
+.jade.jade--night .jade-closed,
+.jade.jade--night .jade-progress-state.jade-closed { background: #31453A; color: #BDCDC2; border-color: #BDCDC2; }
+.jade.jade--night .jade-customers-status--normal { background: #29473A; color: #8EC8A8; }
+.jade.jade--night .jade-customers-status--off { background: #31453A; color: #BDCDC2; }
+.jade.jade--night .jade-debt-warning,
+.jade.jade--night .jade-focus-debt,
+.jade.jade--night .jade-customers-status--debt { background: #4C2B2A; color: #FFABA3; }
+.jade.jade--night .jade-debt,
+.jade.jade--night .jade-cd-cell__value--debt,
+.jade.jade--night .jade-kpi__value--debt,
+.jade.jade--night .jade-order-row__debt { color: #FFABA3; }
+.jade.jade--night .jade-item-row .jade-order-link { color: #FFABA3; }
+.jade.jade--night .jade-expense { color: #DBAF8A; }
+
+/* 焦点（夜色主操作描边；同样是 outline，不挤布局） */
+.jade.jade--night .jade-input:focus,
+.jade.jade--night .jade-main-input:focus { outline-color: #8EC8A8; }
+
+/* AF-A03：18个输入控件共用四态；outline 不参与盒尺寸。 */
+.jade .jade-input[disabled],
+.jade .jade-main-input[disabled] {
+  border-color: #B9C5BE;
+  background: #F1F4F2;
+  color: #7A8A80;
+  opacity: 1;
+}
+
+.jade .jade-input--error,
+.jade .jade-main-input--error {
+  border-color: #C5221F;
+  background: #FFF8F2;
+}
+
+.jade.jade--night .jade-input[disabled],
+.jade.jade--night .jade-main-input[disabled] {
+  border-color: #425D4F;
+  background: #31453A;
+  color: #BDCDC2;
+}
+
+.jade.jade--night .jade-input--error,
+.jade.jade--night .jade-main-input--error {
+  border-color: #FFABA3;
+  background: #4C2B2A;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade,
+.jade.jade--night { background: #10221B; color: #EAF2EC; }
+.jade--night .jade .jade-note,
+.jade.jade--night .jade-note { color: #B4C6BB; }
+.jade--night .jade .jade-button,
+.jade.jade--night .jade-button { background: #8EC8A8; color: #102A20; }
+.jade--night .jade .jade-button:active,
+.jade.jade--night .jade-button:active { background: #102A20; }
+.jade--night .jade .jade-button[disabled],
+.jade.jade--night .jade-button[disabled] { background: #31453A; color: #BDCDC2; }
+.jade--night .jade .jade-ghost,
+.jade.jade--night .jade-ghost { background: #1B342A; color: #8EC8A8; border-color: #8EC8A8; }
+.jade--night .jade .jade-input,
+.jade.jade--night .jade-input { border-color: #8CA597; background: #1B342A; color: #EAF2EC; }
+.jade--night .jade .jade-input:focus,
+.jade.jade--night .jade-input:focus { outline-color: #8EC8A8; }
+.jade--night .jade .jade-surface,
+.jade.jade--night .jade-surface { background: #1B342A; }
+.jade--night .jade .jade-celadon,
+.jade.jade--night .jade-celadon { background: #29473A; color: #8EC8A8; }
+.jade--night .jade .jade-header,
+.jade.jade--night .jade-header { background: #10221B; color: #EAF2EC; }
+.jade--night .jade .jade-header-note,
+.jade.jade--night .jade-header-note { color: #B4C6BB; }
+.jade--night .jade .jade-divider,
+.jade.jade--night .jade-divider { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-gold,
+.jade.jade--night .jade-gold { color: #E2C189; background: #443B27; }
+.jade--night .jade .jade-accent,
+.jade.jade--night .jade-accent { border-top-color: #E2C189; }
+.jade--night .jade .jade-row,
+.jade.jade--night .jade-row { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-income,
+.jade.jade--night .jade-income { color: #8EC8A8; }
+.jade--night .jade .jade-expense,
+.jade.jade--night .jade-expense { color: #DBAF8A; }
+.jade--night .jade .jade-debt,
+.jade.jade--night .jade-debt { color: #FFABA3; }
+.jade--night .jade .jade-debt-warning,
+.jade.jade--night .jade-debt-warning { background: #4C2B2A; color: #FFABA3; }
+.jade--night .jade .jade-pending,
+.jade.jade--night .jade-pending { background: #493A24; color: #F0C886; border-left-color: #F0C886; }
+.jade--night .jade .jade-accepted,
+.jade.jade--night .jade-accepted { background: #243F4A; color: #A6CDDF; border-left-color: #A6CDDF; }
+.jade--night .jade .jade-confirmed,
+.jade.jade--night .jade-confirmed { background: #29473A; color: #8EC8A8; border-left-color: #8EC8A8; }
+.jade--night .jade .jade-closed,
+.jade.jade--night .jade-closed { background: #31453A; color: #BDCDC2; border-left-color: #BDCDC2; }
+.jade--night .jade .jade-error,
+.jade.jade--night .jade-error { color: #EAF2EC; background: #493A24; }
+.jade--night .jade .jade-sheet,
+.jade.jade--night .jade-sheet { background: #1B342A; color: #EAF2EC; }
+.jade--night .jade .jade-main-note,
+.jade.jade--night .jade-main-note { color: #B4C6BB; }
+.jade--night .jade .jade-main-caption,
+.jade.jade--night .jade-main-caption { color: #B4C6BB; }
+.jade--night .jade .jade-main-gold,
+.jade.jade--night .jade-main-gold { background: #E2C189; }
+.jade--night .jade .jade-main-hero.jade-header .jade-main-note,
+.jade.jade--night .jade-main-hero.jade-header .jade-main-note { color: #B4C6BB; }
+.jade--night .jade .jade-main-panel,
+.jade.jade--night .jade-main-panel { background: #1B342A; }
+.jade--night .jade .jade-main-quantity,
+.jade.jade--night .jade-main-quantity { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-main-quantity-input,
+.jade.jade--night .jade-main-quantity-input { color: #EAF2EC; background: #1B342A; }
+.jade--night .jade .jade-main-quantity-placeholder,
+.jade.jade--night .jade-main-quantity-placeholder { color: #8CA597; }
+.jade--night .jade .jade-main-unit,
+.jade.jade--night .jade-main-unit { color: #B4C6BB; }
+.jade--night .jade .jade-main-link,
+.jade.jade--night .jade-main-link { color: #EAF2EC; }
+.jade--night .jade .jade-main-link[disabled],
+.jade.jade--night .jade-main-link[disabled] { color: #BDCDC2; }
+.jade--night .jade.jade--order,
+.jade.jade--night.jade--order { background: #1B342A; }
+.jade--night .jade .jade-order-main,
+.jade.jade--night .jade-order-main { background: #1B342A; }
+.jade--night .jade .jade-order-hero,
+.jade.jade--night .jade-order-hero { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-order-section,
+.jade.jade--night .jade-order-section { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-order-tool,
+.jade.jade--night .jade-order-tool { color: #8EC8A8; }
+.jade--night .jade .jade-progress-row,
+.jade.jade--night .jade-progress-row { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-progress-state.jade-pending,
+.jade.jade--night .jade-progress-state.jade-pending { background: #493A24; color: #F0C886; border-left-color: #F0C886; }
+.jade--night .jade .jade-progress-state.jade-accepted,
+.jade.jade--night .jade-progress-state.jade-accepted { background: #243F4A; color: #A6CDDF; border-left-color: #A6CDDF; }
+.jade--night .jade .jade-progress-state.jade-confirmed,
+.jade.jade--night .jade-progress-state.jade-confirmed { background: #29473A; color: #8EC8A8; border-left-color: #8EC8A8; }
+.jade--night .jade .jade-progress-state.jade-closed,
+.jade.jade--night .jade-progress-state.jade-closed { background: #31453A; color: #BDCDC2; border-left-color: #BDCDC2; }
+.jade--night .jade .jade-progress-state.jade-state-plain,
+.jade.jade--night .jade-progress-state.jade-state-plain { color: #EAF2EC; }
+.jade--night .jade .jade-focus-card,
+.jade.jade--night .jade-focus-card { background: #10221B; color: #EAF2EC; }
+.jade--night .jade .jade-focus-card .jade-main-note,
+.jade.jade--night .jade-focus-card .jade-main-note { color: #B4C6BB; }
+.jade--night .jade .jade-focus-record-button,
+.jade.jade--night .jade-focus-record-button { color: #8EC8A8; background: #1B342A; }
+.jade--night .jade .jade-focus-record-button:active,
+.jade.jade--night .jade-focus-record-button:active { background: #29473A; }
+.jade--night .jade .jade-focus-record-button[disabled],
+.jade.jade--night .jade-focus-record-button[disabled] { background: #31453A; color: #BDCDC2; }
+.jade--night .jade .jade-focus-debt,
+.jade.jade--night .jade-focus-debt { color: #FFABA3; background: #4C2B2A; }
+.jade--night .jade .jade-enter-note,
+.jade.jade--night .jade-enter-note { color: #B4C6BB; }
+.jade--night .jade .jade-agent-row,
+.jade.jade--night .jade-agent-row { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-agent-badge,
+.jade.jade--night .jade-agent-badge { color: #B4C6BB; }
+.jade--night .jade .jade-agent-result,
+.jade.jade--night .jade-agent-result { background: #243F4A; }
+.jade--night .jade .jade-agent-result-title,
+.jade.jade--night .jade-agent-result-title { color: #A6CDDF; }
+.jade--night .jade .jade-sheet--page,
+.jade.jade--night .jade-sheet--page { background: #10221B; }
+.jade--night .jade .jade-sheet-back,
+.jade.jade--night .jade-sheet-back { color: #EAF2EC; }
+.jade--night .jade .jade-sheet-kicker,
+.jade.jade--night .jade-sheet-kicker { color: #EAF2EC; }
+.jade--night .jade .jade-sheet-summary,
+.jade.jade--night .jade-sheet-summary { color: #EAF2EC; }
+.jade--night .jade .jade-detail-row,
+.jade.jade--night .jade-detail-row { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-detail-label,
+.jade.jade--night .jade-detail-label { color: #B4C6BB; }
+.jade--night .jade .jade-detail-value,
+.jade.jade--night .jade-detail-value { color: #EAF2EC; }
+.jade--night .jade .jade-detail-dot,
+.jade.jade--night .jade-detail-dot { background: #8EC8A8; }
+.jade--night .jade .jade-detail-line,
+.jade.jade--night .jade-detail-line { border-left-color: #425D4F; }
+.jade--night .jade.jade--manage.jade-orders,
+.jade.jade--night.jade--manage.jade-orders { background: #10221B; }
+.jade--night .jade.jade--manage.jade-ledger,
+.jade.jade--night.jade--manage.jade-ledger { background: #10221B; }
+.jade--night .jade.jade--manage.jade-order-detail,
+.jade.jade--night.jade--manage.jade-order-detail { background: #10221B; }
+.jade--night .jade.jade--manage.jade-ledger-detail,
+.jade.jade--night.jade--manage.jade-ledger-detail { background: #10221B; }
+.jade--night .jade .jade-stat,
+.jade.jade--night .jade-stat { background: #1B342A; }
+.jade--night .jade .jade-stat__label,
+.jade.jade--night .jade-stat__label { color: #B4C6BB; }
+.jade--night .jade .jade-stat__value,
+.jade.jade--night .jade-stat__value { color: #EAF2EC; }
+.jade--night .jade .jade-stat--selected .jade-stat__label,
+.jade.jade--night .jade-stat--selected .jade-stat__label { color: #EAF2EC; }
+.jade--night .jade .jade-stat--selected .jade-stat__value,
+.jade.jade--night .jade-stat--selected .jade-stat__value { color: #EAF2EC; }
+.jade--night .jade .jade-ledger-card--selected .jade-ledger-card__label,
+.jade.jade--night .jade-ledger-card--selected .jade-ledger-card__label { color: #EAF2EC; }
+.jade--night .jade .jade-ledger-card--selected .jade-ledger-card__value,
+.jade.jade--night .jade-ledger-card--selected .jade-ledger-card__value { color: #EAF2EC; }
+.jade--night .jade .jade-orders-note,
+.jade.jade--night .jade-orders-note { color: #B4C6BB; }
+.jade--night .jade .jade-orders-search-label,
+.jade.jade--night .jade-orders-search-label { color: #B4C6BB; }
+.jade--night .jade .jade-orders-search-button,
+.jade.jade--night .jade-orders-search-button { border-color: #8CA597; background: #1B342A; }
+.jade--night .jade .jade-order-row__shop,
+.jade.jade--night .jade-order-row__shop { color: #EAF2EC; }
+.jade--night .jade .jade-order-row__num,
+.jade.jade--night .jade-order-row__num { color: #EAF2EC; }
+.jade--night .jade .jade-order-row__unit,
+.jade.jade--night .jade-order-row__unit { color: #B4C6BB; }
+.jade--night .jade .jade-order-row__time,
+.jade.jade--night .jade-order-row__time { color: #B4C6BB; }
+.jade--night .jade .jade-order-row__line,
+.jade.jade--night .jade-order-row__line { color: #B4C6BB; }
+.jade--night .jade .jade-order-row__debt,
+.jade.jade--night .jade-order-row__debt { color: #FFABA3; }
+.jade--night .jade .jade-order-link,
+.jade.jade--night .jade-order-link { color: #EAF2EC; }
+.jade--night .jade .jade-order-primary,
+.jade.jade--night .jade-order-primary { background: #8EC8A8; color: #102A20; }
+.jade--night .jade .jade-order-primary:active,
+.jade.jade--night .jade-order-primary:active { background: #102A20; }
+.jade--night .jade .jade-status-pill.jade-pending,
+.jade.jade--night .jade-status-pill.jade-pending { background: #493A24; color: #F0C886; border-left-color: #F0C886; }
+.jade--night .jade .jade-status-pill.jade-accepted,
+.jade.jade--night .jade-status-pill.jade-accepted { background: #243F4A; color: #A6CDDF; border-left-color: #A6CDDF; }
+.jade--night .jade .jade-status-pill.jade-confirmed,
+.jade.jade--night .jade-status-pill.jade-confirmed { background: #29473A; color: #8EC8A8; border-left-color: #8EC8A8; }
+.jade--night .jade .jade-status-pill.jade-closed,
+.jade.jade--night .jade-status-pill.jade-closed { background: #31453A; color: #BDCDC2; border-left-color: #BDCDC2; }
+.jade--night .jade .jade-fold,
+.jade.jade--night .jade-fold { color: #EAF2EC; }
+.jade--night .jade .jade-muted-line,
+.jade.jade--night .jade-muted-line { color: #B4C6BB; }
+.jade--night .jade .jade-note-line,
+.jade.jade--night .jade-note-line { color: #EAF2EC; }
+.jade--night .jade .jade-primary-btn,
+.jade.jade--night .jade-primary-btn { background: #8EC8A8; color: #102A20; }
+.jade--night .jade .jade-primary-btn:active,
+.jade.jade--night .jade-primary-btn:active { background: #102A20; }
+.jade--night .jade .jade-ghost-btn,
+.jade.jade--night .jade-ghost-btn { border-color: #8EC8A8; background: #1B342A; color: #8EC8A8; }
+.jade--night .jade .jade-danger-btn,
+.jade.jade--night .jade-danger-btn { border-color: #FFABA3; background: #1B342A; color: #FFABA3; }
+.jade--night .jade .jade-item-row,
+.jade.jade--night .jade-item-row { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-item-row .jade-order-link,
+.jade.jade--night .jade-item-row .jade-order-link { color: #FFABA3; }
+.jade--night .jade .jade-ledger-card,
+.jade.jade--night .jade-ledger-card { background: #1B342A; }
+.jade--night .jade .jade-ledger-card__label,
+.jade.jade--night .jade-ledger-card__label { color: #B4C6BB; }
+.jade--night .jade .jade-ledger-card__value,
+.jade.jade--night .jade-ledger-card__value { color: #EAF2EC; }
+.jade--night .jade .jade-pending-entry,
+.jade.jade--night .jade-pending-entry { background: #1B342A; }
+.jade--night .jade .jade-pending-entry__title,
+.jade.jade--night .jade-pending-entry__title { color: #EAF2EC; }
+.jade--night .jade .jade-pending-badge,
+.jade.jade--night .jade-pending-badge { background: #443B27; color: #E2C189; }
+.jade--night .jade .jade-day-card,
+.jade.jade--night .jade-day-card { background: #1B342A; }
+.jade--night .jade .jade-day-title,
+.jade.jade--night .jade-day-title { color: #EAF2EC; }
+.jade--night .jade .jade-ledger-row,
+.jade.jade--night .jade-ledger-row { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-ledger-row__name,
+.jade.jade--night .jade-ledger-row__name { color: #EAF2EC; }
+.jade--night .jade .jade-ledger-row__sub,
+.jade.jade--night .jade-ledger-row__sub { color: #B4C6BB; }
+.jade--night .jade .jade-fab,
+.jade.jade--night .jade-fab { background: #8EC8A8; color: #102A20; }
+.jade--night .jade .jade-fab:active,
+.jade.jade--night .jade-fab:active { background: #102A20; }
+.jade--night .jade .jade-filter-link,
+.jade.jade--night .jade-filter-link { color: #B4C6BB; }
+.jade--night .jade .jade-pending-card,
+.jade.jade--night .jade-pending-card { background: #1B342A; }
+.jade--night .jade .jade-pending-item,
+.jade.jade--night .jade-pending-item { border-bottom-color: #425D4F; }
+.jade--night .jade .jade-pending-item__name,
+.jade.jade--night .jade-pending-item__name { color: #EAF2EC; }
+.jade--night .jade .jade-pending-item__sub,
+.jade.jade--night .jade-pending-item__sub { color: #B4C6BB; }
+.jade--night .jade .jade-ledger-summary,
+.jade.jade--night .jade-ledger-summary { background: #1B342A; }
+.jade--night .jade .jade-picker-row,
+.jade.jade--night .jade-picker-row { border-color: #8CA597; background: #1B342A; color: #EAF2EC; }
+.jade--night .jade .jade-store-result,
+.jade.jade--night .jade-store-result { border-bottom-color: #425D4F; color: #EAF2EC; }
+.jade--night .jade .jade-kpi,
+.jade.jade--night .jade-kpi { background: #1B342A; }
+.jade--night .jade .jade-kpi__label,
+.jade.jade--night .jade-kpi__label { color: #B4C6BB; }
+.jade--night .jade .jade-kpi__value,
+.jade.jade--night .jade-kpi__value { color: #EAF2EC; }
+.jade--night .jade .jade-kpi--selected,
+.jade.jade--night .jade-kpi--selected { background: #8EC8A8; }
+.jade--night .jade .jade-kpi--selected .jade-kpi__label,
+.jade.jade--night .jade-kpi--selected .jade-kpi__label,
+.jade--night .jade .jade-kpi--selected .jade-kpi__value,
+.jade.jade--night .jade-kpi--selected .jade-kpi__value { color: #EAF2EC; }
+.jade--night .jade .jade-r4-first-card,
+.jade.jade--night .jade-r4-first-card { background: #1B342A; }
+.jade--night .jade.jade-ledger .jade-day-card,
+.jade.jade--night.jade-ledger .jade-day-card { background: #1B342A; }
+.jade--night .jade .jade-statistics-hero-label,
+.jade.jade--night .jade-statistics-hero-label { color: #B4C6BB; }
+.jade--night .jade .jade-statistics-hero-value,
+.jade.jade--night .jade-statistics-hero-value { color: #EAF2EC; }
+.jade--night .jade .jade-stats-period__text,
+.jade.jade--night .jade-stats-period__text { color: #B4C6BB; }
+.jade--night .jade .jade-stats-seg__item,
+.jade.jade--night .jade-stats-seg__item { color: #8EC8A8; }
+.jade--night .jade .jade-stats-seg__item--on,
+.jade.jade--night .jade-stats-seg__item--on { color: #EAF2EC; }
+.jade--night .jade .jade-stats-seg__item--on,
+.jade.jade--night .jade-stats-seg__item--on { background: #8EC8A8; }
+.jade--night .jade .jade-stats-period__dot,
+.jade.jade--night .jade-stats-period__dot { color: #B4C6BB; }
+.jade--night .jade .jade-stats-card__title,
+.jade.jade--night .jade-stats-card__title { color: #EAF2EC; }
+.jade--night .jade .jade-stats-card__desc,
+.jade.jade--night .jade-stats-card__desc,
+.jade--night .jade .jade-stats-empty,
+.jade.jade--night .jade-stats-empty,
+.jade--night .jade .jade-stats-note__line,
+.jade.jade--night .jade-stats-note__line,
+.jade--night .jade .jade-stats-rank__meta,
+.jade.jade--night .jade-stats-rank__meta,
+.jade--night .jade .jade-stats-rank__foot,
+.jade.jade--night .jade-stats-rank__foot,
+.jade--night .jade .jade-stats-legend__share,
+.jade.jade--night .jade-stats-legend__share { color: #B4C6BB; }
+.jade--night .jade .jade-stats-chart-legend,
+.jade.jade--night .jade-stats-chart-legend { color: #B4C6BB; }
+.jade--night .jade .jade-stats-legend__name,
+.jade.jade--night .jade-stats-legend__name { color: #EAF2EC; }
+.jade--night .jade .jade-stats-legend__amount,
+.jade.jade--night .jade-stats-legend__amount { color: #EAF2EC; }
+.jade--night .jade .jade-stats-rank__amount,
+.jade.jade--night .jade-stats-rank__amount { color: #EAF2EC; }
+.jade--night .jade .jade-stats-donut-share,
+.jade.jade--night .jade-stats-donut-share { color: #EAF2EC; }
+.jade--night .jade .jade-stats-donut-label,
+.jade.jade--night .jade-stats-donut-label { color: #B4C6BB; }
+.jade--night .jade .jade-stats-rank__name,
+.jade.jade--night .jade-stats-rank__name { color: #EAF2EC; }
+.jade--night .jade .jade-stats-rank__no,
+.jade.jade--night .jade-stats-rank__no { color: #B4C6BB; }
+.jade--night .jade .jade-stats-rank__more,
+.jade.jade--night .jade-stats-rank__more,
+.jade--night .jade .jade-stats-rank__fold,
+.jade.jade--night .jade-stats-rank__fold { color: #8EC8A8; }
+.jade--night .jade .jade-stats-note-toggle,
+.jade.jade--night .jade-stats-note-toggle { color: #EAF2EC; }
+.jade--night .jade .jade-stats-tip,
+.jade.jade--night .jade-stats-tip { color: #EAF2EC; }
+.jade--night .jade .jade-cd-cell__label,
+.jade.jade--night .jade-cd-cell__label { color: #B4C6BB; }
+.jade--night .jade .jade-cd-cell__value,
+.jade.jade--night .jade-cd-cell__value { color: #EAF2EC; }
+.jade--night .jade .jade-cd-cell__value--debt,
+.jade.jade--night .jade-cd-cell__value--debt { color: #FFABA3; }
+.jade--night .jade-customers .jade-customers-filter,
+.jade-customers.jade--night .jade-customers-filter { background: #29473A; color: #8EC8A8; }
+.jade--night .jade-customers .jade-customers-filter--selected,
+.jade-customers.jade--night .jade-customers-filter--selected { background: #8EC8A8; color: #102A20; }
+.jade--night .jade-customers .jade-customers-filter-note,
+.jade-customers.jade--night .jade-customers-filter-note { color: #B4C6BB; }
+.jade--night .jade .jade-month-bar__month,
+.jade.jade--night .jade-month-bar__month { color: #EAF2EC; }
+.jade--night .jade .jade-month-bar__label,
+.jade.jade--night .jade-month-bar__label { color: #B4C6BB; }
+.jade--night .jade .jade-month-bar__amount,
+.jade.jade--night .jade-month-bar__amount { color: #EAF2EC; }
+.jade--night .jade .jade-month-sep__month,
+.jade.jade--night .jade-month-sep__month { color: #EAF2EC; }
+.jade--night .jade .jade-month-sep__label,
+.jade.jade--night .jade-month-sep__label { color: #B4C6BB; }
+.jade--night .jade .jade-month-sep__amount,
+.jade.jade--night .jade-month-sep__amount { color: #EAF2EC; }
+.jade--night .jade .jade-customers-search__label,
+.jade.jade--night .jade-customers-search__label { color: #EAF2EC; }
+.jade--night .jade .jade-customers-search__input,
+.jade.jade--night .jade-customers-search__input { color: #EAF2EC; }
+.jade--night .jade .jade-customers-tool__name,
+.jade.jade--night .jade-customers-tool__name { color: #EAF2EC; }
+.jade--night .jade .jade-customers-tool__meta,
+.jade.jade--night .jade-customers-tool__meta { color: #B4C6BB; }
+.jade--night .jade .jade-customers-status--normal,
+.jade.jade--night .jade-customers-status--normal { background: #29473A; color: #8EC8A8; }
+.jade--night .jade .jade-customers-status--off,
+.jade.jade--night .jade-customers-status--off { background: #31453A; color: #BDCDC2; }
+.jade--night .jade .jade-customers-status--debt,
+.jade.jade--night .jade-customers-status--debt { background: #4C2B2A; color: #FFABA3; }
+.jade--night .jade .jade-customers-tool__arrow,
+.jade.jade--night .jade-customers-tool__arrow,
+.jade--night .jade .jade-customers-row__arrow,
+.jade.jade--night .jade-customers-row__arrow { color: #B4C6BB; }
+.jade--night .jade .jade-cd-hero-label,
+.jade.jade--night .jade-cd-hero-label { color: #B4C6BB; }
+.jade--night .jade .jade-cd-hero-value,
+.jade.jade--night .jade-cd-hero-value { color: #EAF2EC; }
+.jade--night .jade .jade-cd-hero-sub,
+.jade.jade--night .jade-cd-hero-sub { color: #B4C6BB; }
+.jade--night .jade .jade-cd-fold__title,
+.jade.jade--night .jade-cd-fold__title { color: #EAF2EC; }
+.jade--night .jade .jade-cd-fold__mark,
+.jade.jade--night .jade-cd-fold__mark { color: #B4C6BB; }
+.jade--night .jade .jade-cd-data__label,
+.jade.jade--night .jade-cd-data__label { color: #B4C6BB; }
+.jade--night .jade .jade-cd-data__value,
+.jade.jade--night .jade-cd-data__value { color: #EAF2EC; }
+.jade--night .jade .jade-cd-choice,
+.jade.jade--night .jade-cd-choice { border-color: #425D4F; background: #1B342A; color: #B4C6BB; }
+.jade--night .jade .jade-cd-choice--on,
+.jade.jade--night .jade-cd-choice--on { border-color: #8EC8A8; background: #8EC8A8; color: #102A20; }
+.jade--night .jade .jade-cd-record__title,
+.jade.jade--night .jade-cd-record__title { color: #EAF2EC; }
+.jade--night .jade .jade-cd-record__meta,
+.jade.jade--night .jade-cd-record__meta { color: #B4C6BB; }
+.jade--night .jade .jade-cd-record__amount,
+.jade.jade--night .jade-cd-record__amount { color: #EAF2EC; }
+.jade--night .jade .jade-kpi__value--debt,
+.jade.jade--night .jade-kpi__value--debt { color: #FFABA3; }
+.jade--night .jade .jade-main-input:focus,
+.jade.jade--night .jade-main-input:focus { outline-color: #8EC8A8; }
+.jade--night .jade .jade-input[disabled],
+.jade.jade--night .jade-input[disabled],
+.jade--night .jade .jade-main-input[disabled],
+.jade.jade--night .jade-main-input[disabled] { border-color: #8CA597; background: #29473A; color: #B4C6BB; }
+.jade--night .jade .jade-input--error,
+.jade.jade--night .jade-input--error,
+.jade--night .jade .jade-main-input--error,
+.jade.jade--night .jade-main-input--error { border-color: #FFABA3; background: #493A24; }
+.jade--night { --a04-auto-173e32:#10221B; --a04-auto-103027:#102A20; --a04-auto-2d6a55:#8EC8A8; --a04-auto-f1f5f2:#10221B; --a04-auto-ffffff:#1B342A; --a04-auto-dfebe4:#29473A; --a04-auto-203129:#EAF2EC; --a04-auto-5d7066:#B4C6BB; --a04-auto-c3d6ca:#B4C6BB; --a04-auto-d7e2da:#425D4F; --a04-auto-84988c:#8CA597; --a04-auto-b79a63:#E2C189; --a04-auto-80612f:#E2C189; --a04-auto-f4ecdd:#443B27; --a04-auto-936321:#F0C886; --a04-auto-fff1d9:#493A24; --a04-auto-426b80:#A6CDDF; --a04-auto-e9f1f5:#243F4A; --a04-auto-896142:#DBAF8A; --a04-auto-c5221f:#FFABA3; --a04-auto-fcebea:#4C2B2A; --a04-auto-54665b:#BDCDC2; --a04-auto-e9edeb:#31453A; --a04-action-ink:#102A20; }
+
+.jade--night { --a04-night-10221b:#10221B; --a04-night-1b342a:#1B342A; --a04-night-29473a:#29473A; --a04-night-425d4f:#425D4F; --a04-night-8ec8a8:#8EC8A8; --a04-night-dbaf8a:#DBAF8A; --a04-night-443b27:#443B27; --a04-night-eaf2ec:#EAF2EC; --a04-night-102a20:#102A20; --a04-night-b4c6bb:#B4C6BB; --a04-night-8ca597:#8CA597; --a04-night-a6cddf:#A6CDDF; }
+
+/* Filled selections share a dark ink on the light night action token. */
+.jade.jade--night .jade-stats-seg__item--on,
+.jade.jade--night .jade-cd-choice--on,
+.jade.jade--night .jade-customers-filter--selected,
+.jade.jade--night .jade-kpi--selected .jade-kpi__label,
+.jade.jade--night .jade-kpi--selected .jade-kpi__value { color: #102A20; }
+/* Paint the unused viewport behind short pages without changing box geometry. */
+.jade.jade--night::before,
+.jade--night.a04-page::before {
+  content: ""; position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: #10221B; z-index: -1; pointer-events: none;
+}
+
+/* AF-A04-R1: independent primary controls need inverse ink while pressed. */
+.jade--night .jade .jade-primary-btn:active:not([disabled]):not([aria-disabled="true"]),
+.jade.jade--night .jade-primary-btn:active:not([disabled]):not([aria-disabled="true"]) { color: #8EC8A8; }
+.jade--night .jade .jade-order-primary:active:not([disabled]):not([aria-disabled="true"]),
+.jade.jade--night .jade-order-primary:active:not([disabled]):not([aria-disabled="true"]) { color: #8EC8A8; }

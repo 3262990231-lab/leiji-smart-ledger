@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "申报详情",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav"
+  }
+}

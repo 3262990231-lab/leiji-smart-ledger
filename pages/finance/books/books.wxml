@@ -1,0 +1,64 @@
+<!--
+  JADE-V2-A05 · P-books 我的账本（finance/admin）：
+    工作账本（虚拟）→ 手工账本列表 → 新建（输入层）/ 导出入口。
+    小页无悬浮「记一笔」、无底栏；选择账本写会话级当前账本并回账面重载（BOOK-01）。
+-->
+<view class="jade jade--manage jade-books {{nightClass}}">
+<top-nav jade="{{true}}" tone="jade" title="我的账本" show-back="{{true}}" />
+<view class="jade-main-work">
+  <jade-state wx:if="{{loading}}" state="loading" message="正在读取账本…" />
+  <jade-state wx:elif="{{loadForbidden}}" state="forbidden" bind:action="onStateAction" />
+  <jade-state wx:elif="{{loadFailed}}" state="error" bind:action="onStateAction" />
+  <block wx:else>
+    <view class="jade-main-panel">
+      <view class="jade-section-title">选择账本</view>
+      <tap-feedback
+        class="books-item"
+        wx:for="{{books}}"
+        wx:key="bookId"
+        index="{{index}}"
+        item-id="{{item.bookId}}"
+        data-id="{{item.bookId}}"
+        bind:activate="onPickBook"
+      >
+        <view class="books-item__main">
+          <view class="books-item__name fs-32">{{item.name}}</view>
+          <view class="books-item__sub jade-note-line">{{item.subtitle}}</view>
+        </view>
+        <view class="books-item__side">
+          <text class="books-item__state fs-32" wx:if="{{item.current}}">当前</text>
+          <text class="books-item__badge">{{item.badgeText}}</text>
+        </view>
+      </tap-feedback>
+      <view class="books-note jade-note-line">订单永远进工作账本；手工账本只收手工记录，代理内共享。</view>
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onOpenNew">{{creating ? '创建中…' : '新建账本'}}</view>
+      <view class="jade-actions-panel">
+        <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onOpenExport">导出账本</view>
+      </view>
+    </view>
+  </block>
+
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+</view>
+</view>

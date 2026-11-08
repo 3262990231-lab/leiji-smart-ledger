@@ -1,0 +1,105 @@
+/* P-wallet / P-choose-voucher（A04）：仅布局；字号/字重走全局语义类与 jade 刻度。 */
+.jade-coupon-tabs {
+  display: flex;
+  gap: 16rpx;
+  margin: 0 0 20rpx;
+}
+
+.jade-coupon-tab {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 2rpx solid #E5E5E5;
+  background: #FFFFFF;
+}
+
+.jade-coupon-tab--on {
+  border-color: #1F6E4A;
+  background: #1F6E4A;
+  color: #FFFFFF;
+}
+
+.jade-coupon-card {
+  position: relative;
+  margin: 0 0 16rpx;
+  padding: 20rpx 16rpx;
+  border-left: 8rpx solid #1F6E4A;
+  border-radius: 8px;
+  background: #F4F7F4;
+}
+
+.jade-coupon-card--off {
+  border-left-color: #84988C;
+  background: #F2F2F2;
+}
+
+.jade-coupon-card--picked {
+  outline: 4rpx solid #1F6E4A;
+}
+
+.jade-coupon-card__face {
+  color: #1C2A22;
+}
+
+.jade-coupon-card__meta {
+  margin-top: 8rpx;
+  color: #5C6B62;
+}
+
+.jade-coupon-card__reason {
+  margin-top: 8rpx;
+}
+
+.jade-coupon-card__actions {
+  margin-top: 8rpx;
+}
+
+.jade-coupon-card__check {
+  position: absolute;
+  top: 20rpx;
+  right: 16rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6px;
+  background: #1F6E4A;
+  color: #FFFFFF;
+}
+
+.jade-coupon-more {
+  text-align: center;
+  padding: 16rpx 0;
+}
+
+.jade-coupon-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.jade-coupon-actions .jade-button {
+  flex: 1;
+}
+
+.jade-button--disabled {
+  opacity: 0.6;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-coupon-tab,
+.jade-coupon-tab.jade--night { border-color: #425D4F; background: #1B342A; }
+.jade--night .jade-coupon-tab--on,
+.jade-coupon-tab--on.jade--night { border-color: #8EC8A8; background: #8EC8A8; color: #102A20; }
+.jade--night .jade-coupon-card,
+.jade-coupon-card.jade--night { border-left-color: #8EC8A8; background: #29473A; }
+.jade--night .jade-coupon-card--off,
+.jade-coupon-card--off.jade--night { border-left-color: #8CA597; background: #29473A; }
+.jade--night .jade-coupon-card--picked,
+.jade-coupon-card--picked.jade--night { outline-color: #8EC8A8; }
+.jade--night .jade-coupon-card__face,
+.jade-coupon-card__face.jade--night { color: #EAF2EC; }
+.jade--night .jade-coupon-card__meta,
+.jade-coupon-card__meta.jade--night { color: #B4C6BB; }
+.jade--night .jade-coupon-card__check,
+.jade-coupon-card__check.jade--night { background: #8EC8A8; color: #102A20; }

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "代理码",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav"
+  }
+}

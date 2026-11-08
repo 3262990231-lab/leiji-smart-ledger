@@ -1,0 +1,161 @@
+<!--
+  适老化：正文 ≥ 32rpx，关键数字 ≥ 40rpx 且加粗，可点操作字 ≥ 36rpx，按钮 ≥ 36rpx。
+  字号一律来自 app.wxss 的"适老字号刻度"（页面 .wxss 不写 font-size / font-weight）。
+
+  墨玉 A03（JADE-02-A03）：条目＝墨玉秩序单层行 —— 客户名/状态标签；数量升＋期望时间；备注摘要；
+  欠款>0 时红字「欠 ¥x」与红边（判红仍看云函数 alertDebt）；金额镜像等字段移详情页，数据不删。
+  ① 绿色自定义导航：**返回 / 刷新两个图标**（images/ui/back.png、refresh.png）；标题真居中；
+  ② **JADE-02-A03-R3：筛选条 chips 行整组退场** —— 筛选收进顶部三统计卡：
+     点“待接 / 已接 / 待确认”= 服务端筛选 + 滚到列表全屏位；再点同一张卡 = 取消回“全部”；
+     staff「预约」卡保持静态（服务端没有 expect_at 过滤，另排 B 小包）；
+  ③ 次要字段与操作只在详情页；
+  ④ 「详情」= 独立大页（navigateTo），返回及底栏切换均保留筛选与滚动位置；**单击进详情**（R3 第 8 项）；
+  ⑤ 空态 / 加载 / 失败 / 无权限走 `jade-state` 五态块（R3 第 10 项），文案跟圈走（第 17 轮 B17-8）。
+  ⚠️ 本文件**不许新增字面量 `style="…"`**：排版类写进 .wxss，颜色/尺寸由 JS 按 config 拼好绑定。
+-->
+<view class="jade jade--manage jade-orders {{nightClass}}">
+  <!-- 墨玉 A03：管理页顶部品牌条（第十三轮起底栏常态页无返回/刷新，刷新走页面级下拉兜底） -->
+  <top-nav jade="{{true}}" tone="jade" show-brand="{{true}}" agent-name="{{agentName}}" />
+  <resume-notice />
+  <view class="jade-orders-page">
+  <view class="jade-main-hero jade-header">
+    <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
+    <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+    <view class="jade-main-title">{{navTitle}}</view>
+    <view class="jade-main-sub jade-header-note fs-32">{{roleLine}}</view>
+  </view>
+  <view class="jade-main-work jade-r4-work">
+  <!-- T2 05/08/10 + R3 第 5/11 项：顶部三统计卡 = 唯一筛选入口（staff=待接/已接/预约；finance·admin=待接/已接/待确认） -->
+  <view class="jade-kpi-row {{stats[0].kpiSingle ? 'jade-kpi-row--single' : ''}}">
+    <view
+      class="jade-kpi {{statusFilter && item.key === circleKey ? 'jade-kpi--selected' : ''}}"
+      wx:for="{{stats}}"
+      wx:key="key"
+      style="{{item.minStyle}}"
+      data-key="{{item.key}}"
+      bindtap="onPickCircle"
+      role="button"
+      aria-label="{{item.label}} {{item.value}}"
+    >
+      <view class="jade-kpi__label">{{item.label}}</view>
+      <view class="jade-kpi__value">{{item.valueText}}</view>
+    </view>
+  </view>
+  <!-- T2 05/08/10：输入框上方有「搜索门店或备注」标签 -->
+  <view class="jade-main-panel jade-orders-search-card jade-r4-first-card">
+    <view class="jade-orders-search-label">搜索门店或备注</view>
+    <view class="jade-orders-search">
+      <input class="jade-input jade-main-input jade-orders-search-input" placeholder="输入关键词" value="{{keyword}}" bindinput="onKeywordInput" bindconfirm="onSearchKeyword" />
+      <view class="jade-orders-search-button" bindtap="onSearchKeyword" role="button" aria-label="搜索">
+        <image class="jade-orders-search-img" src="{{searchIcon}}" mode="aspectFit" aria-hidden="{{true}}" />
+      </view>
+    </view>
+  </view>
+  <view class="jade-main-panel jade-orders-list-panel">
+  <view class="jade-section-title">订单列表</view>
+  <!-- R3 第 11 项：chips 筛选行退场（筛选只在顶部统计卡） -->
+
+  <!-- R3 第 10 项：加载 / 失败 / 无权限 / 空态（同一视觉体系） -->
+  <jade-state wx:if="{{showListLoading}}" state="loading" message="正在读取订单…" />
+  <jade-state wx:elif="{{listForbidden}}" state="forbidden" bind:action="onListStateAction" />
+  <jade-state wx:elif="{{listFailed}}" state="error" bind:action="onListStateAction" />
+  <jade-state wx:elif="{{showListEmpty}}" state="empty" title="{{emptyText}}" message="{{emptyMessage}}" bind:action="onListStateAction" />
+
+  <!-- T2 单层条目：状态浅底 + 4px 左条（欠款换红条）+ 深色正文；长按仍 = 终止（admin+finance） -->
+  <tap-feedback
+    class="jade-order-row"
+    wx:for="{{list}}"
+    wx:key="_id"
+    style="{{item.rowStyle}}"
+    index="{{index}}"
+    item-id="{{item._id}}"
+    data-id="{{item._id}}"
+    data-name="{{item.shopText}}"
+    data-status="{{item.statusText}}"
+    silent-long-press="{{item.terminal}}"
+    bind:activate="onOrderTap"
+    bind:longpress="onOrderLongPress"
+  >
+    <view class="jade-order-row__bar" style="{{item.barStyle}}" aria-hidden="{{true}}"></view>
+    <view class="jade-order-row__body">
+      <view class="jade-order-row__head">
+        <text class="jade-order-row__shop">{{item.shopText}}</text>
+        <view class="jade-order-row__tags">
+          <text class="jade-order-tag fs-32" wx:if="{{item.couponTag}}">{{item.couponTag}}</text>
+          <text class="jade-order-row__status" style="{{item.statusTextStyle}}">{{item.statusText}}</text>
+        </view>
+      </view>
+      <view class="jade-order-row__fields">
+        <view class="jade-order-row__volume">
+          <text class="jade-order-row__num">{{item.volumeText}}</text>
+          <text class="jade-order-row__unit">{{item.unitText}}</text>
+        </view>
+        <text class="jade-order-row__time">{{item.timeLine}}</text>
+      </view>
+      <view class="jade-order-row__line" wx:if="{{item.lineText || item.showDebtLine}}">
+        <text wx:if="{{item.lineText}}">{{item.lineText}}</text>
+        <text class="jade-order-row__debt" wx:if="{{item.showDebtLine}}">{{item.lineText ? ' · ' : ''}}欠 ¥{{item.debtText}}</text>
+      </view>
+      <view class="jade-order-row__ops">
+        <view class="jade-order-link" data-id="{{item._id}}" data-tap-stop="{{true}}" catchtouchstart="onOperationTouch" catchtouchend="onOperationTouch" catchtouchcancel="onOperationTouch" bindtouchmove="onOperationMove" catchtap="onDetail">
+          <text>详情</text>
+          <image class="jade-order-link__icon" src="{{chevronIcon}}" mode="aspectFit" aria-hidden="{{true}}" />
+        </view>
+        <view
+          class="jade-order-primary"
+          wx:if="{{item.nextValue}}"
+          data-id="{{item._id}}"
+          data-status="{{item.nextValue}}"
+          data-tap-stop="{{true}}"
+          catchtouchstart="onOperationTouch" catchtouchend="onOperationTouch" catchtouchcancel="onOperationTouch" bindtouchmove="onOperationMove" catchtap="onAdvance"
+        ><text>{{item.nextLabel}}</text></view>
+        <view
+          class="jade-order-primary"
+          wx:if="{{item.canComplete}}"
+          data-id="{{item._id}}"
+          data-name="{{item.contact_name}}"
+          data-tap-stop="{{true}}"
+          catchtouchstart="onOperationTouch" catchtouchend="onOperationTouch" catchtouchcancel="onOperationTouch" bindtouchmove="onOperationMove" catchtap="onComplete"
+        ><text>完成</text></view>
+        <view
+          class="jade-order-primary"
+          wx:if="{{item.canConfirm && isAdmin || item.canConfirm && canManageRecords}}"
+          data-id="{{item._id}}"
+          data-name="{{item.shopText}}"
+          data-tap-stop="{{true}}"
+          catchtouchstart="onOperationTouch" catchtouchend="onOperationTouch" catchtouchcancel="onOperationTouch" bindtouchmove="onOperationMove" catchtap="onConfirmRecord"
+        ><text>核对</text></view>
+      </view>
+    </view>
+  </tap-feedback>
+  </view>
+  </view>
+  </view>
+
+  <!-- 底部固定条（B-11）：四角色共用，图标/颜色/格数全在 utils/config.js -->
+  <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+
+  <!-- R3 第 10 项：jade 提示层 / 确认层（替代系统 wx.showToast / showModal / showLoading） -->
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+</view>

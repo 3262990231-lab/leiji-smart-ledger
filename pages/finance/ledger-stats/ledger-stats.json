@@ -1,0 +1,13 @@
+{
+  "navigationBarTitleText": "统计",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "bottom-nav": "/components/bottom-nav/bottom-nav",
+    "jade-state": "/components/jade-state/jade-state",
+    "jade-feedback": "/components/jade-feedback/jade-feedback",
+    "jade-dialog": "/components/jade-dialog/jade-dialog",
+    "customer-trend": "/components/customer-trend/customer-trend"
+  }
+}

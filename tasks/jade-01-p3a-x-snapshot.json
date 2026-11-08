@@ -1,0 +1,725 @@
+{
+  "schemaVersion": 1,
+  "id": "JADE-01-P3A-X-REVIEW",
+  "at": "2026-10-04T14:47:56.479Z",
+  "kind": "partially-verified-delivery-not-an-accepted-release",
+  "head": "7a4217d78f985aea229cabf23605e4222a56b5db",
+  "sourceFiles": [
+    {
+      "path": "app.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/app.js",
+      "bytes": 2134,
+      "sha256": "a2385ac236874cadfe74831bee651b91f5c892cd49594d2ea5bbcf4f79c7b391"
+    },
+    {
+      "path": "app.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/app.json",
+      "bytes": 917,
+      "sha256": "f1e70508c257e9303b4d63e4e61ff49bf618dc398048dd4160e22e9b4c2dc552"
+    },
+    {
+      "path": "app.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/app.wxss",
+      "bytes": 4956,
+      "sha256": "f4a5e5443229da96d6caee50a8968676e35299f0c66aba5a8a4fbfa85b9ab2f7"
+    },
+    {
+      "path": "utils/config.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/config.js",
+      "bytes": 25514,
+      "sha256": "c852d6b6f392cd991d205ce5d6b8158fb31b56248c1936d18deb89eb79f5c70c"
+    },
+    {
+      "path": "utils/nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/nav.js",
+      "bytes": 1935,
+      "sha256": "e6cc6fcf7e472a150593d27e9918d28fb0afeb8e02b6b00921d80194b8a9aa40"
+    },
+    {
+      "path": "utils/cloud.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/cloud.js",
+      "bytes": 2293,
+      "sha256": "292b6953743e76ea7b77b92a255e38fb0793f2667364df763d437964f0d998f2"
+    },
+    {
+      "path": "utils/cache.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/cache.js",
+      "bytes": 3461,
+      "sha256": "2adab42dd131296bf043c992f1fa43427613bd7650c13730a02f17ac31f12b1a"
+    },
+    {
+      "path": "utils/session-state.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/session-state.js",
+      "bytes": 8005,
+      "sha256": "968b3108ceecb0222b5772b1ffc435937a8d229555463f4880a23c8a2e6366f0"
+    },
+    {
+      "path": "utils/swipe.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/swipe.js",
+      "bytes": 4492,
+      "sha256": "34d90434a4d22d5f578f26e4ba6029a594c702ae8250dbc560d2de1ccc904819"
+    },
+    {
+      "path": "styles/jade.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/styles/jade.wxss",
+      "bytes": 10813,
+      "sha256": "6cedcd804b92c300ac6fcd0c896585c0a34af956217780ffd228b5f94c17b89d"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.js",
+      "bytes": 800,
+      "sha256": "fa6b140c1d95a087da2747778d76e2c9d7e028c2211f7088ee05e74aa01e927e"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.json",
+      "bytes": 24,
+      "sha256": "3cac147888c7f1804ca5c8fd5aeca071cc29e1a776c6c7c6d52d823c4f568ef3"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.wxml",
+      "bytes": 144,
+      "sha256": "b68438bac75cd03b0a71ac11d370c4172ecc191c01c88386747cff55e698573b"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.wxss",
+      "bytes": 260,
+      "sha256": "d5033de842edf66b41d00a49fe27fdd81d2687471c147f879d1b18bdcadb4ce0"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.js",
+      "bytes": 6800,
+      "sha256": "83c14d8038122128c493853d671cee852704b924bfc704eb631c94c033d0135d"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.wxml",
+      "bytes": 1197,
+      "sha256": "dec7a4e6c6dfe72be20e3c6b43ed19a7b54c294425452ee1ddfa46a74defc573"
+    },
+    {
+      "path": "components/top-nav/top-nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.js",
+      "bytes": 6307,
+      "sha256": "f09f9cef121922ac7194dcb125dc3a16c6024e9f3ae8928f0b7f3ca019162c39"
+    },
+    {
+      "path": "components/top-nav/top-nav.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.json",
+      "bytes": 100,
+      "sha256": "7a28ce12f7b63bc277def87fb0b6935ee395ce4681c64258ac5184d43d757385"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxml",
+      "bytes": 1659,
+      "sha256": "884c9c05ea0a24b9c09a38d913b540d28eae40dd7b21f60711c5cfa6180674a2"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxss",
+      "bytes": 2762,
+      "sha256": "ff0e2901be60b261ccd5f145850e5b2550ffcec5050e93a99ccfc25e51daca94"
+    },
+    {
+      "path": "pages/index/index.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.js",
+      "bytes": 4126,
+      "sha256": "13c735951f41e7e5d623bd81561fafda46cb2a0c513aa50b6400f421525b5e8b"
+    },
+    {
+      "path": "pages/index/index.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.json",
+      "bytes": 145,
+      "sha256": "9a09e3032db0e2f0a21e3ee97998b5ba923a3e338561bcb050afe82665744f5b"
+    },
+    {
+      "path": "pages/index/index.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.wxml",
+      "bytes": 921,
+      "sha256": "7d71845df0abecee666c7da9d48ddb0d27f2cf9dc2c9c3f44f7b825383772ba4"
+    },
+    {
+      "path": "pages/index/index.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/register/register.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.js",
+      "bytes": 8559,
+      "sha256": "23ddf7a27b927e7e4d6c0a25ffa5c1a9cd0481544085796beebe29b0cb20c505"
+    },
+    {
+      "path": "pages/register/register.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.wxml",
+      "bytes": 3567,
+      "sha256": "cf76a98838580c8a30b98e7bdda8fddd35f0f6c98fba55e34703384ab2b38226"
+    },
+    {
+      "path": "pages/register/register.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/register/register.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/request/request.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.js",
+      "bytes": 8012,
+      "sha256": "cb1340defe8bf35322372148c0fbf5cc2f984d23aba5d91913a9ea2a6fa8f9a1"
+    },
+    {
+      "path": "pages/user/request/request.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.json",
+      "bytes": 206,
+      "sha256": "31d8e967e3fa949b7d8874788c46362730d8807f84c59203d93fcc47d383cad9"
+    },
+    {
+      "path": "pages/user/request/request.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.wxml",
+      "bytes": 4139,
+      "sha256": "ef4317130cc8772e6878578d81133416dc80d7cbbe4aed02e840826c08ac0369"
+    },
+    {
+      "path": "pages/user/request/request.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/request/request.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/home/home.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.js",
+      "bytes": 12542,
+      "sha256": "2231ead1cf78d03a4f01778e7e1748119ddc98dd0965750b75b4c9a5e0f4e83e"
+    },
+    {
+      "path": "pages/user/home/home.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.json",
+      "bytes": 233,
+      "sha256": "bf157b6cee2b4af69173e7bbdfb0806e9e568faf5fdf967b21d2e2bb0f892089"
+    },
+    {
+      "path": "pages/user/home/home.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.wxml",
+      "bytes": 8502,
+      "sha256": "88cf56b00b3cf512edb1775e576977f9052852034b3fb73b259bc050f61801fa"
+    },
+    {
+      "path": "pages/user/home/home.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/home/home.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/service/service.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.js",
+      "bytes": 1657,
+      "sha256": "faa3e6f435c7bd55ea0584bfa8e9ded754d4ee9ad081ec5886bb92ade0f7dc18"
+    },
+    {
+      "path": "pages/user/service/service.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.wxml",
+      "bytes": 727,
+      "sha256": "3a60cb07fc8e1e1f7071937489e750b454aac0b8a20f3efe1bae109a79e6afd1"
+    },
+    {
+      "path": "pages/user/service/service.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/service/service.wxss",
+      "bytes": 100,
+      "sha256": "6970bf80a095b1549e8e3a38409dc7928630be43abd3a0532d19fa676762d6ec"
+    },
+    {
+      "path": "pages/user/progress/progress.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.js",
+      "bytes": 9933,
+      "sha256": "2a6395cc47f94400fd4cd43dfdee95c7dcfcc1501288a28d257e0a80e9483024"
+    },
+    {
+      "path": "pages/user/progress/progress.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.json",
+      "bytes": 233,
+      "sha256": "f2dc6d178ae00c7be6d42d187e87877b667c4a9368e588c1df3e1b3291645135"
+    },
+    {
+      "path": "pages/user/progress/progress.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.wxml",
+      "bytes": 5039,
+      "sha256": "e2959488bdc39ea4e7049860768016bbc57f33afb506ddd598b3d2a7608075cd"
+    },
+    {
+      "path": "pages/user/progress/progress.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/pages/user/progress/progress.wxss",
+      "bytes": 95,
+      "sha256": "a5575cbf587286dfa2aefe202751fc92c3b3e3585982b349e8c4e46325dd4b01"
+    },
+    {
+      "path": "tools/local-test/run-jade-foundation.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-foundation.js",
+      "bytes": 30852,
+      "sha256": "831c2d0f3377827e20791427192c1f9eb4a33b247ba9a396b45c133024ca8e05"
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-user.js",
+      "bytes": 72727,
+      "sha256": "5765d644c1e92ac2dad77c80dedcb5fa861c058c0a29f1655524179431b5406a"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-pages.js",
+      "bytes": 372304,
+      "sha256": "0ca1e217628cce8ec1a77c6b684003386e702924599ffe55188ab7ce87c640eb"
+    },
+    {
+      "path": "tools/local-test/run-session.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-session.js",
+      "bytes": 8744,
+      "sha256": "7e477fa7ac0fdd3b8bd1f8280e296faa84115e6dec899c3e6ff4b176183f37ae"
+    },
+    {
+      "path": "tools/local-test/scale-map.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/scale-map.js",
+      "bytes": 17390,
+      "sha256": "326995d71db1c192253cf865a4877391cad57c2cecd051e46729020080f4d846"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxss",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.wxss",
+      "bytes": 903,
+      "sha256": "e2fcbdcea204c31e23f504af4e5f195a8625a0486464680cb96582516122b85f"
+    }
+  ],
+  "authorReport": {
+    "path": "tasks/delivery-jade-01-a.md",
+    "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-a.md",
+    "bytes": 95056,
+    "sha256": "9a885010bbf878ab373e110ed07397b79a8c3f2cd55d03ce1607cbd2626a7367"
+  },
+  "pdf": {
+    "path": "output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf",
+    "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf",
+    "bytes": 6516285,
+    "sha256": "7fd86abcbf4fe810f30f249a0375a1b7081cfc800a1f774fe3159002ffb7767a"
+  },
+  "preview": {
+    "path": "../../.codex/visualizations/2026/10/03/01a1023f-9d28-7051-97fd-ab198e3d4699/jade-selected-preview.html",
+    "absolutePath": "C:/Users/180423/.codex/visualizations/2026/10/03/01a1023f-9d28-7051-97fd-ab198e3d4699/jade-selected-preview.html",
+    "bytes": 86400,
+    "sha256": "a831e5ba14b0cbcac93958d7b27661387d1be27d36f9a6e756c8968a5dd07ee1"
+  },
+  "protectedFiles": [
+    {
+      "path": "tasks/jade-01-p3-visual-baseline.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-p3-visual-baseline.json",
+      "bytes": 82756,
+      "sha256": "53f37b2ca43fb5b499c0cc82cd0c9f0a93955f370d29ec6edd616f3243b360d9"
+    },
+    {
+      "path": "tasks/round-jade-01-a-p3.md",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tasks/round-jade-01-a-p3.md",
+      "bytes": 15414,
+      "sha256": "8035b7658238de7365c3938304986d1aef1eb0abcecf7e65e80ef9c496b19fcf"
+    },
+    {
+      "path": "cloudfunctions/oilRequest/index.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/cloudfunctions/oilRequest/index.js",
+      "bytes": 56760,
+      "sha256": "0cbd925cb39aefad8905b631482c283248bfe52d72da39dede54feb91d7a61e6"
+    },
+    {
+      "path": "tools/local-test/run-jade-progress.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-progress.js",
+      "bytes": 30136,
+      "sha256": "c5ad85d35f606f98b9320ae8474c77a1950e88fd95405dce9e671f669fd9a00f"
+    },
+    {
+      "path": "tasks/delivery-jade-01-b.md",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-b.md",
+      "bytes": 21955,
+      "sha256": "bc830c7355534b27c3d135c9acbfaadbd3df1c98a2a01cda1b0db9e2d8a78144"
+    },
+    {
+      "path": "utils/nav.js",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/utils/nav.js",
+      "bytes": 1935,
+      "sha256": "e6cc6fcf7e472a150593d27e9918d28fb0afeb8e02b6b00921d80194b8a9aa40"
+    },
+    {
+      "path": "tools/selfcheck.ps1",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/tools/selfcheck.ps1",
+      "bytes": 18855,
+      "sha256": "0f71fd6772ef7ef8d08429957547dd5fe0f4edc3fbcf9b98725c4263aad892a7"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/author-current/runtime-result.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/author-current/runtime-result.json",
+      "bytes": 9318,
+      "sha256": "26f386e3fdad7371ea5c4056b4f42820d877ea8551251cb5b5f89d307a34a281",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-p3-a-visual-rwzSJG/runtime-result.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-main/00-request-before-measure.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-main/00-request-before-measure.png",
+      "bytes": 23055,
+      "sha256": "aa351e7b398ea8b701c767ff68406748ab04681ae97970b249a10fafe843b497",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-gLAlhf/00-request-before-measure.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-main/01-request-top.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-main/01-request-top.png",
+      "bytes": 23055,
+      "sha256": "aa351e7b398ea8b701c767ff68406748ab04681ae97970b249a10fafe843b497",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-gLAlhf/01-request-top.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-main/02-request-bottom.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-main/02-request-bottom.png",
+      "bytes": 25248,
+      "sha256": "60ea6976a5e858d396802194bb72b20f1ec75bd39999cd164a920272bf7a55cb",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-gLAlhf/02-request-bottom.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-main/03-progress-before-measure.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-main/03-progress-before-measure.png",
+      "bytes": 21538,
+      "sha256": "7f0105bee40b28cffe9d12abb2213cba4befeab4a4ab9a7348a0d8259d0d2c7f",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-gLAlhf/03-progress-before-measure.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-main/03-progress.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-main/03-progress.png",
+      "bytes": 21537,
+      "sha256": "854dd085592c5efbee4543d1321b248dc2c7475f1a0bcfb432bb4e5674141860",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-gLAlhf/03-progress.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-main/runtime-result.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-main/runtime-result.json",
+      "bytes": 25169,
+      "sha256": "2605d427a51c665ac2c56a2c0ba65696273ae4751192f0db1f1d311d11e19465",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-gLAlhf/runtime-result.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/04-home-before-measure.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/04-home-before-measure.png",
+      "bytes": 24546,
+      "sha256": "3517d376889f93df1514da1abd2694d2e8094564ca7caacc696e71a67d926515",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/04-home-before-measure.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/04-home-folded.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/04-home-folded.png",
+      "bytes": 24546,
+      "sha256": "3517d376889f93df1514da1abd2694d2e8094564ca7caacc696e71a67d926515",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/04-home-folded.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/05-home-history.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/05-home-history.png",
+      "bytes": 29251,
+      "sha256": "819a277f5ef9980d0187dff7b4b0ca887195b661e96d8e24ccc7adcda51745a5",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/05-home-history.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/06-home-profile.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/06-home-profile.png",
+      "bytes": 29051,
+      "sha256": "1baebe05fd86b8833ff4ea14d652eea83bd725e6643d7ade9c704369e2652429",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/06-home-profile.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/07-home-error.png",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/07-home-error.png",
+      "bytes": 26754,
+      "sha256": "49d5f39956840eb09bad002cbbc84abfaf1f38c4ff808f79bd6d93dc6c0de332",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/07-home-error.png",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/home-ready-render.wxml",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/home-ready-render.wxml",
+      "bytes": 5089,
+      "sha256": "0bc930d7520dd62b4e7df9de9c68cc3ba003d97281060191f50d2fda0dfb24c7",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/home-ready-render.wxml",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-home/runtime-result.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-home/runtime-result.json",
+      "bytes": 18830,
+      "sha256": "d85b0a8a9588e95a4e20fbf69bce862294fe5db3303b0f66dca9b66cfe9da599",
+      "source": "C:/Users/180423/AppData/Local/Temp/jade-01-x-p3a-visual-v3poYv/runtime-result.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/audit.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/audit.cjs",
+      "bytes": 2332,
+      "sha256": "d4958b6dde69325fa89d2ca8efd82817405df5712046c8bb1468d18337bdf898",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/audit.cjs",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/file-audit.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/file-audit.json",
+      "bytes": 29522,
+      "sha256": "963e7955dad1317a2c0ebfaa113090e0399adeb68e566c54bb789c074bebbe17",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/file-audit.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/jade-tests.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/jade-tests.json",
+      "bytes": 476,
+      "sha256": "476e7186d8ca2b580df19c55922a6a11645830f4ffb3014ec9c5e29930e278f9",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/jade-tests.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/icon-audit.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/icon-audit.json",
+      "bytes": 73,
+      "sha256": "70f3145253eb058f18c2bc5d92daf9100726cf02bf51c6f615f6060986d5ff9c",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/icon-audit.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-recheck.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-recheck.json",
+      "bytes": 1098,
+      "sha256": "986890f172b2d82adfdceddbb89ddc808bd284650b96e9a20a72b48e016d045d",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/selfcheck-recheck.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-windows-recheck.log",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-windows-recheck.log",
+      "bytes": 2328,
+      "sha256": "829d440fc330af31eb4ec3aa841a7d715b0a0b29f92484fe4118983fe624a09a",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/selfcheck-windows-recheck.log",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-pwsh-recheck.log",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-pwsh-recheck.log",
+      "bytes": 2383,
+      "sha256": "f99975a35e2cdfeb840154e0a35dc2f3c1675b6633dec0c1e9a43facad764a98",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/selfcheck-pwsh-recheck.log",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/run-jade-foundation.js.log",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/run-jade-foundation.js.log",
+      "bytes": 3848,
+      "sha256": "a8c669c8dd3375b25d464b18250630166a8a9394256cfced1933792b4f6ec73d",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/run-jade-foundation.js.log",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/run-jade-progress.js.log",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/run-jade-progress.js.log",
+      "bytes": 5472,
+      "sha256": "35e82ea8951b4eab613724b165105e5eb3d52e61a39962aa32534f75cc129529",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/run-jade-progress.js.log",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/run-jade-user.js.log",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/run-jade-user.js.log",
+      "bytes": 5517,
+      "sha256": "b48586d1f48ddbbdb74b6c9ce3a9d915f2221628e1cf47e444ca892c04de4fe4",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/run-jade-user.js.log",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/runtime-diagnostic.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/runtime-diagnostic.json",
+      "bytes": 228,
+      "sha256": "4e4c487a8885353353f81627f08b97acdd926444aeda62cd36a5eb238136f834",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/runtime-diagnostic.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/runtime-diagnostic-after-compile.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/runtime-diagnostic-after-compile.json",
+      "bytes": 854,
+      "sha256": "8c09c4e1a55d53707bd9bc7f13447f5d678505ed0a9999ce81678a193a19d06d",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/runtime-diagnostic-after-compile.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/measurement-diagnostic.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/measurement-diagnostic.json",
+      "bytes": 773,
+      "sha256": "000976be1ba2a7978c0733c625ad3765448e7747d83c5bb9da65ffd9ff0b0889",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/measurement-diagnostic.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/measurement-controlled-comparison.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/measurement-controlled-comparison.json",
+      "bytes": 884,
+      "sha256": "df3b8bda19791b8abd0ab9ea6474daed6180ef397a3a07d4a063b9084523c778",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/measurement-controlled-comparison.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/cleanup-check.json",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/cleanup-check.json",
+      "bytes": 454,
+      "sha256": "86fff2764fab890d1db26c2455502fd6b2a5f69858ed8b761694d2d6434739f5",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/cleanup-check.json",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/probe-runtime.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/probe-runtime.cjs",
+      "bytes": 1400,
+      "sha256": "85d62afadd4d11035f20cf4ee34faebb2ae07dd91d971b1ef740b5e72be9eeef",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/probe-runtime.cjs",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/probe-measurement.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/probe-measurement.cjs",
+      "bytes": 2274,
+      "sha256": "e9979d37c4c402e1afd5013b65102c3bac742acdb5e7e827787a6b438d6e5fe4",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/probe-measurement.cjs",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/cleanup-check.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/cleanup-check.cjs",
+      "bytes": 1357,
+      "sha256": "acb1638ec861cd6bc3ae5e923734e3823b3195ebb98e83eaf277429aec105fbb",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/cleanup-check.cjs",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/build-x-visual.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/build-x-visual.cjs",
+      "bytes": 5210,
+      "sha256": "70fea6a575fdf030525bf5d95ef0ed2bc9f6b45b802387e904ebb997436fc514",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/build-x-visual.cjs",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/x-visual.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/x-visual.cjs",
+      "bytes": 17832,
+      "sha256": "8a352bb63de6a161f13898c288ddfe61f34fd949ede1168536740913a9101e82",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/x-visual.cjs",
+      "copyMatch": true
+    },
+    {
+      "path": "output/jade-01-p3a-x-review/evidence/x-gate/x-home-visual.cjs",
+      "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/evidence/x-gate/x-home-visual.cjs",
+      "bytes": 14252,
+      "sha256": "a32faeb29b75687566d662f85c546c0215dce965baad922f8744ea8a6484ca84",
+      "source": "C:/Users/180423/WeChatProjects/miniprogram-7/tmp/jade-01-x-p3a-gate/x-home-visual.cjs",
+      "copyMatch": true
+    }
+  ],
+  "reviewHtml": {
+    "path": "output/jade-01-p3a-x-review/index.html",
+    "absolutePath": "C:/Users/180423/WeChatProjects/miniprogram-7/output/jade-01-p3a-x-review/index.html",
+    "bytes": 5431,
+    "sha256": "fb70cebfef59869d706ca2517d3afc6585cab9a9a63228055726d8a6089e81cb"
+  },
+  "cases": [
+    {
+      "ui": "UI-01",
+      "name": "加油 · 层叠",
+      "pdf": "8 / 9",
+      "ref": "01-user-fuel.png",
+      "shots": [
+        [
+          "x-main/01-request-top.png",
+          "首屏：空表单＋最近一单"
+        ],
+        [
+          "x-main/02-request-bottom.png",
+          "下滚：最近一单日期在 390 宽下被拆行"
+        ]
+      ],
+      "note": "18px 层叠、48px 数量输入、318px 全宽按钮已实测。日期断行列入 R1。"
+    },
+    {
+      "ui": "UI-02",
+      "name": "进度 · 白底分区",
+      "pdf": "10 / 11",
+      "ref": "02-user-progress.png",
+      "shots": [
+        [
+          "x-main/03-progress.png",
+          "当前 1 条／历史 2 条；全部为测试夹具"
+        ]
+      ],
+      "note": "当前和历史共 3 行，数量与状态回到单层白底；标题 23px/600。"
+    },
+    {
+      "ui": "UI-04",
+      "name": "我的 · 提醒主面",
+      "pdf": "14 / 15",
+      "ref": "04-user-mine.png",
+      "shots": [
+        [
+          "x-home/04-home-folded.png",
+          "默认折叠：深墨玉提醒卡＋白色记录按钮"
+        ],
+        [
+          "x-home/05-home-history.png",
+          "展开：2 条记录／0 个空态节点"
+        ],
+        [
+          "x-home/06-home-profile.png",
+          "资料展开"
+        ],
+        [
+          "x-home/07-home-error.png",
+          "读取失败仍保留 2 行，空态节点为 0"
+        ]
+      ],
+      "note": "记录按钮 308×54px、内宽比 1；折叠标题实测 18px/700，偏离原稿 15px/500。空记录分支尚无完成证据。"
+    }
+  ],
+  "acceptance": {
+    "normalThreePages": "X inspected original screenshots and key runtime dimensions",
+    "recordReadyAndError": "2 rendered rows and 0 empty labels verified",
+    "recordEmpty": "not verified; route/evaluate timeout interrupted X run",
+    "authorRunner": "current visual mode failed in measurement; regular simulator not re-run",
+    "cleanup": "author and X main true x4; X home sessionRestored=false; subsequent probe no fixture/identity remains",
+    "widths": {
+      "actual": [
+        390
+      ],
+      "unverified": [
+        320,
+        375,
+        430
+      ]
+    },
+    "gate": "P3-A incomplete; R1 only; P3-B remains closed",
+    "cloud": "not deployed; no real business writes",
+    "independentC": "none",
+    "physicalDevice": "not collected"
+  }
+}

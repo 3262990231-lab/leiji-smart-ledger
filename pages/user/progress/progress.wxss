@@ -1,0 +1,15 @@
+/* 本页共用styles/jade.wxss；字体与状态在受作用域限制的公共样式中。 */
+
+/* P-progress（A04）：独立券标识（不覆盖订单状态）。 */
+.jade-coupon-tag {
+  margin-right: 12rpx;
+  padding: 2rpx 10rpx;
+  border: 2rpx solid #1F6E4A;
+  border-radius: 6px;
+  color: #1F6E4A;
+  background: #FFFFFF;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-coupon-tag,
+.jade-coupon-tag.jade--night { border-color: #8EC8A8; color: #8EC8A8; background: #1B342A; }

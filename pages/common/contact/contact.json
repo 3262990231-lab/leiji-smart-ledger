@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "联系我们",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state"
+  }
+}

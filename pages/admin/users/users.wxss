@@ -1,0 +1,286 @@
+/* JADE-03-A05 · UI-09 老板客户（R4-R4 L11 重排：搜索→管理→列表；筛选移入列表卡）
+   ⚠️ 适老审计（P-56）禁止在用页面级 .wxss 出现 font-size / font-weight ——
+   字号全部走全局刻度类（jade-section-title / jade-ledger-row__name / jade-order-row__line /
+   jade-note / jade-order-link / jade-primary-btn / jade-ghost-btn 与 styles/jade.wxss 的
+   jade-customers-* 语义类），本文件只管布局与颜色。 */
+
+.jade-customers {
+  min-height: 100vh;
+  background: #F1F5F2;
+}
+
+/* R4-R4 L11：三张外卡左右 18（覆盖 .jade--manage 的 20px 工作区内距） */
+.jade.jade--manage.jade-customers .jade-main-work {
+  padding: 0 18px 20px;
+  margin-top: -17.5px;
+}
+
+/* 搜索卡：标签→输入行；输入 48.8/1px #84988C/圆角10；右按钮 52×46（CSS 放大镜图标 18）；gap8 */
+.jade-customers-search {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.jade-customers-search__label {
+  margin-bottom: 7px;
+}
+
+.jade-customers-search__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jade-customers-search__field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.jade-customers-search__input {
+  width: 100%;
+  height: 48.8px;
+  padding: 0 12px;
+  border: 1px solid #84988C;
+  border-radius: 10px;
+  box-sizing: border-box;
+  background: #FFFFFF;
+}
+
+.jade-customers-search__input--clear {
+  padding-right: 44px;
+}
+
+.jade-customers-search__clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5D7066;
+}
+
+.jade-customers-search__btn {
+  flex: none;
+  width: 52px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #2D6A55;
+}
+
+.jade-customers-search__icon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.jade-customers-search__icon::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 2px;
+  height: 7px;
+  border-radius: 1px;
+  background: #FFFFFF;
+  transform: rotate(45deg);
+}
+
+/* 三张外卡同规格：左右18、白底、圆角20、内距18、间隔14 */
+.jade-customers-panel,
+.jade-customers-tools {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.jade-customers-panel__title {
+  margin-bottom: 12px;
+}
+
+.jade-customers-panel__summary {
+  margin-top: 8px;
+}
+
+/* 列表卡内：筛选（44/15/圆角10/gap7）→范围说明8→列表14 */
+.jade-customers-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.jade-customers-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.jade-customers-filter-note {
+  margin-bottom: 14px;
+}
+
+/* 全量租户摘要：卡内折叠说明，不挤抬头 */
+.jade-customers-scope {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.jade-customers-scope__mark {
+  margin-left: 6px;
+}
+
+/* 列表行：主/尾 gap12、上下12、底线1、末行去线；长欠款尾组可另起一行完整显示、不压箭头 */
+.jade-customers-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+  background: #FFFFFF;
+}
+
+.jade-customers-row--last {
+  border-bottom: 0;
+}
+
+.jade-customers-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jade-customers-row__name {
+  overflow-wrap: anywhere;
+}
+
+.jade-customers-row__tag {
+  margin-left: 6px;
+}
+
+.jade-customers-row__meta {
+  margin-top: 2px;
+}
+
+.jade-customers-row__end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 auto;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.jade-customers-more {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* 管理工具行：行上下12、分隔1；归属申请摘要行 → 卡内列表 → 代理码 */
+.jade-customers-tool {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+}
+
+.jade-customers-tool--last {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.jade-customers-tool__icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+}
+
+.jade-customers-tool__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.jade-customers-tool__arrow {
+  margin-left: 8px;
+}
+
+.jade-customers-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+}
+
+.jade-customers-change--empty {
+  border-bottom: 0;
+}
+
+.jade-customers-change__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.jade-customers-change__acts {
+  display: flex;
+  align-items: center;
+}
+
+.jade-customers-change__btn {
+  min-height: 44px;
+  margin-left: 8px;
+}
+
+.jade-customers-change__btn--ghost {
+  margin-left: 4px;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-customers,
+.jade-customers.jade--night { background: #10221B; }
+.jade--night .jade-customers-search,
+.jade-customers-search.jade--night { background: #1B342A; }
+.jade--night .jade-customers-search__input,
+.jade-customers-search__input.jade--night { border-color: #8CA597; background: #1B342A; }
+.jade--night .jade-customers-search__clear,
+.jade-customers-search__clear.jade--night { color: #B4C6BB; }
+.jade--night .jade-customers-search__btn,
+.jade-customers-search__btn.jade--night { background: #8EC8A8; }
+.jade--night .jade-customers-search__icon,
+.jade-customers-search__icon.jade--night { border-color: #1B342A; }
+.jade--night .jade-customers-search__icon::after,
+.jade-customers-search__icon.jade--night::after { background: #1B342A; }
+.jade--night .jade-customers-panel,
+.jade-customers-panel.jade--night,
+.jade--night .jade-customers-tools,
+.jade-customers-tools.jade--night { background: #1B342A; }
+.jade--night .jade-customers-row,
+.jade-customers-row.jade--night { border-bottom-color: #425D4F; background: #1B342A; }
+.jade--night .jade-customers-tool,
+.jade-customers-tool.jade--night { border-bottom-color: #425D4F; }
+.jade--night .jade-customers-change,
+.jade-customers-change.jade--night { border-bottom-color: #425D4F; }

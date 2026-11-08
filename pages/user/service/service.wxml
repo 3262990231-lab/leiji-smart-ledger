@@ -1,0 +1,16 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" show-brand="{{true}}" agent-name="{{agentName}}" />
+  <view class="page page--swipe jade-page" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">用油服务</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">了解我们</view>
+      <view class="jade-main-note jade-main-sub">{{agentName ? '绿创 · ' + agentName : '绿创'}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel jade-blank" wx:if="{{identityReady || browseMode}}" aria-label="了解我们内容暂留空"></view>
+      <view class="jade-error" wx:else><view class="jade-body">{{errorMessage}}</view><button class="jade-button jade-main-primary" bindtap="onEnter">重新进入</button></view>
+    </view>
+    <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+  </view>
+</view>

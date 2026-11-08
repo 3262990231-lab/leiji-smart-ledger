@@ -1,0 +1,137 @@
+<!--
+  UI-09 老板客户（JADE-03-A05 收口；R4-R4 L11 重排）
+  顺序：品牌/客户抬头 → 搜索卡 → 管理入口卡（先归属申请，再代理码/二维码）→ 账号列表卡（标题/筛选/行/分页）。
+  ⚠️ 行手势必须保留 bind:dbltap="onUserDblTap"（R3 别名＝单击进详情；保留 run-jade-user.js JU-105 原断言语义）。
+-->
+<top-nav
+  jade="{{true}}"
+  tone="jade"
+  show-brand="{{true}}"
+  agent-name="{{agentName}}"
+  title="客户"
+/>
+
+<view class="jade jade--manage jade-customers {{nightClass}}" data-part="customers-page">
+  <jade-state
+    wx:if="{{forbidden}}"
+    state="forbidden"
+    bind:action="onStateAction"
+  />
+
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">客户</view>
+      <view class="jade-main-sub jade-header-note fs-32">客户与归属管理</view>
+    </view>
+
+    <view class="jade-main-work">
+      <!-- R2：经营6/5项固定顺序；我的独立，不计经营工具数。 -->
+      <view class="jade-customers-tools" data-part="customer-tools">
+        <view class="jade-customers-panel__title jade-section-title">管理工具</view>
+        <view class="jade-customers-tool"  data-part="customer-list-entry" bindtap="onOpenCustomerList" role="button" aria-label="客户列表">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">客户列表</view><view class="jade-customers-tool__meta">搜索、排序、筛选与分配业务员</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+        <view class="jade-customers-tool"  data-part="coupon-issue-entry" bindtap="onOpenCouponIssue" role="button" aria-label="发放代金券">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">发放代金券</view><view class="jade-customers-tool__meta">复用现有发券流程</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+        <view class="jade-customers-tool"  data-part="books-entry" bindtap="onOpenBooks" role="button" aria-label="我的账本">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">我的账本</view><view class="jade-customers-tool__meta">管理、切换与导出</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+        <view class="jade-customers-tool"  data-part="agent-code-entry" bindtap="onOpenAgentCode" role="button" aria-label="代理码">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">代理码</view><view class="jade-customers-tool__meta">客户扫码注册，归到本代理</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+        <view class="jade-customers-tool"  data-part="unit-settings-entry" bindtap="onOpenUnitSettings" role="button" aria-label="默认申报单位">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">默认申报单位</view><view class="jade-customers-tool__meta">按元或升申报</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+        <view class="jade-customers-tool" wx:if="{{isAdminRole}}" aria-expanded="{{pendingOpen}}" data-part="agent-change-entry" bindtap="onTogglePendingChanges" role="button" aria-label="归属申请">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">归属申请</view><view class="jade-customers-tool__meta">{{pendingLoading ? '正在读取…' : pendingFailed ? '读取失败' : pendingCount > 0 ? pendingCount + ' 条待处理' : '暂无待处理'}}</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+      </view>
+      <view class="jade-customers-panel" wx:if="{{isAdminRole && pendingOpen}}" data-part="pending-changes">
+        <jade-state wx:if="{{pendingLoading}}" state="loading" message="正在读取归属申请…" />
+        <jade-state wx:elif="{{pendingFailed}}" state="error" message="{{pendingError}}" bind:action="loadPendingChanges" />
+        <block wx:else>
+          <view class="jade-customers-change" wx:for="{{pendingChanges}}" wx:key="id">
+            <view class="jade-customers-change__main">
+              <view class="jade-customers-tool__name">{{item.nick}}</view><view class="jade-customers-tool__meta">来自 {{item.from}}{{item.code ? ' · 码 ' + item.code : ''}}</view>
+            </view>
+            <view class="jade-customers-change__acts">
+              <view class="jade-customers-change__btn jade-primary-btn" data-id="{{item.id}}" data-nick="{{item.nick}}" bindtap="onAcceptChange" role="button">接受</view>
+              <view class="jade-customers-change__btn jade-customers-change__btn--ghost jade-ghost-btn" data-id="{{item.id}}" data-nick="{{item.nick}}" bindtap="onRejectChange" role="button">拒绝</view>
+            </view>
+          </view>
+          <view class="jade-note" wx:if="{{pendingCount === 0}}">暂无待处理的换代理申请</view>
+        </block>
+      </view>
+      <view class="jade-customers-panel" data-part="personal-entry">
+        <view class="jade-customers-tool"  data-part="manager-mine-entry" bindtap="onOpenManagerMine" role="button" aria-label="我的">
+          <view class="jade-customers-tool__main"><view class="jade-customers-tool__name">我的</view><view class="jade-customers-tool__meta">资料、偏好与账号</view></view>
+          <view class="jade-customers-tool__arrow jade-order-row__num">›</view>
+        </view>
+      </view>
+
+      <!-- A03-D2：员工列表下移（employeesV2；行→员工详情 staff-detail） -->
+      <view class="jade-customers-panel" data-part="staff-list">
+        <view class="jade-customers-panel__title jade-section-title">员工列表（{{employeesTotal}}）</view>
+        <jade-state wx:if="{{employeesLoading && !hasEmployees}}" state="loading" message="正在读取员工…" />
+        <jade-state wx:elif="{{employeesFailed}}" state="error" message="{{errorText}}" bind:action="onRetryEmployees" />
+        <jade-state wx:elif="{{isEmpty}}" state="empty" title="暂无员工"
+          message="员工的岗位由老板在员工详情里设置。" />
+        <block wx:if="{{hasEmployees && !employeesFailed}}">
+          <tap-feedback
+            row-class="jade-customers-row {{index === employees.length - 1 ? 'jade-customers-row--last' : ''}}"
+            row-layout="{{true}}"
+            wx:for="{{employees}}"
+            wx:key="rowKey"
+            index="{{index}}"
+            item-id="{{item.rowKey}}"
+            bind:dbltap="onUserDblTap"
+          >
+            <view class="jade-customers-row__main">
+              <view class="jade-customers-row__name jade-ledger-row__name">{{item.name}}<text class="jade-customers-row__tag jade-order-row__unit" wx:if="{{item.roleText}}">{{item.roleText}}</text></view>
+            </view>
+            <view class="jade-customers-row__end">
+              <view class="jade-customers-status {{item.statusClass}}">{{item.statusText}}</view>
+              <view class="jade-customers-row__arrow jade-order-row__num">›</view>
+            </view>
+          </tap-feedback>
+          <view class="jade-note" wx:if="{{showSyncWarning}}">部分员工待同步，请联系管理员处理。</view>
+          <button class="jade-button jade-ghost jade-customers-more" wx:if="{{hasNext}}" bindtap="onMoreEmployees" disabled="{{employeesLoading}}">{{employeesLoading ? '加载中…' : '加载更多员工'}}</button>
+        </block>
+      </view>
+    </view>
+  </block>
+
+  <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+</view>

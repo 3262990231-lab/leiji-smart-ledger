@@ -1,0 +1,9 @@
+{
+  "name": "oilRequest",
+  "version": "1.0.0",
+  "description": "补油申报单：客户提交、双方查询、工作人员推进状态",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

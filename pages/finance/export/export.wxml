@@ -1,0 +1,84 @@
+<!--
+  JADE-V2-A05 · P-export 导出账本（finance/admin）：
+    账本 → 期间 → 确认范围（含待确认，独立工作表）→ 生成进度 → 下载结果。
+    真链 ledgerExport.create→status→download；小页无悬浮「记一笔」、无底栏。
+-->
+<view class="jade jade--manage jade-export {{nightClass}}">
+<top-nav jade="{{true}}" tone="jade" title="导出账本" show-back="{{true}}" />
+<view class="jade-main-work">
+  <jade-state wx:if="{{loadingBooks}}" state="loading" message="正在读取账本…" />
+  <jade-state wx:elif="{{loadForbidden}}" state="forbidden" bind:action="onStateAction" />
+  <jade-state wx:elif="{{loadFailed}}" state="error" bind:action="onStateAction" />
+  <block wx:else>
+    <view class="jade-main-panel">
+      <view class="jade-section-title">导出范围</view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">账本</view>
+        <picker
+          mode="selector"
+          range="{{books}}"
+          range-key="name"
+          value="{{bookIndex}}"
+          bindchange="onPickBook"
+        >
+          <view class="jade-picker-row">
+            <text>{{bookName || '请选择账本'}}</text>
+            <image class="jade-order-link__icon" src="/images/jade/default/chevron-right.png" mode="aspectFit" aria-hidden="{{true}}" />
+          </view>
+        </picker>
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">期间</view>
+        <picker mode="date" fields="month" value="{{period}}" bindchange="onPickPeriod">
+          <view class="jade-picker-row">
+            <text>{{periodText}}</text>
+            <image class="jade-order-link__icon" src="/images/jade/default/chevron-right.png" mode="aspectFit" aria-hidden="{{true}}" />
+          </view>
+        </picker>
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">确认范围</view>
+        <view class="jade-detail-row">
+          <text class="jade-detail-label">包含待确认</text>
+          <text class="jade-detail-value">是 · 独立工作表 · 不进汇总</text>
+        </view>
+        <view class="jade-note-line">已确认与待确认分工作表；汇总只统计已确认业务行。</view>
+      </view>
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onGenerate" disabled="{{phase === 'working'}}">
+        {{phase === 'working' ? '生成中…' : (phase === 'succeeded' ? '重新生成' : (phase === 'failed' ? '重试生成' : '生成导出文件'))}}
+      </view>
+    </view>
+
+    <view class="jade-main-panel" wx:if="{{statusText}}">
+      <view class="jade-section-title">生成进度</view>
+      <view class="jade-note-line">状态：{{statusText}}</view>
+    </view>
+
+    <view class="jade-main-panel" wx:if="{{phase === 'failed'}}">
+      <view class="jade-section-title">生成失败</view>
+      <view class="jade-note-line">{{errorText}}</view>
+      <view class="jade-note-line">失败不生成文件；修正后可重试（同参数重试不会重复行）。</view>
+    </view>
+
+    <view class="jade-main-panel" wx:elif="{{phase === 'succeeded'}}">
+      <view class="jade-section-title">导出结果</view>
+      <view class="jade-detail-row"><text class="jade-detail-label">文件</text><text class="jade-detail-value">{{fileName || '—'}}</text></view>
+      <view class="jade-detail-row" wx:if="{{countsText}}"><text class="jade-detail-label">行数</text><text class="jade-detail-value">{{countsText}}</text></view>
+      <view class="jade-detail-row" wx:if="{{totalsText}}"><text class="jade-detail-label">汇总</text><text class="jade-detail-value">{{totalsText}}</text></view>
+      <view class="jade-detail-row" wx:if="{{shaText}}"><text class="jade-detail-label">文件指纹</text><text class="jade-detail-value">{{shaText}}…</text></view>
+      <view class="jade-detail-row" wx:if="{{expiresText}}"><text class="jade-detail-label">下载授权</text><text class="jade-detail-value">有效至 {{expiresText}}</text></view>
+      <view class="jade-primary-btn jade-primary-btn--block" wx:if="{{hasFile}}" bindtap="onDownload">{{downloading ? '下载中…' : '下载文件'}}</view>
+      <view class="jade-note-line" wx:if="{{downloadNotice}}">{{downloadNotice}}</view>
+    </view>
+
+  </block>
+
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+</view>
+</view>

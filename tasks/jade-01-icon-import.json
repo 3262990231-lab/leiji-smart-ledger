@@ -1,0 +1,985 @@
+{
+  "schemaVersion": 1,
+  "id": "JADE-01-ICONS-IMPORT-v1",
+  "date": "2026-10-04",
+  "authorization": "User supplied Downloads and output/jade-icon-library and requested import after X acceptance report, then an A task patch.",
+  "sourceLibrary": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library",
+  "downloadLibrary": "C:/Users/180423/Downloads/jade-icon-library",
+  "sourceCopyMatch": "312/312",
+  "catalogVersion": "1.0.0",
+  "catalogSha256": "daf90e354323cd149e7d0f6c298d66216b2d99360585f7a724b8c1b6d74cf4bc",
+  "previewSourceSha256": "a831e5ba14b0cbcac93958d7b27661387d1be27d36f9a6e756c8968a5dd07ee1",
+  "renderer": "Lucide 1.8.0（本机离线验收使用版本；会话宿主版本未核定）",
+  "libraryInventorySha256": "2f6534be5a683a6ddc24c404d8254cf27228fcf93b0152020d8db5d8dae79039",
+  "sourceFileCount": 312,
+  "reportPrecededImport": {
+    "path": "tasks/delivery-jade-01-x.md",
+    "bytes": 6869,
+    "sha256": "7311fcecbc802e3ed112a66288adc34e0de49ca835de875adb44ec91655bf244"
+  },
+  "codeCandidate": "tasks/jade-01-a01-b00-candidate.json",
+  "scope": {
+    "pngFiles": 70,
+    "sourcePixels": 96,
+    "colors": {
+      "default": "#203129",
+      "inactive": "#5D7066",
+      "active": "#2D6A55",
+      "inverse": "#FFFFFF",
+      "brand": "#173E32"
+    },
+    "license": "licenses/lucide-jade.txt",
+    "oldImagesPreserved": 24,
+    "codeReferencesChanged": false
+  },
+  "files": [
+    {
+      "source": "output/jade-icon-library/png/default/96/fuel.png",
+      "path": "images/jade/default/fuel.png",
+      "icon": "fuel",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\fuel.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\fuel.png",
+      "bytes": 1306,
+      "sha256": "c0bf91ec7275697c90a831d2c8a8b2a453edd2f2565d19ac560e20a42759a0fb"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/clipboard-list.png",
+      "path": "images/jade/default/clipboard-list.png",
+      "icon": "clipboard-list",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\clipboard-list.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\clipboard-list.png",
+      "bytes": 1218,
+      "sha256": "599ceee9e0e2ab14e796727b228caa0fdaf83f50b84301128ed4c343f2f50e4f"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/sprout.png",
+      "path": "images/jade/default/sprout.png",
+      "icon": "sprout",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\sprout.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\sprout.png",
+      "bytes": 1802,
+      "sha256": "285ee7f77de648583a26b323c628a3cfb4812884bc14594bcf27467f48a616a7"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/user-round.png",
+      "path": "images/jade/default/user-round.png",
+      "icon": "user-round",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\user-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\user-round.png",
+      "bytes": 1922,
+      "sha256": "c44f92dc8fa14e76766569cae31ebee405820d71274cbbfdd1d9f3ca96fce9fd"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/notebook-pen.png",
+      "path": "images/jade/default/notebook-pen.png",
+      "icon": "notebook-pen",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\notebook-pen.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\notebook-pen.png",
+      "bytes": 1639,
+      "sha256": "ecd66ff8b0a3f4115f97b1dcb09a724a997fa5ae5dfba8702fd1b6f2ea6cf4b5"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/book-open.png",
+      "path": "images/jade/default/book-open.png",
+      "icon": "book-open",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\book-open.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\book-open.png",
+      "bytes": 1149,
+      "sha256": "35163089d1fad2af6128cdb63c915bae095e52483be7ce896ac0429ec0a93583"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/chart-no-axes-combined.png",
+      "path": "images/jade/default/chart-no-axes-combined.png",
+      "icon": "chart-no-axes-combined",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\chart-no-axes-combined.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\chart-no-axes-combined.png",
+      "bytes": 860,
+      "sha256": "8702f2aa891290edbc52c492f952b76c6d47e9b05ccd293c9792722fa2739e7a"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/users-round.png",
+      "path": "images/jade/default/users-round.png",
+      "icon": "users-round",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\users-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\users-round.png",
+      "bytes": 2547,
+      "sha256": "66ee60dbdf74439d3fed0e7209ab0213aacb0b320b4187507720dc8abb77e19f"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/search.png",
+      "path": "images/jade/default/search.png",
+      "icon": "search",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\search.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\search.png",
+      "bytes": 1872,
+      "sha256": "9f8ca3de98a0bb0b0e70110c29565bcb70fde9ef8e18e4b196f83b5d8b8320d4"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/chevron-left.png",
+      "path": "images/jade/default/chevron-left.png",
+      "icon": "chevron-left",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\chevron-left.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\chevron-left.png",
+      "bytes": 398,
+      "sha256": "c5c66d24e1e1f432bd1659548b666e6d4581b67d9bcc6664e7f2ada2e689fe16"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/chevron-right.png",
+      "path": "images/jade/default/chevron-right.png",
+      "icon": "chevron-right",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\chevron-right.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\chevron-right.png",
+      "bytes": 406,
+      "sha256": "d76127127d0f7616fbd7d23e076ee8f69f966242c598cac584548a84821e3b34"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/plus.png",
+      "path": "images/jade/default/plus.png",
+      "icon": "plus",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\plus.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\plus.png",
+      "bytes": 387,
+      "sha256": "f0bc615f8d2c680aaf4f9137e10fc4cce38853651dccca27fb63b23ec07dfd77"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/pin.png",
+      "path": "images/jade/default/pin.png",
+      "icon": "pin",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\pin.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\pin.png",
+      "bytes": 1402,
+      "sha256": "9e2dafbfbab0a8152381344a65c81f9cf69aef9e3c3cc21b71f8fd1656369afa"
+    },
+    {
+      "source": "output/jade-icon-library/png/default/96/qr-code.png",
+      "path": "images/jade/default/qr-code.png",
+      "icon": "qr-code",
+      "variant": "default",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\default\\qr-code.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\default\\96\\qr-code.png",
+      "bytes": 1213,
+      "sha256": "d8478bc0db901f62ff5fc24ccd2509b6333f88b569b4c7b8e60b276124344efd"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/fuel.png",
+      "path": "images/jade/inactive/fuel.png",
+      "icon": "fuel",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\fuel.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\fuel.png",
+      "bytes": 1300,
+      "sha256": "fe2725ee3621b714c66201aa6efd10f2bf71872b5de8b2989df098be9d37be72"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/clipboard-list.png",
+      "path": "images/jade/inactive/clipboard-list.png",
+      "icon": "clipboard-list",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\clipboard-list.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\clipboard-list.png",
+      "bytes": 1220,
+      "sha256": "8ab838dd4904012380c9092feff7991baf305a41fdd5203cd47855c44fc849c0"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/sprout.png",
+      "path": "images/jade/inactive/sprout.png",
+      "icon": "sprout",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\sprout.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\sprout.png",
+      "bytes": 1791,
+      "sha256": "6cfd07afc7c58f005f5e04eb7a777f912a4d47e1717a352983d46b49d30999ed"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/user-round.png",
+      "path": "images/jade/inactive/user-round.png",
+      "icon": "user-round",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\user-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\user-round.png",
+      "bytes": 1912,
+      "sha256": "7bce079ac6da1415e72ad9a6a0cd20b7897cdb5ff3ccc0cafe8209e9dbf665c3"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/notebook-pen.png",
+      "path": "images/jade/inactive/notebook-pen.png",
+      "icon": "notebook-pen",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\notebook-pen.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\notebook-pen.png",
+      "bytes": 1652,
+      "sha256": "131d4560db009cae35a210091e322035091c1d4f21793270b208392783618d3b"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/book-open.png",
+      "path": "images/jade/inactive/book-open.png",
+      "icon": "book-open",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\book-open.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\book-open.png",
+      "bytes": 1125,
+      "sha256": "13850920f83b7e8e3cdd1ba3559808e10ca7f6f31f79c8fcb525e3b9ab60e7da"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/chart-no-axes-combined.png",
+      "path": "images/jade/inactive/chart-no-axes-combined.png",
+      "icon": "chart-no-axes-combined",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\chart-no-axes-combined.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\chart-no-axes-combined.png",
+      "bytes": 844,
+      "sha256": "74237767aa0cd1a1f5cfdf590bac41c90551d27347a96a026b13078099de9765"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/users-round.png",
+      "path": "images/jade/inactive/users-round.png",
+      "icon": "users-round",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\users-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\users-round.png",
+      "bytes": 2544,
+      "sha256": "1b2c5c016994a12115baf8394561e204e4cccff0555c6ad3989553ad00e2c3bb"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/search.png",
+      "path": "images/jade/inactive/search.png",
+      "icon": "search",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\search.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\search.png",
+      "bytes": 1869,
+      "sha256": "3e6954fe97c36d0fd8f95a51cfaf4a9369b85015998578fc639ddc734516ce42"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/chevron-left.png",
+      "path": "images/jade/inactive/chevron-left.png",
+      "icon": "chevron-left",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\chevron-left.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\chevron-left.png",
+      "bytes": 402,
+      "sha256": "20000b3a7469c246772bae13a40a555883be18788b1e7f2dc44777273ab2cdc6"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/chevron-right.png",
+      "path": "images/jade/inactive/chevron-right.png",
+      "icon": "chevron-right",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\chevron-right.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\chevron-right.png",
+      "bytes": 411,
+      "sha256": "38066faa9294e602786f1cfe29e1a96bdb600ff5416d5f02a06d4ec9644ea0d5"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/plus.png",
+      "path": "images/jade/inactive/plus.png",
+      "icon": "plus",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\plus.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\plus.png",
+      "bytes": 390,
+      "sha256": "a832939ccc7eee8805f443be411094a24fef0f917e51195aa1578bfe45818ade"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/pin.png",
+      "path": "images/jade/inactive/pin.png",
+      "icon": "pin",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\pin.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\pin.png",
+      "bytes": 1394,
+      "sha256": "b0bc66dad98269c1f3bf22bcb19a4815878efdfea12dd85c18127649fa469822"
+    },
+    {
+      "source": "output/jade-icon-library/png/inactive/96/qr-code.png",
+      "path": "images/jade/inactive/qr-code.png",
+      "icon": "qr-code",
+      "variant": "inactive",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inactive\\qr-code.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inactive\\96\\qr-code.png",
+      "bytes": 1219,
+      "sha256": "a349554b954fe398903a57ea137e01790496a14d6df3ed269d2c1bd16b67b485"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/fuel.png",
+      "path": "images/jade/active/fuel.png",
+      "icon": "fuel",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\fuel.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\fuel.png",
+      "bytes": 1296,
+      "sha256": "fc7ae13023ed3b29086e92c31fbac4239e6afbd981fa5ace33e6a706b06129d9"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/clipboard-list.png",
+      "path": "images/jade/active/clipboard-list.png",
+      "icon": "clipboard-list",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\clipboard-list.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\clipboard-list.png",
+      "bytes": 1210,
+      "sha256": "31bc42f342839acec2f6fd03953769e269ae2819b3fb832a409789edb7384375"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/sprout.png",
+      "path": "images/jade/active/sprout.png",
+      "icon": "sprout",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\sprout.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\sprout.png",
+      "bytes": 1792,
+      "sha256": "dd15b03952057d3ad0cf37fc344f81e974bfcc93da8dc9ec5c5cd5d42eb38e63"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/user-round.png",
+      "path": "images/jade/active/user-round.png",
+      "icon": "user-round",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\user-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\user-round.png",
+      "bytes": 1923,
+      "sha256": "03850e46e0a53675eaf613cd92ea711ec7799c9ae5235e869234f49cf51a4933"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/notebook-pen.png",
+      "path": "images/jade/active/notebook-pen.png",
+      "icon": "notebook-pen",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\notebook-pen.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\notebook-pen.png",
+      "bytes": 1634,
+      "sha256": "ad9382090fcf322c6806f8ac59391777ad35259724aff8b3c968b559f8563767"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/book-open.png",
+      "path": "images/jade/active/book-open.png",
+      "icon": "book-open",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\book-open.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\book-open.png",
+      "bytes": 1150,
+      "sha256": "ffb4aee21e6b7d626a8bff89020f19a0a42606d1b6cdb5f5fafaad81f6246090"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/chart-no-axes-combined.png",
+      "path": "images/jade/active/chart-no-axes-combined.png",
+      "icon": "chart-no-axes-combined",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\chart-no-axes-combined.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\chart-no-axes-combined.png",
+      "bytes": 839,
+      "sha256": "37c1eccc702330e8a627b036f7e9f58959da63d769367588b5719f57add4b5f6"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/users-round.png",
+      "path": "images/jade/active/users-round.png",
+      "icon": "users-round",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\users-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\users-round.png",
+      "bytes": 2539,
+      "sha256": "1488043aa3441d721b116eb5e310c584e99d8bc530a01effde0b824e3b504022"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/search.png",
+      "path": "images/jade/active/search.png",
+      "icon": "search",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\search.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\search.png",
+      "bytes": 1866,
+      "sha256": "4aff5b4d23363152cca25daf36db966fb48ff82fc0d6773bb4cc85581b442579"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/chevron-left.png",
+      "path": "images/jade/active/chevron-left.png",
+      "icon": "chevron-left",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\chevron-left.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\chevron-left.png",
+      "bytes": 402,
+      "sha256": "50db004e32f9c462cc2de4b200de6589a2e83c6833e0f846f5e9d8ce17275f2c"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/chevron-right.png",
+      "path": "images/jade/active/chevron-right.png",
+      "icon": "chevron-right",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\chevron-right.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\chevron-right.png",
+      "bytes": 405,
+      "sha256": "10f2af4a8652515eb7017c1ca5a023829c42d88ac32026ffb42a408b2ef34595"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/plus.png",
+      "path": "images/jade/active/plus.png",
+      "icon": "plus",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\plus.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\plus.png",
+      "bytes": 380,
+      "sha256": "1508b31ade60fed35587f039003d9a4f72f0bb6283946691edc5b459dd66dccb"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/pin.png",
+      "path": "images/jade/active/pin.png",
+      "icon": "pin",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\pin.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\pin.png",
+      "bytes": 1393,
+      "sha256": "40a9350b674c099a7a880661961490fa3ddae76b99a3ff28ae2dfe1472a5a7e1"
+    },
+    {
+      "source": "output/jade-icon-library/png/active/96/qr-code.png",
+      "path": "images/jade/active/qr-code.png",
+      "icon": "qr-code",
+      "variant": "active",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\active\\qr-code.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\active\\96\\qr-code.png",
+      "bytes": 1217,
+      "sha256": "f7a294e858b8442b5ea7c9749feedc209049dcaa13ef59878c2eb4e403c3996c"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/fuel.png",
+      "path": "images/jade/inverse/fuel.png",
+      "icon": "fuel",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\fuel.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\fuel.png",
+      "bytes": 1118,
+      "sha256": "892dffab7488661c18cbd839aac659a065711559bb742edbe792c3c00043df96"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/clipboard-list.png",
+      "path": "images/jade/inverse/clipboard-list.png",
+      "icon": "clipboard-list",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\clipboard-list.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\clipboard-list.png",
+      "bytes": 1039,
+      "sha256": "19cbf429a4fb5075446d995413cefc5e223b4f706b5215510c08144a43e88f56"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/sprout.png",
+      "path": "images/jade/inverse/sprout.png",
+      "icon": "sprout",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\sprout.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\sprout.png",
+      "bytes": 1437,
+      "sha256": "90d5782cbf1806229d87174b2145826119c685719cc07959af8388622c54bd58"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/user-round.png",
+      "path": "images/jade/inverse/user-round.png",
+      "icon": "user-round",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\user-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\user-round.png",
+      "bytes": 1509,
+      "sha256": "0f1a2dd3783bf3a08662cd01d4c75eac93a842ea80b31def7f640c647835b615"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/notebook-pen.png",
+      "path": "images/jade/inverse/notebook-pen.png",
+      "icon": "notebook-pen",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\notebook-pen.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\notebook-pen.png",
+      "bytes": 1352,
+      "sha256": "8b7d814830d8564f66a4ce84af0a7d205afa631fd25d4ec259c5901e9ed0a8ab"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/book-open.png",
+      "path": "images/jade/inverse/book-open.png",
+      "icon": "book-open",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\book-open.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\book-open.png",
+      "bytes": 901,
+      "sha256": "f1a65965cb95434a6a75db6c23207ec3dc5661bc674565b48730f7afa1e8a405"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/chart-no-axes-combined.png",
+      "path": "images/jade/inverse/chart-no-axes-combined.png",
+      "icon": "chart-no-axes-combined",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\chart-no-axes-combined.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\chart-no-axes-combined.png",
+      "bytes": 791,
+      "sha256": "8c522ea944c8a653181c041a09f9a9112087f29816f548f5679be4769f6a3060"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/users-round.png",
+      "path": "images/jade/inverse/users-round.png",
+      "icon": "users-round",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\users-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\users-round.png",
+      "bytes": 2068,
+      "sha256": "a74e0ec5daeac264988dfb6dce9207a1f49c81df587bbee35ac2e0ddd08a59dc"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/search.png",
+      "path": "images/jade/inverse/search.png",
+      "icon": "search",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\search.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\search.png",
+      "bytes": 1490,
+      "sha256": "81c149052bc0a909077d7e98daafc44f20ac81be88326e70f005e80961b979f6"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/chevron-left.png",
+      "path": "images/jade/inverse/chevron-left.png",
+      "icon": "chevron-left",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\chevron-left.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\chevron-left.png",
+      "bytes": 359,
+      "sha256": "69678b9c964a0aa406f0b2acf7b22cc408cad9210bebd46c11d31d937bbe7571"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/chevron-right.png",
+      "path": "images/jade/inverse/chevron-right.png",
+      "icon": "chevron-right",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\chevron-right.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\chevron-right.png",
+      "bytes": 373,
+      "sha256": "5d727dd6acf1eae03c483cb89b54311e44aa3b7bf8437616ac7d8cbaf23d9fb4"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/plus.png",
+      "path": "images/jade/inverse/plus.png",
+      "icon": "plus",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\plus.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\plus.png",
+      "bytes": 350,
+      "sha256": "4b551ea853285594710f0d354f3b75f6cf7ce88aefa019c101418fff78d8fbbf"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/pin.png",
+      "path": "images/jade/inverse/pin.png",
+      "icon": "pin",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\pin.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\pin.png",
+      "bytes": 1099,
+      "sha256": "14a117aacb0c4e3a2424a77fdf608b9f6c73c6874812171020920d6c04b3b2e3"
+    },
+    {
+      "source": "output/jade-icon-library/png/inverse/96/qr-code.png",
+      "path": "images/jade/inverse/qr-code.png",
+      "icon": "qr-code",
+      "variant": "inverse",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\inverse\\qr-code.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\inverse\\96\\qr-code.png",
+      "bytes": 1042,
+      "sha256": "4778bd0c4404ba22072b799618dd25a3a19dd94e56578cd99e14995effc60a39"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/fuel.png",
+      "path": "images/jade/brand/fuel.png",
+      "icon": "fuel",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\fuel.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\fuel.png",
+      "bytes": 1304,
+      "sha256": "1ec648a4456207180faccef5f523a9078e15f9dca9eaa4e46de820a2a8646131"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/clipboard-list.png",
+      "path": "images/jade/brand/clipboard-list.png",
+      "icon": "clipboard-list",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\clipboard-list.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\clipboard-list.png",
+      "bytes": 1217,
+      "sha256": "7e26ed1b79b9441000534791134c83609e306985203ee9e45f25409d7359b2cb"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/sprout.png",
+      "path": "images/jade/brand/sprout.png",
+      "icon": "sprout",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\sprout.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\sprout.png",
+      "bytes": 1794,
+      "sha256": "abd29918391ef1f24be052ac3d9da27f0d103e77175448e0b55cf73f84472913"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/user-round.png",
+      "path": "images/jade/brand/user-round.png",
+      "icon": "user-round",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\user-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\user-round.png",
+      "bytes": 1922,
+      "sha256": "83d1661caf4635898916b369ea81b879c0eb4c653bd8fbaf43570bbcfb301892"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/notebook-pen.png",
+      "path": "images/jade/brand/notebook-pen.png",
+      "icon": "notebook-pen",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\notebook-pen.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\notebook-pen.png",
+      "bytes": 1640,
+      "sha256": "95d23c41f66289d47fdf84e641be633d2b91c6dc974087bb583f9cdb8d5b421b"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/book-open.png",
+      "path": "images/jade/brand/book-open.png",
+      "icon": "book-open",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\book-open.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\book-open.png",
+      "bytes": 1142,
+      "sha256": "4b83300c7a6512cdc4c373653ee8f328205cfee47f3c8b8e64d405ce7dc62d27"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/chart-no-axes-combined.png",
+      "path": "images/jade/brand/chart-no-axes-combined.png",
+      "icon": "chart-no-axes-combined",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\chart-no-axes-combined.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\chart-no-axes-combined.png",
+      "bytes": 837,
+      "sha256": "2a636efa8255935df03032edc56ac6755db30ab7876c3d9b2cc4e61b0e7a9c33"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/users-round.png",
+      "path": "images/jade/brand/users-round.png",
+      "icon": "users-round",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\users-round.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\users-round.png",
+      "bytes": 2537,
+      "sha256": "74ebe17467bd085109531bf7045ba4ca79f55b331377f3a56c62c11d95fad952"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/search.png",
+      "path": "images/jade/brand/search.png",
+      "icon": "search",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\search.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\search.png",
+      "bytes": 1873,
+      "sha256": "6e48178fa63f671419d1235204b83ff2182538b2e3202f077f9a5e5af7bddde0"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/chevron-left.png",
+      "path": "images/jade/brand/chevron-left.png",
+      "icon": "chevron-left",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\chevron-left.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\chevron-left.png",
+      "bytes": 401,
+      "sha256": "5c51272ef2f360dbedbc252da07d3a7c55760347666838dd761eab790ba082a1"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/chevron-right.png",
+      "path": "images/jade/brand/chevron-right.png",
+      "icon": "chevron-right",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\chevron-right.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\chevron-right.png",
+      "bytes": 413,
+      "sha256": "cd15198f1e0d0cb93c75e527bc0305f9b695b8cb95422d7a6df0a3fec07e94f1"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/plus.png",
+      "path": "images/jade/brand/plus.png",
+      "icon": "plus",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\plus.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\plus.png",
+      "bytes": 396,
+      "sha256": "9b8b11b1cb8785be4cba4670dac7a1c0e33d8cca6639c3c327fe48a94ddb1135"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/pin.png",
+      "path": "images/jade/brand/pin.png",
+      "icon": "pin",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\pin.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\pin.png",
+      "bytes": 1396,
+      "sha256": "73d8ca79a41935eabd2b8910f191b668e1e5669d67783e5948e28e0a825fa9c4"
+    },
+    {
+      "source": "output/jade-icon-library/png/brand/96/qr-code.png",
+      "path": "images/jade/brand/qr-code.png",
+      "icon": "qr-code",
+      "variant": "brand",
+      "displayPixels": "Keep explicit UI size; 96 is source resolution",
+      "sourcePixels": 96,
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\images\\jade\\brand\\qr-code.png",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\png\\brand\\96\\qr-code.png",
+      "bytes": 1223,
+      "sha256": "9458d1cecc08c1ae85fb64ecd62ddab076ed7f9e8d599976e0645be41d5ed1be"
+    },
+    {
+      "source": "output/jade-icon-library/LICENSE-lucide.txt",
+      "path": "licenses/lucide-jade.txt",
+      "kind": "third-party-license",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\licenses\\lucide-jade.txt",
+      "sourceAbsolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\output\\jade-icon-library\\LICENSE-lucide.txt",
+      "bytes": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    }
+  ],
+  "previousImages": [
+    {
+      "path": "images/nav/about-active.png",
+      "sha256": "d80f8c5a3dcf7134bc196b9649bd1e5a77d2fe8ae0c7187cba246131e9f6f711"
+    },
+    {
+      "path": "images/nav/about.png",
+      "sha256": "8269ec1cba4266ecb56171ecc8ea31e78a5afe3b638f07508ff4952159b22e2f"
+    },
+    {
+      "path": "images/nav/fuel-active.png",
+      "sha256": "2b0d9a2e61c3c64e042c98ba53a3295c4427b33cc74b7a10d6f5a368a1558a41"
+    },
+    {
+      "path": "images/nav/fuel.png",
+      "sha256": "ac778a5ef01ea750aefcaed418ab8901c5625e0fb5c8c089a681baf21d19b05f"
+    },
+    {
+      "path": "images/nav/home-active.png",
+      "sha256": "c3e5a6a2c14ed8347d5462a93414c8dbdcbe32124aae31489459f384337156eb"
+    },
+    {
+      "path": "images/nav/home.png",
+      "sha256": "db3a5713fee2248b01917e0fb85bcd1462c46bed2d9e6bbb173cc8aa816d1412"
+    },
+    {
+      "path": "images/nav/ledger-active.png",
+      "sha256": "416c14180db1168e9278451815607b8d0f6ae8d8dd0f1673a8325186e27e7e96"
+    },
+    {
+      "path": "images/nav/ledger.png",
+      "sha256": "d23261460d0d3fbe48a3470f8c8f692698def1cc5a983f7f9e446db4392f17f5"
+    },
+    {
+      "path": "images/nav/order-active.png",
+      "sha256": "a3ff9e1d4cff8778921422d482417c1c7bced0cc8f1c9267925597026c56b988"
+    },
+    {
+      "path": "images/nav/order.png",
+      "sha256": "b6f4d2ad3887d87cf3296f201276472fac71debefe826c2b60ffe12d9e90bec3"
+    },
+    {
+      "path": "images/nav/record-active.png",
+      "sha256": "05a4c93fe6d017cd02260d910cd9723afafd8b89ded27dcda064b5a32d53593a"
+    },
+    {
+      "path": "images/nav/record.png",
+      "sha256": "1aaf2e04d8eb908424f9c7bf1439b4b39578872529386d3f8e0b0538b6d5c69a"
+    },
+    {
+      "path": "images/nav/user-active.png",
+      "sha256": "b9aedbd868ee5159785c28cec739e399bf60fcb137e3f8e6b7b55e561ed8c856"
+    },
+    {
+      "path": "images/nav/user.png",
+      "sha256": "c1dd9d65efc715ae075303f7ef334168c679d3ec2efd0d85552f5bd58d778280"
+    },
+    {
+      "path": "images/ui/back.png",
+      "sha256": "e1ccec6ec939d213973753eefe110de9292b6036e84364128d53fc425684be06"
+    },
+    {
+      "path": "images/ui/edit-type.png",
+      "sha256": "c30724c6b6ef2ac8a9d52860908f73a9890414c269112a6449d6fe37d7d4f0c0"
+    },
+    {
+      "path": "images/ui/filter.png",
+      "sha256": "5479b87129262eca0fa12967f0f0453b4f4f8478f98db6e4e810765152610ed6"
+    },
+    {
+      "path": "images/ui/ledger-chart.png",
+      "sha256": "c6c39b2e3d911a6535b49bbfd87f56876b439b99243577fa5108196c104d3f44"
+    },
+    {
+      "path": "images/ui/month-next.png",
+      "sha256": "a2c516a3ae662a1641b5692d4a042211b7cf12c58c5b24efaa1e012ace6a4684"
+    },
+    {
+      "path": "images/ui/month-prev.png",
+      "sha256": "f8f5e8c7e625d91cced07b25045936a842bd642da3a08ec1ae1b2d6de942460b"
+    },
+    {
+      "path": "images/ui/qr.png",
+      "sha256": "1d8303fed63e928f947c1d423487ca1899dd79dc59479c6cbfb781a55a4af6c2"
+    },
+    {
+      "path": "images/ui/refresh.png",
+      "sha256": "c84ced012f205cb3e9af8ea42eab1c67c8a068ae5fdf63cc2a92f0105eb6f92d"
+    },
+    {
+      "path": "images/ui/switch.png",
+      "sha256": "3a11cdb0b3ad06aec25005f468af2ce6c3376de244bd4e1d2e9eafff80607720"
+    },
+    {
+      "path": "images/ui/tool.png",
+      "sha256": "1fb662320eaa2ec50a1fe7d91f8eaa86fc50adfcc454ffea3fc652d6af411546"
+    }
+  ],
+  "rule": "Immutable material import; original library, original image paths and code remain unchanged. QR icon is decorative, never a functional business QR code. New task patch is required for actual A integration."
+}

@@ -1,0 +1,71 @@
+<view class="jade jade--manage jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="迁移账号映射" show-back="{{true}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">一次性迁移工具</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">旧客户映射</view>
+      <view class="jade-main-note jade-main-sub">只写新账号关系，不改旧 OpenID、金额和业务记录。</view>
+    </view>
+    <view class="jade-main-work">
+      <jade-state wx:if="{{loading}}" state="loading" message="正在读取迁移候选…" />
+      <jade-state wx:elif="{{errorMessage && !legacy.length}}" state="error" message="{{errorMessage}}" action-text="重新加载" bind:action="onRetry" />
+      <block wx:else>
+        <view class="jade-main-panel">
+          <view class="jade-main-note">
+            未映射旧客户：{{counts.legacyUnmapped}}　未映射新账号：{{counts.accountsUnmapped}}
+          </view>
+          <input class="migration-search" value="{{query}}" bindinput="onQueryInput" placeholder="按名称、脱敏手机号、角色或账号筛选" />
+        </view>
+
+        <view class="jade-main-panel">
+          <view class="jade-main-title migration-section-title">1. 选择旧客户</view>
+          <view class="migration-list">
+            <button
+              wx:for="{{visibleLegacy}}"
+              wx:key="legacyUserId"
+              class="migration-row {{selectedLegacy.legacyUserId === item.legacyUserId ? 'migration-row--selected' : ''}}"
+              data-id="{{item.legacyUserId}}"
+              bindtap="onSelectLegacy"
+            >
+              <view class="migration-row__title">{{item.displayName}}</view>
+              <view class="migration-row__meta">{{item.role}} · {{item.tenantId}} · {{item.phoneMasked || '无手机号'}}</view>
+            </button>
+            <view class="jade-main-note" wx:if="{{!visibleLegacy.length}}">没有匹配的未映射旧客户。</view>
+          </view>
+        </view>
+
+        <view class="jade-main-panel">
+          <view class="jade-main-title migration-section-title">2. 选择新账号</view>
+          <view class="migration-list">
+            <button
+              wx:for="{{visibleAccounts}}"
+              wx:key="accountId"
+              class="migration-row {{selectedAccount.accountId === item.accountId ? 'migration-row--selected' : ''}}"
+              data-id="{{item.accountId}}"
+              bindtap="onSelectAccount"
+            >
+              <view class="migration-row__title">{{item.displayName}}</view>
+              <view class="migration-row__meta">{{item.phoneMasked || '无手机号'}} · {{item.accountId}}</view>
+            </button>
+            <view class="jade-main-note" wx:if="{{!visibleAccounts.length}}">没有匹配的未映射新账号。</view>
+          </view>
+        </view>
+
+        <view class="jade-main-panel">
+          <view class="jade-main-title migration-section-title">3. 确认绑定</view>
+          <view class="jade-main-note">旧客户：{{selectedLegacy.displayName || '未选择'}}</view>
+          <view class="jade-main-note">新账号：{{selectedAccount.displayName || '未选择'}}</view>
+          <button class="jade-main-link migration-bind" disabled="{{busy || !selectedLegacy || !selectedAccount}}" bindtap="onBind">
+            {{busy ? '正在绑定…' : '确认绑定'}}
+          </button>
+          <view class="jade-main-note" wx:if="{{lastResult}}">
+            已绑定：{{lastResult.legacyUserId}} → {{lastResult.accountId}}
+          </view>
+          <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+        </view>
+        <view class="jade-safe-end"></view>
+      </block>
+    </view>
+  </view>
+</view>

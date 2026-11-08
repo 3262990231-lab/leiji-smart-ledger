@@ -1,0 +1,9 @@
+{
+  "name": "shiftList",
+  "version": "1.0.0",
+  "description": "排班：员工查自己的班次；管理员可查全部并新增（含冲突校验）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

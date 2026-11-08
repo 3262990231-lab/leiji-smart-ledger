@@ -1,0 +1,48 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="绑定代理" />
+  <resume-notice />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">归属</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">绑定代理</view>
+      <view class="jade-main-note jade-main-sub">输入代理码，确认后绑定</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel">
+        <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+        <view class="jade-main-note" wx:if="{{notice}}">{{notice}}</view>
+        <view class="jade-main-note" wx:if="{{draftLoading}}">正在核对当前身份和已保存资料…</view>
+        <button class="jade-main-link" wx:if="{{stateAction && !pending && !bound}}" bindtap="onRepairState" disabled="{{draftLoading || resolving || binding}}">{{stateAction === 'profile' ? '完善当前身份资料' : stateAction === 'login' ? '重新验证身份' : '重新核对身份和资料'}}</button>
+        <button class="jade-main-link" wx:if="{{canSwitchOwner && !bound}}" bindtap="onSwitchOwner" disabled="{{draftLoading || resolving || binding || pending}}">切换老板身份</button>
+        <block wx:if="{{draftReady || bound || pending}}">
+        <view class="jade-main-note" wx:if="{{savedShopName}}">已保存客户：{{savedShopName}}；地址：{{savedAddress || '未填写'}}；服务联系手机：{{savedContactPhone || '未填写'}}。确认绑定会沿用，不需重复填写。</view>
+        <view class="jade-main-field">
+          <text class="jade-main-field-label">公开代理码</text>
+          <view class="bind-code-entry">
+            <input class="jade-input jade-main-input bind-code-input {{errorMessage ? 'jade-input--error' : ''}}" value="{{codeInput}}" maxlength="6" placeholder="6 位代理码" bindinput="onCodeInput" disabled="{{resolving || binding || bound || pending || draftLoading || !draftReady}}" />
+            <button class="bind-scan" bindtap="onScanCode" disabled="{{resolving || binding || bound || pending || draftLoading || !draftReady}}">扫码输入</button>
+          </view>
+          <button class="jade-main-link bind-skip" bindtap="onSkip" disabled="{{resolving || binding || bound || pending || draftLoading || !draftReady}}">暂不填写</button>
+        </view>
+        <block wx:if="{{resolved.checked && resolved.valid}}">
+          <view class="jade-main-note">代理码已识别：{{resolved.tenantName || '代理名称未设置'}}；绑定尚未完成，需主动确认。</view>
+          <view class="jade-detail-row">
+            <view class="jade-detail-label">代理</view>
+            <view class="jade-detail-value">{{resolved.tenantName || '代理名称未设置'}}</view>
+          </view>
+        </block>
+        <view class="jade-main-note" wx:if="{{!resolved.valid && lastResolved.valid}}">上次识别结果：{{lastResolved.tenantName || '代理名称未设置'}}；仅表示曾识别成功，当前绑定尚未完成。</view>
+        <button class="jade-main-link" wx:if="{{!resolved.valid && resolved.reason !== 'EXPIRED' && codeInput && !pending}}" bindtap="onRetryResolve" disabled="{{resolving || binding || bound}}">重新核对当前代理码</button>
+        <button class="jade-button jade-main-primary" wx:if="{{!bound}}" bindtap="onConfirm" disabled="{{resolving || binding || draftLoading || !draftReady || !resolved.valid}}">{{binding ? '绑定中…' : '确认绑定'}}</button>
+        <view class="jade-main-note" wx:if="{{bound}}">已绑定{{boundTenantName ? '：' + boundTenantName : ''}}。</view>
+        <view class="jade-main-note" wx:if="{{pending && draftReady}}">上次结果未确认；再次确认只手动重试原键、原载荷，不会自动重发。</view>
+        <view class="jade-main-note" wx:if="{{pending && !draftReady}}">上次绑定结果待核对，原身份已不可重试；请联系老板核对，不要另发新绑定。</view>
+        <button class="jade-main-link" wx:if="{{bound}}" bindtap="onContinueBound" disabled="{{binding}}">重新核实绑定身份</button>
+        <view class="jade-main-note">代理码仅用于核对；确认后绑定该代理。已有归属的变更按申请流程处理。</view>
+        </block>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

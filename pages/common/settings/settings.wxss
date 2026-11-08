@@ -1,0 +1,19 @@
+/* P-settings（A07）：仅开关行布局；字号字重色值一律走全局语义类与 jade 令牌类。 */
+.jade .jade-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  box-sizing: border-box;
+}
+
+.jade .jade-setting-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jade .jade-setting-row__switch {
+  flex: none;
+}

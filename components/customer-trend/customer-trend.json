@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "jade-state": "/components/jade-state/jade-state"
+  }
+}

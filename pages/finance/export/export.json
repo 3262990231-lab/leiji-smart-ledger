@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "导出账本",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state",
+    "jade-feedback": "/components/jade-feedback/jade-feedback"
+  }
+}

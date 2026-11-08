@@ -1,0 +1,156 @@
+<!-- JADE-03-A05-R4：抬头期间文字 → 共用三卡 → 独行分段 → 同源图表 → 折叠口径。 -->
+<top-nav jade="{{true}}" tone="jade" show-brand="{{true}}" agent-name="{{agentName}}" title="经营统计" />
+<view class="jade jade--manage jade-statistics {{nightClass}}" data-part="ledger-stats-page">
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note">{{workAreaText}}</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">经营统计</view>
+      <view class="jade-statistics-hero-label">{{heroLabel}}</view>
+      <view class="jade-statistics-hero-value">{{heroValue}}<text class="jade-statistics-hero-unit" wx:if="{{heroUnit}}">{{heroUnit}}</text></view>
+      <view class="jade-stats-period">
+        <picker mode="date" fields="{{periodType === 'year' ? 'year' : 'month'}}" value="{{pickerValue}}" bindchange="onPickPeriod">
+          <view class="jade-stats-period__text" role="button" aria-label="选择统计期间">{{headerPeriodText}}</view>
+        </picker>
+        <text class="jade-stats-period__dot" aria-hidden="{{true}}">·</text>
+        <view class="jade-stats-period__text" bindtap="onToggleGranularity" role="button" aria-label="切换按日与按月">{{granularityLabel}}</view>
+      </view>
+    </view>
+    <view class="jade-main-work jade-r4-work">
+      <view class="jade-kpi-row {{kpiSingle ? 'jade-kpi-row--single' : ''}}">
+        <view class="jade-kpi" wx:for="{{kpis}}" wx:key="label" style="{{item.minStyle}}">
+          <view class="jade-kpi__label">{{item.label}}</view>
+          <view class="jade-kpi__value">{{item.value}}</view>
+        </view>
+      </view>
+      <view class="jade-stats-switchcard" data-part="stats-switches">
+        <view class="jade-stats-seg" role="tablist">
+          <view class="jade-stats-seg__item {{mode === item.value ? 'jade-stats-seg__item--on' : ''}}" wx:for="{{modes}}" wx:key="value" data-mode="{{item.value}}" bindtap="onPickMode" role="tab" aria-selected="{{mode === item.value}}">{{item.label}}</view>
+        </view>
+      </view>
+      <block wx:if="{{mode === modeMoney}}">
+        <jade-state wx:if="{{money.loading && !money.data}}" state="loading" message="正在读取统计…" />
+        <jade-state wx:elif="{{money.unready && !money.data}}" state="error" title="统计未就绪" message="该期间数据未就绪（未返回部分合计）；可稍后手动重试。" action-text="重试" bind:action="onRetryMoney" />
+        <jade-state wx:elif="{{money.failed && !money.data}}" state="error" message="{{money.errorText}}" bind:action="onRetryMoney" />
+        <block wx:elif="{{money.data}}">
+          <view class="jade-error" wx:if="{{money.errorText}}">{{money.errorText}}；原图表已保留</view>
+          <button class="jade-main-link" wx:if="{{money.errorText}}" disabled="{{money.loading}}" bindtap="onRetryMoney">重新加载</button>
+          <view class="jade-stats-card" data-part="money-trend">
+            <view class="jade-stats-card__title">收支趋势</view>
+            <view class="jade-stats-card__desc">{{barRangeText}} · 单位：{{barUnit}} · 账本：{{bookName}}</view>
+            <view class="jade-note-line" wx:if="{{bookManual}}">当前为手工账本：只含该本手工收支，不含订单与回款，不代表全店经营。</view>
+            <view class="jade-stats-chart-wrap">
+              <scroll-view class="jade-stats-chart-scroll" scroll-x="{{true}}" scroll-left="{{barScrollLeft}}" bindscroll="onMoneyScroll" bindscrolltoupper="onMoneyUpper" upper-threshold="24"
+                bindtouchstart="onMoneyGestureStart" bindtouchmove="onMoneyGestureMove" bindtouchend="onMoneyGestureEnd" bindtouchcancel="onMoneyGestureCancel">
+                <view class="jade-stats-bar-inner" style="{{barCanvasStyle}}">
+                  <canvas type="2d" id="moneyBarCanvas" canvas-id="moneyBarCanvas" class="jade-stats-chart" aria-label="收入支出共同零基线分组柱图"></canvas>
+                  <view class="jade-stats-hits" bindtouchstart="onBarTouchStart" bindtouchmove="onBarTouchMove" bindtouchend="onBarTouchEnd">
+                    <view class="jade-stats-hit" wx:for="{{barSlots}}" wx:key="bucket" data-index="{{item.index}}" style="{{item.hitStyle}}" bindtap="onBarTap"></view>
+                  </view>
+                </view>
+              </scroll-view>
+            </view>
+            <view class="jade-stats-chart-legend"><view class="jade-stats-chart-legend__item"><view class="jade-stats-chart-legend__dot"></view>收入</view><view class="jade-stats-chart-legend__item"><view class="jade-stats-chart-legend__dot jade-stats-chart-legend__dot--expense"></view>支出</view></view>
+            <view class="jade-stats-tip" wx:if="{{chartTip}}">
+              <view class="jade-stats-tip__title">{{chartTip.title}}</view>
+              <view>{{chartTip.incomeText}}</view><view>{{chartTip.expenseText}}</view>
+            </view>
+            <view class="jade-stats-empty" wx:if="{{barEmpty}}">暂无收支</view>
+            <view class="jade-stats-empty" wx:if="{{barLoadingMore}}">正在读取更早月份…</view>
+            <view class="jade-stats-rank__more" wx:if="{{barMoreError}}" bindtap="onMoneyEarlierExplicit">{{barMoreError}}，点击重试</view>
+            <view class="jade-note" wx:if="{{barAtStart}}">已到最早可查询月份</view>
+          </view>
+          <view class="jade-stats-card" data-part="money-composition">
+            <view class="jade-stats-card__title">收入构成</view>
+            <view class="jade-stats-composition" wx:if="{{hasPieRows}}">
+              <view class="jade-stats-donut-wrap">
+                <canvas type="2d" id="moneyPieCanvas" canvas-id="moneyPieCanvas" class="jade-stats-chart--pie" bindtap="onPieTap" aria-label="收入构成环形图"></canvas>
+                <view class="jade-stats-donut-center"><view class="jade-stats-donut-share">{{pieCenterShare}}</view><view class="jade-stats-donut-label">{{pieCenterLabel}}</view></view>
+              </view>
+              <view class="jade-stats-legend">
+                <view class="jade-stats-legend__row {{item.active ? 'jade-stats-legend__row--on' : ''}}" wx:for="{{legend}}" wx:key="key" data-index="{{item.index}}" bindtap="onLegendTap">
+                  <view class="jade-stats-legend__dot" style="{{item.dotStyle}}"></view>
+                  <view class="jade-stats-legend__name">{{item.label}}</view>
+                  <view class="jade-stats-legend__amount">{{item.amountText}}</view>
+                </view>
+              </view>
+            </view>
+            <block wx:elif="{{incomeCaliberFallback}}">
+              <view class="jade-detail-row"><text class="jade-detail-label">入账</text><text class="jade-detail-value">{{money.data.incomeText}}</text></view>
+              <view class="jade-detail-row"><text class="jade-detail-label">实际收款</text><text class="jade-detail-value">{{money.data.actualReceiptsText}}</text></view>
+              <view class="jade-detail-row"><text class="jade-detail-label">券入账</text><text class="jade-detail-value">{{money.data.couponIncomeText}}</text></view>
+              <view class="jade-stats-note__line">收入分项不自洽，未画环；以上为服务端原值。</view>
+            </block>
+            <view class="jade-stats-empty" wx:else>本期间暂无已确认收入</view>
+            <view class="jade-stats-note__line" wx:if="{{hasPieRows}}">入账＝实际收款＋券入账＋回款与其它（三项合计一致）；实际收款为期间订单实收。</view>
+            <view class="jade-stats-tip" wx:if="{{pieTip}}"><view class="jade-stats-tip__title">{{pieTip.title}}</view><view>{{pieTip.text}}</view></view>
+            <view class="jade-stats-card__title jade-stats-card__title--sub">支出构成</view>
+            <view class="jade-stats-composition" wx:if="{{hasExpenseRows}}">
+              <view class="jade-stats-donut-wrap">
+                <canvas type="2d" id="expensePieCanvas" canvas-id="expensePieCanvas" class="jade-stats-chart--pie" bindtap="onExpensePieTap" aria-label="支出构成环形图"></canvas>
+                <view class="jade-stats-donut-center"><view class="jade-stats-donut-share">{{expenseCenterShare}}</view><view class="jade-stats-donut-label">{{expenseCenterLabel}}</view></view>
+              </view>
+              <view class="jade-stats-legend">
+                <view class="jade-stats-legend__row {{item.active ? 'jade-stats-legend__row--on' : ''}}" wx:for="{{expenseLegend}}" wx:key="key" data-index="{{item.index}}" bindtap="onExpenseLegendTap">
+                  <view class="jade-stats-legend__dot" style="{{item.dotStyle}}"></view>
+                  <view class="jade-stats-legend__name">{{item.label}}</view>
+                  <view class="jade-stats-legend__amount">{{item.amountText}}</view>
+                </view>
+              </view>
+            </view>
+            <view class="jade-stats-empty" wx:else>本期间暂无支出</view>
+            <view class="jade-stats-tip" wx:if="{{expensePieTip}}"><view class="jade-stats-tip__title">{{expensePieTip.title}}</view><view>{{expensePieTip.text}}</view></view>
+          </view>
+        </block>
+      </block>
+      <block wx:else>
+        <jade-state wx:if="{{customers.loading && !customers.data}}" state="loading" message="正在读取客户统计…" />
+        <jade-state wx:elif="{{customers.unready && !customers.data}}" state="error" title="统计未就绪" message="该期间数据未就绪（未返回部分合计）；可稍后手动重试。" action-text="重试" bind:action="onRetryCustomers" />
+        <jade-state wx:elif="{{customers.failed && !customers.data}}" state="error" message="{{customers.errorText}}" bind:action="onRetryCustomers" />
+        <block wx:elif="{{customers.data}}">
+          <view class="jade-error" wx:if="{{customers.errorText}}">{{customers.errorText}}；原图表已保留</view>
+          <button class="jade-main-link" wx:if="{{customers.errorText}}" disabled="{{customers.loading}}" bindtap="onRetryCustomers">重新加载</button>
+          <view class="jade-stats-card" data-part="customer-trend">
+            <view class="jade-stats-card__title">客户趋势</view>
+            <view class="jade-stats-card__desc">{{periodText}} · {{periodGran}} · 固定经营工作账本</view>
+            <customer-trend period-type="{{periodType}}" period="{{period}}" mode="{{customerMetric}}" trend="{{customers.data.trend}}" selected-bucket="{{selectedBucket}}" as-of-text="{{asOfText}}" bind:modechange="onTrendModeChange" bind:pointselect="onTrendPointSelect" bind:showdata="onTrendShowData" bind:retry="onRetryTrend" />
+          </view>
+          <view class="jade-stats-card" data-part="customer-ranking">
+            <view class="jade-stats-card__title">客户消费排行</view>
+            <view class="jade-stats-card__desc">{{periodText}} · 元</view>
+            <jade-state wx:if="{{ranking.loading}}" state="loading" message="正在读取排行…" />
+            <jade-state wx:elif="{{ranking.unready}}" state="error" title="统计未就绪" message="该期间数据未就绪（未返回部分合计）；可稍后手动重试。" action-text="重试" bind:action="onRetryRanking" />
+            <jade-state wx:elif="{{ranking.failed}}" state="error" message="{{ranking.errorText}}" bind:action="onRetryRanking" />
+            <jade-state wx:elif="{{!hasRankVisible}}" state="empty" title="暂无消费排行" message="本期间还没有客户消费记录。" bind:action="onRetryRanking" />
+            <block wx:else>
+              <view class="jade-stats-ranklist">
+                <view class="jade-stats-rank {{item.canOpen ? '' : 'jade-stats-rank--plain'}}" wx:for="{{rankVisible}}" wx:key="rank" data-customer-id="{{item.customerId}}" data-can-open="{{item.canOpen}}" bindtap="onRankTap">
+                  <view class="jade-stats-rank__no">{{item.rankText}}</view>
+                  <view class="jade-stats-rank__main"><view class="jade-stats-rank__name">{{item.displayName}}</view><view class="jade-stats-rank__meta">{{item.orderCountText}} 笔</view></view>
+                  <view class="jade-stats-rank__amount">{{item.consumptionText}}</view>
+                </view>
+              </view>
+              <view class="jade-stats-rank__foot">共 {{ranking.totalText}} 人消费客户</view>
+              <view class="jade-stats-rank__more" wx:if="{{ranking.expanded && ranking.hasMore}}" bindtap="onRankMore" role="button">{{ranking.loadingMore ? '正在加载…' : '加载更多'}}</view>
+              <view class="jade-stats-rank__fold" bindtap="onRankExpand" role="button">{{ranking.expanded ? '收起，只看前5人' : '展开已取排行'}}</view>
+            </block>
+          </view>
+        </block>
+      </block>
+      <view class="jade-stats-card jade-stats-card--note" data-part="stats-note">
+        <view class="jade-stats-note-toggle" bindtap="onToggleScope" role="button">{{scopeOpen ? '▾' : '▸'}} {{mode === modeMoney ? '统计口径' : '人数与消费口径'}}</view>
+        <view class="jade-stats-note-body" wx:if="{{scopeOpen}}">
+          <view class="jade-stats-note__line">结余是收支差额，不是利润或银行余额；当前待确认不计入收支。</view>
+          <view class="jade-stats-note__line">客户消费含原始欠款，与实收分开；回款不重复计消费，两者不相加。</view>
+          <view class="jade-stats-note__line">人数为服务端去重值，不能把各日/各月桶人数相加当期间总数。</view>
+          <view class="jade-stats-note__line">当前在册为当前时点值；当前欠款是当前时点值，不属于所选期间。</view>
+          <view class="jade-stats-note__line" wx:if="{{asOfText}}">数据截至 {{asOfText}}（Asia/Shanghai）；未来未发生，当前未结束桶标截至当前。</view>
+        </view>
+      </view>
+    </view>
+  </block>
+  <bottom-nav jade="{{true}}" cover="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+  <jade-feedback toast-visible="{{jadeToastVisible}}" toast-text="{{jadeToastText}}" toast-kind="{{jadeToastKind}}" loading-visible="{{jadeLoadingVisible}}" loading-text="{{jadeLoadingText}}" />
+  <jade-dialog visible="{{jadeDialog.visible}}" mode="{{jadeDialog.mode}}" danger="{{jadeDialog.danger}}" title="{{jadeDialog.title}}" subject="{{jadeDialog.subject}}" message="{{jadeDialog.message}}" confirm-text="{{jadeDialog.confirmText}}" cancel-text="{{jadeDialog.cancelText}}" value="{{jadeDialog.value}}" placeholder="{{jadeDialog.placeholder}}" maxlength="{{jadeDialog.maxlength}}" bind:confirm="onJadeDialogConfirm" bind:cancel="onJadeDialogCancel" />
+</view>

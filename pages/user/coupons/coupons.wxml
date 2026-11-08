@@ -1,0 +1,61 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav
+    jade="{{true}}"
+    tone="jade"
+    show-back="{{true}}"
+    title="{{mode === 'choose' ? '选择代金券' : '我的代金券'}}"
+  />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">代金券</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{mode === 'choose' ? '选一张券' : '我的代金券'}}</view>
+      <view class="jade-main-note jade-main-sub">{{mode === 'choose' ? '整张抵扣、不找零；不选也能继续申报' : '发放来源：公司/门店发放，不能充值'}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel jade-error" wx:if="{{!identityReady}}">
+        <view class="jade-body">{{errorMessage}}</view>
+        <view class="jade-primary-btn jade-button" bindtap="onEnter">重新进入</view>
+      </view>
+      <block wx:else>
+        <view class="jade-main-note" wx:if="{{mode === 'choose' && amountCents > 0}}">本单金额 ¥{{amountText}}；面额超过本单金额的券不可用。</view>
+        <view class="jade-coupon-tabs" wx:if="{{mode === 'wallet'}}">
+          <view class="jade-coupon-tab {{tabOn.usable ? 'jade-coupon-tab--on' : ''}}" data-status="usable" bindtap="onTab" role="button" aria-label="可用券">可用</view>
+          <view class="jade-coupon-tab {{tabOn.reserved ? 'jade-coupon-tab--on' : ''}}" data-status="reserved" bindtap="onTab" role="button" aria-label="已预留券">已预留</view>
+          <view class="jade-coupon-tab {{tabOn.all ? 'jade-coupon-tab--on' : ''}}" data-status="all" bindtap="onTab" role="button" aria-label="全部券">全部</view>
+        </view>
+        <view class="jade-main-panel">
+          <view class="jade-main-note" wx:if="{{loading}}">正在读取代金券…</view>
+          <view class="jade-error" wx:elif="{{failed}}">
+            <view class="jade-body">{{errorMessage}}</view>
+            <view class="jade-main-link" bindtap="onRetry" role="button" aria-label="重试">重试</view>
+          </view>
+          <view class="jade-main-note" wx:elif="{{showEmpty}}">{{mode === 'choose' ? '没有可用券，可以选择不使用' : '暂无代金券'}}</view>
+          <block wx:else>
+            <view
+              class="jade-coupon-card {{item.stateClass}} {{selectedId === item.couponId ? 'jade-coupon-card--picked' : ''}}"
+              wx:for="{{list}}"
+              wx:key="couponId"
+              data-id="{{item.couponId}}"
+              bindtap="onPick"
+            >
+              <view class="jade-coupon-card__face">{{item.faceText}}</view>
+              <view class="jade-coupon-card__meta">{{item.stateText}} · 有效至 {{item.validText}}</view>
+              <view class="jade-coupon-card__reason jade-main-note" wx:if="{{item.reason}}">{{item.reason}}</view>
+              <view class="jade-coupon-card__reason jade-main-note" wx:if="{{item.remainText}}">{{item.remainText}}</view>
+              <view class="jade-coupon-card__actions" wx:if="{{mode === 'wallet' && item.reserved}}">
+                <view class="jade-main-link" data-order="{{item.reservedOrderId}}" catchtap="onViewOrder" role="button" aria-label="查看订单">查看订单 ›</view>
+              </view>
+              <view class="jade-coupon-card__check" wx:if="{{mode === 'choose' && item.usable}}">{{selectedId === item.couponId ? '已选' : '选择'}}</view>
+            </view>
+            <view class="jade-main-note jade-coupon-more" wx:if="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loadingMore ? '加载中…' : '加载更多'}}</view>
+          </block>
+        </view>
+        <view class="jade-coupon-actions" wx:if="{{mode === 'choose'}}">
+          <view class="jade-ghost-btn jade-button" bindtap="onUseNone" role="button" aria-label="不使用代金券">不使用</view>
+          <view class="jade-primary-btn jade-button {{selectedId ? '' : 'jade-button--disabled'}}" bindtap="onConfirmChoose" role="button" aria-label="确认选择">确认选择</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

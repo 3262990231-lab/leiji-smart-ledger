@@ -1,0 +1,698 @@
+/*
+ * 第 13 轮账面：上部月度统计、下部独立日流水。
+ * 主题色、筛选选中色和 FAB 色值/尺寸由 summary.js 从 CONFIG 拼成内联样式；
+ * 本文件只负责结构、间距、触控面积和中性色容器，不声明字号/字重。
+ */
+
+/* R5-D1：整页滚动（与订单页同款）——页面不再固定高/裁切；回弹区与页面同色。 */
+page {
+  background: #F1F5F2;
+}
+
+/* R5-D1：高度由内容撑开（min-height 保底一屏）；不再注入 `height:calc(100vh - nav)`。 */
+.ledger-page {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.ledger-page--collapsed {
+  box-sizing: border-box;
+}
+
+/* ===== 第 18 轮 A18-1：金额"单行 + 省略号"的两个公共钩子（B 放在 WXML 上的类名）=====
+   `ledger-ellipsis` = 叶子：截断发生在本元素上（现在不再写 `nowrap` 也能截）；
+   `ledger-ellipsis-box` = 容器：flex / grid 子项的自动最小尺寸是 min-content，
+   不给 `min-width:0` 的话容器被内容撑开、省略号永远不出现 —— 这是第 17 轮只做一半的原因。 */
+.ledger-ellipsis {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-ellipsis-box {
+  min-width: 0;
+}
+
+/* 初始展开态：紧凑排布后连同导航约占首屏上 1/3；排行展开时自然向下推流水。 */
+.ledger-stats {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(386rpx, 1.3fr) minmax(0, 1fr);
+  max-height: calc(100% - 456rpx);
+  overflow-y: auto;
+  padding: 16rpx 24rpx 18rpx;
+  border-radius: 0 0 24rpx 24rpx;
+  box-sizing: border-box;
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.08);
+  line-height: 1.2;
+}
+
+.ledger-month-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+}
+
+/* 88rpx 透明点击盒内只显示 56rpx 绿色图标，不留按钮底、边框或阴影。 */
+.ledger-month-arrow {
+  flex: 0 0 88rpx;
+  width: 88rpx;
+  height: 88rpx;
+  padding: 16rpx;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.ledger-month-arrow:active {
+  opacity: 0.62;
+}
+
+.ledger-month {
+  min-width: 210rpx;
+  text-align: center;
+}
+
+.ledger-primary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  /* 第 17 轮 A17-6：bindtap 已挪到**整块**抬头 —— 给它 ≥88rpx 的整块可点区与按下反馈，
+     不再靠任何横线/下划线提示（A17-5 把原来那条 border-bottom 删掉了）。 */
+  min-height: 88rpx;
+  padding: 4rpx 8rpx 8rpx;
+}
+
+.ledger-primary:active {
+  opacity: 0.62;
+}
+
+.ledger-primary > .ledger-rank__head {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.ledger-primary > .ledger-rank__head > view:first-child {
+  min-width: 0;
+  /* ===== 第 16 轮 A16-3：月 / 年切换改成**点这行字本身** =====
+     第 17 轮 A17-5：**删掉下划线**（需求方："主收入文字下划线"不好看）；
+     可点高度与居中保留 —— 现在整块 `.ledger-primary` 就是点击区，字本身不再画线。 */
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4rpx;
+  box-sizing: border-box;
+}
+
+.ledger-primary > .ledger-rank__head > view:first-child:active {
+  opacity: 0.62;
+}
+
+.ledger-primary__amount {
+  width: 100%;
+  min-width: 0;
+  margin-top: 2rpx;
+  line-height: 1.15;
+  text-align: right;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.ledger-metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.ledger-metric {
+  min-width: 0;
+  padding: 10rpx 12rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* 第 17 轮 A17-7：三小项（第 20 轮起 = 本月收入 / 本月支出 / 待确认）的金额也不许换行；
+   第 18 轮 A18-1②：补 `min-width:0` —— 三格是 grid 子项，不给它省略号不出现（内联 ellipsisStyle 只负责截断本身）。 */
+.ledger-metric > view {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-metric + .ledger-metric {
+  border-left: 1rpx solid rgba(31, 35, 41, 0.12);
+}
+
+.ledger-pending {
+  min-height: 88rpx;
+}
+
+.ledger-rank {
+  grid-column: 1 / -1;
+  margin-top: 10rpx;
+  padding: 10rpx 16rpx 4rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.ledger-rank__head,
+.ledger-rank__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ledger-rank__head {
+  min-height: 88rpx;
+}
+
+.ledger-rank__head[data-part="rank-actions"] {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 8rpx;
+  margin-left: 12rpx;
+}
+
+.ledger-rank__head > .tag,
+.ledger-pending-banner > .tag {
+  flex: 0 0 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.ledger-rank__head > .tag:active,
+.ledger-pending-banner > .tag:active {
+  opacity: 0.62;
+}
+
+.ledger-rank__row {
+  min-height: 54rpx;
+  border-top: 1rpx solid rgba(31, 35, 41, 0.1);
+}
+
+.ledger-rank__row > view:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 第 18 轮 A18-1⑥：长金额不许把名字挤出去 —— 金额自己也收窄（最多占 62%），超出用省略号 */
+.ledger-rank__row > view:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  margin-left: 16rpx;
+  text-align: right;
+}
+
+.ledger-rank__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 8rpx;
+}
+
+.ledger-rank__empty,
+.ledger-rank__toggle {
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ledger-rank__toggle {
+  margin-top: 4rpx;
+}
+
+/* 80rpx 下滚后的摘要条：单行保留月份、收支和待确认入口。 */
+.ledger-summary {
+  flex: 0 0 auto;
+  display: grid;
+  /* 第 18 轮 A18-5（U-20 微补丁）：**改两行** —— 第 1 行月份（整行），第 2 行三个金额格。
+     单行塞不下的算术：月份列最少 362rpx（2×88rpx 箭头 + "2026年10月"）＋ 三格各 127rpx = 743rpx > 可用 702rpx，
+     于是「入 ¥1800」只剩「入 ¥…」（U-20）。两行后每格 ≈234rpx≈122px，"¥1234567.8"（104px）都放得下。 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 4rpx;
+  align-items: center;
+  min-height: 160rpx;   /* 月份行 88rpx（箭头触控盒高）＋ 金额行 72rpx=可点高度；见下面 ⚠️ 注释 */
+  padding: 0 24rpx;
+  border-radius: 0 0 20rpx 20rpx;
+  box-sizing: border-box;
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.08);
+}
+
+.ledger-summary > view,
+.ledger-summary > picker {
+  min-width: 0;
+  text-align: center;
+}
+
+/* 第 18 轮 A18-1①：折叠摘要条里的 入 / 出 / 待 必须**单行 + 省略号** ——
+   真机图 4 的「入／¥1800」折行点就在这三格；不给 `min-width:0` + `overflow:hidden` 就会顶成两行。 */
+.ledger-summary > view {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 月份行：两行版的**第 1 行**，整行居中（第 18 轮 A18-5）。
+   它自己是个 flex 容器（两个 88rpx 箭头 + 月份），不许被裁切 —— 行高由 88rpx 的箭头触控盒顶着，
+   ⚠️ 所以整条实测 **160rpx**（88 + 72），压到任务书写的 ≤140rpx 只能把箭头触控盒砍到 ≤68rpx
+   （=34px，低于"触控 ≥44px"的适老下限）——线 A 没有擅自砍，数字报给 X 定。 */
+.ledger-summary > .ledger-month-row {
+  grid-column: 1 / -1;
+  min-height: 56rpx;
+  overflow: visible;
+}
+
+/* 第 18 轮 A18-1①：flex 容器里的裸文字出不来省略号 —— 改成块级单行 + 行高居中（可点高度不变） */
+.ledger-summary__pending {
+  display: block;
+  text-align: center;
+  line-height: 72rpx;
+  min-height: 72rpx;
+}
+
+.ledger-stream-head {
+  flex: 0 0 auto;
+  padding: 12rpx 24rpx 8rpx;
+}
+
+.ledger-type-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 999rpx;
+}
+
+.ledger-type-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+}
+
+.ledger-pending-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 0 4rpx;
+}
+
+/* flex:1 是 1/3 + 2/3 比例和折叠后自动增高的关键。 */
+.ledger-stream {
+  display: block;
+  box-sizing: border-box;
+  /* R5-D1：普通 view（页面滚动载体）。hero 通栏，左右内距下沉到 .ledger-stream-body。 */
+  padding: 0 0 20rpx;
+}
+
+.ledger-stream-body { padding: 0 18px; }
+
+/* R5-D1：`.ledger-page > bottom-nav { flex:0 0 auto }` 已随 flex 容器退场删除；
+   底栏自带 spacer + 固定条，页面流里自然占位。 */
+
+/* ===== R4-R4 B02：月份分隔行（`[data-part="month-separator"]`）=====
+   三组：月份（13/600）＋支出组＋入账组（标签+金额 12/400 tabular-nums）；组间 gap8、组内 gap4。
+   浅玉底 #DFEBE4、圆角 10、padding 8px 10px、单行 36 高；放不下按组换行，**不缩字号、不省略**。 */
+.ledger-month-sep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 14px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #DFEBE4;
+  box-sizing: border-box;
+}
+
+.ledger-month-sep__month {
+  flex: none;
+}
+
+.ledger-month-sep__group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ledger-month-sep__label {
+  flex: none;
+}
+
+/* 极端单个完整金额也超过一行时：组内横向查看（明确提示见固定条），不让整页横滚。 */
+.ledger-month-sep__amount {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* ===== R4-R4 B01：期间行触顶接替的固定月统计条 =====
+   top 由页面按实际导航下沿注入；A02-I04 起贴边：left/right=0、宽=视口、圆角 0、阴影 none；
+   背景延续 hero #173E32；内部横距 18px（padding 8px 18px）；
+   月份/金额白、说明 #C3D6CA；期间热区 ≥44。 */
+.ledger-month-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 0;
+  background: #173E32;
+  box-sizing: border-box;
+  box-shadow: none;
+}
+
+.ledger-month-bar__period {
+  display: flex;
+  align-items: center;
+}
+
+.ledger-period-slot {
+  display: block;
+}
+
+/* ===== A05 ART-07：期间行「月份 · 账本名」两个独立入口（管理热区 ≥44px，不缩字号）===== */
+.ledger-period-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 44px;
+}
+
+.ledger-period-pick {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ledger-period-month {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ledger-period-dot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ledger-book-entry {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.ledger-book-entry:active {
+  opacity: 0.62;
+}
+
+.ledger-month-bar__label {
+  flex: none;
+}
+
+.ledger-month-bar__month {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ledger-month-bar__group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ledger-month-bar__amount {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.ledger-day {
+  margin: 0 0 18rpx;
+  overflow: visible;
+  border-radius: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.ledger-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 80rpx;
+  padding: 8rpx 20rpx;
+  border-bottom: 1rpx solid #eef0f3;
+  box-sizing: border-box;
+}
+
+.ledger-day__totals {
+  display: flex;
+  flex: 0 1 auto;      /* 第 16 轮 A16-2：金额可以收窄（宁可省略号，也不把日期挤没） */
+  min-width: 0;
+  margin-left: 16rpx;
+}
+
+.ledger-day__totals text + text {
+  margin-left: 20rpx;
+}
+
+/* ===== 第 16 轮 A16-2：金额单行（`ledger-amount` 是 B 放在 WXML 上的样式钩子）=====
+   `white-space:nowrap` + 溢出省略号；不进 flex 行的 `<text>` 也能生效。
+   颜色（收入绿 / 支出红）由 `utils/ledger.js` 用 THEME 拼成内联样式，本文件不写色值。 */
+.ledger-amount {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-day__totals .ledger-amount {
+  min-width: 0;
+}
+
+.ledger-entry {
+  display: flex;
+  align-items: center;
+  min-height: 124rpx;
+  padding: 16rpx 20rpx;
+  box-sizing: border-box;
+}
+
+.ledger-entry + .ledger-entry {
+  border-top: 1rpx solid #eef0f3;
+}
+
+.ledger-entry__icon {
+  flex: 0 0 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #3b5bdb;
+}
+
+.ledger-entry__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.ledger-entry__title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ledger-entry__title .tag {
+  flex: 0 0 auto;
+  margin-left: 12rpx;
+}
+
+.ledger-entry__meta,
+.ledger-entry__remark {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-entry__remark {
+  margin-top: 2rpx;
+}
+
+.ledger-entry__amount {
+  flex: 0 0 auto;
+  max-width: 220rpx;
+  margin-left: 18rpx;
+  text-align: right;
+  /* 第 16 轮 A16-2：明细行金额同样"单行 + 省略号"（原来允许折行） */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-entry__amount--expense,
+.expense {
+  box-sizing: border-box;
+}
+
+.ledger-loading,
+.ledger-empty,
+.ledger-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112rpx;
+  padding: 12rpx 24rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* 第 19 轮 A19-3 配套：上拉加载更新的月份时，列表顶部的提示行（B 的 `topText`，例如"已是最新月份"）。
+   它只挂 `.muted fs-32` + 本类；给一行紧凑的居中排版，别占掉一屏。 */
+.ledger-stream-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  padding: 8rpx 24rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* 末尾留足 FAB、底部导航与安全区空间；不靠裁切隐藏最后一张日卡。 */
+[data-part="ledger-stream-safe-end"],
+.ledger-stream-safe-end {
+  width: 100%;
+  height: 84px;
+}
+
+.ledger-fab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.2);
+}
+
+/* 窄屏保底：不缩字号。（第 18 轮 A18-5：摘要条**基线就是两行**，且三格在 340px 窄屏下仍有 ≈106px，
+   「入 ¥1800」64px 放得下 —— 原来那套"窄屏改 2 列 + 月份/待确认各占整行"的覆盖会把它顶成三行，删掉。） */
+@media (max-width: 340px) {
+  .ledger-entry__amount {
+    max-width: 180rpx;
+  }
+}
+
+/* ⚠️ 第 24 轮 A24-5 的 `[data-part="pending-orders"]` 三条规则已随 B25-5「删置顶卡、改混排」失效 ——
+   本轮**删除**（待确认单现在混在流水里，确认按钮走下面 A25-6 的那条）。 */
+
+/* ===== 第 25 轮 A25-6：明细行手势化 + 备注占位 + 一列「确认」 =====
+   ① 明细行改成 `tap-feedback` 承载（单击涟漪 / 双击进详情 / 长按删除）—— 行的 flex 排版下沉到组件内层；
+   ② 备注行**始终渲染**（空备注留一行高度，行高不再忽高忽低）；
+   ③ 「待确认」列里的确认按钮 ≥88rpx，且与金额之间留 12rpx，别糊在一起。
+   ⚠️ 第 24 轮那份 `[data-part="pending-orders"]` 规则已随 B25-5 删除置顶卡而失效，本文件不再保留。 */
+.ledger-entry > .tap-feedback {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ledger-entry__remark {
+  min-height: 40rpx;
+}
+
+.ledger-entry .tag--xl {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  margin-right: 12rpx;
+  box-sizing: border-box;
+}
+
+/* A03：墨玉账面头部（hero 由 jade.wxss 提供；这里只管三卡与待确认入口，字号仍走 app.wxss 刻度）
+   R4-D2：三卡压入 hero ≥17.5px —— 与订单页 `.jade--manage .jade-main-work` 同一口径
+   （hero padding-bottom:34px 已在位，故负边距 17.5px 即目标压入量）。
+   R4-D3：hero 已搬进 .ledger-stream，故原 `.ledger-page > .jade-main-hero` 规则删除。 */
+.ledger-stats { display: block; max-height: none; overflow: visible; margin-top: -18px; padding: 0 18px; border-radius: 0; box-shadow: none; background: transparent; }
+.ledger-stats .ledger-month-row { margin-bottom: 10px; }
+.ledger-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; background: transparent; border-radius: 0; }
+.ledger-card { background: #FFFFFF; border-radius: 16px; padding: 12px 12px 14px; text-align: left; }
+.ledger-card > view:first-child { color: #5D7066; }
+.ledger-card .ledger-amount { text-align: left; }
+.ledger-primary { align-items: flex-start; justify-content: flex-start; min-height: 0; padding: 12px 12px 14px; }
+.ledger-pending-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: #FFFFFF; }
+.ledger-pending-entry__main { min-width: 0; }
+.ledger-pending-entry__side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ledger-pending-badge { padding: 2px 10px; border-radius: 999rpx; background: #FFF1D9; color: #936321; }
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night { background: #10221B; }
+.jade--night .ledger-month-sep,
+.ledger-month-sep.jade--night { background: #29473A; }
+.jade--night .ledger-month-bar,
+.ledger-month-bar.jade--night { background: #10221B; }
+.jade--night .ledger-day,
+.ledger-day.jade--night { background: #1B342A; }
+.jade--night .ledger-day__head,
+.ledger-day__head.jade--night { border-bottom-color: #425D4F; }
+.jade--night .ledger-entry + .ledger-entry,
+.ledger-entry.jade--night + .ledger-entry { border-top-color: #425D4F; }
+.jade--night .ledger-entry__icon,
+.ledger-entry__icon.jade--night { background: #243F4A; color: #A6CDDF; }
+.jade--night .ledger-card,
+.ledger-card.jade--night { background: #1B342A; }
+.jade--night .ledger-card > view:first-child,
+.ledger-card.jade--night > view:first-child { color: #B4C6BB; }
+.jade--night .ledger-pending-entry,
+.ledger-pending-entry.jade--night { background: #1B342A; }
+.jade--night .ledger-pending-badge,
+.ledger-pending-badge.jade--night { background: #493A24; color: #F0C886; }

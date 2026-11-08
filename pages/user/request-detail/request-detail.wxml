@@ -1,0 +1,60 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="申报详情" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">申报</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">申报详情</view>
+      <view class="jade-main-note jade-main-sub">仅自己可见</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel jade-error" wx:if="{{!identityReady}}">
+        <view class="jade-body">{{errorMessage}}</view>
+        <view class="jade-primary-btn jade-button" bindtap="onEnter">重新进入</view>
+      </view>
+      <block wx:else>
+        <view class="jade-main-panel">
+          <view class="jade-main-note" wx:if="{{loading}}">正在读取申报…</view>
+          <view class="jade-error" wx:elif="{{failed}}">
+            <view class="jade-body">{{errorMessage}}</view>
+            <view class="jade-main-link" bindtap="onRetry" role="button" aria-label="重试">重试</view>
+          </view>
+          <block wx:elif="{{req}}">
+            <view class="jade-rd-head">
+              <view class="jade-status-pill">{{req.statusText}}</view>
+              <view class="jade-rd-head__time jade-main-note">{{req.createdText}}</view>
+            </view>
+            <view class="jade-rd-row" wx:if="{{req.quantityText}}">
+              <text class="jade-main-note">申报数量</text>
+              <text class="jade-rd-row__value">{{req.quantityText}}</text>
+            </view>
+            <view class="jade-rd-row" wx:if="{{req.couponText}}">
+              <text class="jade-main-note">代金券</text>
+              <text class="jade-rd-row__value">{{req.couponText}}</text>
+            </view>
+            <view class="jade-rd-row" wx:if="{{req.expectAt}}">
+              <text class="jade-main-note">期望时间</text>
+              <text class="jade-rd-row__value">{{req.expectAt}}</text>
+            </view>
+            <view class="jade-rd-row" wx:if="{{req.remark}}">
+              <text class="jade-main-note">备注</text>
+              <text class="jade-rd-row__value">{{req.remark}}</text>
+            </view>
+            <view class="jade-rd-row" wx:if="{{req.handlerName}}">
+              <text class="jade-main-note">受理人</text>
+              <text class="jade-rd-row__value">{{req.handlerName}}</text>
+            </view>
+          </block>
+        </view>
+        <view class="jade-main-panel" wx:if="{{req && req.hasTimeline}}">
+          <view class="jade-main-section-title">进度留痕</view>
+          <view class="jade-muted-line" wx:for="{{req.timeline}}" wx:key="index" wx:for-item="log">{{log.atText}} · {{log.statusText}}{{log.note ? '（' + log.note + '）' : ''}}</view>
+        </view>
+        <view class="jade-main-panel" wx:if="{{canCancel}}">
+          <view class="jade-danger-btn jade-button jade-primary-btn--block {{cancelSubmitting ? 'jade-button--disabled' : ''}}" bindtap="onCancel" role="button" aria-label="撤销申报">{{cancelSubmitting ? '撤销中…' : '撤销申报'}}</view>
+          <view class="jade-main-note">撤销后不能恢复；预留的代金券会同时释放。</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,35 @@
+<view class="jade jade--user jade--layer {{theme === 'night' ? 'jade--night' : ''}}">
+  <top-nav jade="{{true}}" tone="jade" title="选择身份" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <button class="jade-main-link identity-back" bindtap="onToLogin" disabled="{{switching}}">‹ 返回入口</button>
+      <view class="jade-main-title">选择使用身份</view>
+      <view class="jade-main-note">以后可以切换，无需重新注册</view>
+    </view>
+    <view class="jade-main-work">
+      <view wx:if="{{loading}}" class="jade-main-note">正在核实账号…</view>
+      <view class="identity-options" role="radiogroup" aria-label="选择使用身份">
+        <view class="jade-main-panel identity-card {{selected === 'user' ? 'identity-card--on' : ''}}"
+          bindtap="onPickUser" role="radio" aria-checked="{{selected === 'user'}}" aria-disabled="{{loading || switching}}">
+          <view class="identity-card__head">
+            <view class="identity-card__title">客户</view>
+            <view class="identity-card__mark">{{selected === 'user' ? '✓ 已选择' : '未选择'}}</view>
+          </view>
+          <view class="jade-main-note identity-card__note">用油申报与查看进度</view>
+        </view>
+        <view class="jade-main-panel identity-card {{selected === 'owner' ? 'identity-card--on' : ''}}"
+          bindtap="onPickOwner" role="radio" aria-checked="{{selected === 'owner'}}" aria-disabled="{{loading || switching}}">
+          <view class="identity-card__head">
+            <view class="identity-card__title">老板</view>
+            <view class="identity-card__mark">{{selected === 'owner' ? '✓ 已选择' : '未选择'}}</view>
+          </view>
+          <view class="jade-main-note identity-card__note">管理代理业务；选择不等于已开通经营</view>
+        </view>
+      </view>
+      <view wx:if="{{errorMessage}}" class="jade-error">{{errorMessage}}</view>
+      <button wx:if="{{errorMessage}}" class="jade-main-link" bindtap="onReload">重新核对</button>
+      <button class="jade-button jade-main-primary" bindtap="onContinue" disabled="{{loading || switching || !selected || errorMessage}}">{{switching ? '核实中…' : '继续'}}</button>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

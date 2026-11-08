@@ -1,0 +1,9 @@
+{
+  "name": "ledgerList",
+  "version": "1.0.0",
+  "description": "账面汇总、日流水与手工账编辑",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

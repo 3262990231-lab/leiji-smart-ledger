@@ -1,0 +1,38 @@
+<!--
+  JADE-02-A03-R3：jade 确认层（目标稿 danger 页 + 普通确认 / 可编辑输入）。
+    · 白卡 + 警示块（danger）+ `先不操作`（ghost）与确认键；
+    · mode=input 时多一个输入框，confirm 事件带 {value}；
+    · 组件不发请求、不做业务判断（分支全在页面 dialog-mixin）。
+-->
+<view class="jade-dialog {{a04NightClass}}" wx:if="{{visible}}" data-part="jade-dialog">
+  <view class="jade-dialog__mask {{a04NightClass}}" bindtap="onCancel"></view>
+  <view class="jade-dialog__card {{a04NightClass}}" catchtap="noop" role="dialog" aria-label="{{title}}">
+    <view class="jade-dialog__block {{danger ? 'jade-dialog__block--danger' : ''}} {{a04NightClass}}">
+      <view class="jade-dialog__title {{a04NightClass}}">{{title}}</view>
+      <view class="jade-dialog__subject {{a04NightClass}}" wx:if="{{subject}}">{{subject}}</view>
+      <view class="jade-dialog__message {{a04NightClass}}" wx:if="{{message}}">{{message}}</view>
+    </view>
+
+    <input
+      wx:if="{{mode === 'input'}}"
+      class="jade-dialog__input"
+      type="text"
+      value="{{draft}}"
+      placeholder="{{placeholder}}"
+      placeholder-class="jade-dialog__placeholder"
+      maxlength="{{maxlength}}"
+      confirm-type="done"
+      data-part="jade-dialog-input"
+      bindinput="onInput"
+    />
+
+    <view class="jade-dialog__actions {{a04NightClass}}">
+      <view class="jade-dialog__btn jade-dialog__btn--ghost {{a04NightClass}}" data-part="jade-dialog-cancel" bindtap="onCancel">{{cancelText}}</view>
+      <view
+        class="jade-dialog__btn {{danger ? 'jade-dialog__btn--danger' : 'jade-dialog__btn--primary'}} {{a04NightClass}}"
+        data-part="jade-dialog-confirm"
+        bindtap="onConfirm"
+      >{{confirmText}}</view>
+    </view>
+  </view>
+</view>

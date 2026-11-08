@@ -1,0 +1,21 @@
+<!--
+  JADE-02-A03-R3：jade 域内 toast / loading（替换系统 wx.showToast / wx.showLoading 的样式）。
+    · 纯展示：显隐与文案全部由页面（feedback-mixin）驱动，组件不持有计时器、不写业务。
+    · 样式在 jade-feedback.wxss；类名 jade-feedback__*，不污染页面与旧管理页。
+-->
+<view
+  class="jade-feedback__toast {{toastKind === kindError ? 'jade-feedback__toast--error' : (toastKind === kindSuccess ? 'jade-feedback__toast--success' : 'jade-feedback__toast--info')}} {{a04NightClass}}"
+  wx:if="{{toastVisible}}"
+  role="status"
+  aria-live="polite"
+  data-part="jade-toast"
+>
+  <view class="jade-feedback__toast-text {{a04NightClass}}">{{toastText}}</view>
+</view>
+
+<view class="jade-feedback__mask {{a04NightClass}}" wx:if="{{loadingVisible}}" data-part="jade-loading">
+  <view class="jade-feedback__loading {{a04NightClass}}">
+    <view class="jade-feedback__spinner {{a04NightClass}}" aria-hidden="{{true}}"></view>
+    <view class="jade-feedback__loading-text {{a04NightClass}}">{{loadingText}}</view>
+  </view>
+</view>

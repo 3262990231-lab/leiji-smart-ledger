@@ -1,0 +1,26 @@
+<view class="jade jade--user jade--layer {{theme === 'night' ? 'jade--night' : ''}}">
+  <top-nav jade="{{true}}" tone="jade" title="进入" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">用油服务</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">绿创</view>
+      <view class="jade-main-note jade-main-sub">服务与记录，清楚有序</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel">
+        <brand-mark agent-name="{{agentName}}" />
+        <view class="jade-enter-note jade-gap">登录或注册，进入自己的服务。</view>
+      </view>
+      <view class="jade-main-panel">
+        <view class="jade-main-note" wx:if="{{keepLoginNotice}}">本次已登录，下次自动登录尚未启用</view>
+        <view class="jade-error jade-body" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+        <view class="jade-main-note" wx:if="{{loading}}">正在恢复登录…</view>
+        <button class="jade-button jade-main-primary" wx:if="{{errorMessage}}" bindtap="onRetry">重试恢复</button>
+        <button class="jade-button jade-main-primary" wx:if="{{!loading}}" bindtap="onLogin">登录 / 注册</button>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+  <login-sheet id="login-sheet" bind:visibility="onSheetVisibility" />
+</view>

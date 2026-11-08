@@ -1,0 +1,74 @@
+<view class="jade jade--user jade--order {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" variant="order" show-brand="{{true}}" agent-name="{{agentName}}" />
+  <view class="page page--swipe jade-page jade-order-main" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="jade-order-hero">
+      <view class="jade-main-note jade-main-eyebrow">用油服务</view>
+      <view class="jade-main-title">我的进度</view>
+      <view class="jade-main-note jade-main-sub">自己的申报，清楚可查</view>
+    </view>
+    <view class="jade-order-work">
+      <view class="jade-error" wx:if="{{!identityReady}}"><view class="jade-body">{{errorMessage}}</view><button class="jade-button jade-main-primary" bindtap="onEnter">重新进入</button></view>
+      <block wx:else>
+        <block wx:for="{{[current,history]}}" wx:key="name" wx:for-item="area" wx:for-index="sectionIndex">
+          <view class="jade-order-section">
+            <view class="jade-order-section-head"><view class="jade-main-section-title">{{sectionIndex === 0 ? '当前申报' : '历史申报'}}</view></view>
+            <view class="jade-main-note" wx:if="{{area.loading}}">正在加载…</view>
+            <block wx:if="{{area.loaded && !area.loading && !area.error && area.empty}}">
+              <view class="jade-main-note">{{sectionIndex === 0 ? '还没有申请' : '还没有历史申请'}}</view>
+              <button class="jade-main-link" wx:if="{{sectionIndex === 0}}" bindtap="onApply">去加油 ›</button>
+            </block>
+            <view class="jade-progress-row" wx:for="{{area.list}}" wx:key="_id" bindtap="onDetail" data-id="{{item._id}}" role="button" aria-label="{{item.amountText ? item.amountText + item.unitSuffix + '，' : ''}}{{item.statusText}}，查看申请详情">
+              <view class="jade-main-row-main">
+                <view class="jade-progress-amount">{{item.amountText ? item.amountText + item.unitSuffix : '—'}}</view>
+                <view class="jade-main-note">{{sectionIndex === 0 ? (item.expect_at || '未填写期望时间') : item.dateText}}</view>
+              </view>
+              <view class="jade-main-row-end">
+                <text class="jade-main-note jade-coupon-tag" wx:if="{{item.couponTag}}">{{item.couponTag}}</text>
+                <text class="jade-progress-state {{item.rowStateClass}}">{{item.statusText}}</text>
+                <text class="jade-main-label" aria-hidden="{{true}}">›</text>
+              </view>
+            </view>
+            <button class="jade-main-link jade-order-tool" wx:if="{{area.hasMore && !area.error}}" bindtap="onLoadMore" data-section="{{area.name}}" disabled="{{area.loading}}">加载更多{{sectionIndex === 1 ? '历史' : '申请'}}</button>
+          </view>
+        </block>
+      </block>
+    </view>
+    <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+  </view>
+  <view class="jade-overlay" wx:if="{{detailVisible}}" bindtap="onCloseDetail" catchtouchmove="stopTouch"></view>
+  <scroll-view class="jade-sheet" wx:if="{{detailVisible}}" scroll-y="{{true}}" style="height:calc(100vh - 100px);" catchtouchmove="stopTouch" aria-role="dialog" aria-label="申报详情">
+    <view class="jade-main-work jade-sheet-work">
+    <view class="jade-sheet-head">
+      <button class="jade-sheet-back jade-tap" bindtap="onCloseDetail" disabled="{{cancelSubmitting}}" aria-label="返回进度">‹</button>
+      <view class="jade-main-note jade-sheet-kicker">申报详情</view>
+    </view>
+    <view class="jade-sheet-hero">
+      <view id="detailSheetTitle" class="jade-main-title">申报详情</view>
+      <view class="jade-main-note jade-main-sub">当前申报{{profileName ? ' · ' + profileName : ''}}</view>
+    </view>
+    <view class="jade-main-note jade-gap" wx:if="{{detailLoading}}">正在加载详情…</view>
+    <view class="jade-error jade-gap" wx:if="{{detailError}}">{{detailError}}<button class="jade-button jade-ghost" bindtap="onRetryDetail">重试详情</button></view>
+    <block wx:if="{{detail}}">
+      <view class="jade-gap"><text class="jade-progress-state {{detail.stateClass}}">{{detail.statusText}}</text></view>
+      <view class="jade-detail-row"><view class="jade-detail-label">申请油量</view><view class="jade-detail-value">{{detail.amountText ? detail.amountText + detail.unitSuffix : '—'}}</view></view>
+      <view class="jade-detail-row"><view class="jade-detail-label">预约时间</view><view class="jade-detail-value">{{detail.expect_at || '未填写'}}</view></view>
+      <view class="jade-detail-row"><view class="jade-detail-label">备注</view><view class="jade-detail-value">{{detail.remark || '未填写'}}</view></view>
+      <view class="jade-detail-row"><view class="jade-detail-label">服务代理</view><view class="jade-detail-value">{{agentName || '归属待刷新'}}</view></view>
+      <view class="jade-main-section-title jade-gap">处理进度</view>
+      <view class="jade-detail-step" wx:for="{{detail.logs}}" wx:key="index">
+        <view class="jade-detail-line" wx:if="{{index > 0}}"></view>
+        <view class="jade-detail-dot"></view>
+        <view class="jade-main-row-main">
+          <view class="jade-detail-step-title">{{item.text}}</view>
+          <view class="jade-main-note">{{item.timeText}}</view>
+          <view class="jade-main-note" wx:if="{{item.note}}">{{item.note}}</view>
+        </view>
+      </view>
+      <view class="jade-main-note jade-gap">申请时间：{{detail.timeText}}</view>
+      <view class="jade-main-note">更新时间：{{detail.updatedText}}</view>
+      <button class="jade-button jade-main-primary jade-gap" wx:if="{{detail.canCancel}}" bindtap="onCancel" data-id="{{detail._id}}" disabled="{{cancelSubmitting}}">{{cancelSubmitting ? '处理中…' : '取消申请'}}</button>
+    </block>
+    <view class="jade-safe-end"></view>
+    </view>
+  </scroll-view>
+</view>

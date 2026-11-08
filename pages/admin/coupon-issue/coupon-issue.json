@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "发放代金券",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state"
+  }
+}

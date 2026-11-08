@@ -1,0 +1,19 @@
+<!--
+  JADE-02-A03-R3（第 25 轮手势口径更新）：**列表行手势反馈**（外观归 tap-feedback.wxss）。
+    · 按下 = 整条变灰（浅灰覆盖，文字保留；没有涟漪 / 抖动）；
+    · 移出判定区 = 灰态取消；移回再松开仍算；区外松开不触发；
+    · 松开在判定区内 = triggerEvent('activate')，同刻同 payload 再发兼容别名 triggerEvent('dbltap')；
+    · 长按（≥500ms）= 轻震动 + 一次 triggerEvent('longpress')，不再发 activate / dbltap；
+    · A02-I06：silent-long-press="{{true}}"（终态行）= 长按到 500ms 静默消耗（无震动/无 longpress，松开也不进详情）；
+    · 行内按钮请用 catchtap + data-tap-stop="{{true}}"：组件认这个标记，不把手势算到自己头上。
+-->
+<view
+  class="tap-feedback row-class {{active ? 'tap-feedback--active' : ''}} {{a04NightClass}}"
+  style="{{rowLayout ? 'display:flex' : ''}}"
+  bindtouchstart="onTouchStart"
+  bindtouchmove="onTouchMove"
+  bindtouchend="onTouchEnd"
+  bindtouchcancel="onTouchCancel"
+>
+  <slot />
+</view>

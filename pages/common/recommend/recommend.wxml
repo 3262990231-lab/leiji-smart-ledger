@@ -1,0 +1,18 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="推荐程序" show-back="{{true}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">分享</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">推荐程序</view>
+      <view class="jade-main-note jade-main-sub">分享给需要的朋友</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel">
+        <view class="jade-main-note">点击按钮，通过微信分享程序。普通分享不包含账号或专属推广信息。</view>
+        <button class="jade-button jade-main-primary" open-type="share">分享给好友</button>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

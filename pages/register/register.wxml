@@ -1,0 +1,21 @@
+<view class="jade jade--user jade--layer">
+  <top-nav jade="{{true}}" title="继续进入" show-back="{{false}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">账号</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">继续进入</view>
+      <view class="jade-main-note jade-main-sub">旧注册入口仅用于安全跳转</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel">
+        <view class="jade-main-note" wx:if="{{waiting}}">正在核对当前账号状态，请稍候…</view>
+        <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+        <button class="jade-button jade-main-primary" wx:if="{{!waiting && errorMessage}}" bindtap="onRetry">再次核对</button>
+        <button class="jade-main-link" wx:if="{{!waiting}}" bindtap="onBack">返回安全入口</button>
+        <view class="jade-main-note">此处不登记资料、不创建账号、不绑定代理；已完成资料的账号会按服务端结果跳转一次。</view>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

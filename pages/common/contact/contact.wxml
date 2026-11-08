@@ -1,0 +1,21 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="联系我们" show-back="{{true}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">服务</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">联系我们</view>
+    </view>
+    <view class="jade-main-work">
+      <jade-state wx:if="{{loading}}" state="loading" message="正在读取联系信息…" />
+      <jade-state wx:elif="{{loadError}}" state="error" message="{{loadError}}" action-text="重试" bind:action="loadContact" />
+      <view class="jade-main-panel" wx:if="{{configured}}">
+        <view class="jade-main-caption jade-section-title">联系邮箱</view>
+        <view class="jade-detail-value contact-email">{{email}}</view>
+        <button class="jade-button jade-main-primary" bindtap="onCopyEmail">复制邮箱</button>
+        <view class="jade-main-note">请复制后在邮件应用中联系。</view>
+      </view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

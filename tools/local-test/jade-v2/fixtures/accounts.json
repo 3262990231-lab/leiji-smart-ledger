@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "task": "JADE-V2-B01",
+    "spec": "JADE-V2.0",
+    "note": "仅合成数据：不含任何真实 openid / 手机号 / 凭证 / 客户资料；openid 前缀 fixture- 用于显式区分。干跑输出仍一律掩码。"
+  },
+  "identity": {
+    "accounts": [
+      { "accountId": "acct-user-a", "status": "active", "authVersion": 3, "createdAt": 1759982400000, "preferences": { "theme": "light" } },
+      { "accountId": "acct-user-b", "status": "active", "authVersion": 1, "createdAt": 1759982400000 },
+      { "accountId": "acct-owner-a", "status": "active", "authVersion": 5, "createdAt": 1759982400000 },
+      { "accountId": "acct-disabled", "status": "disabled", "authVersion": 2, "createdAt": 1759982400000 },
+      { "accountId": "acct-stale-version", "status": "active", "authVersion": 9, "createdAt": 1759982400000 }
+    ],
+    "tenant_memberships": [
+      { "memberId": "mem-a-1", "accountId": "acct-user-a", "tenantId": "leicheng", "role": "staff", "isActive": true, "version": 1 },
+      { "memberId": "mem-b-1", "accountId": "acct-user-b", "tenantId": "leicheng", "role": "finance", "isActive": true, "version": 2 },
+      { "memberId": "mem-off-1", "accountId": "acct-disabled", "tenantId": "leicheng", "role": "user", "isActive": false, "version": 1 },
+      { "memberId": "mem-stale-1", "accountId": "acct-stale-version", "tenantId": "leicheng", "role": "sales", "isActive": true, "version": 3 }
+    ],
+    "owner_entitlements": [
+      { "accountId": "acct-owner-a", "tenantId": "leicheng", "state": "active", "activationId": "act-1" },
+      { "accountId": "acct-owner-b", "tenantId": "yincheng", "state": "revoked", "activationId": "act-2" }
+    ],
+    "tenant_settings": [
+      { "tenantId": "leicheng", "defaultRequestUnit": "yuan", "version": 1 },
+      { "tenantId": "yincheng", "defaultRequestUnit": "litre", "version": 1 }
+    ]
+  },
+  "legacy": {
+    "users": [
+      { "_openid": "fixture-openid-a", "nick_name": "合成甲", "phone": "13800000001", "role": "user", "tenant_id": "leicheng", "is_active": true, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-b", "nick_name": "合成乙", "phone": "13800000001", "role": "user", "tenant_id": "leicheng", "is_active": true, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-c", "nick_name": "合成丙", "phone": "13800000002", "role": "staff", "tenant_id": "leicheng", "is_active": true, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-d", "nick_name": "合成丁", "phone": "13800000003", "role": "user", "tenant_id": "leicheng", "is_active": false, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-e", "nick_name": "合成戊", "phone": "13800000004", "tenant_id": "leicheng", "is_active": true, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-f", "nick_name": "合成己", "phone": "13800000005", "role": "user", "is_active": true, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-g", "nick_name": "合成庚", "phone": "13800000006", "role": "user", "tenant_id": "leicheng", "is_active": true, "platform_admin": true, "created_at": 1704067200000 },
+      { "_openid": "fixture-openid-h", "nick_name": "合成辛", "phone": "13800000007", "role": "sales", "tenant_id": "leicheng", "is_active": true, "created_at": 1704067200000 }
+    ],
+    "credentialConflicts": [
+      {
+        "conflictId": "cred-phone-taken-1",
+        "kind": "credential_phone_taken",
+        "phone": "13800000001",
+        "accountRef": "acct-user-a",
+        "note": "凭证手机号已被其他账号验证占用：禁止自动合并，只列冲突待人工裁定"
+      }
+    ]
+  }
+}

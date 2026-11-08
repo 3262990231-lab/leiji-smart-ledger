@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "id": "JADE-01-A01-B00-G2-v1",
+  "date": "2026-10-04",
+  "head": "7a4217d78f985aea229cabf23605e4222a56b5db",
+  "kind": "partial-implementation-g2",
+  "spec": "JADE-1.1 / JADE-1.0-T2",
+  "stage": [
+    "A01",
+    "B00"
+  ],
+  "excluded": [
+    "A02",
+    "icon-import",
+    "cloud-deploy",
+    "C-review",
+    "device-acceptance"
+  ],
+  "base": "tasks/jade-01-start-baseline.json",
+  "baseSha256": "d262d4e52583044df68692b32c5f6365a26043e5e3d41ececbe01b5793db0511",
+  "planManifest": "tasks/jade-01-plan-manifest.json",
+  "planManifestSha256": "94ebb43e9bedd4f8bb848af682fb4cea08fa6351cc82ee62a15233d03f534182",
+  "files": [
+    {
+      "path": "app.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\app.js",
+      "bytes": 2134,
+      "sha256": "a2385ac236874cadfe74831bee651b91f5c892cd49594d2ea5bbcf4f79c7b391",
+      "startSha256": "b2cbeeacb07c59e05b7e9d45fd8fbbdbdc41e3319aff8588931f6dceec846c66",
+      "owner": "A"
+    },
+    {
+      "path": "app.wxss",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\app.wxss",
+      "bytes": 4956,
+      "sha256": "f4a5e5443229da96d6caee50a8968676e35299f0c66aba5a8a4fbfa85b9ab2f7",
+      "startSha256": "b3c21fa1f81c9eb2e0024a85ae770f4c66096fbfb80d35598edea4e615c58402",
+      "owner": "A"
+    },
+    {
+      "path": "pages/index/index.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\pages\\index\\index.js",
+      "bytes": 3762,
+      "sha256": "863769094cf23d3cc17ebb1cabfdfd89310b68dc1ee557a69dfe15d27b028ba3",
+      "startSha256": "00416f564657444480e1b89d6f3eced1f7ecfc51257b329ae204f10e63ef304f",
+      "owner": "A"
+    },
+    {
+      "path": "styles/jade.wxss",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\styles\\jade.wxss",
+      "bytes": 3453,
+      "sha256": "b2ea14d5b3d6245d93627ae1b7451d84f73661dcafc4a5eeb721e396fe2624ba",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "utils/config.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\utils\\config.js",
+      "bytes": 24336,
+      "sha256": "6c2d9e18b7b620deea0e0175aa3bcf50b83f5d33dda57baf6e763b1e0668ad38",
+      "startSha256": "35c8531afc8b9f43479cc31d47cf56044bb0ccff3083648ca6bc58be5b11d196",
+      "owner": "A"
+    },
+    {
+      "path": "utils/nav.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\utils\\nav.js",
+      "bytes": 1788,
+      "sha256": "52dfa518334394740096f590a70f784d098514976fc4de3a2285d9e8f3d9a81c",
+      "startSha256": "2a7bd912078b50d4dacd7a055b44e025c258cc838c53fc5c20c87bd59c82d9c5",
+      "owner": "A"
+    },
+    {
+      "path": "utils/cloud.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\utils\\cloud.js",
+      "bytes": 2293,
+      "sha256": "292b6953743e76ea7b77b92a255e38fb0793f2667364df763d437964f0d998f2",
+      "startSha256": "d8eb5dbca8f184f95aa3ca93304a30a142a4d58cee6db924a03c5b71609d12b9",
+      "owner": "A"
+    },
+    {
+      "path": "utils/cache.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\utils\\cache.js",
+      "bytes": 3461,
+      "sha256": "2adab42dd131296bf043c992f1fa43427613bd7650c13730a02f17ac31f12b1a",
+      "startSha256": "b8cee4d10396c751295238dd68abc0eea612f54073e5325264f93d9d34e00e3e",
+      "owner": "A"
+    },
+    {
+      "path": "utils/session-state.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\utils\\session-state.js",
+      "bytes": 6537,
+      "sha256": "35fec9fe8f767c1deac6852f26ff50a1c26c48a18cd6b0f4025a26a0bce05555",
+      "startSha256": "ce5d4c8d07bd357530e88c277a4439304929b544bc2916f5e136370fc4ff150c",
+      "owner": "A"
+    },
+    {
+      "path": "utils/swipe.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\utils\\swipe.js",
+      "bytes": 4492,
+      "sha256": "34d90434a4d22d5f578f26e4ba6029a594c702ae8250dbc560d2de1ccc904819",
+      "startSha256": "ee75948a3dedbb93f376c2da998182ed09815cdf5d83e81e6bd523cb33b98a52",
+      "owner": "A"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\brand-mark\\brand-mark.js",
+      "bytes": 800,
+      "sha256": "fa6b140c1d95a087da2747778d76e2c9d7e028c2211f7088ee05e74aa01e927e",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.json",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\brand-mark\\brand-mark.json",
+      "bytes": 24,
+      "sha256": "3cac147888c7f1804ca5c8fd5aeca071cc29e1a776c6c7c6d52d823c4f568ef3",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.wxml",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\brand-mark\\brand-mark.wxml",
+      "bytes": 144,
+      "sha256": "b68438bac75cd03b0a71ac11d370c4172ecc191c01c88386747cff55e698573b",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "components/brand-mark/brand-mark.wxss",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\brand-mark\\brand-mark.wxss",
+      "bytes": 260,
+      "sha256": "d5033de842edf66b41d00a49fe27fdd81d2687471c147f879d1b18bdcadb4ce0",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\bottom-nav\\bottom-nav.js",
+      "bytes": 6356,
+      "sha256": "47aaa088d77e3de713c1b420242af989467a69a3d9398bf63d36c64787037953",
+      "startSha256": "5360731d51dc8ce1fa9b98fabb59123f2c13a34ab73e8f1b3c04beab5fe8247a",
+      "owner": "A"
+    },
+    {
+      "path": "components/bottom-nav/bottom-nav.wxml",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\bottom-nav\\bottom-nav.wxml",
+      "bytes": 899,
+      "sha256": "ad9b3c80709ec71135f6c1bfe34d8cbfbbea680c11cafddadbfbf76e3f5048e3",
+      "startSha256": "650fe890ba7c1ca5dcdacea86ae731594159cb89f1ecf7c70e48924309433c5a",
+      "owner": "A"
+    },
+    {
+      "path": "components/top-nav/top-nav.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\top-nav\\top-nav.js",
+      "bytes": 5812,
+      "sha256": "63376f430a77b76be50da7024dca272af827f2da031cb3bb410406e94e630efa",
+      "startSha256": "1baf2b55edd5be6737023a21aa16561ef207330e0b5b4c929d68fd067828b603",
+      "owner": "A"
+    },
+    {
+      "path": "components/top-nav/top-nav.json",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\top-nav\\top-nav.json",
+      "bytes": 100,
+      "sha256": "7a28ce12f7b63bc277def87fb0b6935ee395ce4681c64258ac5184d43d757385",
+      "startSha256": "035503c1a56d8b4b9227ce8bb9145fbd1ef8ec7dce59e55f9d5d55fb5eb7d566",
+      "owner": "A"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxml",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\top-nav\\top-nav.wxml",
+      "bytes": 1629,
+      "sha256": "1e5fd7eae53e151077d7632418bd84771f6472925827c302fcd7d1ec9de3c38c",
+      "startSha256": "8193181ef4a7c552204650b2727b7a05efdb63ac9d60f3553a42b0e5ab52ce17",
+      "owner": "A"
+    },
+    {
+      "path": "components/top-nav/top-nav.wxss",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\components\\top-nav\\top-nav.wxss",
+      "bytes": 2481,
+      "sha256": "997371c5c812117c6f15450a9b66d0ac183d521293a418304aa23e153aebf907",
+      "startSha256": "b5c7350fa827bed940b26bac1baa429a264b3ae9fd3041a407d159fb493e0f6b",
+      "owner": "A"
+    },
+    {
+      "path": "tools/local-test/run-jade-foundation.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tools\\local-test\\run-jade-foundation.js",
+      "bytes": 21713,
+      "sha256": "245355fe5e188b4695304593cc154d3bf8bc352d370046d532cb29dbf0b3931e",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tools\\local-test\\run-pages.js",
+      "bytes": 372590,
+      "sha256": "8a783bf4ba124d3166a26659e0061e4880d8b982e03362dfb6b4c1dc7a712723",
+      "startSha256": "8ae3f66392f9fc4075c29672452d395d075be6227d4f7e1ddf9fcf8241708742",
+      "owner": "A"
+    },
+    {
+      "path": "tools/local-test/run-session.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tools\\local-test\\run-session.js",
+      "bytes": 8744,
+      "sha256": "7e477fa7ac0fdd3b8bd1f8280e296faa84115e6dec899c3e6ff4b176183f37ae",
+      "startSha256": "c2f321088dc7eb89bec6606dda3c83566077a4cc8a36d635ea28ecd33493e297",
+      "owner": "A"
+    },
+    {
+      "path": "tools/local-test/scale-map.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tools\\local-test\\scale-map.js",
+      "bytes": 16289,
+      "sha256": "2976cfda3a129772070f67d2bb6a7e59583d99341594a248d3db4730ba7a66d1",
+      "startSha256": "ab7d4132c44ec958bd438bebdc04305cb487f9113459d23e202500fa9ee8d952",
+      "owner": "A"
+    },
+    {
+      "path": "tasks/delivery-jade-01-a.md",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tasks\\delivery-jade-01-a.md",
+      "bytes": 23986,
+      "sha256": "4ef477d20d181c7605273ec392c96f5e3ff7c8f634e4091edaf1d49e31d61faa",
+      "startSha256": null,
+      "owner": "A"
+    },
+    {
+      "path": "cloudfunctions/oilRequest/index.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\cloudfunctions\\oilRequest\\index.js",
+      "bytes": 56760,
+      "sha256": "0cbd925cb39aefad8905b631482c283248bfe52d72da39dede54feb91d7a61e6",
+      "startSha256": "156de944c88f0e82f3eed12bbf9fb6127987a144d8db425b9f52f1a101645cdf",
+      "owner": "B"
+    },
+    {
+      "path": "tools/local-test/run-jade-progress.js",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tools\\local-test\\run-jade-progress.js",
+      "bytes": 30136,
+      "sha256": "c5ad85d35f606f98b9320ae8474c77a1950e88fd95405dce9e671f669fd9a00f",
+      "startSha256": null,
+      "owner": "B"
+    },
+    {
+      "path": "tasks/delivery-jade-01-b.md",
+      "absolutePath": "C:\\Users\\180423\\WeChatProjects\\miniprogram-7\\tasks\\delivery-jade-01-b.md",
+      "bytes": 21955,
+      "sha256": "bc830c7355534b27c3d135c9acbfaadbd3df1c98a2a01cda1b0db9e2d8a78144",
+      "startSha256": null,
+      "owner": "B"
+    }
+  ],
+  "patch": {
+    "path": "tasks/jade-01-a01-b00-candidate.patch",
+    "bytes": 177222,
+    "sha256": "b4ece1b4ac8078e522ae6049d6d6fb6bbbaf140aa6f73970677bd9288a2d7dbb",
+    "base": "HEAD for tracked A/B files; added text files use /dev/null. X selfcheck delta remains in referenced start baseline."
+  },
+  "verification": {
+    "selfcheckPS51": {
+      "exit": 0,
+      "fail": 0,
+      "warn": 1
+    },
+    "selfcheckPS7": {
+      "exit": 0,
+      "fail": 0,
+      "warn": 1
+    },
+    "legacySuites": {
+      "pass": 424,
+      "defect": 1,
+      "total": 425
+    },
+    "foundation": {
+      "pass": 42,
+      "fail": 0
+    },
+    "progress": {
+      "pass": 66,
+      "fail": 0,
+      "mockOnly": true
+    },
+    "uniqueTotal": {
+      "pass": 532,
+      "defect": 1,
+      "total": 533
+    },
+    "report": {
+      "path": "tasks/delivery-jade-01-x.md",
+      "sha256": "7311fcecbc802e3ed112a66288adc34e0de49ca835de875adb44ec91655bf244"
+    }
+  },
+  "rule": "Immutable partial candidate; later A02 or icon integration receives a new version, never rewrites this file."
+}

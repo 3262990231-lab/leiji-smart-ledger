@@ -1,0 +1,49 @@
+/* 页面视觉由受作用域限制的styles/jade.wxss统一提供，保留app.wxss旧刻度。 */
+
+/* P-fuel（A04）：元/升当次切换与选券行——仅布局；字号/字重走全局语义类。 */
+.jade-fuel-units {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.jade-fuel-unit {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.jade-fuel-unit--on {
+  border-color: #1F6E4A;
+  background: #1F6E4A;
+  color: #FFFFFF;
+}
+
+.jade-fuel-coupon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  margin: 16rpx 0 8rpx;
+  padding: 0 16rpx;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.jade-fuel-coupon__main {
+  flex: 1;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-fuel-unit,
+.jade-fuel-unit.jade--night { border-color: #425D4F; background: #1B342A; }
+.jade--night .jade-fuel-unit--on,
+.jade-fuel-unit--on.jade--night { border-color: #8EC8A8; background: #8EC8A8; color: #102A20; }
+.jade--night .jade-fuel-coupon,
+.jade-fuel-coupon.jade--night { border-color: #425D4F; background: #1B342A; }

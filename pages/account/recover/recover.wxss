@@ -1,0 +1,30 @@
+/* 页面视觉由受作用域限制的styles/jade.wxss统一提供；本页不新增字号与色值。 */
+.jade-account-backbar {
+  padding: 6px 18px 2px;
+  box-sizing: border-box;
+}
+
+.jade.jade--user .jade-account-back {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  color: #203129;
+}
+
+.jade.jade--user .jade-account-back[disabled] {
+  color: #7A8A80;
+}
+
+.jade.jade--user.jade--night .jade-account-back {
+  color: #EAF2EC;
+}
+
+.jade.jade--user.jade--night .jade-account-back[disabled] {
+  color: #B4C6BB;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade.jade--user .jade-account-back,
+.jade.jade--night.jade--user .jade-account-back { color: #EAF2EC; }
+.jade--night .jade.jade--user .jade-account-back[disabled],
+.jade.jade--night.jade--user .jade-account-back[disabled] { color: #B4C6BB; }

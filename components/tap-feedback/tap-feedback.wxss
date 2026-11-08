@@ -1,0 +1,21 @@
+/*
+ * JADE-02-A03-R3（第 25 轮手势口径更新）：列表行手势反馈的**唯一**视觉 = 按下整条变灰。
+ *   · 灰 = `.tag--off` 同族灰 #f1f2f4（不新增色号）；文字与内部结构的颜色都不动；
+ *   · 涟漪 / 抖动动画已删（真机口径：只要灰态，移出取消、移回仍算）。
+ */
+
+:host {
+  display: block;
+}
+
+.tap-feedback {
+  position: relative;
+}
+
+.tap-feedback--active {
+  background: #f1f2f4;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .tap-feedback--active,
+.tap-feedback--active.jade--night { background: #29473A; }

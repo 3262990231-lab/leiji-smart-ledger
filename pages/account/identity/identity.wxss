@@ -1,0 +1,97 @@
+/* 页面视觉由受作用域限制的 styles/jade.wxss 提供；此处只补身份单选布局。 */
+.jade.jade--user .identity-back {
+  min-height: 44px;
+  margin: 0 0 6px;
+  padding: 0;
+  color: #EAF2EC;
+}
+
+.jade.jade--user .identity-back[disabled] {
+  color: #B4C6BB;
+}
+
+.identity-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.identity-card {
+  margin: 0;
+  border: 2px solid #D7E2DA;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.identity-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.identity-card__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.identity-card__mark {
+  flex: 0 0 auto;
+  min-width: 72px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5D7066;
+}
+
+.identity-card__note {
+  margin-top: 6px;
+}
+
+.identity-card--on {
+  border-color: #2D6A55;
+  background: #F1F7F3;
+}
+
+.identity-card--on .identity-card__mark {
+  color: #2D6A55;
+  font-weight: 600;
+}
+
+.identity-card[aria-disabled="true"] {
+  opacity: 0.72;
+}
+
+.jade--night .identity-card {
+  border-color: #425D4F;
+  background: #1B342A;
+}
+
+.jade--night .identity-card--on {
+  border-color: #8EC8A8;
+  background: #29473A;
+}
+
+.jade--night .identity-card__mark {
+  color: #B4C6BB;
+}
+
+.jade--night .identity-card--on .identity-card__mark {
+  color: #8EC8A8;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade.jade--user .identity-back,
+.jade.jade--night.jade--user .identity-back { color: #B4C6BB; }
+.jade--night .jade.jade--user .identity-back[disabled],
+.jade.jade--night.jade--user .identity-back[disabled] { color: #B4C6BB; }
+.jade--night .identity-card,
+.identity-card.jade--night { border-color: #425D4F; background: #1B342A; }
+.jade--night .identity-card__mark,
+.identity-card__mark.jade--night { color: #B4C6BB; }
+.jade--night .identity-card--on,
+.identity-card--on.jade--night { border-color: #8EC8A8; background: #29473A; }
+.jade--night .identity-card--on .identity-card__mark,
+.identity-card--on.jade--night .identity-card__mark { color: #8EC8A8; }

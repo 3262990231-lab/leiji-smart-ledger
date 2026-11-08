@@ -1,0 +1,50 @@
+/* 页面视觉由受作用域限制的styles/jade.wxss统一提供；本页不新增字号与色值。 */
+.bind-code-entry {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.bind-code-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bind-scan {
+  flex: 0 0 auto;
+  min-width: 96px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #2D6A55;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #2D6A55;
+  font-size: 16px;
+  line-height: 50px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.bind-scan::after { border: 0; }
+
+.bind-skip {
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: 4px;
+  color: #5D7066;
+}
+
+@media (max-width: 350px) {
+  .bind-scan {
+    min-width: 88px;
+    padding: 0 8px;
+  }
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .bind-scan,
+.bind-scan.jade--night { border-color: #8EC8A8; background: #1B342A; color: #8EC8A8; }
+.jade--night .bind-skip,
+.bind-skip.jade--night { color: #B4C6BB; }

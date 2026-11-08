@@ -1,0 +1,1293 @@
+{
+  "planId": "AF-20261025",
+  "version": 1,
+  "createdAt": "2026-10-25T13:28:00.653Z",
+  "head": "3cc3aefd67ad1fa62fc665a22683ddc22dc3304e",
+  "kind": "candidate-taskbooks",
+  "productionWritesAuthorized": false,
+  "activeLocks": [],
+  "liveStatus": "docs/76-todo.md",
+  "packages": [
+    {
+      "id": "B01",
+      "role": "B",
+      "title": "补齐客户可编辑地址与本人偏好读面",
+      "findings": [
+        "F07",
+        "F03",
+        "UI-S05",
+        "UI-S08"
+      ],
+      "dependencies": [],
+      "phase": "核心修复",
+      "goal": "只补两处已定位的只读响应字段，给前端真实原值及版本；复核代理资料/绑定失败的候选根因，不猜线上数据。",
+      "sources": [
+        "cloudfunctions/userList/index.js",
+        "cloudfunctions/authAccount/index.js"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-b01.js"
+      ],
+      "reads": [
+        "docs/ui-redesign/v2/api-contracts.md：API客户、updatePreferences/getContext",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md：资料/身份兼容",
+        "output/project-full-audit-20261025/report.md：F07、F03",
+        "output/project-ui-audit-20261025/report.md：D01–D07"
+      ],
+      "steps": [
+        "先复现F07和F03的当前读面；保存实际返回键名及脱敏结构。",
+        "按接口C01在customerDetailV2新增editableContact，只有manager得到真实shopAddress；sales为null，绝不补发完整手机号。",
+        "按接口C02在getContext新增本人preferences；读取不创建默认文档、不写版本、不滑动业务状态。",
+        "旧响应字段/错误及权限保持；地址写入仍使用已有contactFields.shop_address，不新增修改归属或登录凭证能力。",
+        "复跑缺tenant_settings、无权限、格式错误和有效旧资料四种隔离场景，输出bind-profile-triage.md；实际云根因保持UNKNOWN，禁止自动建资料、迁移或放宽权限。"
+      ],
+      "interfaces": [
+        "C01、C02、C06；新增字段为加法兼容，旧调用者忽略不影响原流程。",
+        "若原数据缺失，地址返回空字符串、偏好只在accounts.preferences整体缺失时按既定light/version1读时投影；已有畸形版本返回preferences:null，禁止猜版本；不阻断合法身份上下文。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-b01.js",
+        "node tools/local-test/jade-v2/run-customers.js",
+        "node tools/local-test/jade-v2-1/run-r4-profile-backend.js",
+        "node tools/local-test/jade-v2-1/run-r4-entry-auth.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-B01-01",
+          "input": "管理员/财务读同租户客户，原shop_address与store_name不同",
+          "expected": "editableContact.shopAddress等于真实地址；保存编号不需要猜地址。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B01-02",
+          "input": "业务员读本人客户/跨租户客户",
+          "expected": "前者editableContact=null；后者保持NOT_FOUND；不能看到新增编辑原值或其他租户信息。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B01-03",
+          "input": "空地址、缺偏好、已有dark/version2、畸形偏好",
+          "expected": "空地址保留；缺偏好投影默认、有效返回真实version2；畸形为null且合法上下文不受阻；业务写0。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B01-04",
+          "input": "用户/老板/基础账号的合法上下文",
+          "expected": "只返回本人偏好；请求传其他accountId/tenantId不得改变对象或扩大权限。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B01-05",
+          "input": "getContext新增字段与旧客户端",
+          "expected": "原角色、资格、时间、绑定字段不变；无密钥/手机号/openid输出。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B01-06",
+          "input": "读取前后比较所有内存集合及版本",
+          "expected": "新增两处读面业务写0；把既有认证前置可能产生的写与本读面分开记录。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B01-07",
+          "input": "有效代理码但缺目标资料、有效旧资料对照",
+          "expected": "保留可复现原因和恢复条件；不宣称已查清真实云，不把只读失败改成成功。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/B/B01/"
+    },
+    {
+      "id": "A01",
+      "role": "A",
+      "title": "修复客户资料、分配与列表一致性",
+      "findings": [
+        "F07",
+        "F01",
+        "F08",
+        "F04",
+        "BUG-03",
+        "BUG-04",
+        "U03",
+        "U04"
+      ],
+      "dependencies": [
+        "B01"
+      ],
+      "phase": "核心修复",
+      "goal": "先阻止误写资料并恢复业务员分配，再保证客户/备忘列表与用户当前操作一致。",
+      "sources": [
+        "pages/admin/user-detail/user-detail.js",
+        "pages/admin/user-detail/user-detail.wxml",
+        "pages/admin/customer-assign/customer-assign.js",
+        "pages/admin/customer-assign/customer-assign.wxml",
+        "pages/admin/customer-list/customer-list.js",
+        "pages/admin/customer-list/customer-list.wxml",
+        "pages/sales/customers/customers.js",
+        "pages/sales/customers/customers.wxml",
+        "pages/staff/record/record.js",
+        "pages/staff/record/record.wxml"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-a01.js"
+      ],
+      "reads": [
+        "contracts.md：C01、C03、C04、C07",
+        "output/project-full-audit-20261025/report.md：F01/F04/F07/F08、BUG-03/04、U03/04",
+        "docs/ui-redesign/v2/page-catalog.md：客户详情、P-assign、客户列表、备忘"
+      ],
+      "steps": [
+        "取B01接收后的实际响应。联系手机编辑框初始为空并另显现有掩码；地址只取editableContact.shopAddress；只提交发生变更的字段，未改/显式清空区分。",
+        "employeesV2每页limit50；提供继续加载直到无游标，不假定第一页有sales；只允许syncState=ready、非空memberId、active sales。",
+        "为assignSales保存账号/身份/租户隔离的最小待处理记录，按C03复用请求键；重入恢复查询，超时可手动继续，不自动重放业务写。",
+        "三类列表（客户工具、业务员客户、私有备忘）分别加查询世代；旧查询、旧分页、离页或换身份响应均不能写当前列表。",
+        "把首屏错误与分页错误拆开；保留已有行及明确重试，不用假空态或零条替代失败。",
+        "客户详情最近记录区明确loading/empty/forbidden/error，角色抬头中文；老板管理动作按既有真实能力限制，处理器同步保护。",
+        "F04先按当前模板录实际微信触摸证据；没有连接可做本地事件隔离修复与用例，但F04原生验收仍标NOT_RUN，不把事件模拟当设备证据。只改页面内层事件，不改共享手势算法。"
+      ],
+      "interfaces": [
+        "C01/C03/C04/C07。初期显式客户ID选择保持原界面范围；GAP-04全部筛选另交A05，不拖住P1。",
+        "金额仍整数分，时间仍服务端时间；只改变显示字段/请求调度，不改债务或归属权限。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-a01.js",
+        "node tools/local-test/jade-v2/run-customer-note-pages.js",
+        "node tools/local-test/jade-v2/run-customers.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A01-01",
+          "input": "只把编号改C001，电话为空、地址与门店名不同",
+          "expected": "只提交internalCode；电话/地址逐字节不变，实际后端集成验证。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-02",
+          "input": "修改姓名/新手机号/地址，撤回输入恢复原值",
+          "expected": "只提交变化项；掩码和未填文案永不入库；不变字段省略。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-03",
+          "input": "把有值地址显式清空；未输入新手机",
+          "expected": "地址传空字符串并清空；手机省略，保持现有不支持空号更新的契约。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-04",
+          "input": "员工列表51/101条，第一页无业务员",
+          "expected": "请求每页≤50，后页有效业务员可选；null/legacy/conflict/停用项不可选。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-05",
+          "input": "分配成功、部分失败、连续10次pending、未知响应",
+          "expected": "只产生一个逻辑请求键；重入读同一job；手动恢复查询；未知写只允许用户手动重试原请求。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-06",
+          "input": "换账号/租户/身份后重入分配",
+          "expected": "旧待处理信息不显示、不查询、不重放；服务端JOB_INVALID给明确结束状态。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-07",
+          "input": "三列表A→B搜索，B先回A后回",
+          "expected": "最终条件与列表都为B；旧分页不能追加到B。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-08",
+          "input": "三列表第一页存在时下一页失败",
+          "expected": "旧行保留、错误可见、重试只取失败页且不重复行。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-09",
+          "input": "财务/业务员进客户详情",
+          "expected": "中文角色正确；无权改角色/注销等动作不呈可执行态；不能用页面角色代替云鉴权。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-10",
+          "input": "最近记录为空/无权/读失败",
+          "expected": "各有不同提示；[]显示空态，仅无权不得写暂无记录。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A01-11",
+          "input": "勾选框/整行/长按/滑出后松开",
+          "expected": "原生每次只执行预期一次；无微信连接时本项设备证据NOT_RUN。",
+          "layer": "W+D"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A01/"
+    },
+    {
+      "id": "A02",
+      "role": "A",
+      "title": "恢复账号与业务页的错误、重试和入口",
+      "findings": [
+        "BUG-01",
+        "BUG-02",
+        "F02",
+        "F03",
+        "F05",
+        "F06",
+        "GAP-03",
+        "UI-01",
+        "UI-03",
+        "UI-04",
+        "UI-S05",
+        "UI-S08",
+        "U02"
+      ],
+      "dependencies": [
+        "A01",
+        "B01"
+      ],
+      "phase": "核心修复",
+      "goal": "让用户在失败、冲突和重入后有准确反馈与可执行的恢复路径，补齐工作人员/业务员我的入口。",
+      "sources": [
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "pages/common/profile/profile.js",
+        "pages/common/profile/profile.wxml",
+        "pages/common/mine/mine.js",
+        "pages/common/mine/mine.wxml",
+        "pages/account/recover/recover.js",
+        "pages/account/recover/recover.wxml",
+        "pages/account/security/security.js",
+        "pages/account/security/security.wxml",
+        "pages/account/bind/bind.js",
+        "pages/account/bind/bind.wxml",
+        "pages/register/register.js",
+        "pages/register/register.wxml",
+        "pages/register/register.json",
+        "pages/finance/confirm/confirm.js",
+        "pages/finance/confirm/confirm.wxml",
+        "pages/staff/requests/detail.js",
+        "pages/staff/requests/detail.wxml",
+        "pages/admin/agent-code/agent-code.js",
+        "pages/staff/record/record.js",
+        "pages/staff/record/record.wxml",
+        "pages/staff/record/record.json"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-a02.js",
+        "tools/local-test/jade-v2-1/run-r3-entry-pages.js"
+      ],
+      "reads": [
+        "contracts.md：C02、C05、C06、C07",
+        "docs/ui-redesign/v2.1/r3/function-entry-audit.md：F01–F16",
+        "tasks/jade-v2-1/r3/A03.md：第5–8节（本包新任务承接缺口，不重开旧锁）",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md：密码/资料/绑定；已签语义不改"
+      ],
+      "steps": [
+        "密码长度统一按Unicode码点12–64，输入容量容纳合法补充平面字符；保持立即清密码/验证码与关闭后旧响应失效。",
+        "个人/服务资料冲突后保存禁用并说明原因；用中文字段的本地/远端对照替代JSON，核对后只由用户再次提交。",
+        "从getContext.preferences初始化主题及版本；冲突后提供明确重新读取操作，未读到真实版本不得循环提交本地猜测版本。",
+        "代理资料失败提供本区读取重试并保留已加载个人资料；按C06映射错误，不借重试自动重放保存/绑定。绑定解析和绑定结果分开展示，NOT_FOUND等不露原始错误码，不把旧解析名称当已绑定。",
+        "核对入账错误移出record专属分支，提供读取重试，缺recordId结束loading。纸券图片加完整原图预览和多图索引，失败提示可恢复。",
+        "二维码刷新每次同步最新状态和图片；有效新码一次刷新出图，码已过期/变化不混旧图片。",
+        "旧资料register页移除无处理器旧表单，显示等待/错误/返回合法入口；保留已有路由和一次跳转约束，不新增注册旁路。",
+        "找回/绑定验证码按retryAfterSeconds实现可见倒计时、禁用原因与前后台重算；输入换号/换用途不得复用挑战。",
+        "在staff/sales记录页代理码后、搜索前接我的入口；逐R3-F01–F16真实页面事件到目标路径/返回/错误核对。"
+      ],
+      "interfaces": [
+        "C02/C05/C06/C07；bindV2和资料写入字段、身份资格与CLOCK均不变。",
+        "图预览仅处理当前记录已授权fileId，不枚举云文件；没有真实云图片时使用本地合成图，真实下载/预览单列。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-a02.js",
+        "node tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+        "node tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+        "node tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+        "node tools/local-test/jade-v2/run-auth-pages.js",
+        "node tools/local-test/jade-v2/run-coupon-pages.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A02-01",
+          "input": "11/12/64/65码点、33个补充平面字符、6个补充平面字符密码",
+          "expected": "仅12–64码点发请求；33字符可登录，6字符不被误放；输入不截断，失败仍清秘密。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-02",
+          "input": "个人/服务/代理资料VERSION_CONFLICT",
+          "expected": "保存均明确禁用；可查看中文本地/远端差异；核对不自动保存。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-03",
+          "input": "云偏好dark/version2，本地light/version1",
+          "expected": "读后版本2；用户改light提交2；冲突后重新读取真实版本，不能自动覆盖。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-04",
+          "input": "代理读取失败但个人资料成功",
+          "expected": "本区可重试读取，个人内容保留；保存仍禁止；重试保存/绑定调用0。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-05",
+          "input": "绑定NOT_FOUND/EXPIRED/NETWORK_ERROR且之前已解析",
+          "expected": "显示绑定未完成及可执行操作；名称仅表示解析结果，保留已签过期提示；不伪成功。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-06",
+          "input": "核对记录网络失败、NOT_FOUND、缺ID",
+          "expected": "分别有错误+读重试、对象不可用、合法返回；不无限loading、不允许确认。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-07",
+          "input": "纸券3张非正方形图、缺图、下载失败",
+          "expected": "可看完整原图和切换；缺/失败明示，不影响返回；使用当前记录授权范围。",
+          "layer": "L+W+D"
+        },
+        {
+          "id": "AF-A02-08",
+          "input": "无/过期码→有效码；有效码换新码",
+          "expected": "一次刷新获取最新图和提示；不沿用旧图证明有效。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-09",
+          "input": "旧注册路线慢响应、失败、离页",
+          "expected": "无旧表单/死处理器；只有一次合法跳转；离页响应不导航。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-10",
+          "input": "验证码成功60s、限流retryAfter、换号、切后台再回",
+          "expected": "按服务器退避显示剩余秒数且不可重复发；到期可手动再发；不同用途挑战隔离。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A02-11",
+          "input": "staff/sales从记录页我的入口进入资料/安全/切身份/退出",
+          "expected": "位置符合原R3约定、目的/返回正确；五岗位导航数量与权限保持。",
+          "layer": "L+W+D"
+        },
+        {
+          "id": "AF-A02-12",
+          "input": "原始user/staff/sales/finance与资料JSON",
+          "expected": "用户可见文本换成中文角色/字段，内部键仍按契约发送。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A02/"
+    },
+    {
+      "id": "A03",
+      "role": "A",
+      "title": "修复四图与表单布局的可见缺陷",
+      "findings": [
+        "UI-S01",
+        "UI-S02",
+        "UI-S03",
+        "UI-S04",
+        "UI-S06",
+        "UI-S07",
+        "UI-S09",
+        "UI-S10",
+        "U05"
+      ],
+      "dependencies": [
+        "A02"
+      ],
+      "phase": "核心修复",
+      "goal": "逐项消除四图中的布局/选择/提交误导及7页18输入控件缺基础样式；保持已确认墨玉与字号。",
+      "sources": [
+        "pages/admin/coupon-issue/coupon-issue.js",
+        "pages/admin/coupon-issue/coupon-issue.wxml",
+        "pages/admin/coupon-issue/coupon-issue.wxss",
+        "pages/account/identity/identity.wxml",
+        "pages/account/identity/identity.wxss",
+        "pages/account/bind/bind.wxml",
+        "pages/account/bind/bind.wxss",
+        "pages/account/activation/activation.wxml",
+        "pages/account/activation/activation.wxss",
+        "pages/account/recover/recover.wxml",
+        "pages/account/recover/recover.wxss",
+        "pages/account/security/security.wxml",
+        "pages/account/security/security.wxss",
+        "pages/common/profile/profile.wxml",
+        "pages/common/profile/profile.wxss",
+        "pages/staff/note-edit/note-edit.wxml",
+        "pages/staff/note-edit/note-edit.wxss",
+        "styles/jade.wxss"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-a03.js"
+      ],
+      "reads": [
+        "visual-spec.md：V01–V07/V10/V11",
+        "docs/ui-redesign/art-direction.md：ART01–04/06",
+        "output/project-ui-audit-20261025/report.md：四图UI-S01–11",
+        "output/project-full-audit-20261025/style-probes.json"
+      ],
+      "steps": [
+        "发券内容使用已存在的全局panel结构或页内准确样式，不依赖另一页面users.wxss；标题与背景不重叠。",
+        "日期拆成开始/结束标签和值，窄屏纵排；年月日连续显示，不缩字、不把年份/日期数字拆行；含当天说明另行。",
+        "零选择时确认发放语义disabled且标明先选客户；有效选人/面额/日期后才启用，处理器仍独立验证，不能靠禁用样式当权限。",
+        "对coverage列明7页18控件补基础输入类/焦点/禁用态；不重复改变已正确的个人资料两个输入。",
+        "选择身份改为明确单选卡：标题/说明统一对齐，选中边框+标记+文字，未选中与主提交区分；仍只存单值selected。",
+        "身份页返回入口纳入18px边距区域；找回/安全页返回放入浅色安全区，禁止文字与hero重叠；不删除返回出口。",
+        "绑定页输入/扫码同一组，暂不填写降次级；保持≥44px触区，避免两个巨大次要行压过主流程。",
+        "技术文案按V07替换，保留发券不可撤回、归属变更须申请等真实后果；不宣传未实现能力。"
+      ],
+      "interfaces": [
+        "只允许coupon-issue.js增加显示派生/按钮可用态，不能改券写入契约或金额规则；其他页面业务处理由A02保持。",
+        "V01–V09具体尺寸/状态在visual-spec.md；不另创全局字号，不重做既定登录设计/PDF。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-a03.js",
+        "node tools/local-test/jade-v2/run-coupon-pages.js",
+        "node tools/local-test/jade-v2-1/run-r4-profile-pages.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A03-01",
+          "input": "发券0/1/51人、搜索空/错/有结果",
+          "expected": "卡片/标题正常；0人按钮禁用+原因，其他状态与实际可提交条件一致。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A03-02",
+          "input": "320/375/390/430宽，2026-10-25→2026-11-23",
+          "expected": "日期完整、水平溢出0、标签不切断日期，说明另行。",
+          "layer": "P+W+D"
+        },
+        {
+          "id": "AF-A03-03",
+          "input": "7页18输入：空/有值/聚焦/禁用/错误",
+          "expected": "边界可见且焦点不改尺寸；用户/管理原字号保持，错误不清草稿。",
+          "layer": "P+W+D"
+        },
+        {
+          "id": "AF-A03-04",
+          "input": "客户/老板未选、选一、切换选择",
+          "expected": "仅一张选中，非仅颜色提示；继续准确联动。",
+          "layer": "L+W+D"
+        },
+        {
+          "id": "AF-A03-05",
+          "input": "身份/绑定/找回/安全返回与次要动作",
+          "expected": "18px统一边距、hero文本交叠0；主次层级清楚且所有出口可触达。",
+          "layer": "P+W+D"
+        },
+        {
+          "id": "AF-A03-06",
+          "input": "技术词/业务后果对照",
+          "expected": "V07中的实现术语不再裸露；发券与绑定后果仍准确。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A03/"
+    },
+    {
+      "id": "A04",
+      "role": "A",
+      "title": "补齐夜间主题及系统状态栏",
+      "findings": [
+        "U01",
+        "UI-02",
+        "UI-S11"
+      ],
+      "dependencies": [
+        "A03"
+      ],
+      "phase": "核心修复",
+      "goal": "使36条当前页面跟随本人夜间偏好，6条旧/兼容路线明确处置；深浅导航的系统前景与实际背景一致。",
+      "sources": [
+        "pages/user/home/home.js",
+        "pages/user/home/home.wxml",
+        "pages/user/service/service.js",
+        "pages/user/service/service.wxml",
+        "pages/user/request/request.js",
+        "pages/user/request/request.wxml",
+        "pages/user/progress/progress.js",
+        "pages/user/progress/progress.wxml",
+        "pages/staff/requests/requests.js",
+        "pages/staff/requests/requests.wxml",
+        "pages/staff/requests/detail.js",
+        "pages/staff/requests/detail.wxml",
+        "pages/staff/record/record.js",
+        "pages/staff/record/record.wxml",
+        "pages/finance/summary/summary.js",
+        "pages/finance/summary/summary.wxml",
+        "pages/finance/ledger-stats/ledger-stats.js",
+        "pages/finance/ledger-stats/ledger-stats.wxml",
+        "pages/finance/ledger-detail/ledger-detail.js",
+        "pages/finance/ledger-detail/ledger-detail.wxml",
+        "pages/admin/users/users.js",
+        "pages/admin/users/users.wxml",
+        "pages/admin/agent-code/agent-code.js",
+        "pages/admin/agent-code/agent-code.wxml",
+        "pages/admin/user-detail/user-detail.js",
+        "pages/admin/user-detail/user-detail.wxml",
+        "pages/account/bind/bind.js",
+        "pages/account/bind/bind.wxml",
+        "pages/admin/customer-list/customer-list.js",
+        "pages/admin/customer-list/customer-list.wxml",
+        "pages/admin/staff-detail/staff-detail.js",
+        "pages/admin/staff-detail/staff-detail.wxml",
+        "pages/admin/customer-assign/customer-assign.js",
+        "pages/admin/customer-assign/customer-assign.wxml",
+        "pages/sales/customers/customers.js",
+        "pages/sales/customers/customers.wxml",
+        "pages/staff/note-edit/note-edit.js",
+        "pages/staff/note-edit/note-edit.wxml",
+        "pages/user/request-detail/request-detail.js",
+        "pages/user/request-detail/request-detail.wxml",
+        "pages/user/coupons/coupons.js",
+        "pages/user/coupons/coupons.wxml",
+        "pages/finance/confirm/confirm.js",
+        "pages/finance/confirm/confirm.wxml",
+        "pages/admin/coupon-issue/coupon-issue.js",
+        "pages/admin/coupon-issue/coupon-issue.wxml",
+        "pages/finance/books/books.js",
+        "pages/finance/books/books.wxml",
+        "pages/finance/export/export.js",
+        "pages/finance/export/export.wxml",
+        "pages/index/index.wxss",
+        "pages/user/home/home.wxss",
+        "pages/user/service/service.wxss",
+        "pages/user/request/request.wxss",
+        "pages/user/progress/progress.wxss",
+        "pages/staff/requests/requests.wxss",
+        "pages/staff/requests/detail.wxss",
+        "pages/staff/record/record.wxss",
+        "pages/finance/summary/summary.wxss",
+        "pages/finance/ledger-stats/ledger-stats.wxss",
+        "pages/finance/ledger-detail/ledger-detail.wxss",
+        "pages/admin/users/users.wxss",
+        "pages/admin/agent-code/agent-code.wxss",
+        "pages/admin/user-detail/user-detail.wxss",
+        "pages/account/recover/recover.wxss",
+        "pages/account/security/security.wxss",
+        "pages/account/identity/identity.wxss",
+        "pages/account/bind/bind.wxss",
+        "pages/account/activation/activation.wxss",
+        "pages/admin/customer-list/customer-list.wxss",
+        "pages/admin/staff-detail/staff-detail.wxss",
+        "pages/admin/customer-assign/customer-assign.wxss",
+        "pages/sales/customers/customers.wxss",
+        "pages/staff/note-edit/note-edit.wxss",
+        "pages/user/request-detail/request-detail.wxss",
+        "pages/user/coupons/coupons.wxss",
+        "pages/finance/confirm/confirm.wxss",
+        "pages/admin/coupon-issue/coupon-issue.wxss",
+        "pages/finance/books/books.wxss",
+        "pages/finance/export/export.wxss",
+        "pages/common/mine/mine.wxss",
+        "pages/common/profile/profile.wxss",
+        "pages/common/contact/contact.wxss",
+        "pages/common/unit-settings/unit-settings.wxss",
+        "pages/common/recommend/recommend.wxss",
+        "pages/account/onboarding/onboarding.wxss",
+        "pages/common/mine/mine.js",
+        "pages/common/mine/mine.wxml",
+        "styles/jade.wxss",
+        "utils/jade-theme.js",
+        "components/top-nav/top-nav.js",
+        "components/top-nav/top-nav.wxml",
+        "components/top-nav/top-nav.wxss",
+        "components/bottom-nav/bottom-nav.js",
+        "components/bottom-nav/bottom-nav.wxml",
+        "components/bottom-nav/bottom-nav.wxss",
+        "components/brand-mark/brand-mark.js",
+        "components/brand-mark/brand-mark.wxml",
+        "components/brand-mark/brand-mark.wxss",
+        "components/jade-state/jade-state.js",
+        "components/jade-state/jade-state.wxml",
+        "components/jade-state/jade-state.wxss",
+        "components/jade-dialog/jade-dialog.js",
+        "components/jade-dialog/jade-dialog.wxml",
+        "components/jade-dialog/jade-dialog.wxss",
+        "components/jade-feedback/jade-feedback.js",
+        "components/jade-feedback/jade-feedback.wxml",
+        "components/jade-feedback/jade-feedback.wxss",
+        "components/tap-feedback/tap-feedback.js",
+        "components/tap-feedback/tap-feedback.wxml",
+        "components/tap-feedback/tap-feedback.wxss",
+        "components/complete-sheet/complete-sheet.js",
+        "components/complete-sheet/complete-sheet.wxml",
+        "components/complete-sheet/complete-sheet.wxss",
+        "components/customer-trend/customer-trend.js",
+        "components/customer-trend/customer-trend.wxml",
+        "components/customer-trend/customer-trend.wxss",
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "components/resume-notice/resume-notice.js",
+        "components/resume-notice/resume-notice.wxml",
+        "components/resume-notice/resume-notice.wxss",
+        "components/pull-ball/pull-ball.js",
+        "components/pull-ball/pull-ball.wxml",
+        "components/pull-ball/pull-ball.wxss"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-a04.js"
+      ],
+      "reads": [
+        "visual-spec.md：V01/V08/V09/V12",
+        "docs/ui-redesign/art-direction.md：ART03夜间令牌、ART04数值",
+        "output/project-full-audit-20261025/coverage.json：activeNoThemeBinding/darkNav/coverage",
+        "contracts.md：C02、C07"
+      ],
+      "steps": [
+        "按25条当前未绑定页面的精确清单接入onShow夜间类，合并原生命周期，不能覆盖原加载/滚动/恢复逻辑。",
+        "已绑定11条当前页面同样验色；只在列出WXSS中修硬编码浅底/深字，不改布局、字号、账务语义。",
+        "公共组件独立样式/内联样式/Canvas颜色也使用同一日夜令牌；可新建只读pure palette helper utils/jade-theme.js，不能在其中写认证或自动云请求。",
+        "top-nav在页面显示/底色变更时设置系统导航前景：深底白、浅底黑；按本机支持API核官方说明；返回浅页也恢复，不能全局固定白色。",
+        "保留cover-view底栏遮挡Canvas、三胶囊、图表原单位与左右拖动、触摸手势算法；组件JS仅允许主题显示，不修改业务事件。",
+        "42条路线逐条登记：36当前页日夜、6旧桥/旧页的保留/跳转状态；不得为凑数字恢复旧页面为主入口。"
+      ],
+      "interfaces": [
+        "C02/C07；状态栏前景只由正在显示页面设置，旧页异步回调不得覆盖新页颜色。",
+        "新helper接口仅getTokens(mode)、pageClass(mode)等纯显示输入输出，不改utils/session-state.js和utils/config.js。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-a04.js",
+        "node tools/local-test/run-jade-foundation.js",
+        "node tools/local-test/jade-v2/run-statistics-pages.js",
+        "node tools/local-test/jade-v2-1/run-interaction-events.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A04-01",
+          "input": "36当前页面390宽日/夜各一次；6旧/兼容路线",
+          "expected": "36页全部跟随已保存偏好；42行矩阵无遗漏；无连接的微信/设备格仍NOT_RUN。",
+          "layer": "L+P+W+D"
+        },
+        {
+          "id": "AF-A04-02",
+          "input": "7输入页、四图页、3图表页在四宽",
+          "expected": "文字/输入/卡片/底栏可辨，横向溢出0；切主题尺寸/字体/金额格式不变。",
+          "layer": "P+W+D"
+        },
+        {
+          "id": "AF-A04-03",
+          "input": "深页→浅页→返回；应用前后台切换",
+          "expected": "系统时间图标前景与实际底色一致，不只改自绘标题；胶囊、返回、刷新不重叠。",
+          "layer": "W+D"
+        },
+        {
+          "id": "AF-A04-04",
+          "input": "打开夜间我的后切换账号/身份/代理",
+          "expected": "不串账号偏好；主题显示不请求额外业务数据，不自动保存。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A04-05",
+          "input": "统计图/底部导航触摸与夜间图例",
+          "expected": "Canvas遮挡、点读、滚动、图例形状/文字语义保持；无真触摸证据不写通过。",
+          "layer": "W+D"
+        },
+        {
+          "id": "AF-A04-06",
+          "input": "组件卸载/隐藏后的主题刷新",
+          "expected": "无遗留监听/定时器/旧页覆盖当前状态栏。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A04/"
+    },
+    {
+      "id": "A05",
+      "role": "A",
+      "title": "接通客户分配的全筛选快照",
+      "findings": [
+        "GAP-04"
+      ],
+      "dependencies": [
+        "A04",
+        "A01"
+      ],
+      "phase": "功能补齐，可独立排期，不阻塞P1修复接收",
+      "goal": "使用现有createCustomerSelection/assignSales契约完成当前筛选全选、排除及可恢复分配，避免仅选择已加载页。",
+      "sources": [
+        "pages/admin/customer-list/customer-list.js",
+        "pages/admin/customer-list/customer-list.wxml",
+        "pages/admin/customer-list/customer-list.wxss",
+        "pages/admin/customer-assign/customer-assign.js",
+        "pages/admin/customer-assign/customer-assign.wxml",
+        "pages/admin/customer-assign/customer-assign.wxss"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-a05.js"
+      ],
+      "reads": [
+        "contracts.md：C03/C04/C08",
+        "docs/ui-redesign/v2/api-contracts.md：客户selection/分配，分块200为工程块非总数业务上限",
+        "docs/ui-redesign/v2/page-catalog.md：P-assign"
+      ],
+      "steps": [
+        "保留显式ID选择，新增当前筛选全部结果模式，数量来自服务器快照count，不能取已加载items.length冒充全量。",
+        "冻结query/sort/filter/period及include/exclude；筛选改变则让原快照失效并要求重新选择，不静默扩大范围。",
+        "把selectionId及最小显示元数据经账号/租户隔离页面状态交给分配页；不在URL塞完整名单或记录签名令牌到日志。",
+        "assignSales只传selectionId或customerIds之一；沿A01作业恢复机制，失效/过期/范围变化显示重新核对选择。",
+        "去掉仅为前端方便的总量200人上限；保留后端工程分块和错误明细，N>200仍按现有合法快照协议处理。"
+      ],
+      "interfaces": [
+        "C08为当前后端协议，不新增后端动作、不擅自改签名/TTL；发现当前后端与规范不一致先交X收窄补丁，不在A包改云函数。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-a05.js",
+        "node tools/local-test/jade-v2/run-customers.js",
+        "node tools/local-test/jade-v2/run-customer-note-pages.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A05-01",
+          "input": "筛选结果51/201人但只加载20条",
+          "expected": "全选数量等于服务器快照count；最终选择范围完整，不能只取20/50/200。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A05-02",
+          "input": "全选后排除一人、换页、返回、改变筛选",
+          "expected": "排除作用于快照；页面切换保留；改筛选必须重新核对，不能沿旧快照新标签。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A05-03",
+          "input": "SELECTION_INVALID/STALE/过期/跨租户",
+          "expected": "不发有效写或伪成功；清楚提示重选；服务端再次鉴权。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A05-04",
+          "input": "显式ID与快照模式切换，分配pending后重入",
+          "expected": "仅传一种选择来源；延用原job和请求键，不重复分配。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A05/"
+    },
+    {
+      "id": "X01",
+      "role": "X",
+      "title": "收齐短信与正式同意流程的实施输入",
+      "findings": [
+        "GAP-01",
+        "GAP-02",
+        "EVIDENCE-GAPS"
+      ],
+      "dependencies": [],
+      "phase": "资源准备，可与核心修复独立推进",
+      "goal": "把外部输入变成可核对的资源单及契约定稿，禁止实现者猜供应商、正式正文、密钥或授权号码。",
+      "sources": [],
+      "tests": [],
+      "reads": [
+        "contracts.md：C09/C10候选定义",
+        "cloudfunctions/authAccount/lib/sms-sender.js：配置键与发送入口",
+        "cloudfunctions/authAccount/lib/entry-auth.js：当前配置/同意/可信来源",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md：已签注册同意及短信语义"
+      ],
+      "steps": [
+        "读取现有部署/配置证据，建立resources.json，逐项已知/缺失/未核，不把UNVERIFIED改写为缺失。",
+        "向资源所有者收集供应商确认、签名/模板审批、计费/测试额度、允许测试号码的保管位置、凭据安全注入方式；现有候选为tencent，但未获确认不能替用户购买/选定。",
+        "收取需求方确认的正式条款/隐私文本、版本、来源文件SHA及适用主体；不由实现者生成法律正文，不把测试文本当正式内容。",
+        "确认R4_ENTRY_APP_ID/ENV_ID与已选测试目标一致，只记录配置键/脱敏核验结果；真实环境读取/发送/部署权限各自记录，不能从本地实现权推导。",
+        "用feature-reference-research流程研究2–4个相关开源实现并核官方文档，只输出adapter-reference.md与具体SDK版本/错误映射；不在仓库安装生产依赖。",
+        "定稿C09/C10及A06交互增量；普通补读/适配复用已签认证规则，不重开旧R4补审。若确实改变认证来源/用途/唯一性/消费/撤销语义，再由C按新SHA审变化部分，不自动多轮审批。"
+      ],
+      "interfaces": [
+        "resources.json只允许providerConfirmed、templateApproved、secretInjectionReady等状态和证据位置；不写秘密值或真实测试号码。",
+        "C09/C10必须有冻结SHA，B02/A06据此工作；未齐的输入只阻塞对应能力，核心B01/A01–A04不等待。"
+      ],
+      "commands": [
+        "node output/audit-fix-20261025/X/plan/verify-plan.cjs"
+      ],
+      "cases": [
+        {
+          "id": "AF-X01-01",
+          "input": "资源尚未提供/仅有旧部署报告",
+          "expected": "逐项UNKNOWN或INPUT_REQUIRED，无编造确认/无测试短信。",
+          "layer": "DOC"
+        },
+        {
+          "id": "AF-X01-02",
+          "input": "正式正文版本与注册配置不一致",
+          "expected": "不得标资源就绪；列出具体版本/文件SHA差异。",
+          "layer": "DOC"
+        },
+        {
+          "id": "AF-X01-03",
+          "input": "SDK选择与实现参考",
+          "expected": "2–4开源参考及官方原始文档、版本/超时/错误映射可追溯；非本轮已安装。",
+          "layer": "DOC"
+        },
+        {
+          "id": "AF-X01-04",
+          "input": "认证语义差异核对",
+          "expected": "明确是否只补读取/发送适配；若越过已签边界，给新SHA与独立审查范围，不借旧批准放行。",
+          "layer": "DOC"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/X/X01/"
+    },
+    {
+      "id": "B02",
+      "role": "B",
+      "title": "实现真实短信适配与正式政策公开读面",
+      "findings": [
+        "GAP-01",
+        "GAP-02"
+      ],
+      "dependencies": [
+        "B01",
+        "X01"
+      ],
+      "phase": "依赖资源的功能补齐",
+      "goal": "在资源/契约已定后实现真实供应商调用适配及只读政策接口，离线证明成功/失败语义；真实发送另按明确授权执行。",
+      "sources": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/sms-sender.js",
+        "cloudfunctions/authAccount/lib/entry-auth.js",
+        "cloudfunctions/authAccount/package.json",
+        "cloudfunctions/authAccount/package-lock.json"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-b02.js"
+      ],
+      "reads": [
+        "contracts.md：C09/C10（实施前取X01定稿SHA）",
+        "X01的resources.json/adapter-reference.md/contract-delta.md",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md：entry、bindPhone、recover、可信来源、同意",
+        "docs/ui-redesign/v2.1/r3/auth-contract.md：发送器/频控/挑战"
+      ],
+      "steps": [
+        "只有资源清单和SDK版本确认后才落依赖；lockfile与实际版本匹配。缺供应商输入则交INPUT_REQUIRED，不能返回假sender。",
+        "按现有sendCode消费的回调签名实现loadSender；把已确认成功/拒绝/超时未知按C10映射，不能以HTTP成功就把挑战标sent。",
+        "新增C09 getRegistrationPolicy公开读面，正文从与entry校验相同配置读取；只返回版本和公开正文，绝不返回appId/env/密钥/模板内部信息。",
+        "不改entry/bindPhone/recover用途、5分钟挑战、频控、一次消费、事务唯一性、来源绑定和撤销算法；不修改14份context-v2。",
+        "离线替身覆盖供应商响应、超时、异常、重复请求；真实发送前单独核目标/费用/授权，不默认发送一次探测。"
+      ],
+      "interfaces": [
+        "C09/C10。新增公开读面不需登录但不能允许读任意环境/账号；新建号仍由服务端核registrationConsent。",
+        "若SDK必须增加其他源文件，先给准确路径给X更新候选写集，不顺手把未批准路径归到“依赖”。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-b02.js",
+        "node tools/local-test/jade-v2-1/run-r3-phone-code.js",
+        "node tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+        "node tools/local-test/jade-v2-1/run-r4-security-state.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-B02-01",
+          "input": "配置齐/缺签名/缺模板/缺密钥/unsupported provider",
+          "expected": "仅齐配置且真适配实现时loadSender非null；其他SERVICE_UNAVAILABLE，日志无秘密。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B02-02",
+          "input": "供应商明确成功、明确拒绝、超时未知",
+          "expected": "只有确认成功标sent；拒绝/未知不返回验证码已发，不释放可消费挑战。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B02-03",
+          "input": "同请求键重复、错误码、供应商返回字段缺失",
+          "expected": "按既有幂等/限流，不多发；缺字段不是成功。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B02-04",
+          "input": "公开政策已配/未配/部分缺失",
+          "expected": "已配返回同一真实版本及正文；不齐available=false且不泄露内部配置。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B02-05",
+          "input": "公开读前后快照、恶意多余参数",
+          "expected": "业务写0；不可选择账号/租户/配置源；拒绝越权参数。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B02-06",
+          "input": "旧账号未勾同意、新账号未勾/旧版本/正确版本",
+          "expected": "旧账号沿已签规则可登录；新号未同意/版本不符拒绝；正确版本才可建基础账号。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B02-07",
+          "input": "授权真实测试号码闭环",
+          "expected": "记录设备/服务请求脱敏凭据与送达/验证；没有明确发送权限就NOT_RUN，离线PASS不替代。",
+          "layer": "CLOUD+D"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/B/B02/"
+    },
+    {
+      "id": "A06",
+      "role": "A",
+      "title": "接通正式正文与明确同意的登录浮窗",
+      "findings": [
+        "GAP-02"
+      ],
+      "dependencies": [
+        "A04",
+        "B02",
+        "X01"
+      ],
+      "phase": "依赖资源的功能补齐",
+      "goal": "让用户能阅读当前正式政策并主动同意；只在真实同意后传已读版本，保持既有账号登录及轻量浮窗结构。",
+      "sources": [
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "utils/cloud.js"
+      ],
+      "tests": [
+        "tools/local-test/audit-fix-20261025/run-a06.js"
+      ],
+      "reads": [
+        "contracts.md：C09/C11",
+        "X01冻结的公开政策与交互定稿",
+        "docs/ui-redesign/v2.1/r4/patch-spec.md：UI00–08",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md：registrationConsent"
+      ],
+      "steps": [
+        "utils/cloud只把getRegistrationPolicy加入AUTH_DIRECT和浏览态允许集合，保留其他认证/业务门槛和旧响应隔离；不改session-state或放宽任意auth动作。",
+        "浮窗展开时安全读取正文和版本，可打开正文滚动面板、返回原浮窗；不加重复独立注册页，默认不勾选。",
+        "同意状态绑定本次已读取的两个版本；关闭/版本变化需清或重新确认，不沿缓存猜版本。",
+        "只有用户明确勾选且两个版本有效，才附registrationConsent；passwordLogin不夹带该字段。",
+        "未同意时已有账号仍可走现行服务端判断；新号CONSENT_REQUIRED明确提示阅读同意后再次主动操作，禁止自动重发认证或复用已清验证码。",
+        "读取失败/正文缺失明确提示，保留密码登录和旧账号合法路径；新增注册不伪成功。"
+      ],
+      "interfaces": [
+        "C09/C11；已签注册请求仅接受termsVersion/privacyVersion两键，不自造accepted布尔或客户端时间。",
+        "本包不重做登录布局；新正文/勾选部分按X01确定的增量画面验收，保留旧确认稿/PDF。"
+      ],
+      "commands": [
+        "node tools/local-test/audit-fix-20261025/run-a06.js",
+        "node tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+        "node tools/local-test/jade-v2-1/run-r4-entry-auth.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A06-01",
+          "input": "未登录/基础账号/待绑定/业务上下文打开浮窗、读正文后返回",
+          "expected": "默认未勾；正文为同一服务版本；返回保留合法非秘密输入和布局。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A06-02",
+          "input": "用户勾选后SMS/微信登录",
+          "expected": "registrationConsent恰两键且对应已展示版本；不发原文、账号/租户权限参数。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A06-03",
+          "input": "未勾同意的已存在账号/新账号",
+          "expected": "旧账号不被前端无条件阻断；新号后端拒绝并引导主动同意，无自动注册重试。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A06-04",
+          "input": "政策版本更新/加载失败/关闭后旧响应",
+          "expected": "同意版本失效，不将旧响应当新正文；敏感输入清理仍生效。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A06-05",
+          "input": "密码方式、切方式、键盘、四宽、读屏",
+          "expected": "原密码规则与秘密清理保持；正文面可返回、触区≥44px、滚动不穿透。",
+          "layer": "L+P+W+D"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A06/"
+    },
+    {
+      "id": "A07",
+      "role": "A",
+      "title": "迁移两套过时前端回归",
+      "findings": [
+        "TEST-JADE-USER",
+        "TEST-SETTINGS"
+      ],
+      "dependencies": [
+        "A05"
+      ],
+      "phase": "核心回归收口",
+      "goal": "把已确认为旧流程的断言迁移到当前R4入口及冲突核对流程，补回被中止的5例，不修改产品来迎合旧测试。",
+      "sources": [],
+      "tests": [
+        "tools/local-test/run-jade-user.js",
+        "tools/local-test/jade-v2/run-settings-pages.js"
+      ],
+      "reads": [
+        "output/project-audit-20261025/report.md：第5节三套正式红项",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md：新旧动作兼容",
+        "A01/A02/A03/A04/A05的接收候选和原始日志"
+      ],
+      "steps": [
+        "保存原102/10与settings6PASS+1FAIL+5NOT_RUN的基线、旧用例ID与意图对照。",
+        "仅迁移JU-02、46–50、52–53、94、96所引用的旧页面/交互；相同安全边界在新桥/浮窗/身份页重新验证，不能删除或改成永真。",
+        "AUTH-04按冲突→明确核对→用户再次保存建立动作序列；把resetWorld置于可报告错误的用例边界，确保后5例实际执行。",
+        "输出case-migration.csv：每旧ID对应新路径/刺激/断言，保留失败日志和新增边界；新产品差异另报X，不擅自修生产。"
+      ],
+      "interfaces": [
+        "本包只改两个测试文件，不改mock-wx、生产、公共断言框架或其他测试；需要扩写集先给X具体原因。"
+      ],
+      "commands": [
+        "node tools/local-test/run-jade-user.js",
+        "node tools/local-test/jade-v2/run-settings-pages.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-A07-01",
+          "input": "原10个旧页面断言",
+          "expected": "每ID可追溯新语义，实际执行且FAIL0；拒绝恢复旧表单刷绿。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A07-02",
+          "input": "settings冲突及原后5例",
+          "expected": "整套执行完，NOT_RUN0、FAIL0；版本核对前不得自动写第二次。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-A07-03",
+          "input": "迁移前后用例计数/负例",
+          "expected": "断言意图不减少；负例确能击中错误实现；原日志保留。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/A/A07/"
+    },
+    {
+      "id": "B03",
+      "role": "B",
+      "title": "修复owner-sync隔离夹具的可信来源",
+      "findings": [
+        "TEST-OWNER-SYNC"
+      ],
+      "dependencies": [
+        "B01"
+      ],
+      "phase": "核心回归收口",
+      "goal": "只补已定位的APPID/ENV测试来源，保留所有真实模块和原28个安全用例。",
+      "sources": [],
+      "tests": [
+        "tools/local-test/jade-v2/run-owner-sync.js"
+      ],
+      "reads": [
+        "output/project-audit-20261025/report.md：owner-sync27/1与隔离28/0",
+        "cloudfunctions/authAccount/lib/entry-auth.js：trustedSource",
+        "cloudfunctions/authAccount/lib/device-grant.js：trusted"
+      ],
+      "steps": [
+        "保存27/1原基线，确认失败仍为缺APPID/ENV而非新产品变化。",
+        "在该runner本地getWXContext夹具补与其隔离配置一致的APPID/ENV，不读取真实秘密，不修改生产可信来源校验。",
+        "原28例完整重跑；若失败原因改变，交回确切错误，不扩大到公共harness或凭空补auth字段。"
+      ],
+      "interfaces": [
+        "仅可信来源测试夹具；现有caseId、安全语义和28例不减。"
+      ],
+      "commands": [
+        "node tools/local-test/jade-v2/run-owner-sync.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-B03-01",
+          "input": "原合法隔离来源",
+          "expected": "28/0，全部原ID执行。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B03-02",
+          "input": "非法APPID/ENV负例",
+          "expected": "真实认证仍拒绝，不因夹具修复放宽生产校验。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-B03-03",
+          "input": "文件差异",
+          "expected": "只有本runner必要夹具差异；真实模块/旧报告无改动。",
+          "layer": "L"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/B/B03/"
+    },
+    {
+      "id": "C01",
+      "role": "C",
+      "title": "独立审查修复候选与能力补齐",
+      "findings": [],
+      "dependencies": [
+        "B01",
+        "B03",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07"
+      ],
+      "phase": "独立审查；核心与资源分支分别提交当前SHA",
+      "goal": "独立检查确切候选的缺陷修复、契约权限和可见结果，不以作者报告/单个PASS代替证据。",
+      "sources": [],
+      "tests": [],
+      "reads": [
+        "issue-map.md及acceptance.md全部",
+        "contracts.md及X01任何已签增量",
+        "X冻结的changed-files/候选SHA、作者原始stdout/exit、设备原图",
+        "docs/ui-redesign/coordination.md：COORD04/05"
+      ],
+      "steps": [
+        "接收时明确审查core或capability：core为依赖列8包；capability追加B02/A06/X01真实输入。未交付的分支不列PASS。",
+        "独立核文件存在/大小/SHA，逐项看实际diff和接口正反例，至少重跑P1真实前后端内存链及F04事件/权限相关用例。",
+        "按36个审计问题ID、3套迁移红项和原有容量/设备缺证逐项映射，没有证据写NOT_RUN/UNKNOWN。",
+        "核对真实截图对应SHA、设备/OS/微信/基础库，浏览器片段不能替代微信；核源码权限不靠按钮隐藏。",
+        "若X01揭示真正改变认证安全语义，仅对新SHA变化部分先做S审；原R4已接收成果和已取消补审不重开。普通既签接线直接做I审。",
+        "输出PASS/CONDITIONAL/BLOCKED及每条阻断的准确文件行/最小复现/预期实际/归属包；不修改作者代码。"
+      ],
+      "interfaces": [
+        "C是独立用户对话，不由X子代理代替；无独立执行者时明确本轮无独审，不能签C通过。"
+      ],
+      "commands": [
+        "node output/audit-fix-20261025/X/plan/verify-plan.cjs",
+        "node tools/local-test/audit-fix-20261025/run-b01.js",
+        "node tools/local-test/audit-fix-20261025/run-a01.js",
+        "node tools/local-test/audit-fix-20261025/run-a02.js"
+      ],
+      "cases": [
+        {
+          "id": "AF-C01-01",
+          "input": "修改编号/100→50分页/本地主题冲突三个关键链",
+          "expected": "独立实际模块复现修复后行为，并保留对照；不是只看作者截图。",
+          "layer": "C+L"
+        },
+        {
+          "id": "AF-C01-02",
+          "input": "混租户、业务员对象、未知写响应、条款同意",
+          "expected": "既有安全边界不放宽，新增字段没有泄露或伪同意。",
+          "layer": "C+L"
+        },
+        {
+          "id": "AF-C01-03",
+          "input": "F04与UI、纸券、状态栏证据",
+          "expected": "标出各层实测与未测；无原生证据不把交互候选关闭。",
+          "layer": "C"
+        },
+        {
+          "id": "AF-C01-04",
+          "input": "问题覆盖/三套测试迁移/剩余容量P1",
+          "expected": "所有ID可追踪，旧语义未被删断言掩盖；未实现与未验严格分开。",
+          "layer": "C"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/C/C01/"
+    },
+    {
+      "id": "X02",
+      "role": "X",
+      "title": "候选冻结、全量回归与分层验收交接",
+      "findings": [
+        "EVIDENCE-GAPS",
+        "RISK-CAPACITY-P1",
+        "UI-S05",
+        "UI-S08"
+      ],
+      "dependencies": [
+        "C01"
+      ],
+      "phase": "核心/能力分支分别收口，真实操作按已记录授权",
+      "goal": "把修复实现、测试、独审、部署回读和设备结果逐层接收，既不漏项也不把未执行层写成完成。",
+      "sources": [],
+      "tests": [],
+      "reads": [
+        "common.md：证据/授权边界",
+        "docs/76-todo.md：唯一实时状态",
+        "docs/77-handover-x.md：当前部署与既有缺证",
+        "output/project-audit-20261025/test-results.json：51runner基线",
+        "tasks/jade-v2-1/r2/README.md：容量P1原任务入口"
+      ],
+      "steps": [
+        "逐包核changed-files前后字节/SHA、白名单、输入依赖和未提交差异；冻结联合候选，更新docs/76/77/80，不覆盖旧报告。",
+        "重跑适用回归与三套迁移后runner，按第一轮51个无参runner清单逐项记录；参数化run-cloud-envelope分别books/statistics/customers，不混作无参。",
+        "双PowerShell selfcheck记录FAIL/WARN，不仅看EXIT0；VIS-11与实际扫码缺证保留到完成，不能用生成预览码替代。",
+        "若已有本次确切候选/目标的部署授权，先备份、完整包部署、回下载比对全部执行源/依赖；旧R4授权不默认扩给新增userList或新SMS版本。无授权只交可审查包。",
+        "经对应授权读取绑定/代理资料真实响应和目标数据一致性；严禁直接用getProfile当纯只读或未经判断触发认证写。根因未确定先证据后定向修复，不自动补tenant_settings。",
+        "按42页矩阵、五岗位、四宽及Android/iPhone采设备证据，重点F04、纸券、日期、输入、状态栏、夜间、图表触摸和返回；保持实时云与模拟分开。",
+        "容量P1沿已签独立方案/测试AppID前置继续，当前个人主体不满足原门槛时NOT_RUN；不能随本任务擅自迁移/扩容/改撤销算法。",
+        "只关闭已满足退出条件的问题；核心接收不关闭GAP-01/02，能力接收不替代设备、C或正式发布。"
+      ],
+      "interfaces": [
+        "不自动提交/推送/部署/真实短信/业务造数/对外发消息；用户已授权的具体动作无需重复索要，但须核授权范围与本候选一致。"
+      ],
+      "commands": [
+        "node output/audit-fix-20261025/X/plan/verify-plan.cjs",
+        "powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1",
+        "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1",
+        "git diff --check",
+        "node tools/local-test/jade-v2/run-cloud-envelope.js books",
+        "node tools/local-test/jade-v2/run-cloud-envelope.js statistics",
+        "node tools/local-test/jade-v2/run-cloud-envelope.js customers"
+      ],
+      "cases": [
+        {
+          "id": "AF-X02-01",
+          "input": "每包文件/接口/报告/日志/SHA",
+          "expected": "真实存在且与当前候选一致；白名单外变化交回，不抹除别人的dirty。",
+          "layer": "X"
+        },
+        {
+          "id": "AF-X02-02",
+          "input": "51套无参+3参数场景+双PS",
+          "expected": "每套实际执行记录；修复后新增FAIL0；已知3套迁移后全执行，VIS-11缺设备不得冒全绿。",
+          "layer": "L"
+        },
+        {
+          "id": "AF-X02-03",
+          "input": "绑定/代理资料真实失败定位",
+          "expected": "取得确切返回与目标状态后才判云根因；未获得权限/证据写NOT_RUN/UNKNOWN。",
+          "layer": "CLOUD"
+        },
+        {
+          "id": "AF-X02-04",
+          "input": "42页五岗位四宽与双平台",
+          "expected": "记录设备、OS、微信、基础库、包SHA；未跑格不可填PASS。",
+          "layer": "W+D"
+        },
+        {
+          "id": "AF-X02-05",
+          "input": "改变云函数的部署回读",
+          "expected": "仅获授权候选部署；完整文件字节/SHA一致；运行配置和真实流程另外核验。",
+          "layer": "CLOUD"
+        },
+        {
+          "id": "AF-X02-06",
+          "input": "容量P1及最终关闭",
+          "expected": "沿独立既定任务和门槛；未达条件保留，不因UI修好关闭。",
+          "layer": "X"
+        }
+      ],
+      "evidence": "output/audit-fix-20261025/X/X02/"
+    }
+  ],
+  "knownNewFiles": [
+    "tools/local-test/audit-fix-20261025/run-b01.js",
+    "tools/local-test/audit-fix-20261025/run-a01.js",
+    "tools/local-test/audit-fix-20261025/run-a02.js",
+    "tools/local-test/jade-v2-1/run-r3-entry-pages.js",
+    "tools/local-test/audit-fix-20261025/run-a03.js",
+    "utils/jade-theme.js",
+    "tools/local-test/audit-fix-20261025/run-a04.js",
+    "tools/local-test/audit-fix-20261025/run-a05.js",
+    "cloudfunctions/authAccount/package-lock.json",
+    "tools/local-test/audit-fix-20261025/run-b02.js",
+    "tools/local-test/audit-fix-20261025/run-a06.js"
+  ]
+}

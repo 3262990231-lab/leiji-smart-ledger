@@ -1,0 +1,154 @@
+/*
+ * JADE-02-A03-R3：五态块样式。量值照目标稿（atlas 1633-1636 / 1712-1718）：
+ *   图标块 padding 17px + 图标 30px、圆角 22px、青瓷底 #DFEBE4；
+ *   骨架条 18px 高（第 2 条 65% 宽、第 3 条 80px 高）、间距 16px；
+ *   警示块 padding 12px 14px、圆角 12px；标题 18/600，说明 14px。
+ */
+:host {
+  display: block;
+}
+
+.jade-state {
+  padding: 28px 5px;
+  text-align: center;
+}
+
+.jade-state--empty,
+.jade-state--error,
+.jade-state--forbidden {
+  display: block;
+}
+
+.jade-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px;
+  border-radius: 22px;
+  background: #DFEBE4;
+}
+
+.jade-state__icon-img {
+  width: 30px;
+  height: 30px;
+}
+
+.jade-state__title {
+  margin-top: 14px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #203129;
+}
+
+.jade-state__message {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5D7066;
+}
+
+.jade-state__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 16px auto 0;
+  padding: 10px 16px;
+  border: 1px solid #D7E2DA;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #2D6A55;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.jade-state__action--primary {
+  background: #2D6A55;
+  border-color: #2D6A55;
+  color: #FFFFFF;
+}
+
+.jade-state__action--ghost {
+  background: #FFFFFF;
+  border-color: #D7E2DA;
+  color: #2D6A55;
+}
+
+.jade-state__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.jade-state__skeleton-bar {
+  height: 18px;
+  border-radius: 5px;
+  background: #DFE7E1;
+}
+
+.jade-state__skeleton-bar--mid {
+  width: 65%;
+}
+
+.jade-state__skeleton-bar--tall {
+  height: 80px;
+}
+
+.jade-state__debt {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FCEBEA;
+  text-align: left;
+}
+
+.jade-state__debt-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #C5221F;
+}
+
+.jade-state__debt-text {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #C5221F;
+}
+
+.jade-state__note {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5D7066;
+  text-align: left;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-state__icon,
+.jade-state__icon.jade--night { background: #29473A; }
+.jade--night .jade-state__title,
+.jade-state__title.jade--night { color: #EAF2EC; }
+.jade--night .jade-state__message,
+.jade-state__message.jade--night { color: #B4C6BB; }
+.jade--night .jade-state__action,
+.jade-state__action.jade--night { border-color: #425D4F; background: #1B342A; color: #8EC8A8; }
+.jade--night .jade-state__action--primary,
+.jade-state__action--primary.jade--night { background: #8EC8A8; border-color: #8EC8A8; color: #102A20; }
+.jade--night .jade-state__action--ghost,
+.jade-state__action--ghost.jade--night { background: #1B342A; border-color: #425D4F; color: #8EC8A8; }
+.jade--night .jade-state__skeleton-bar,
+.jade-state__skeleton-bar.jade--night { background: #425D4F; }
+.jade--night .jade-state__debt,
+.jade-state__debt.jade--night { background: #4C2B2A; }
+.jade--night .jade-state__debt-title,
+.jade-state__debt-title.jade--night { color: #FFABA3; }
+.jade--night .jade-state__debt-text,
+.jade-state__debt-text.jade--night { color: #FFABA3; }
+.jade--night .jade-state__note,
+.jade-state__note.jade--night { color: #B4C6BB; }
+
+.jade-state__icon.jade--night { background:#8EC8A8; }

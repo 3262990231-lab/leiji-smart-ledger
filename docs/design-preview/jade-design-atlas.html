@@ -1,0 +1,2880 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>绿创 墨玉全页面设计</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="绿创 墨玉全页面设计" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;绿创 墨玉全页面设计&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 14px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 10px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 6px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn,
+.nav-link {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover,
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, var(--font-size-normal));
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+
+  .form-range::-webkit-slider-runnable-track {
+    height: 44px;
+  }
+
+  .form-range::-moz-range-track {
+    height: 44px;
+  }
+
+  .form-range::-webkit-slider-thumb {
+    margin-top: 12px;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;div id=&quot;lc-jade-atlas&quot;&gt;
+  &lt;div class=&quot;ja-picker&quot; aria-label=&quot;设计稿页面选择&quot;&gt;
+    &lt;label&gt;查看范围&lt;select id=&quot;ja-group&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+    &lt;label&gt;界面&lt;select id=&quot;ja-page&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+    &lt;span class=&quot;ja-demo&quot;&gt;27 个业务界面 / 状态场景 × 3 套 · 全部为示例数据&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;viz-carousel viz-dotted-background&quot; aria-label=&quot;墨玉绿三套全页面设计&quot; data-previous-label=&quot;上一套&quot; data-next-label=&quot;下一套&quot;&gt;
+    &lt;section data-variant=&quot;墨玉层叠&quot; aria-label=&quot;墨玉层叠方案&quot;&gt;
+      &lt;div class=&quot;ja-stage&quot;&gt;&lt;article class=&quot;ja-phone ja-layer&quot; data-design=&quot;0&quot; aria-label=&quot;墨玉层叠手机预览&quot;&gt;&lt;/article&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section data-variant=&quot;墨玉秩序&quot; aria-label=&quot;墨玉秩序方案&quot; hidden&gt;
+      &lt;div class=&quot;ja-stage&quot;&gt;&lt;article class=&quot;ja-phone ja-order&quot; data-design=&quot;1&quot; aria-label=&quot;墨玉秩序手机预览&quot;&gt;&lt;/article&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section data-variant=&quot;墨玉专注&quot; aria-label=&quot;墨玉专注方案&quot; hidden&gt;
+      &lt;div class=&quot;ja-stage&quot;&gt;&lt;article class=&quot;ja-phone ja-focus&quot; data-design=&quot;2&quot; aria-label=&quot;墨玉专注手机预览&quot;&gt;&lt;/article&gt;&lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;ja-announcement&quot; class=&quot;ja-announcement&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;style&gt;
+#lc-jade-atlas { font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif; }
+#lc-jade-atlas * { box-sizing: border-box; }
+#lc-jade-atlas .ja-picker { max-width: 620px; margin: 0 auto 16px; padding-right: 90px; display: grid; grid-template-columns: minmax(100px,.8fr) minmax(150px,1.4fr); gap: 8px 12px; color: light-dark(#203129,#e3ebe6); }
+#lc-jade-atlas .ja-picker label { display: grid; gap: 6px; font-size: 13px; }
+#lc-jade-atlas .ja-picker select { width: 100%; min-height: 44px; padding: 8px; border-radius: 9px; border: 1px solid light-dark(#84988c,#7c9487); background: light-dark(#fff,#1b2921); color: inherit; font: inherit; font-size: 14px; }
+#lc-jade-atlas .ja-demo { grid-column: 1 / -1; color: light-dark(#5d7066,#b8cbbf); font-size: 12px; line-height: 1.5; }
+#lc-jade-atlas .ja-stage { min-height: var(--ja-stage-height,780px); padding: 12px 0 24px; }
+#lc-jade-atlas .ja-phone { --j-brand:#173e32; --j-brand-low:#103027; --j-action:#2d6a55; --j-bg:#f1f5f2; --j-white:#fff; --j-text:#203129; --j-muted:#5d7066; --j-line:#d7e2da; --j-field:#84988c; --j-soft:#dfebe4; --j-gold:#b79a63; --j-gold-ink:#80612f; --j-gold-bg:#f4ecdd; --j-inverse:#c3d6ca; --j-red:#c5221f; --j-red-bg:#fcebea; --j-amber:#936321; --j-amber-bg:#fff1d9; --j-blue:#426b80; --j-blue-bg:#e9f1f5; --j-expense:#896142; --j-radius:20px; --j-space:18px; width: min(100%,390px); margin: 0 auto; color: var(--j-text); background: var(--j-bg); border: 1px solid var(--j-line); border-radius: 26px; overflow: clip; font-size: 15px; line-height: 1.55; box-shadow: 0 16px 40px #173e3212; }
+#lc-jade-atlas .ja-phone button, #lc-jade-atlas .ja-phone input, #lc-jade-atlas .ja-phone select, #lc-jade-atlas .ja-phone textarea { font: inherit; }
+#lc-jade-atlas .ja-phone button { -webkit-tap-highlight-color: transparent; }
+#lc-jade-atlas .ja-phone button:not(:disabled), #lc-jade-atlas .ja-phone select, #lc-jade-atlas .ja-phone summary { touch-action: manipulation; }
+#lc-jade-atlas .ja-phone h1, #lc-jade-atlas .ja-phone h2, #lc-jade-atlas .ja-phone h3, #lc-jade-atlas .ja-phone p { margin: 0; }
+#lc-jade-atlas .ja-phone h1 { font-size: 27px; line-height: 1.3; font-weight: 600; letter-spacing: -.7px; }
+#lc-jade-atlas .ja-phone h2 { font-size: 17px; line-height: 1.5; font-weight: 600; }
+#lc-jade-atlas .ja-phone h3 { font-size: 15px; font-weight: 600; }
+#lc-jade-atlas .ja-phone small { font-size: 12px; line-height: 1.5; }
+#lc-jade-atlas .ja-phone strong, #lc-jade-atlas .ja-phone b { font-weight: 600; }
+#lc-jade-atlas .ja-phone svg { flex: 0 0 auto; }
+#lc-jade-atlas .ja-chrome { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 4px var(--j-space); color: var(--j-white); background: var(--j-brand); font-size: 13px; }
+#lc-jade-atlas .ja-chrome .ja-back { width: 40px; min-height: 42px; margin-left: -10px; display: grid; place-items: center; border: 0; color: inherit; background: transparent; }
+#lc-jade-atlas .ja-chrome-label { flex: 1; font-weight: 500; }
+#lc-jade-atlas .ja-capsule { border: 1px solid #ffffff42; border-radius: 22px; padding: 1px 12px; letter-spacing: 3px; font-size: 16px; }
+#lc-jade-atlas .ja-hero { padding: 10px var(--j-space) 34px; color: var(--j-white); background: var(--j-brand); }
+#lc-jade-atlas .ja-eyebrow { display: block; font-size: 12px; margin-bottom: 8px; color: var(--j-inverse); letter-spacing: .7px; }
+#lc-jade-atlas .ja-hero-sub { margin-top: 8px !important; color: var(--j-inverse); font-size: 13px; }
+#lc-jade-atlas .ja-gold-line { display: block; width: 25px; height: 3px; background: var(--j-gold); margin-bottom: 15px; border-radius: 3px; }
+#lc-jade-atlas .ja-hero-value { font-size: 39px; font-weight: 500; line-height: 1.25; letter-spacing: -1px; margin-top: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#lc-jade-atlas .ja-hero-value small { font-size: 18px; font-weight: 400; }
+#lc-jade-atlas .ja-body { position: relative; display: grid; gap: 14px; padding: 0 var(--j-space) 20px; margin-top: -18px; }
+#lc-jade-atlas .ja-panel { background: var(--j-white); border-radius: var(--j-radius); padding: var(--j-space); box-shadow: 0 6px 18px #173e3206; min-width: 0; }
+#lc-jade-atlas .ja-panel &gt; h2 { margin-bottom: 14px; }
+#lc-jade-atlas .ja-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+#lc-jade-atlas .ja-panel-title h2 { margin: 0; }
+#lc-jade-atlas .ja-muted { color: var(--j-muted); }
+#lc-jade-atlas .ja-note { color: var(--j-muted); font-size: 13px; margin-top: 10px !important; }
+#lc-jade-atlas .ja-btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 46px; padding: 10px 16px; border: 1px solid var(--j-line); border-radius: 12px; background: var(--j-white); color: var(--j-action); font-size: 15px; font-weight: 500; line-height: 1.5; text-align: center; }
+#lc-jade-atlas .ja-btn-primary { background: var(--j-action); color: var(--j-white); border-color: var(--j-action); }
+#lc-jade-atlas .ja-btn-quiet { background: var(--j-soft); border-color: var(--j-soft); }
+#lc-jade-atlas .ja-btn-danger { color: var(--j-red); border-color: var(--j-red); background: var(--j-white); }
+#lc-jade-atlas .ja-btn:disabled { color: var(--j-muted); background: #e7ece8; border-color: #e7ece8; }
+#lc-jade-atlas .ja-wide { width: 100%; }
+#lc-jade-atlas .ja-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#lc-jade-atlas .ja-actions &gt; * { flex: 1 1 105px; }
+#lc-jade-atlas .ja-text-btn { border: 0; padding: 10px 0; min-height: 44px; background: transparent; color: var(--j-action); font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
+#lc-jade-atlas .ja-field { display: grid; gap: 7px; margin-bottom: 16px; min-width: 0; }
+#lc-jade-atlas .ja-field:last-child { margin-bottom: 0; }
+#lc-jade-atlas .ja-field &gt; span { color: var(--j-text); font-size: 14px; font-weight: 500; }
+#lc-jade-atlas .ja-field em { font-style: normal; color: var(--j-muted); font-weight: 400; font-size: 12px; }
+#lc-jade-atlas .ja-field input, #lc-jade-atlas .ja-field textarea, #lc-jade-atlas .ja-field select { width: 100%; min-width: 0; padding: 11px 12px; min-height: 46px; border: 1px solid var(--j-field); border-radius: 10px; color: var(--j-text); background: var(--j-white); font-size: 16px; }
+#lc-jade-atlas .ja-field textarea { resize: vertical; min-height: 83px; }
+#lc-jade-atlas .ja-field input::placeholder, #lc-jade-atlas .ja-field textarea::placeholder { color: var(--j-muted); opacity: 1; }
+#lc-jade-atlas .ja-quantity { display: flex; align-items: baseline; gap: 10px; padding: 10px 0 17px; border-bottom: 1px solid var(--j-line); margin-bottom: 18px; }
+#lc-jade-atlas .ja-quantity input { width: 100%; min-width: 0; color: var(--j-text); background: var(--j-white); font-size: 46px; line-height: 1.4; font-weight: 500; border: 0; padding: 0; font-variant-numeric: tabular-nums; }
+#lc-jade-atlas .ja-quantity input::placeholder { color: var(--j-field); font-size: 32px; }
+#lc-jade-atlas .ja-quantity &gt; span { color: var(--j-muted); font-size: 18px; white-space: nowrap; }
+#lc-jade-atlas .ja-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 0; border-bottom: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-row:last-child { border-bottom: 0; }
+#lc-jade-atlas .ja-row-main { flex: 1; min-width: 0; }
+#lc-jade-atlas .ja-row-main &gt; small, #lc-jade-atlas .ja-row-main &gt; strong { display: block; }
+#lc-jade-atlas .ja-row-main &gt; small { color: var(--j-muted); margin-top: 4px; }
+#lc-jade-atlas .ja-row-end { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-width: 42%; }
+#lc-jade-atlas .ja-row-end small { display: block; color: var(--j-muted); }
+#lc-jade-atlas .ja-row-button { width: 100%; text-align: left; border-top: 0; border-left: 0; border-right: 0; background: transparent; color: inherit; }
+#lc-jade-atlas .ja-data { display: grid; gap: 0; }
+#lc-jade-atlas .ja-data &gt; div { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-data &gt; div:last-child { border-bottom: 0; }
+#lc-jade-atlas .ja-data dt { color: var(--j-muted); font-size: 14px; }
+#lc-jade-atlas .ja-data dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+#lc-jade-atlas .ja-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 500; line-height: 1.5; background: var(--j-soft); color: var(--j-action); white-space: nowrap; }
+#lc-jade-atlas .ja-tag-warn { background: var(--j-amber-bg); color: var(--j-amber); }
+#lc-jade-atlas .ja-tag-blue { background: var(--j-blue-bg); color: var(--j-blue); }
+#lc-jade-atlas .ja-tag-red { background: var(--j-red-bg); color: var(--j-red); }
+#lc-jade-atlas .ja-tag-neutral { background: #e9edeb; color: #54665b; }
+#lc-jade-atlas .ja-alert { padding: 12px 14px; border-radius: 12px; background: var(--j-amber-bg); color: var(--j-amber); font-size: 13px; }
+#lc-jade-atlas .ja-alert-red { background: var(--j-red-bg); color: var(--j-red); }
+#lc-jade-atlas .ja-alert-blue { background: var(--j-blue-bg); color: var(--j-blue); }
+#lc-jade-atlas .ja-alert strong { display: block; margin-bottom: 4px; font-size: 15px; }
+#lc-jade-atlas .ja-red { color: var(--j-red) !important; }
+#lc-jade-atlas .ja-expense { color: var(--j-expense); }
+#lc-jade-atlas .ja-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+#lc-jade-atlas .ja-kpi { min-width: 0; background: var(--j-white); padding: 14px 10px; border-radius: 15px; }
+#lc-jade-atlas .ja-kpi &gt; span { display: block; color: var(--j-muted); font-size: 12px; }
+#lc-jade-atlas .ja-kpi &gt; strong { display: block; margin-top: 6px; font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#lc-jade-atlas .ja-switches { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+#lc-jade-atlas .ja-choice { padding: 9px 12px; min-height: 44px; border: 1px solid var(--j-line); border-radius: 10px; color: var(--j-muted); background: var(--j-white); font-size: 14px; }
+#lc-jade-atlas .ja-choice[aria-pressed=&quot;true&quot;] { color: var(--j-white); background: var(--j-action); border-color: var(--j-action); }
+#lc-jade-atlas .ja-filter { display: flex; align-items: flex-end; gap: 8px; }
+#lc-jade-atlas .ja-filter .ja-field { flex: 1; margin: 0; }
+#lc-jade-atlas .ja-list-card { padding: 17px; border-radius: var(--j-radius); background: var(--j-white); border-left: 4px solid var(--j-action); }
+#lc-jade-atlas .ja-list-card + .ja-list-card { margin-top: 12px; }
+#lc-jade-atlas .ja-list-card[data-status=&quot;pending&quot;] { border-color: var(--j-amber); background: #fffbf4; }
+#lc-jade-atlas .ja-list-card[data-status=&quot;accepted&quot;] { border-color: var(--j-blue); background: #f3f8fa; }
+#lc-jade-atlas .ja-list-card[data-status=&quot;debt&quot;] { border-color: var(--j-red); }
+#lc-jade-atlas .ja-list-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+#lc-jade-atlas .ja-list-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; align-items: baseline; }
+#lc-jade-atlas .ja-list-meta b { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#lc-jade-atlas .ja-list-meta small { color: var(--j-muted); }
+#lc-jade-atlas .ja-bottom { display: flex; padding: 7px 10px 12px; background: var(--j-white); border-top: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-nav { flex: 1; min-width: 0; min-height: 53px; border: 0; background: var(--j-white); color: var(--j-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; }
+#lc-jade-atlas .ja-nav.is-active { color: var(--j-action); font-weight: 600; }
+#lc-jade-atlas .ja-nav.is-active::after { content: &quot;&quot;; width: 14px; height: 3px; border-radius: 3px; background: var(--j-action); }
+#lc-jade-atlas .ja-focus-card { padding: 23px; border-radius: var(--j-radius); color: var(--j-white); background: var(--j-brand); }
+#lc-jade-atlas .ja-focus-card .ja-muted, #lc-jade-atlas .ja-focus-card small { color: var(--j-inverse); }
+#lc-jade-atlas .ja-focus-card h2 { font-size: 24px; margin: 8px 0; }
+#lc-jade-atlas .ja-focus-card .ja-btn { color: var(--j-brand); background: var(--j-white); border-color: var(--j-white); }
+#lc-jade-atlas .ja-focus-card .ja-big { font-size: 36px; margin: 12px 0 5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#lc-jade-atlas .ja-focus-card .ja-gold-line { margin-bottom: 18px; }
+#lc-jade-atlas details.ja-panel { padding-block: 0; }
+#lc-jade-atlas details.ja-panel &gt; summary { min-height: 52px; padding: 14px 0; color: var(--j-text); font-size: 15px; font-weight: 500; }
+#lc-jade-atlas details.ja-panel &gt; .ja-detail-content { padding-bottom: 18px; }
+#lc-jade-atlas .ja-timeline { display: grid; gap: 0; }
+#lc-jade-atlas .ja-timeline-item { position: relative; padding: 0 0 23px 25px; border-left: 1px solid var(--j-line); margin-left: 5px; }
+#lc-jade-atlas .ja-timeline-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+#lc-jade-atlas .ja-timeline-item::before { content: &quot;&quot;; position: absolute; width: 9px; height: 9px; left: -5px; top: 7px; border-radius: 50%; background: var(--j-action); }
+#lc-jade-atlas .ja-timeline-item small { display: block; color: var(--j-muted); margin-top: 3px; }
+#lc-jade-atlas .ja-total { font-size: 34px; line-height: 1.25; font-weight: 500; letter-spacing: -.8px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#lc-jade-atlas .ja-rule { height: 1px; margin: 18px 0; background: var(--j-line); }
+#lc-jade-atlas .ja-check { display: flex; align-items: flex-start; gap: 9px; min-height: 44px; padding: 9px 0; font-size: 13px; }
+#lc-jade-atlas .ja-check input { width: 19px; height: 19px; margin: 0; accent-color: var(--j-action); flex: 0 0 auto; }
+#lc-jade-atlas .ja-avatar { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; color: var(--j-action); background: var(--j-soft); font-size: 16px; border-radius: 14px; }
+#lc-jade-atlas .ja-monogram { font-size: 34px; letter-spacing: 4px; padding-bottom: 10px; }
+#lc-jade-atlas .ja-ratio { display: flex; gap: 4px; height: 26px; margin: 14px 0; }
+#lc-jade-atlas .ja-ratio span { border-radius: 4px; }
+#lc-jade-atlas .ja-swatches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#lc-jade-atlas .ja-swatch { border-radius: 12px; overflow: clip; background: var(--j-bg); }
+#lc-jade-atlas .ja-swatch &gt; div { height: 48px; }
+#lc-jade-atlas .ja-swatch &gt; p { padding: 8px 10px; font-size: 13px; }
+#lc-jade-atlas .ja-swatch code { display: block; font-size: 12px; color: var(--j-muted); font-family: inherit; }
+#lc-jade-atlas .ja-brand-seal { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--j-gold-bg); color: var(--j-gold-ink); border-radius: 7px; font-size: 12px; }
+#lc-jade-atlas .ja-chart { display: block; width: 100%; height: auto; overflow: visible; }
+#lc-jade-atlas .ja-chart text { fill: var(--j-muted); font-size: 14px; font-family: inherit; }
+#lc-jade-atlas .ja-annual-row { display: grid; grid-template-columns: 33px minmax(0,1fr) 61px; gap: 9px; align-items: center; margin: 12px 0; font-size: 12px; color: var(--j-muted); }
+#lc-jade-atlas .ja-annual-bars { display: grid; gap: 4px; }
+#lc-jade-atlas .ja-annual-bars span { height: 6px; background: var(--j-action); border-radius: 3px; }
+#lc-jade-atlas .ja-annual-bars span + span { background: var(--j-expense); }
+#lc-jade-atlas .ja-annual-row b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+#lc-jade-atlas .ja-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 9px 0; font-size: 12px; color: var(--j-muted); }
+#lc-jade-atlas .ja-legend &gt; span { display: inline-flex; align-items: center; gap: 6px; }
+#lc-jade-atlas .ja-dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; background: var(--j-action); }
+#lc-jade-atlas .ja-dot-expense { background: var(--j-expense); }
+#lc-jade-atlas .ja-bar-row { display: grid; grid-template-columns: 72px 1fr 65px; gap: 10px; align-items: center; margin-top: 15px; font-size: 13px; }
+#lc-jade-atlas .ja-bar-track { height: 7px; background: var(--j-soft); border-radius: 8px; }
+#lc-jade-atlas .ja-bar-fill { height: 100%; background: var(--j-action); border-radius: 8px; }
+#lc-jade-atlas .ja-bar-row b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+#lc-jade-atlas .ja-composition { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 17px; }
+#lc-jade-atlas .ja-ring { width: 98px; height: 98px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--j-action) 0 71%,var(--j-gold) 71% 100%); }
+#lc-jade-atlas .ja-ring &gt; div { width: 70px; height: 70px; display: grid; place-content: center; border-radius: 50%; background: var(--j-white); text-align: center; font-size: 22px; }
+#lc-jade-atlas .ja-ring small { font-size: 12px; color: var(--j-muted); }
+#lc-jade-atlas .ja-progress-track { height: 8px; border-radius: 6px; background: var(--j-soft); margin-top: 16px; }
+#lc-jade-atlas .ja-progress-track &gt; span { display: block; height: 100%; border-radius: inherit; background: var(--j-action); }
+#lc-jade-atlas .ja-code { font-family: ui-monospace, Consolas, monospace; font-size: 34px; letter-spacing: 5px; font-weight: 500; padding: 14px 0; text-align: center; }
+#lc-jade-atlas .ja-qr-placeholder { display: grid; place-content: center; text-align: center; min-height: 122px; border: 1px dashed var(--j-field); border-radius: 14px; background: var(--j-bg); color: var(--j-muted); gap: 6px; padding: 16px; }
+#lc-jade-atlas .ja-state-box { display: grid; place-items: center; text-align: center; padding: 28px 5px; gap: 10px; }
+#lc-jade-atlas .ja-state-icon { padding: 17px; border-radius: 22px; background: var(--j-soft); color: var(--j-action); display: grid; place-items: center; }
+#lc-jade-atlas .ja-state-icon svg { width: 30px; height: 30px; }
+#lc-jade-atlas .ja-skeleton { display: grid; gap: 16px; padding: 12px 0; }
+#lc-jade-atlas .ja-skeleton span { display: block; background: #dfe7e1; height: 18px; border-radius: 5px; }
+#lc-jade-atlas .ja-skeleton span:nth-child(2) { width: 65%; }
+#lc-jade-atlas .ja-skeleton span:nth-child(3) { height: 80px; }
+#lc-jade-atlas .ja-endnote { font-size: 12px; color: var(--j-muted); text-align: center; padding: 12px 18px; background: var(--j-bg); }
+#lc-jade-atlas .ja-announcement { max-width: 390px; margin: 10px auto 0; font-size: 13px; color: light-dark(#203129,#dce9e0); }
+#lc-jade-atlas .ja-order { background: var(--j-white); --j-radius:10px; --j-space:16px; }
+#lc-jade-atlas .ja-order .ja-hero { padding: 20px var(--j-space) 17px; background: var(--j-white); color: var(--j-text); border-bottom: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-order .ja-hero h1 { font-size: 23px; }
+#lc-jade-atlas .ja-order .ja-eyebrow, #lc-jade-atlas .ja-order .ja-hero-sub { color: var(--j-muted); }
+#lc-jade-atlas .ja-order .ja-gold-line { display: none; }
+#lc-jade-atlas .ja-order .ja-hero-value { color: var(--j-action); font-size: 32px; }
+#lc-jade-atlas .ja-order .ja-body { margin-top: 0; padding-top: 0; gap: 0; }
+#lc-jade-atlas .ja-order .ja-panel { border-radius: 0; padding: 19px 0; box-shadow: none; border-bottom: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-order .ja-kpis { padding: 16px 0; border-bottom: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-order .ja-kpi { padding: 0 8px; border-radius: 0; border-right: 1px solid var(--j-line); }
+#lc-jade-atlas .ja-order .ja-kpi:first-child { padding-left: 0; }
+#lc-jade-atlas .ja-order .ja-kpi:last-child { border: 0; }
+#lc-jade-atlas .ja-order .ja-list-card { border-radius: 0; border-left: 0; border-bottom: 1px solid var(--j-line); padding: 16px 0; background: var(--j-white); }
+#lc-jade-atlas .ja-order .ja-list-card + .ja-list-card { margin: 0; }
+#lc-jade-atlas .ja-order .ja-list-meta b { font-size: 19px; }
+#lc-jade-atlas .ja-order .ja-field { grid-template-columns: 85px minmax(0,1fr); align-items: center; gap: 10px; }
+#lc-jade-atlas .ja-order .ja-field &gt; span em { display: block; }
+#lc-jade-atlas .ja-order .ja-filter .ja-field { display: grid; grid-template-columns: 1fr; }
+#lc-jade-atlas .ja-order .ja-alert { margin: 14px 0; }
+#lc-jade-atlas .ja-order .ja-btn { border-radius: 8px; }
+#lc-jade-atlas .ja-focus { --j-radius:22px; }
+#lc-jade-atlas .ja-focus .ja-chrome { background: var(--j-white); color: var(--j-brand); border-top: 4px solid var(--j-gold); }
+#lc-jade-atlas .ja-focus .ja-capsule { border-color: var(--j-line); }
+#lc-jade-atlas .ja-focus .ja-hero { background: var(--j-bg); color: var(--j-text); padding: 17px var(--j-space) 21px; }
+#lc-jade-atlas .ja-focus .ja-hero h1 { font-size: 24px; }
+#lc-jade-atlas .ja-focus .ja-eyebrow, #lc-jade-atlas .ja-focus .ja-hero-sub { color: var(--j-muted); }
+#lc-jade-atlas .ja-focus .ja-hero .ja-gold-line { display: none; }
+#lc-jade-atlas .ja-focus .ja-hero-value { color: var(--j-action); font-size: 34px; }
+#lc-jade-atlas .ja-focus .ja-body { margin-top: 0; }
+#lc-jade-atlas .ja-customer .ja-field &gt; span { font-size: 17px; }
+#lc-jade-atlas .ja-customer { font-size: 17px; }
+#lc-jade-atlas .ja-customer .ja-note { font-size: 15px; }
+#lc-jade-atlas .ja-customer .ja-row-main &gt; small, #lc-jade-atlas .ja-customer .ja-hero-sub, #lc-jade-atlas .ja-customer .ja-tag { font-size: 14px; }
+#lc-jade-atlas .ja-customer .ja-field input, #lc-jade-atlas .ja-customer .ja-field textarea, #lc-jade-atlas .ja-customer .ja-field select { min-height: 52px; font-size: 18px; }
+#lc-jade-atlas .ja-customer .ja-btn { min-height: 54px; font-size: 18px; }
+#lc-jade-atlas .ja-customer .ja-row-main &gt; strong { font-size: 18px; }
+#lc-jade-atlas .ja-customer .ja-nav { font-size: 14px; }
+#lc-jade-atlas .ja-customer .ja-quantity input { font-size: 48px; }
+#lc-jade-atlas .ja-customer.ja-order .ja-field { grid-template-columns: 95px minmax(0,1fr); }
+@media (max-width: 430px) {
+  #lc-jade-atlas .ja-picker { padding-right: 0; padding-top: 46px; grid-template-columns: minmax(100px,.85fr) minmax(145px,1.2fr); }
+  #lc-jade-atlas .ja-phone { border-radius: 20px; --j-space:15px; }
+  #lc-jade-atlas .ja-stage { min-height: var(--ja-stage-height,820px); }
+  #lc-jade-atlas .ja-kpi &gt; strong { font-size: 17px; }
+  #lc-jade-atlas .ja-order .ja-field { grid-template-columns: 75px minmax(0,1fr); }
+  #lc-jade-atlas .ja-composition { grid-template-columns: 85px 1fr; gap: 12px; }
+  #lc-jade-atlas .ja-ring { width: 84px; height: 84px; }
+  #lc-jade-atlas .ja-ring &gt; div { width: 62px; height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) { #lc-jade-atlas * { scroll-behavior: auto; } }
+&lt;/style&gt;
+&lt;script&gt;
+(() =&gt; {
+  const root = document.getElementById(&#x27;lc-jade-atlas&#x27;);
+  const phones = Array.from(root.querySelectorAll(&#x27;.ja-phone&#x27;));
+  const groupPicker = root.querySelector(&#x27;#ja-group&#x27;);
+  const pagePicker = root.querySelector(&#x27;#ja-page&#x27;);
+  const announce = root.querySelector(&#x27;#ja-announcement&#x27;);
+  const screens = [
+    {id:&#x27;palette&#x27;,name:&#x27;色彩与组件&#x27;,group:&#x27;设计系统&#x27;,title:&#x27;墨玉，有分寸的力量&#x27;,sub:&#x27;品牌沉稳 · 操作清晰 · 数据有序&#x27;},
+    {id:&#x27;login&#x27;,name:&#x27;进入与登录&#x27;,group:&#x27;基础&#x27;,title:&#x27;绿创&#x27;,sub:&#x27;把每一次服务，记录清楚。&#x27;,route:&#x27;pages/index/index&#x27;},
+    {id:&#x27;register&#x27;,name:&#x27;完善资料&#x27;,group:&#x27;基础&#x27;,title:&#x27;先认识一下&#x27;,sub:&#x27;只登记服务需要的信息&#x27;,route:&#x27;pages/register/register&#x27;},
+    {id:&#x27;fuel&#x27;,name:&#x27;我要加油&#x27;,group:&#x27;客户&#x27;,title:&#x27;今天需要多少油？&#x27;,sub:&#x27;老李饭店 · 磊城代理&#x27;,route:&#x27;pages/user/request/request&#x27;},
+    {id:&#x27;progress&#x27;,name:&#x27;我的申报&#x27;,group:&#x27;客户&#x27;,title:&#x27;每一单，都有进展&#x27;,sub:&#x27;仅显示自己的申报记录&#x27;,route:&#x27;pages/user/request/request（拆页建议）&#x27;},
+    {id:&#x27;customer-order&#x27;,name:&#x27;申报详情&#x27;,group:&#x27;客户&#x27;,title:&#x27;申报详情&#x27;,sub:&#x27;申报编号 · 示例 0928-001&#x27;,route:&#x27;pages/user/request/request（详情建议）&#x27;},
+    {id:&#x27;mine&#x27;,name:&#x27;我的用油&#x27;,group:&#x27;客户&#x27;,title:&#x27;老李饭店&#x27;,sub:&#x27;绿创 · 磊城代理&#x27;,route:&#x27;pages/user/home/home&#x27;},
+    {id:&#x27;oil-record&#x27;,name:&#x27;记录一次加油&#x27;,group:&#x27;客户&#x27;,title:&#x27;记录一次加油&#x27;,sub:&#x27;用于自己的用油提醒&#x27;,route:&#x27;pages/user/home/home（表单）&#x27;},
+    {id:&#x27;about&#x27;,name:&#x27;了解绿创&#x27;,group:&#x27;客户&#x27;,title:&#x27;绿创&#x27;,sub:&#x27;补油申报 · 用油记录 · 服务协同&#x27;,route:&#x27;pages/user/service/service&#x27;},
+    {id:&#x27;bind-agent&#x27;,name:&#x27;代理绑定与变更&#x27;,group:&#x27;客户&#x27;,title:&#x27;选择服务归属&#x27;,sub:&#x27;扫码或手动输入代理码&#x27;,route:&#x27;pages/register/register + pages/user/home/home&#x27;},
+    {id:&#x27;orders&#x27;,name:&#x27;订单中心&#x27;,group:&#x27;运营&#x27;,title:&#x27;订单&#x27;,sub:&#x27;磊城 · 管理员视角&#x27;,route:&#x27;pages/staff/requests/requests&#x27;},
+    {id:&#x27;order-detail&#x27;,name:&#x27;订单详情&#x27;,group:&#x27;运营&#x27;,title:&#x27;老李饭店&#x27;,sub:&#x27;加油申报 · 0928-001&#x27;,route:&#x27;pages/staff/requests/detail&#x27;},
+    {id:&#x27;order-edit&#x27;,name:&#x27;编辑订单&#x27;,group:&#x27;运营&#x27;,title:&#x27;编辑订单&#x27;,sub:&#x27;业务信息与修改记录分层&#x27;,route:&#x27;pages/staff/requests/detail（编辑区）&#x27;},
+    {id:&#x27;complete&#x27;,name:&#x27;完成并记账&#x27;,group:&#x27;运营&#x27;,title:&#x27;完成这笔订单&#x27;,sub:&#x27;老李饭店 · 加油&#x27;,route:&#x27;components/complete-sheet&#x27;},
+    {id:&#x27;notes&#x27;,name:&#x27;工作记录&#x27;,group:&#x27;运营&#x27;,title:&#x27;工作记录&#x27;,sub:&#x27;自己的备忘，与财务账面分开&#x27;,route:&#x27;pages/staff/record/record&#x27;},
+    {id:&#x27;ledger&#x27;,name:&#x27;账面&#x27;,group:&#x27;财务&#x27;,title:&#x27;账面&#x27;,sub:&#x27;2026 年 9 月 · 示例&#x27;,route:&#x27;pages/finance/summary/summary&#x27;},
+    {id:&#x27;ledger-detail&#x27;,name:&#x27;账目详情&#x27;,group:&#x27;财务&#x27;,title:&#x27;加油收入&#x27;,sub:&#x27;订单账 · 已确认&#x27;,route:&#x27;pages/finance/ledger-detail/ledger-detail&#x27;},
+    {id:&#x27;ledger-entry&#x27;,name:&#x27;记一笔&#x27;,group:&#x27;财务&#x27;,title:&#x27;记一笔&#x27;,sub:&#x27;线下收支登记，不发起支付&#x27;,route:&#x27;pages/finance/ledger-detail/ledger-detail（新增）&#x27;},
+    {id:&#x27;statistics&#x27;,name:&#x27;独立统计&#x27;,group:&#x27;财务&#x27;,title:&#x27;经营统计&#x27;,sub:&#x27;2026 年 9 月 · 已确认账目&#x27;,route:&#x27;pages/finance/ledger-stats/ledger-stats&#x27;},
+    {id:&#x27;pending&#x27;,name:&#x27;待确认账目&#x27;,group:&#x27;财务&#x27;,title:&#x27;待确认&#x27;,sub:&#x27;核对后入账 · 管理员操作&#x27;,route:&#x27;pages/finance/summary/summary + pages/staff/requests/requests&#x27;},
+    {id:&#x27;customers&#x27;,name:&#x27;用户管理&#x27;,group:&#x27;管理&#x27;,title:&#x27;用户&#x27;,sub:&#x27;磊城 · 租户内管理&#x27;,route:&#x27;pages/admin/users/users&#x27;},
+    {id:&#x27;customer-detail&#x27;,name:&#x27;用户详情&#x27;,group:&#x27;管理&#x27;,title:&#x27;老李饭店&#x27;,sub:&#x27;客户 · 正常使用&#x27;,route:&#x27;pages/admin/user-detail/user-detail&#x27;},
+    {id:&#x27;roles&#x27;,name:&#x27;修改角色&#x27;,group:&#x27;管理&#x27;,title:&#x27;修改角色&#x27;,sub:&#x27;当前用户 · 示例员工&#x27;,route:&#x27;pages/admin/users/users + pages/admin/user-detail/user-detail（弹层）&#x27;},
+    {id:&#x27;agent-code&#x27;,name:&#x27;代理码&#x27;,group:&#x27;管理&#x27;,title:&#x27;磊城代理码&#x27;,sub:&#x27;只读展示 · 由后台管理有效期&#x27;,route:&#x27;pages/admin/agent-code/agent-code&#x27;},
+    {id:&#x27;transfer&#x27;,name:&#x27;归属申请审核&#x27;,group:&#x27;管理&#x27;,title:&#x27;归属申请&#x27;,sub:&#x27;目标代理管理员接受后生效&#x27;,route:&#x27;pages/admin/users/users（归属申请）&#x27;},
+    {id:&#x27;settle&#x27;,name:&#x27;欠款与临时解锁&#x27;,group:&#x27;管理&#x27;,title:&#x27;处理欠款&#x27;,sub:&#x27;老李饭店 · 管理员操作&#x27;,route:&#x27;pages/admin/user-detail/user-detail（操作确认）&#x27;},
+    {id:&#x27;states&#x27;,name:&#x27;加载 / 空白 / 失败 / 无权限&#x27;,group:&#x27;通用&#x27;,title:&#x27;订单&#x27;,sub:&#x27;同一视觉体系中的不同状态&#x27;,route:&#x27;各业务页共用状态&#x27;},
+    {id:&#x27;danger&#x27;,name:&#x27;终止 / 停用 / 注销确认&#x27;,group:&#x27;通用&#x27;,title:&#x27;请确认这次操作&#x27;,sub:&#x27;高风险动作，与日常操作隔开&#x27;,route:&#x27;订单及用户管理确认弹层&#x27;}
+  ];
+  const variants = [&#x27;墨玉层叠&#x27;,&#x27;墨玉秩序&#x27;,&#x27;墨玉专注&#x27;];
+  let current = &#x27;palette&#x27;;
+  let orderStatus = &#x27;all&#x27;;
+  let rolePick = &#x27;staff&#x27;;
+  let statePick = &#x27;empty&#x27;;
+  let dangerPick = &#x27;terminate&#x27;;
+  let period = &#x27;month&#x27;;
+  let ledgerDirection = &#x27;income&#x27;;
+  let category = &#x27;fuel&#x27;;
+  let bindMode = &#x27;first&#x27;;
+  let bindResolved = false;
+  let payMethod = &#x27;transfer&#x27;;
+  let query = &#x27;&#x27;;
+  let demoRequest = null;
+  const drafts = {};
+  const params = [{radius:20,spacing:18,gold:&#x27;#b79a63&#x27;},{radius:10,spacing:16,gold:&#x27;#b79a63&#x27;},{radius:22,spacing:18,gold:&#x27;#b79a63&#x27;}];
+  function esc(x) { return String(x).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; ({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c])); }
+  function icon(name) { return `&lt;i data-lucide=&quot;${name}&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;`; }
+  function go(label,to,style=&#x27;&#x27;) { return `&lt;button type=&quot;button&quot; class=&quot;ja-btn cursor-interaction ${style}&quot; data-go=&quot;${to}&quot;&gt;${label}&lt;/button&gt;`; }
+  function act(label,action,style=&#x27;&#x27;,extra=&#x27;&#x27;) { return `&lt;button type=&quot;button&quot; class=&quot;ja-btn cursor-interaction ${style}&quot; data-action=&quot;${action}&quot; ${extra}&gt;${label}&lt;/button&gt;`; }
+  function tag(label,type=&#x27;&#x27;) { return `&lt;span class=&quot;ja-tag ${type?&#x27;ja-tag-&#x27;+type:&#x27;&#x27;}&quot;&gt;${label}&lt;/span&gt;`; }
+  function panel(title,body,more=&#x27;&#x27;) { return `&lt;section class=&quot;ja-panel&quot;&gt;${title?`&lt;div class=&quot;ja-panel-title&quot;&gt;&lt;h2&gt;${title}&lt;/h2&gt;${more}&lt;/div&gt;`:&#x27;&#x27;}${body}&lt;/section&gt;`; }
+  function details(title,body,open=false) { return `&lt;details class=&quot;ja-panel&quot; ${open?&#x27;open&#x27;:&#x27;&#x27;}&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;${title}&lt;/summary&gt;&lt;div class=&quot;ja-detail-content&quot;&gt;${body}&lt;/div&gt;&lt;/details&gt;`; }
+  function rows(data) { return `&lt;dl class=&quot;ja-data&quot;&gt;${data.map(([a,b])=&gt;`&lt;div&gt;&lt;dt&gt;${a}&lt;/dt&gt;&lt;dd&gt;${b}&lt;/dd&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/dl&gt;`; }
+  function row(title,sub,value,to=&#x27;&#x27;,cls=&#x27;&#x27;) { return `&lt;${to?&#x27;button type=&quot;button&quot;&#x27;:&#x27;div&#x27;} class=&quot;ja-row ${to?&#x27;ja-row-button cursor-interaction&#x27;:&#x27;&#x27;}&quot; ${to?`data-go=&quot;${to}&quot;`:&#x27;&#x27;}&gt;&lt;div class=&quot;ja-row-main&quot;&gt;&lt;strong&gt;${title}&lt;/strong&gt;${sub?`&lt;small&gt;${sub}&lt;/small&gt;`:&#x27;&#x27;}&lt;/div&gt;&lt;div class=&quot;ja-row-end ${cls}&quot;&gt;${value||&#x27;&#x27;}${to?icon(&#x27;chevron-right&#x27;):&#x27;&#x27;}&lt;/div&gt;&lt;/${to?&#x27;button&#x27;:&#x27;div&#x27;}&gt;`; }
+  function field(label,name,value=&#x27;&#x27;,placeholder=&#x27;&#x27;,type=&#x27;text&#x27;,optional=false) { const val = drafts[current+&#x27;-&#x27;+name] ?? value; return `&lt;label class=&quot;ja-field&quot;&gt;&lt;span&gt;${label}${optional?&#x27; &lt;em&gt;选填&lt;/em&gt;&#x27;:&#x27;&#x27;}&lt;/span&gt;&lt;input data-field=&quot;${name}&quot; type=&quot;${type}&quot; value=&quot;${esc(val)}&quot; placeholder=&quot;${esc(placeholder)}&quot; ${type===&#x27;number&#x27;?&#x27;min=&quot;0&quot; step=&quot;any&quot; inputmode=&quot;decimal&quot;&#x27;:&#x27;&#x27;}&gt;&lt;/label&gt;`; }
+  function area(label,name,value=&#x27;&#x27;) { const val=drafts[current+&#x27;-&#x27;+name]??value; return `&lt;label class=&quot;ja-field&quot;&gt;&lt;span&gt;${label} &lt;em&gt;选填&lt;/em&gt;&lt;/span&gt;&lt;textarea data-field=&quot;${name}&quot; rows=&quot;2&quot; placeholder=&quot;补充说明&quot;&gt;${esc(val)}&lt;/textarea&gt;&lt;/label&gt;`; }
+  function choices(key,list,value) { return `&lt;div class=&quot;ja-switches&quot; role=&quot;group&quot; aria-label=&quot;${key}&quot;&gt;${list.map(([id,label])=&gt;`&lt;button type=&quot;button&quot; class=&quot;ja-choice cursor-interaction&quot; data-pick=&quot;${key}&quot; data-value=&quot;${id}&quot; aria-pressed=&quot;${id===value}&quot;&gt;${label}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`; }
+  function amount(label=&#x27;需要多少&#x27;,name=&#x27;amount&#x27;,placeholder=&#x27;填写油量&#x27;) { return `&lt;label&gt;&lt;span&gt;${label} &lt;small class=&quot;ja-muted&quot;&gt;必填&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;ja-quantity&quot;&gt;&lt;input data-field=&quot;${name}&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;any&quot; inputmode=&quot;decimal&quot; aria-label=&quot;${label}，单位升&quot; placeholder=&quot;${placeholder}&quot; value=&quot;${esc(drafts[current+&#x27;-&#x27;+name]||&#x27;&#x27;)}&quot;&gt;&lt;span&gt;升&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;`; }
+  function focus(title,number,sub,button=&#x27;&#x27;) { return `&lt;section class=&quot;ja-focus-card&quot;&gt;&lt;span class=&quot;ja-gold-line&quot;&gt;&lt;/span&gt;&lt;small&gt;${title}&lt;/small&gt;&lt;div class=&quot;ja-big&quot;&gt;${number}&lt;/div&gt;&lt;p class=&quot;ja-muted&quot;&gt;${sub}&lt;/p&gt;${button?`&lt;div class=&quot;ja-actions&quot;&gt;${button}&lt;/div&gt;`:&#x27;&#x27;}&lt;/section&gt;`; }
+  function kpis(data) { return `&lt;div class=&quot;ja-kpis&quot;&gt;${data.map(([a,b])=&gt;`&lt;div class=&quot;ja-kpi&quot;&gt;&lt;span&gt;${a}&lt;/span&gt;&lt;strong&gt;${b}&lt;/strong&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`; }
+  function alertBox(title,text,type=&#x27;&#x27;) { return `&lt;div class=&quot;ja-alert ${type?&#x27;ja-alert-&#x27;+type:&#x27;&#x27;}&quot;&gt;&lt;strong&gt;${title}&lt;/strong&gt;${text}&lt;/div&gt;`; }
+  function nav(group,active) { let list = group===&#x27;客户&#x27;?[[&#x27;fuel&#x27;,&#x27;fuel&#x27;,&#x27;加油&#x27;],[&#x27;progress&#x27;,&#x27;clipboard-list&#x27;,&#x27;进度&#x27;],[&#x27;mine&#x27;,&#x27;user-round&#x27;,&#x27;我的&#x27;]]:group===&#x27;运营&#x27;&amp;&amp;active===&#x27;notes&#x27;?[[&#x27;orders&#x27;,&#x27;clipboard-list&#x27;,&#x27;订单&#x27;],[&#x27;notes&#x27;,&#x27;notebook-pen&#x27;,&#x27;记录&#x27;]]:[[&#x27;ledger&#x27;,&#x27;book-open&#x27;,&#x27;账面&#x27;],[&#x27;orders&#x27;,&#x27;clipboard-list&#x27;,&#x27;订单&#x27;],[&#x27;statistics&#x27;,&#x27;chart-no-axes-combined&#x27;,&#x27;统计&#x27;],[&#x27;customers&#x27;,&#x27;users-round&#x27;,&#x27;用户&#x27;]]; return `&lt;nav class=&quot;ja-bottom&quot; aria-label=&quot;主导航&quot;&gt;${list.map(([id,i,t])=&gt;`&lt;button type=&quot;button&quot; class=&quot;ja-nav cursor-interaction ${id===active?&#x27;is-active&#x27;:&#x27;&#x27;}&quot; data-go=&quot;${id}&quot; ${id===active?&#x27;aria-current=&quot;page&quot;&#x27;:&#x27;&#x27;}&gt;${icon(i)}&lt;span&gt;${t}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/nav&gt;`; }
+  const primaryScreens = [&#x27;fuel&#x27;,&#x27;progress&#x27;,&#x27;mine&#x27;,&#x27;orders&#x27;,&#x27;notes&#x27;,&#x27;ledger&#x27;,&#x27;statistics&#x27;,&#x27;customers&#x27;];
+  function shell(key,v,content,heroValue=&#x27;&#x27;) { const s=screens.find(x=&gt;x.id===key); const sub=key===&#x27;statistics&#x27;?(period===&#x27;year&#x27;?&#x27;2026 年 · 截至 9 月 · 示例&#x27;:&#x27;2026 年 9 月 · 已确认账目&#x27;):s.sub; const back = [&#x27;palette&#x27;,&#x27;login&#x27;,...primaryScreens].includes(key)?&#x27;&#x27;:`&lt;button type=&quot;button&quot; class=&quot;ja-back cursor-interaction&quot; aria-label=&quot;返回&quot; data-action=&quot;back&quot;&gt;${icon(&#x27;chevron-left&#x27;)}&lt;/button&gt;`; return `&lt;div class=&quot;ja-chrome&quot;&gt;${back}&lt;span class=&quot;ja-chrome-label&quot;&gt;绿创${s.group===&#x27;基础&#x27;?&#x27;&#x27;:&#x27; · 磊城&#x27;}&lt;/span&gt;&lt;span class=&quot;ja-capsule&quot; aria-hidden=&quot;true&quot;&gt;··· | ◉&lt;/span&gt;&lt;/div&gt;&lt;header class=&quot;ja-hero&quot;&gt;&lt;span class=&quot;ja-eyebrow&quot;&gt;${s.group===&#x27;客户&#x27;?&#x27;用油服务&#x27;:s.group===&#x27;设计系统&#x27;?&#x27;JADE / 绿创&#x27;:s.group===&#x27;基础&#x27;?&#x27;绿创服务&#x27;:&#x27;绿创管理&#x27;}&lt;/span&gt;&lt;span class=&quot;ja-gold-line&quot;&gt;&lt;/span&gt;&lt;h1&gt;${s.title}&lt;/h1&gt;${heroValue?`&lt;span class=&quot;ja-eyebrow&quot; style=&quot;margin:14px 0 0&quot;&gt;${period===&#x27;year&#x27;?&#x27;年度&#x27;:&#x27;本月&#x27;}结余&lt;/span&gt;&lt;div class=&quot;ja-hero-value&quot;&gt;${heroValue}&lt;/div&gt;`:&#x27;&#x27;}&lt;p class=&quot;ja-hero-sub&quot;&gt;${sub}&lt;/p&gt;&lt;/header&gt;&lt;main class=&quot;ja-body&quot;&gt;${content}&lt;/main&gt;${primaryScreens.includes(key)?nav(s.group,key):&#x27;&#x27;}&lt;div class=&quot;ja-endnote&quot;&gt;${variants[v]} · 设计预览 / 非真实业务&lt;/div&gt;`; }
+  function timeLine(customer=false) { return `&lt;div class=&quot;ja-timeline&quot;&gt;&lt;div class=&quot;ja-timeline-item&quot;&gt;&lt;strong&gt;已接单&lt;/strong&gt;&lt;small&gt;9 月 28 日 09:40${customer?&#x27;&#x27;:&#x27; · 示例员工&#x27;}&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;ja-timeline-item&quot;&gt;&lt;strong&gt;申报已提交&lt;/strong&gt;&lt;small&gt;9 月 28 日 09:32 · 500 升&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;`; }
+  const orders = [
+    {name:&#x27;老李饭店&#x27;,status:&#x27;pending&#x27;,label:&#x27;待接单&#x27;,type:&#x27;warn&#x27;,amount:&#x27;500&#x27;,time:&#x27;今天上午&#x27;,note:&#x27;请从后门进入&#x27;},
+    {name:&#x27;海边餐馆&#x27;,status:&#x27;accepted&#x27;,label:&#x27;已接单&#x27;,type:&#x27;blue&#x27;,amount:&#x27;300&#x27;,time:&#x27;今天下午&#x27;,note:&#x27;示例员工负责&#x27;},
+    {name:&#x27;阿陈面馆&#x27;,status:&#x27;done&#x27;,label:&#x27;待确认&#x27;,type:&#x27;warn&#x27;,amount:&#x27;200&#x27;,time:&#x27;昨天完成&#x27;,note:&#x27;已收 ¥960 · 欠款 ¥240&#x27;},
+    {name:&#x27;新街食堂&#x27;,status:&#x27;confirmed&#x27;,label:&#x27;已确认&#x27;,type:&#x27;&#x27;,amount:&#x27;400&#x27;,time:&#x27;9 月 27 日&#x27;,note:&#x27;已收 ¥2,400&#x27;}
+  ];
+  function orderCard(o,v,customer=false) { const to=customer?&#x27;customer-order&#x27;:&#x27;order-detail&#x27;; return `&lt;section class=&quot;ja-list-card&quot; data-status=&quot;${o.status}&quot;&gt;&lt;div class=&quot;ja-list-top&quot;&gt;&lt;h2&gt;${customer?o.amount+&#x27; 升&#x27;:o.name}&lt;/h2&gt;${tag(o.label,o.type)}&lt;/div&gt;&lt;div class=&quot;ja-list-meta&quot;&gt;&lt;span&gt;${customer?&#x27;预约：&#x27;+o.time:`&lt;b&gt;${o.amount}&lt;/b&gt; &lt;small&gt;升&lt;/small&gt;`}&lt;/span&gt;&lt;small&gt;${customer?&#x27;&#x27;:o.time}&lt;/small&gt;&lt;/div&gt;&lt;p class=&quot;ja-note&quot;&gt;${customer?&#x27;9 月 28 日提交&#x27;:o.note}&lt;/p&gt;${v===1?`&lt;div class=&quot;ja-actions&quot;&gt;${go(&#x27;详情&#x27;,to)}${o.status===&#x27;pending&#x27;&amp;&amp;!customer?act(&#x27;接单&#x27;,&#x27;accept&#x27;,&#x27;ja-btn-primary&#x27;):&#x27;&#x27;}&lt;/div&gt;`:`&lt;div class=&quot;ja-actions&quot;&gt;${go(customer?&#x27;查看进度&#x27;:&#x27;打开订单&#x27;,to,o.status===&#x27;pending&#x27;?&#x27;ja-btn-primary&#x27;:&#x27;&#x27;)}&lt;/div&gt;`}&lt;/section&gt;`; }
+  function searchPanel(name=&#x27;搜索门店、备注&#x27;) { return panel(&#x27;&#x27;,`&lt;div class=&quot;ja-filter&quot;&gt;${field(name,&#x27;query&#x27;,query,&#x27;输入关键词&#x27;)} ${act(icon(&#x27;search&#x27;),&#x27;search&#x27;,&#x27;&#x27;,&#x27;aria-label=&quot;搜索&quot;&#x27;)}&lt;/div&gt;`); }
+  function formLayout(v,main,secondary,action,secondaryTitle=&#x27;补充信息&#x27;) { if(v===0)return panel(&#x27;&#x27;,main)+panel(secondaryTitle,secondary)+panel(&#x27;&#x27;,action); if(v===1)return panel(&#x27;填写信息&#x27;,main+secondary+`&lt;div class=&quot;ja-actions&quot;&gt;${action}&lt;/div&gt;`); return panel(&#x27;&#x27;,main)+details(secondaryTitle,secondary)+panel(&#x27;&#x27;,action); }
+  function chart(v) { const vals=[6.3,8.5,8.0,10.2,11.9,12.86], exp=[2.8,3.2,3.0,3.6,3.9,4.218]; return `&lt;svg class=&quot;ja-chart&quot; viewBox=&quot;0 0 300 163&quot; role=&quot;img&quot; aria-label=&quot;4月至9月收入支出趋势，9月收入12.86万元，支出4.22万元，全部为示例&quot;&gt;&lt;text x=&quot;0&quot; y=&quot;12&quot;&gt;万元&lt;/text&gt;${[0,7,14].map(n=&gt;{const y=135-n*7;return `&lt;line x1=&quot;32&quot; x2=&quot;294&quot; y1=&quot;${y}&quot; y2=&quot;${y}&quot; stroke=&quot;var(--j-line)&quot;/&gt;&lt;text x=&quot;23&quot; y=&quot;${y+4}&quot; text-anchor=&quot;end&quot;&gt;${n}&lt;/text&gt;`}).join(&#x27;&#x27;)}${vals.map((n,i)=&gt;{const x=43+i*43; return `&lt;rect x=&quot;${x}&quot; y=&quot;${135-n*7}&quot; width=&quot;12&quot; height=&quot;${n*7}&quot; rx=&quot;3&quot; fill=&quot;var(--j-action)&quot;/&gt;&lt;rect x=&quot;${x+15}&quot; y=&quot;${135-exp[i]*7}&quot; width=&quot;9&quot; height=&quot;${exp[i]*7}&quot; rx=&quot;3&quot; fill=&quot;var(--j-expense)&quot;/&gt;&lt;text x=&quot;${x+11}&quot; y=&quot;156&quot; text-anchor=&quot;middle&quot;&gt;${i+4}月&lt;/text&gt;`}).join(&#x27;&#x27;)}&lt;/svg&gt;&lt;div class=&quot;ja-legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;ja-dot&quot;&gt;&lt;/i&gt;收入&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;ja-dot ja-dot-expense&quot;&gt;&lt;/i&gt;支出&lt;/span&gt;&lt;/div&gt;`; }
+  function annualChart() { const income=[10.2,11.36,12.76,6.3,8.5,8,10.2,11.9,12.86]; const expense=[4.8,5.1,5.212,2.8,3.2,3,3.6,3.9,4.218]; return `&lt;div role=&quot;img&quot; aria-label=&quot;2026年1至9月示例收支，收入92.08万元，支出35.83万元；10至12月未到统计时间&quot;&gt;&lt;div class=&quot;ja-legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;ja-dot&quot;&gt;&lt;/i&gt;收入&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;ja-dot ja-dot-expense&quot;&gt;&lt;/i&gt;支出&lt;/span&gt;&lt;span&gt;单位：万元&lt;/span&gt;&lt;/div&gt;${Array.from({length:12},(_,i)=&gt;i&lt;9?`&lt;div class=&quot;ja-annual-row&quot;&gt;&lt;span&gt;${i+1} 月&lt;/span&gt;&lt;div class=&quot;ja-annual-bars&quot;&gt;&lt;span style=&quot;width:${income[i]/14*100}%&quot;&gt;&lt;/span&gt;&lt;span style=&quot;width:${expense[i]/14*100}%&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;b&gt;${income[i].toFixed(2)}&lt;br&gt;${expense[i].toFixed(2)}&lt;/b&gt;&lt;/div&gt;`:`&lt;div class=&quot;ja-annual-row&quot;&gt;&lt;span&gt;${i+1} 月&lt;/span&gt;&lt;span&gt;未到统计时间&lt;/span&gt;&lt;b&gt;—&lt;/b&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`; }
+  function breakdown(v) { const data=period===&#x27;year&#x27;?[[&#x27;加油&#x27;,699808,76],[&#x27;欠款收回&#x27;,220992,24]]:[[&#x27;加油&#x27;,91306,71],[&#x27;欠款收回&#x27;,37294,29]]; const pct=data[0][2]; if(v===0)return `&lt;div class=&quot;ja-composition&quot;&gt;&lt;div class=&quot;ja-ring&quot; style=&quot;background:conic-gradient(var(--j-action) 0 ${pct}%,var(--j-gold) ${pct}% 100%)&quot; role=&quot;img&quot; aria-label=&quot;加油占收入${pct}%，欠款收回占${100-pct}%&quot;&gt;&lt;div&gt;${pct}%&lt;small&gt;加油&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;${data.map(([l,a])=&gt;row(l,&#x27;&#x27;,&#x27;¥&#x27;+a.toLocaleString(&#x27;en-US&#x27;))).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`; return data.map(([l,a,p])=&gt;`&lt;div class=&quot;ja-bar-row&quot;&gt;&lt;span&gt;${l}&lt;/span&gt;&lt;div class=&quot;ja-bar-track&quot;&gt;&lt;div class=&quot;ja-bar-fill&quot; style=&quot;width:${p}%;${l===&#x27;欠款收回&#x27;?&#x27;background:var(--j-gold)&#x27;:&#x27;&#x27;}&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;b&gt;${p}%&lt;/b&gt;&lt;/div&gt;`).join(&#x27;&#x27;)+`&lt;p class=&quot;ja-note&quot;&gt;${data.map(([n,a])=&gt;n+&#x27; ¥&#x27;+a.toLocaleString(&#x27;en-US&#x27;)).join(&#x27; · &#x27;)}&lt;/p&gt;`; }
+  function ledgerRows() { return row(&#x27;老李饭店&#x27;,&#x27;09:40 · 加油 · 订单账&#x27;,&#x27;+3,000&#x27;,&#x27;ledger-detail&#x27;)+row(&#x27;车辆维护&#x27;,&#x27;08:30 · 报销 · 手工账&#x27;,&#x27;−280&#x27;,&#x27;ledger-detail&#x27;,&#x27;ja-expense&#x27;)+row(&#x27;阿陈面馆&#x27;,&#x27;昨天 · 欠款收回&#x27;,&#x27;+1,200&#x27;,&#x27;ledger-detail&#x27;); }
+  function renderScreen(key,v) {
+    let b=&#x27;&#x27;,value=&#x27;&#x27;;
+    if(key===&#x27;palette&#x27;) {
+      const swatches=[[&#x27;墨玉 / 品牌&#x27;,&#x27;#173E32&#x27;],[&#x27;玉绿 / 主操作&#x27;,&#x27;#2D6A55&#x27;],[&#x27;青瓷 / 辅助面&#x27;,&#x27;#DFEBE4&#x27;],[&#x27;暖玉金 / 点缀&#x27;,&#x27;#B79A63&#x27;]];
+      const sw= `&lt;div class=&quot;ja-swatches&quot;&gt;${swatches.map(([n,c])=&gt;`&lt;div class=&quot;ja-swatch&quot;&gt;&lt;div style=&quot;background:${c}&quot;&gt;&lt;/div&gt;&lt;p&gt;${n}&lt;code&gt;${c}&lt;/code&gt;&lt;/p&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+      const demo=`${tag(&#x27;待接单&#x27;,&#x27;warn&#x27;)} ${tag(&#x27;已接单&#x27;,&#x27;blue&#x27;)} ${tag(&#x27;已确认&#x27;)} ${tag(&#x27;欠款 ¥240&#x27;,&#x27;red&#x27;)}&lt;div class=&quot;ja-actions&quot;&gt;${go(&#x27;主要操作&#x27;,&#x27;fuel&#x27;,&#x27;ja-btn-primary&#x27;)}${go(&#x27;查看详情&#x27;,&#x27;order-detail&#x27;)}&lt;/div&gt;&lt;div class=&quot;ja-rule&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ja-brand-seal&quot;&gt;${icon(&#x27;gem&#x27;)} 品牌细节 · 暖玉金&lt;/span&gt;`;
+      const proportions=`&lt;div class=&quot;ja-ratio&quot; role=&quot;img&quot; aria-label=&quot;浅色75%、墨玉18%、青瓷5%、暖金2%，设计配比示意&quot;&gt;&lt;span style=&quot;flex:75;background:var(--j-bg)&quot;&gt;&lt;/span&gt;&lt;span style=&quot;flex:18;background:var(--j-brand)&quot;&gt;&lt;/span&gt;&lt;span style=&quot;flex:5;background:var(--j-soft)&quot;&gt;&lt;/span&gt;&lt;span style=&quot;flex:2;background:var(--j-gold)&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;small class=&quot;ja-muted&quot;&gt;75% 浅色 · 18% 墨玉 · 5% 青瓷 · 2% 暖金&lt;/small&gt;`;
+      if(v===0)b=panel(&#x27;一深一浅，撑起层次&#x27;,sw)+panel(&#x27;颜色各司其职&#x27;,demo)+panel(&#x27;页面配比 · 非硬性定额&#x27;,proportions);
+      if(v===1)b=panel(&#x27;品牌与操作分开&#x27;,swatches.map(([n,c])=&gt;`&lt;div class=&quot;ja-row&quot;&gt;&lt;span style=&quot;width:32px;height:32px;border-radius:7px;background:${c}&quot;&gt;&lt;/span&gt;&lt;div class=&quot;ja-row-main&quot;&gt;&lt;strong&gt;${n}&lt;/strong&gt;&lt;/div&gt;&lt;small&gt;${c}&lt;/small&gt;&lt;/div&gt;`).join(&#x27;&#x27;))+panel(&#x27;组件用色&#x27;,demo)+panel(&#x27;浅底阅读，深色定位&#x27;,proportions);
+      if(v===2)b=focus(&#x27;品牌基调&#x27;,&#x27;墨玉 × 青瓷&#x27;,&#x27;玉绿引导操作，暖金只作点睛。&#x27;,go(&#x27;看独立统计&#x27;,&#x27;statistics&#x27;))+panel(&#x27;强调色与辅助色&#x27;,sw)+details(&#x27;状态色与组件&#x27;,demo,true);
+    }
+    if(key===&#x27;login&#x27;) {
+      const mark=`&lt;div class=&quot;ja-monogram&quot;&gt;绿创&lt;/div&gt;&lt;span class=&quot;ja-brand-seal&quot;&gt;磊城 · 区域服务代理&lt;/span&gt;&lt;p class=&quot;ja-note&quot;&gt;以微信身份进入，按已有权限显示页面。&lt;/p&gt;`;
+      const entry=`${go(&#x27;微信身份进入&#x27;,&#x27;register&#x27;,&#x27;ja-btn-primary ja-wide&#x27;)}&lt;p class=&quot;ja-note&quot;&gt;首次使用需完善资料；已登记用户进入对应页面。&lt;/p&gt;`;
+      b=v===0?panel(&#x27;&#x27;,mark)+panel(&#x27;&#x27;,entry):v===1?panel(&#x27;欢迎使用&#x27;,mark+`&lt;div class=&quot;ja-rule&quot;&gt;&lt;/div&gt;`+entry):focus(&#x27;绿创服务&#x27;,&#x27;服务，有迹可循&#x27;,&#x27;补油申报与经营记录，各归其位。&#x27;)+panel(&#x27;&#x27;,entry)+details(&#x27;关于绿创&#x27;,mark);
+    }
+    if(key===&#x27;register&#x27;) {
+      const main=field(&#x27;门店 / 姓名&#x27;,&#x27;name&#x27;,&#x27;&#x27;,&#x27;例如：老李饭店&#x27;);
+      const other=field(&#x27;手机号&#x27;,&#x27;phone&#x27;,&#x27;&#x27;,&#x27;11 位手机号&#x27;,&#x27;tel&#x27;,true)+field(&#x27;门店地址&#x27;,&#x27;address&#x27;,&#x27;&#x27;,&#x27;用于联系与服务&#x27;,&#x27;text&#x27;,true)+field(&#x27;容器容量&#x27;,&#x27;capacity&#x27;,&#x27;&#x27;,&#x27;单位：升&#x27;,&#x27;number&#x27;,true);
+      const agent=panel(&#x27;服务归属&#x27;,row(&#x27;磊城代理&#x27;,&#x27;没有代理码时按默认代理&#x27;,&#x27;默认&#x27;)+go(&#x27;有代理码，确认绑定&#x27;,&#x27;bind-agent&#x27;,&#x27;ja-wide&#x27;));
+      const action=go(&#x27;完成注册&#x27;,&#x27;fuel&#x27;,&#x27;ja-btn-primary ja-wide&#x27;)+`&lt;p class=&quot;ja-note&quot;&gt;按最小必要原则处理信息，不在此选择管理角色。&lt;/p&gt;`;
+      b=v===0?panel(&#x27;基本资料&#x27;,main+other)+agent+panel(&#x27;&#x27;,action):v===1?panel(&#x27;登记信息&#x27;,main+other)+agent+panel(&#x27;&#x27;,action):panel(&#x27;先填一个名称&#x27;,main)+details(&#x27;手机号、地址与容量&#x27;,other)+agent+panel(&#x27;&#x27;,action);
+    }
+    if(key===&#x27;fuel&#x27;) {
+      const main=amount();
+      const extra=field(&#x27;什么时候要&#x27;,&#x27;expect&#x27;,&#x27;&#x27;,&#x27;例如：明天上午&#x27;,&#x27;text&#x27;,true)+area(&#x27;备注&#x27;,&#x27;remark&#x27;);
+      const action=act(&#x27;提交加油申报&#x27;,&#x27;fuel-submit&#x27;,&#x27;ja-btn-primary ja-wide&#x27;);
+      const last=row(&#x27;上一单已完成&#x27;,&#x27;9 月 28 日 · 500 升&#x27;,&#x27;查看&#x27;,&#x27;progress&#x27;);
+      b=v===0?panel(&#x27;&#x27;,main+extra+action)+panel(&#x27;&#x27;,last):v===1?panel(&#x27;补油申报&#x27;,main+extra+action)+panel(&#x27;最近申报&#x27;,last):panel(&#x27;&#x27;,main+action)+details(&#x27;预约时间与备注&#x27;,extra,true)+panel(&#x27;&#x27;,last);
+    }
+    if(key===&#x27;progress&#x27;) {
+      const active=demoRequest?{...orders[0],amount:esc(demoRequest.amount),time:esc(demoRequest.expect||&#x27;未指定&#x27;),status:demoRequest.status,label:demoRequest.status===&#x27;cancelled&#x27;?&#x27;已取消&#x27;:&#x27;待接单&#x27;,type:demoRequest.status===&#x27;cancelled&#x27;?&#x27;neutral&#x27;:&#x27;warn&#x27;}:{...orders[1],amount:&#x27;500&#x27;,time:&#x27;今天上午&#x27;};
+      b=v===2?focus(&#x27;当前申报&#x27;,active.amount+&#x27; 升&#x27;,active.label+&#x27; · &#x27;+active.time,go(&#x27;查看进度&#x27;,&#x27;customer-order&#x27;))+details(&#x27;历史申报&#x27;,orderCard({...orders[3],label:&#x27;已完成&#x27;},v,true),true):panel(&#x27;当前进度&#x27;,orderCard(active,v,true))+panel(&#x27;历史申报&#x27;,orderCard({...orders[3],label:&#x27;已完成&#x27;},v,true));
+      if(v===1)b=panel(&#x27;当前申报&#x27;,row(active.amount+&#x27; 升&#x27;,active.time+&#x27; · &#x27;+active.label,&#x27;查看&#x27;,&#x27;customer-order&#x27;))+panel(&#x27;历史申报&#x27;,row(&#x27;400 升&#x27;,&#x27;9 月 27 日 · 已完成&#x27;,&#x27;查看&#x27;,&#x27;customer-order&#x27;)+row(&#x27;300 升&#x27;,&#x27;9 月 24 日 · 已取消&#x27;,&#x27;查看&#x27;,&#x27;customer-order&#x27;));
+    }
+    if(key===&#x27;customer-order&#x27;) {
+      const info=rows([[&#x27;申请油量&#x27;,esc(demoRequest?.amount||&#x27;500&#x27;)+&#x27; 升&#x27;],[&#x27;预约时间&#x27;,esc(demoRequest?.expect||&#x27;今天上午&#x27;)],[&#x27;备注&#x27;,esc(demoRequest?.remark||&#x27;请从后门进入&#x27;)],[&#x27;服务代理&#x27;,&#x27;磊城&#x27;]]);
+      const status=demoRequest?(demoRequest.status===&#x27;cancelled&#x27;?&#x27;已取消&#x27;:&#x27;待接单&#x27;):&#x27;已接单&#x27;;
+      const timeline=demoRequest?`&lt;div class=&quot;ja-timeline&quot;&gt;&lt;div class=&quot;ja-timeline-item&quot;&gt;&lt;strong&gt;${status}&lt;/strong&gt;&lt;small&gt;本次设计演示&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;ja-timeline-item&quot;&gt;&lt;strong&gt;申报已提交&lt;/strong&gt;&lt;small&gt;尚未写入真实系统&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;`:timeLine(true);
+      b=v===0?panel(&#x27;&#x27;,tag(status,demoRequest?(demoRequest.status===&#x27;cancelled&#x27;?&#x27;neutral&#x27;:&#x27;warn&#x27;):&#x27;blue&#x27;)+info)+panel(&#x27;处理进度&#x27;,timeline):v===1?panel(&#x27;申报内容&#x27;,info)+panel(&#x27;进度记录&#x27;,timeline):focus(&#x27;当前状态&#x27;,status,&#x27;服务进展以实际联系与处理为准。&#x27;)+panel(&#x27;处理进度&#x27;,timeline)+details(&#x27;申报内容&#x27;,info);
+      if(demoRequest?.status===&#x27;pending&#x27;)b+=panel(&#x27;&#x27;,act(&#x27;撤销这次申报&#x27;,&#x27;cancel-request&#x27;,&#x27;ja-wide&#x27;));
+    }
+    if(key===&#x27;mine&#x27;) {
+      const oil=`&lt;span class=&quot;ja-muted&quot;&gt;根据最近记录估算&lt;/span&gt;&lt;div class=&quot;ja-total&quot; style=&quot;margin-top:8px&quot;&gt;32 &lt;small&gt;升剩余&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;ja-progress-track&quot; role=&quot;progressbar&quot; aria-label=&quot;估算余量&quot; aria-valuenow=&quot;32&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;100&quot;&gt;&lt;span style=&quot;width:32%&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;p class=&quot;ja-note&quot;&gt;容量 100 升 · 非实时测量&lt;/p&gt;&lt;div class=&quot;ja-actions&quot;&gt;${go(&#x27;记录一次加油&#x27;,&#x27;oil-record&#x27;)}${go(&#x27;我要加油&#x27;,&#x27;fuel&#x27;,&#x27;ja-btn-primary&#x27;)}&lt;/div&gt;`;
+      const hist=row(&#x27;加油 50 升&#x27;,&#x27;9 月 28 日&#x27;,&#x27;余 32 升&#x27;)+row(&#x27;加油 60 升&#x27;,&#x27;9 月 21 日&#x27;,&#x27;余 20 升&#x27;);
+      const links=row(&#x27;当前代理&#x27;,&#x27;磊城 · 申请变更&#x27;,&#x27;管理&#x27;,&#x27;bind-agent&#x27;)+row(&#x27;了解绿创&#x27;,&#x27;服务与联系说明&#x27;,&#x27;&#x27;,&#x27;about&#x27;);
+      b=v===0?panel(&#x27;用油情况&#x27;,oil)+panel(&#x27;最近记录&#x27;,hist)+panel(&#x27;&#x27;,links):v===1?panel(&#x27;用油摘要&#x27;,oil)+panel(&#x27;加油记录&#x27;,hist)+panel(&#x27;服务信息&#x27;,links):focus(&#x27;用油提醒&#x27;,&#x27;余量约 32%&#x27;,&#x27;根据自己的记录估算&#x27;,go(&#x27;记录一次加油&#x27;,&#x27;oil-record&#x27;))+panel(&#x27;&#x27;,go(&#x27;我要加油&#x27;,&#x27;fuel&#x27;,&#x27;ja-btn-primary ja-wide&#x27;))+details(&#x27;历史记录&#x27;,hist,true)+details(&#x27;代理与服务信息&#x27;,links);
+    }
+    if(key===&#x27;oil-record&#x27;)b=formLayout(v,amount(&#x27;本次加油量&#x27;),field(&#x27;当前剩余&#x27;,&#x27;remain&#x27;,&#x27;&#x27;,&#x27;单位：升&#x27;,&#x27;number&#x27;,true)+area(&#x27;备注&#x27;,&#x27;note&#x27;),act(&#x27;保存用油记录&#x27;,&#x27;save&#x27;,&#x27;ja-btn-primary ja-wide&#x27;));
+    if(key===&#x27;about&#x27;) {
+      const intro=`&lt;div class=&quot;ja-monogram&quot;&gt;绿创&lt;/div&gt;&lt;p&gt;让补油申报、服务进度与用油记录清晰可查。&lt;/p&gt;&lt;div class=&quot;ja-rule&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ja-brand-seal&quot;&gt;磊城 · 区域代理&lt;/span&gt;`;
+      const service=row(&#x27;补油申报&#x27;,&#x27;提交数量与预约时间&#x27;,&#x27;&#x27;,&#x27;fuel&#x27;)+row(&#x27;查看进度&#x27;,&#x27;了解自己的申报状态&#x27;,&#x27;&#x27;,&#x27;progress&#x27;)+row(&#x27;用油记录&#x27;,&#x27;记录与提醒&#x27;,&#x27;&#x27;,&#x27;mine&#x27;);
+      b=v===0?panel(&#x27;&#x27;,intro)+panel(&#x27;你可以在这里&#x27;,service):v===1?panel(&#x27;品牌与代理&#x27;,intro)+panel(&#x27;服务入口&#x27;,service):focus(&#x27;绿创&#x27;,&#x27;服务更清楚&#x27;,&#x27;线上只做申报与记录，不提供在线交易。&#x27;)+panel(&#x27;服务入口&#x27;,service)+details(&#x27;关于代理&#x27;,intro);
+      b+=panel(&#x27;联系与资质&#x27;,`&lt;p class=&quot;ja-muted&quot;&gt;联系方式、服务范围与资质材料，待核验后发布。&lt;/p&gt;`);
+    }
+    if(key===&#x27;bind-agent&#x27;) {
+      const tabs=choices(&#x27;bind&#x27;,[[&#x27;first&#x27;,&#x27;首次绑定&#x27;],[&#x27;change&#x27;,&#x27;申请更换&#x27;]],bindMode);
+      const main=field(&#x27;6 位代理码&#x27;,&#x27;agentcode&#x27;,&#x27;&#x27;,&#x27;请输入真实代理码&#x27;)+`&lt;div class=&quot;ja-actions&quot;&gt;${act(&#x27;扫码填入&#x27;,&#x27;scan&#x27;)}${act(&#x27;核对归属&#x27;,&#x27;resolve&#x27;,&#x27;ja-btn-primary&#x27;)}&lt;/div&gt;`;
+      const result=bindResolved?alertBox(&#x27;演示归属：磊城&#x27;,&#x27;这是示例解析结果，尚未绑定。&#x27;,&#x27;blue&#x27;):alertBox(&#x27;先核对，再确认&#x27;,&#x27;扫码只填码；明确确认后才提交绑定。&#x27;,&#x27;blue&#x27;);
+      const final=act(bindMode===&#x27;first&#x27;?&#x27;确认绑定&#x27;:&#x27;提交变更申请&#x27;,&#x27;bind&#x27;,&#x27;ja-btn-primary ja-wide&#x27;,bindResolved?&#x27;&#x27;:&#x27;disabled&#x27;)+`&lt;p class=&quot;ja-note&quot;&gt;${bindMode===&#x27;change&#x27;?&#x27;目标代理接受后才变更；历史数据不迁移。&#x27;:&#x27;不填代理码，可返回按默认代理完成注册。&#x27;}&lt;/p&gt;`;
+      b=v===0?panel(&#x27;&#x27;,tabs+main)+panel(&#x27;核对结果&#x27;,result+`&lt;div class=&quot;ja-actions&quot;&gt;${final}&lt;/div&gt;`):v===1?panel(&#x27;服务归属&#x27;,tabs+main+result+`&lt;div class=&quot;ja-actions&quot;&gt;${final}&lt;/div&gt;`):panel(&#x27;&#x27;,tabs+main)+panel(&#x27;确认归属&#x27;,result)+panel(&#x27;&#x27;,final);
+    }
+    if(key===&#x27;orders&#x27;) {
+      const status=choices(&#x27;status&#x27;,[[&#x27;all&#x27;,&#x27;全部&#x27;],[&#x27;pending&#x27;,&#x27;待接&#x27;],[&#x27;accepted&#x27;,&#x27;已接&#x27;],[&#x27;done&#x27;,&#x27;待确认&#x27;]],orderStatus);
+      const filtered=orders.filter(o=&gt;(orderStatus===&#x27;all&#x27;||o.status===orderStatus)&amp;&amp;(!query||o.name.includes(query)||o.note.includes(query)));
+      const list=filtered.length?filtered.map(o=&gt;orderCard(o,v)).join(&#x27;&#x27;):panel(&#x27;&#x27;,`&lt;div class=&quot;ja-state-box&quot;&gt;&lt;h2&gt;没有匹配的订单&lt;/h2&gt;&lt;p class=&quot;ja-muted&quot;&gt;换一个关键词或状态试试。&lt;/p&gt;&lt;/div&gt;`);
+      b=v===0?kpis([[&#x27;待接&#x27;,&#x27;2&#x27;],[&#x27;已接&#x27;,&#x27;6&#x27;],[&#x27;待确认&#x27;,&#x27;3&#x27;]])+searchPanel()+panel(&#x27;&#x27;,status)+`&lt;div&gt;${list}&lt;/div&gt;`:v===1?searchPanel()+panel(&#x27;&#x27;,status)+`&lt;div&gt;${list}&lt;/div&gt;`:focus(&#x27;当前待办&#x27;,&#x27;2 笔待接&#x27;,&#x27;先处理新的申报&#x27;,act(&#x27;只看待接&#x27;,&#x27;pending-filter&#x27;))+panel(&#x27;&#x27;,status)+`&lt;div&gt;${list}&lt;/div&gt;`;
+    }
+    if(key===&#x27;order-detail&#x27;) {
+      const inf=rows([[&#x27;加油量&#x27;,&#x27;500 升&#x27;],[&#x27;预约时间&#x27;,&#x27;今天上午&#x27;],[&#x27;联系人&#x27;,&#x27;老李&#x27;],[&#x27;地址&#x27;,&#x27;示例门店地址&#x27;],[&#x27;收款 / 欠款&#x27;,&#x27;尚未记账&#x27;]]);
+      const edit=go(&#x27;编辑信息&#x27;,&#x27;order-edit&#x27;)+go(&#x27;完成并记账&#x27;,&#x27;complete&#x27;,&#x27;ja-btn-primary&#x27;);
+      const notes=`&lt;p&gt;请从后门进入。&lt;/p&gt;&lt;p class=&quot;ja-note&quot;&gt;内部备注：到店前联系店主。&lt;/p&gt;`;
+      b=v===0?panel(&#x27;&#x27;,tag(&#x27;已接单&#x27;,&#x27;blue&#x27;)+inf+`&lt;div class=&quot;ja-actions&quot;&gt;${edit}&lt;/div&gt;`)+panel(&#x27;备注与信息项&#x27;,notes+rows([[&#x27;联系人补充&#x27;,&#x27;店内经理&#x27;]]))+panel(&#x27;处理记录&#x27;,timeLine()):v===1?panel(&#x27;业务信息&#x27;,inf)+panel(&#x27;订单操作&#x27;,`&lt;div class=&quot;ja-actions&quot;&gt;${edit}&lt;/div&gt;`)+panel(&#x27;备注&#x27;,notes)+details(&#x27;处理记录&#x27;,timeLine()):focus(&#x27;当前订单&#x27;,&#x27;500 升&#x27;,&#x27;已接单 · 今天上午&#x27;,go(&#x27;完成并记账&#x27;,&#x27;complete&#x27;))+panel(&#x27;订单信息&#x27;,inf+go(&#x27;编辑信息&#x27;,&#x27;order-edit&#x27;,&#x27;ja-wide&#x27;))+details(&#x27;备注与信息项&#x27;,notes+rows([[&#x27;联系人补充&#x27;,&#x27;店内经理&#x27;]]),true)+details(&#x27;处理记录&#x27;,timeLine());
+      b+=panel(&#x27;&#x27;,go(&#x27;终止订单&#x27;,&#x27;danger&#x27;,&#x27;ja-btn-danger ja-wide&#x27;));
+    }
+    if(key===&#x27;order-edit&#x27;) {
+      const main=field(&#x27;预约时间&#x27;,&#x27;expect&#x27;,&#x27;今天上午&#x27;)+field(&#x27;加油量&#x27;,&#x27;amount&#x27;,&#x27;500&#x27;,&#x27;&#x27;,&#x27;number&#x27;)+field(&#x27;收款金额&#x27;,&#x27;paid&#x27;,&#x27;3000&#x27;,&#x27;&#x27;,&#x27;number&#x27;)+field(&#x27;欠款金额&#x27;,&#x27;debt&#x27;,&#x27;0&#x27;,&#x27;&#x27;,&#x27;number&#x27;);
+      const info=area(&#x27;订单备注&#x27;,&#x27;remark&#x27;,&#x27;请从后门进入&#x27;)+field(&#x27;信息项名称&#x27;,&#x27;label&#x27;,&#x27;联系人补充&#x27;)+field(&#x27;信息项内容&#x27;,&#x27;value&#x27;,&#x27;店内经理&#x27;);
+      b=formLayout(v,main,info,act(&#x27;保存修改&#x27;,&#x27;save&#x27;,&#x27;ja-btn-primary ja-wide&#x27;),&#x27;备注与自定义信息项&#x27;)+details(&#x27;修改留痕&#x27;,`&lt;p class=&quot;ja-muted&quot;&gt;预约时间：明天上午 → 今天上午&lt;/p&gt;&lt;small&gt;9 月 28 日 · 示例管理员&lt;/small&gt;`);
+    }
+    if(key===&#x27;complete&#x27;) {
+      const main=field(&#x27;实际油量&#x27;,&#x27;amount&#x27;,&#x27;500&#x27;,&#x27;&#x27;,&#x27;number&#x27;)+field(&#x27;实际收款&#x27;,&#x27;paid&#x27;,&#x27;3000&#x27;,&#x27;&#x27;,&#x27;number&#x27;)+field(&#x27;本次欠款&#x27;,&#x27;debt&#x27;,&#x27;0&#x27;,&#x27;&#x27;,&#x27;number&#x27;);
+      const pay=choices(&#x27;pay&#x27;,[[&#x27;cash&#x27;,&#x27;现金&#x27;],[&#x27;transfer&#x27;,&#x27;转账&#x27;],[&#x27;credit&#x27;,&#x27;挂账&#x27;]],payMethod);
+      const summary=`&lt;div data-money-summary&gt;${rows([[&#x27;实际收款&#x27;,&#x27;¥3,000.00&#x27;],[&#x27;本次欠款&#x27;,&#x27;¥0.00&#x27;],[&#x27;合计&#x27;,&#x27;¥3,000.00&#x27;]])}&lt;/div&gt;`;
+      const confirm=act(&#x27;确认完成并记账&#x27;,&#x27;complete&#x27;,&#x27;ja-btn-primary ja-wide&#x27;);
+      b=v===0?panel(&#x27;核对实际发生&#x27;,main)+panel(&#x27;收款方式&#x27;,pay+summary)+panel(&#x27;&#x27;,confirm):v===1?panel(&#x27;完成订单&#x27;,main+pay+summary+confirm):panel(&#x27;填写实际发生&#x27;,main)+panel(&#x27;核对后提交&#x27;,pay+summary+confirm);
+      b+=alertBox(&#x27;记账权限不变&#x27;,&#x27;本预览按员工提交：账目待管理员确认。管理员提交可直接确认。&#x27;,&#x27;blue&#x27;);
+    }
+    if(key===&#x27;notes&#x27;) {
+      const editor=area(&#x27;工作备忘&#x27;,&#x27;memo&#x27;,&#x27;明天回访老李饭店，确认容器容量。&#x27;)+act(&#x27;保存备忘（演示）&#x27;,&#x27;save&#x27;,&#x27;ja-btn-primary ja-wide&#x27;);
+      const list=row(&#x27;门店回访&#x27;,&#x27;今天 · 个人备忘&#x27;,&#x27;&#x27;)+row(&#x27;设备检查&#x27;,&#x27;昨天 · 个人备忘&#x27;,&#x27;&#x27;);
+      b=v===0?panel(&#x27;写一条记录&#x27;,editor)+panel(&#x27;最近备忘&#x27;,list):v===1?panel(&#x27;工作备忘&#x27;,editor)+panel(&#x27;记录列表&#x27;,list):focus(&#x27;只记工作&#x27;,&#x27;备忘，不是账本&#x27;,&#x27;收款、欠款与记账仍在订单和账面。&#x27;)+panel(&#x27;今天要记什么&#x27;,editor)+details(&#x27;历史备忘&#x27;,list);
+      b+=panel(&#x27;&#x27;,go(&#x27;查看代理码&#x27;,&#x27;agent-code&#x27;,&#x27;ja-wide&#x27;));
+    }
+    if(key===&#x27;ledger&#x27;) {
+      const date=field(&#x27;查看月份&#x27;,&#x27;month&#x27;,&#x27;2026-09&#x27;,&#x27;&#x27;,&#x27;month&#x27;);
+      const summary=kpis([[&#x27;收入&#x27;,&#x27;128,600&#x27;],[&#x27;支出&#x27;,&#x27;42,180&#x27;],[&#x27;结余&#x27;,&#x27;86,420&#x27;]]);
+      const pending=row(&#x27;3 笔待确认&#x27;,&#x27;尚未计入统计&#x27;,tag(&#x27;需核对&#x27;,&#x27;warn&#x27;),&#x27;pending&#x27;);
+      const list=panel(&#x27;9 月 28 日&#x27;,ledgerRows());
+      b=v===0?summary+panel(&#x27;&#x27;,date+pending)+list+panel(&#x27;&#x27;,go(&#x27;记一笔&#x27;,&#x27;ledger-entry&#x27;,&#x27;ja-btn-primary ja-wide&#x27;)):v===1?panel(&#x27;&#x27;,date)+summary+panel(&#x27;&#x27;,go(&#x27;记一笔&#x27;,&#x27;ledger-entry&#x27;,&#x27;ja-btn-primary ja-wide&#x27;)+pending)+list:focus(&#x27;今天先处理&#x27;,&#x27;3 笔待确认&#x27;,&#x27;核对通过后，才进入账面统计。&#x27;,go(&#x27;前往核对&#x27;,&#x27;pending&#x27;))+panel(&#x27;本月收支&#x27;,date+summary)+list+panel(&#x27;&#x27;,go(&#x27;记一笔&#x27;,&#x27;ledger-entry&#x27;,&#x27;ja-btn-primary ja-wide&#x27;));
+      b+=panel(&#x27;&#x27;,go(&#x27;查看独立统计&#x27;,&#x27;statistics&#x27;,&#x27;ja-wide&#x27;));
+    }
+    if(key===&#x27;ledger-detail&#x27;) {
+      const info=rows([[&#x27;金额&#x27;,&#x27;+¥3,000.00&#x27;],[&#x27;发生时间&#x27;,&#x27;9 月 28 日 09:40&#x27;],[&#x27;门店&#x27;,&#x27;老李饭店&#x27;],[&#x27;收款方式&#x27;,&#x27;转账&#x27;],[&#x27;来源&#x27;,&#x27;订单完成记录&#x27;]]);
+      const edit=choices(&#x27;category&#x27;,[[&#x27;fuel&#x27;,&#x27;加油&#x27;],[&#x27;stove&#x27;,&#x27;灶具&#x27;],[&#x27;reimbursement&#x27;,&#x27;报销&#x27;],[&#x27;other&#x27;,&#x27;其他&#x27;]],category)+(category===&#x27;other&#x27;?field(&#x27;具体用途&#x27;,&#x27;categorytext&#x27;,&#x27;&#x27;,&#x27;例如：运费&#x27;):&#x27;&#x27;)+area(&#x27;备注&#x27;,&#x27;remark&#x27;,&#x27;后门入场&#x27;)+act(&#x27;保存用途与备注&#x27;,&#x27;save&#x27;,&#x27;ja-btn-primary ja-wide&#x27;);
+      b=v===0?panel(&#x27;&#x27;,info)+alertBox(&#x27;订单金额从订单修改&#x27;,&#x27;这里仅修改用途和备注；油量、收款、欠款请回订单详情。&#x27;,&#x27;blue&#x27;)+panel(&#x27;修改内容&#x27;,edit):v===1?panel(&#x27;账目凭证&#x27;,info)+panel(&#x27;用途与备注&#x27;,edit)+alertBox(&#x27;修改范围&#x27;,&#x27;订单金额与油量不在本页修改。&#x27;,&#x27;blue&#x27;):focus(&#x27;已确认收入&#x27;,&#x27;¥3,000.00&#x27;,&#x27;老李饭店 · 转账&#x27;)+panel(&#x27;账目明细&#x27;,info)+details(&#x27;修改用途与备注&#x27;,edit,true);
+      b+=panel(&#x27;&#x27;,go(&#x27;打开关联订单&#x27;,&#x27;order-detail&#x27;,&#x27;ja-wide&#x27;))+details(&#x27;修改记录&#x27;,`&lt;p&gt;用途：其他 → 加油&lt;/p&gt;&lt;small class=&quot;ja-muted&quot;&gt;9 月 28 日 10:00 · 示例管理员&lt;/small&gt;`);
+    }
+    if(key===&#x27;ledger-entry&#x27;) {
+      const main=choices(&#x27;direction&#x27;,[[&#x27;income&#x27;,&#x27;收入&#x27;],[&#x27;expense&#x27;,&#x27;支出&#x27;]],ledgerDirection)+field(&#x27;金额（元）&#x27;,&#x27;money&#x27;,&#x27;&#x27;,&#x27;必填&#x27;,&#x27;number&#x27;)+choices(&#x27;category&#x27;,[[&#x27;fuel&#x27;,&#x27;加油&#x27;],[&#x27;stove&#x27;,&#x27;灶具&#x27;],[&#x27;reimbursement&#x27;,&#x27;报销&#x27;],[&#x27;other&#x27;,&#x27;其他&#x27;]],category)+(category===&#x27;other&#x27;?field(&#x27;具体用途&#x27;,&#x27;categorytext&#x27;,&#x27;&#x27;,&#x27;例如：运费&#x27;):&#x27;&#x27;);
+      const extra=field(&#x27;发生日期&#x27;,&#x27;date&#x27;,&#x27;2026-09-28&#x27;,&#x27;&#x27;,&#x27;date&#x27;)+field(&#x27;发生时间&#x27;,&#x27;time&#x27;,&#x27;09:40&#x27;,&#x27;&#x27;,&#x27;time&#x27;)+field(&#x27;关联门店&#x27;,&#x27;store&#x27;,&#x27;&#x27;,&#x27;输入名称或地址&#x27;,&#x27;text&#x27;,true)+area(&#x27;备注&#x27;,&#x27;remark&#x27;);
+      b=formLayout(v,main,extra,act(&#x27;保存账目&#x27;,&#x27;ledger-save&#x27;,&#x27;ja-btn-primary ja-wide&#x27;),&#x27;日期、门店与备注&#x27;);
+    }
+    if(key===&#x27;statistics&#x27;) {
+      const periodControl=choices(&#x27;period&#x27;,[[&#x27;month&#x27;,&#x27;月度&#x27;],[&#x27;year&#x27;,&#x27;年度&#x27;]],period);
+      const vals=period===&#x27;year&#x27;?[[&#x27;收入&#x27;,&#x27;920,800&#x27;],[&#x27;支出&#x27;,&#x27;358,300&#x27;],[&#x27;结余&#x27;,&#x27;562,500&#x27;]]:[[&#x27;收入&#x27;,&#x27;128,600&#x27;],[&#x27;支出&#x27;,&#x27;42,180&#x27;],[&#x27;结余&#x27;,&#x27;86,420&#x27;]];
+      const summary=kpis(vals);
+      const trend=panel(period===&#x27;year&#x27;?&#x27;全年收支趋势&#x27;:&#x27;近 6 个月收支趋势&#x27;,period===&#x27;year&#x27;?annualChart():chart(v));
+      const structure=panel(period===&#x27;year&#x27;?&#x27;年度收入构成&#x27;:&#x27;9 月收入构成&#x27;,breakdown(v));
+      if(v===0){ value=period===&#x27;year&#x27;?&#x27;¥562,500&#x27;:&#x27;¥86,420&#x27;; b=summary+panel(&#x27;&#x27;,periodControl+`&lt;small class=&quot;ja-muted&quot;&gt;上方为已确认收支的结余，不是利润或账户余额。&lt;/small&gt;`)+trend+structure; }
+      if(v===1)b=panel(&#x27;&#x27;,periodControl)+summary+trend+structure+panel(&#x27;统计口径&#x27;,`&lt;p class=&quot;ja-muted&quot;&gt;按已确认收支汇总；待确认不计入。欠款收回按实际收回时间计入。&lt;/p&gt;`);
+      if(v===2)b=panel(&#x27;&#x27;,periodControl)+focus(period===&#x27;year&#x27;?&#x27;年度结余&#x27;:&#x27;本月结余&#x27;,period===&#x27;year&#x27;?&#x27;¥562,500&#x27;:&#x27;¥86,420&#x27;,&#x27;已确认收入 − 已确认支出&#x27;)+summary+trend+structure;
+      b+=panel(&#x27;&#x27;,go(&#x27;查看账面明细&#x27;,&#x27;ledger&#x27;,&#x27;ja-wide&#x27;));
+    }
+    if(key===&#x27;pending&#x27;) {
+      const pendingInfo=rows([[&#x27;门店&#x27;,&#x27;阿陈面馆&#x27;],[&#x27;完成时间&#x27;,&#x27;9 月 28 日 11:20&#x27;],[&#x27;实际油量&#x27;,&#x27;200 升&#x27;],[&#x27;实收&#x27;,&#x27;¥960.00&#x27;],[&#x27;欠款&#x27;,&#x27;&lt;span class=&quot;ja-red&quot;&gt;¥240.00&lt;/span&gt;&#x27;]]);
+      const actions=`&lt;div class=&quot;ja-actions&quot;&gt;${go(&#x27;看订单&#x27;,&#x27;order-detail&#x27;)}${act(&#x27;确认入账&#x27;,&#x27;confirm&#x27;,&#x27;ja-btn-primary&#x27;)}&lt;/div&gt;`;
+      b=v===0?panel(&#x27;最新待确认&#x27;,tag(&#x27;订单账&#x27;,&#x27;warn&#x27;)+pendingInfo+actions)+panel(&#x27;其余待确认&#x27;,row(&#x27;设备维护 · 手工账&#x27;,&#x27;9 月 28 日 10:20&#x27;,&#x27;−¥280&#x27;,&#x27;ledger-detail&#x27;,&#x27;ja-expense&#x27;)+row(&#x27;海边餐馆 · 订单账&#x27;,&#x27;9 月 27 日 18:30&#x27;,&#x27;+¥1,800&#x27;,&#x27;ledger-detail&#x27;)):v===1?panel(&#x27;核对入账&#x27;,pendingInfo+actions)+panel(&#x27;按提交时间排序&#x27;,row(&#x27;设备维护&#x27;,&#x27;10:20 · 手工账&#x27;,&#x27;−¥280&#x27;,&#x27;ledger-detail&#x27;,&#x27;ja-expense&#x27;)+row(&#x27;海边餐馆&#x27;,&#x27;昨天 · 订单账&#x27;,&#x27;+¥1,800&#x27;,&#x27;ledger-detail&#x27;)):focus(&#x27;待办队列&#x27;,&#x27;3 笔待确认&#x27;,&#x27;订单账与手工账，按最新在前排列。&#x27;)+panel(&#x27;当前核对&#x27;,pendingInfo+actions)+details(&#x27;后续 2 笔&#x27;,row(&#x27;设备维护&#x27;,&#x27;手工账&#x27;,&#x27;−¥280&#x27;,&#x27;ledger-detail&#x27;)+row(&#x27;海边餐馆&#x27;,&#x27;订单账&#x27;,&#x27;+¥1,800&#x27;,&#x27;ledger-detail&#x27;));
+    }
+    if(key===&#x27;customers&#x27;) {
+      const people=[[&#x27;老李饭店&#x27;,&#x27;客户 · 正常&#x27;,tag(&#x27;欠 ¥240&#x27;,&#x27;red&#x27;)],[&#x27;海边餐馆&#x27;,&#x27;客户 · 正常&#x27;,tag(&#x27;无欠款&#x27;)],[&#x27;示例员工&#x27;,&#x27;员工 · 正常&#x27;,tag(&#x27;员工&#x27;,&#x27;blue&#x27;)]].filter(([n])=&gt;!query||n.includes(query)).map(([n,s,t])=&gt;row(n,s,t,&#x27;customer-detail&#x27;)).join(&#x27;&#x27;);
+      b=v===0?searchPanel(&#x27;搜索用户或门店&#x27;)+panel(&#x27;管理入口&#x27;,row(&#x27;归属申请&#x27;,&#x27;等待接受&#x27;,tag(&#x27;2 条&#x27;,&#x27;warn&#x27;),&#x27;transfer&#x27;)+row(&#x27;代理码&#x27;,&#x27;只读查看&#x27;,&#x27;&#x27;,&#x27;agent-code&#x27;))+panel(&#x27;用户列表&#x27;,people||&#x27;&lt;p&gt;没有匹配用户&lt;/p&gt;&#x27;):v===1?searchPanel(&#x27;搜索用户或门店&#x27;)+panel(&#x27;&#x27;,go(&#x27;归属申请 · 2&#x27;,&#x27;transfer&#x27;)+go(&#x27;代理码&#x27;,&#x27;agent-code&#x27;))+panel(&#x27;租户内用户&#x27;,people||&#x27;&lt;p&gt;没有匹配用户&lt;/p&gt;&#x27;):focus(&#x27;需要你处理&#x27;,&#x27;2 条归属申请&#x27;,&#x27;核对目标归属后再接受&#x27;,go(&#x27;查看申请&#x27;,&#x27;transfer&#x27;))+searchPanel(&#x27;搜索用户或门店&#x27;)+panel(&#x27;用户列表&#x27;,people||&#x27;&lt;p&gt;没有匹配用户&lt;/p&gt;&#x27;)+panel(&#x27;&#x27;,go(&#x27;查看代理码&#x27;,&#x27;agent-code&#x27;,&#x27;ja-wide&#x27;));
+    }
+    if(key===&#x27;customer-detail&#x27;) {
+      const info=rows([[&#x27;手机号&#x27;,&#x27;未提供&#x27;],[&#x27;归属&#x27;,&#x27;磊城&#x27;],[&#x27;角色&#x27;,&#x27;客户&#x27;],[&#x27;状态&#x27;,&#x27;正常&#x27;],[&#x27;注册时间&#x27;,&#x27;2026 年 9 月 12 日&#x27;]]);
+      const debt=`&lt;span class=&quot;ja-muted&quot;&gt;实时欠款&lt;/span&gt;&lt;div class=&quot;ja-total ja-red&quot; style=&quot;margin:8px 0&quot;&gt;¥240.00&lt;/div&gt;&lt;small class=&quot;ja-muted&quot;&gt;已结清 ¥1,200.00&lt;/small&gt;&lt;div class=&quot;ja-actions&quot;&gt;${go(&#x27;处理欠款&#x27;,&#x27;settle&#x27;,&#x27;ja-wide&#x27;)}&lt;/div&gt;`;
+      const ops=row(&#x27;修改角色&#x27;,&#x27;需管理员权限&#x27;,&#x27;&#x27;,&#x27;roles&#x27;)+row(&#x27;停用 / 注销&#x27;,&#x27;二次确认后执行&#x27;,&#x27;&#x27;,&#x27;danger&#x27;);
+      b=v===0?panel(&#x27;用户资料&#x27;,info)+panel(&#x27;欠款&#x27;,debt)+panel(&#x27;管理操作&#x27;,ops):v===1?panel(&#x27;用户资料&#x27;,info)+panel(&#x27;欠款处理&#x27;,debt)+panel(&#x27;管理操作&#x27;,ops):panel(&#x27;需要关注&#x27;,debt)+details(&#x27;用户资料&#x27;,info,true)+panel(&#x27;管理操作&#x27;,ops);
+      b+=details(&#x27;最近记录&#x27;,row(&#x27;加油 · 已确认&#x27;,&#x27;9 月 28 日 · 200 升&#x27;,&#x27;收 ¥960&#x27;)+row(&#x27;加油 · 已确认&#x27;,&#x27;9 月 21 日 · 300 升&#x27;,&#x27;收 ¥1,800&#x27;),v===0);
+    }
+    if(key===&#x27;roles&#x27;) {
+      const rs=[[&#x27;user&#x27;,&#x27;客户&#x27;,&#x27;自己的用油与申报&#x27;],[&#x27;staff&#x27;,&#x27;员工&#x27;,&#x27;订单与工作记录&#x27;],[&#x27;finance&#x27;,&#x27;财务&#x27;,&#x27;账面、订单与统计&#x27;],[&#x27;admin&#x27;,&#x27;管理员&#x27;,&#x27;租户业务管理与确认&#x27;]];
+      const pick=`&lt;div role=&quot;radiogroup&quot; aria-label=&quot;新角色&quot;&gt;${rs.map(([id,l,t])=&gt;`&lt;label class=&quot;ja-row&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;role-${v}&quot; value=&quot;${id}&quot; data-role ${rolePick===id?&#x27;checked&#x27;:&#x27;&#x27;}&gt;&lt;div class=&quot;ja-row-main&quot;&gt;&lt;strong&gt;${l}&lt;/strong&gt;&lt;small&gt;${t}&lt;/small&gt;&lt;/div&gt;&lt;/label&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+      const commit=act(&#x27;核对角色变更&#x27;,&#x27;role-save&#x27;,&#x27;ja-btn-primary ja-wide&#x27;);
+      b=v===0?panel(&#x27;选择新角色&#x27;,pick)+alertBox(&#x27;权限随角色变化&#x27;,&#x27;不能在本界面修改自己的角色。&#x27;,&#x27;blue&#x27;)+panel(&#x27;&#x27;,commit):v===1?panel(&#x27;角色与权限&#x27;,pick+commit)+panel(&#x27;&#x27;,`&lt;p class=&quot;ja-muted&quot;&gt;确认前再次展示旧角色与新角色。&lt;/p&gt;`):focus(&#x27;当前角色&#x27;,&#x27;员工&#x27;,&#x27;选择新角色后，再确认权限变化。&#x27;)+panel(&#x27;改成什么角色&#x27;,pick+commit);
+    }
+    if(key===&#x27;agent-code&#x27;) {
+      const code=`&lt;div class=&quot;ja-code&quot;&gt;DEMO01&lt;/div&gt;&lt;div class=&quot;ja-qr-placeholder&quot;&gt;${icon(&#x27;qr-code&#x27;)}&lt;strong&gt;二维码位置&lt;/strong&gt;&lt;small&gt;设计占位，不可扫描&lt;/small&gt;&lt;/div&gt;&lt;p class=&quot;ja-note&quot;&gt;此码为示例。实际展示后台签发结果与有效期。&lt;/p&gt;`;
+      const info=rows([[&#x27;归属&#x27;,&#x27;磊城&#x27;],[&#x27;有效期&#x27;,&#x27;由后台返回&#x27;],[&#x27;状态&#x27;,&#x27;只读展示&#x27;]]);
+      b=v===0?panel(&#x27;代理码&#x27;,code)+panel(&#x27;码信息&#x27;,info)+panel(&#x27;&#x27;,act(&#x27;刷新显示&#x27;,&#x27;refresh&#x27;,&#x27;ja-wide&#x27;)):v===1?panel(&#x27;当前代理码&#x27;,code+info+act(&#x27;刷新显示&#x27;,&#x27;refresh&#x27;,&#x27;ja-wide&#x27;)):focus(&#x27;服务归属&#x27;,&#x27;磊城&#x27;,&#x27;签发、停用、延期均由后台操作。&#x27;)+panel(&#x27;展示给新用户&#x27;,code)+details(&#x27;码信息&#x27;,info,true)+panel(&#x27;&#x27;,act(&#x27;刷新显示&#x27;,&#x27;refresh&#x27;,&#x27;ja-wide&#x27;));
+    }
+    if(key===&#x27;transfer&#x27;) {
+      const data=rows([[&#x27;申请人&#x27;,&#x27;新街食堂&#x27;],[&#x27;原归属&#x27;,&#x27;示例旧代理&#x27;],[&#x27;目标归属&#x27;,&#x27;磊城&#x27;],[&#x27;申请时间&#x27;,&#x27;9 月 28 日 12:30&#x27;]]);
+      const conf=act(&#x27;接受此申请&#x27;,&#x27;transfer&#x27;,&#x27;ja-btn-primary ja-wide&#x27;);
+      b=v===0?panel(&#x27;待接受&#x27;,tag(&#x27;等待目标管理员接受&#x27;,&#x27;warn&#x27;)+data)+alertBox(&#x27;只改变后续归属&#x27;,&#x27;历史订单与账目保留原归属。&#x27;,&#x27;blue&#x27;)+panel(&#x27;&#x27;,conf):v===1?panel(&#x27;申请详情&#x27;,data+conf)+panel(&#x27;变更范围&#x27;,`&lt;p&gt;历史数据不迁移。接受后新归属生效。&lt;/p&gt;`):focus(&#x27;归属申请&#x27;,&#x27;新街食堂&#x27;,&#x27;申请加入磊城代理&#x27;)+panel(&#x27;核对归属&#x27;,data)+panel(&#x27;&#x27;,conf)+details(&#x27;历史数据怎么办&#x27;,`&lt;p&gt;历史订单与账目保留原归属。&lt;/p&gt;`);
+    }
+    if(key===&#x27;settle&#x27;) {
+      const caution=alertBox(&#x27;先核实线下收款&#x27;,&#x27;标记已结清会影响账面；本页不发起付款。&#x27;,&#x27;red&#x27;);
+      const info=rows([[&#x27;实时欠款&#x27;,&#x27;&lt;b class=&quot;ja-red&quot;&gt;¥240.00&lt;/b&gt;&#x27;],[&#x27;已结清&#x27;,&#x27;¥1,200.00&#x27;],[&#x27;临时解锁&#x27;,&#x27;按当前后台配置执行&#x27;]]);
+      const action=`${act(&#x27;核对并标记已结清&#x27;,&#x27;settle&#x27;,&#x27;ja-btn-primary ja-wide&#x27;)}&lt;div class=&quot;ja-actions&quot;&gt;${act(&#x27;仅临时解锁&#x27;,&#x27;unlock&#x27;)}&lt;/div&gt;&lt;p class=&quot;ja-note&quot;&gt;临时解锁不等于结清，欠款不会清零。&lt;/p&gt;`;
+      b=v===0?panel(&#x27;欠款概况&#x27;,info)+caution+panel(&#x27;选择处理方式&#x27;,action):v===1?panel(&#x27;当前欠款&#x27;,info+caution+action):panel(&#x27;先核实再处理&#x27;,caution+info)+panel(&#x27;&#x27;,action);
+    }
+    if(key===&#x27;states&#x27;) {
+      const pick=choices(&#x27;state&#x27;,[[&#x27;empty&#x27;,&#x27;空白&#x27;],[&#x27;loading&#x27;,&#x27;加载&#x27;],[&#x27;error&#x27;,&#x27;失败&#x27;],[&#x27;forbidden&#x27;,&#x27;无权限&#x27;],[&#x27;debt&#x27;,&#x27;欠款限制&#x27;]],statePick);
+      const states={empty:`&lt;div class=&quot;ja-state-box&quot;&gt;&lt;div class=&quot;ja-state-icon&quot;&gt;${icon(&#x27;clipboard-list&#x27;)}&lt;/div&gt;&lt;h2&gt;还没有订单&lt;/h2&gt;&lt;p class=&quot;ja-muted&quot;&gt;有新的补油申报时，会显示在这里。&lt;/p&gt;${act(&#x27;刷新&#x27;,&#x27;retry&#x27;)}&lt;/div&gt;`,loading:`&lt;div class=&quot;ja-skeleton&quot; aria-label=&quot;加载占位&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;&lt;p class=&quot;ja-muted&quot;&gt;正在读取订单…&lt;/p&gt;`,error:`&lt;div class=&quot;ja-state-box&quot;&gt;&lt;div class=&quot;ja-state-icon&quot;&gt;${icon(&#x27;wifi-off&#x27;)}&lt;/div&gt;&lt;h2&gt;暂时没能加载&lt;/h2&gt;&lt;p class=&quot;ja-muted&quot;&gt;已填写的内容仍保留，请检查网络后重试。&lt;/p&gt;${act(&#x27;重新加载&#x27;,&#x27;retry&#x27;,&#x27;ja-btn-primary&#x27;)}&lt;/div&gt;`,forbidden:`&lt;div class=&quot;ja-state-box&quot;&gt;&lt;div class=&quot;ja-state-icon&quot;&gt;${icon(&#x27;shield-check&#x27;)}&lt;/div&gt;&lt;h2&gt;当前身份无法查看&lt;/h2&gt;&lt;p class=&quot;ja-muted&quot;&gt;请联系管理员核实权限。&lt;/p&gt;${go(&#x27;回到我的页面&#x27;,&#x27;mine&#x27;,&#x27;ja-btn-primary&#x27;)}&lt;/div&gt;`};
+      states.debt=alertBox(&#x27;暂不能提交新申报&#x27;,&#x27;当前欠款已触发申报限制。请联系管理员核实；本页不提供在线还款。&#x27;,&#x27;red&#x27;)+panel(&#x27;已填写的内容仍保留&#x27;,field(&#x27;申请油量&#x27;,&#x27;heldamount&#x27;,&#x27;500&#x27;,&#x27;&#x27;,&#x27;number&#x27;)+act(&#x27;提交加油申报&#x27;,&#x27;blocked&#x27;,&#x27;ja-btn-primary ja-wide&#x27;,&#x27;disabled&#x27;));
+      b=v===0?panel(&#x27;&#x27;,pick)+panel(&#x27;&#x27;,states[statePick]):v===1?panel(&#x27;页面状态&#x27;,pick+states[statePick]):panel(&#x27;&#x27;,pick)+panel(&#x27;&#x27;,states[statePick])+details(&#x27;已保留的页面信息&#x27;,`&lt;p class=&quot;ja-muted&quot;&gt;不清空表单，不把“加载中”误报成零订单。&lt;/p&gt;`);
+    }
+    if(key===&#x27;danger&#x27;) {
+      const types={terminate:[&#x27;终止订单&#x27;,&#x27;老李饭店 · 0928-001&#x27;,&#x27;停止后续流程，不重写已经发生的账务。&#x27;],disable:[&#x27;停用账号&#x27;,&#x27;老李饭店&#x27;,&#x27;账号将不能继续正常使用；历史记录保留。&#x27;],delete:[&#x27;注销用户&#x27;,&#x27;老李饭店&#x27;,&#x27;软删除当前用户记录；该微信号之后可重新注册。&#x27;]};
+      const d=types[dangerPick];
+      const pick=choices(&#x27;danger&#x27;,[[&#x27;terminate&#x27;,&#x27;终止&#x27;],[&#x27;disable&#x27;,&#x27;停用&#x27;],[&#x27;delete&#x27;,&#x27;注销&#x27;]],dangerPick);
+      const warning=alertBox(&#x27;确认&#x27;+d[0]+&#x27;？&#x27;,d[1]+&#x27;&lt;br&gt;&#x27;+d[2],&#x27;red&#x27;);
+      const actions=`&lt;div class=&quot;ja-actions&quot;&gt;${act(&#x27;先不操作&#x27;,&#x27;cancel&#x27;)}${act(&#x27;确认&#x27;+d[0],&#x27;danger-confirm&#x27;,&#x27;ja-btn-danger&#x27;)}&lt;/div&gt;`;
+      b=v===0?panel(&#x27;&#x27;,pick)+panel(d[0],warning+actions):v===1?panel(&#x27;操作核对&#x27;,pick+warning+actions):panel(&#x27;&#x27;,pick)+panel(&#x27;核对对象与影响&#x27;,warning+`&lt;label class=&quot;ja-check&quot;&gt;&lt;input type=&quot;checkbox&quot; data-risk-check&gt;我已核对操作对象与影响&lt;/label&gt;`+actions);
+    }
+    return shell(key,v,b,value);
+  }
+  function persist() { try { window.openai?.setWidgetState({modelContent:{design:&#x27;墨玉绿&#x27;,page:current,pageName:screens.find(s=&gt;s.id===current)?.name,orderStatus,period},privateContent:{screen:current}})?.catch(()=&gt;{}); } catch(_){} }
+  function applyState(value) { const candidate=value?.privateContent?.screen||value?.modelContent?.page; if(screens.some(s=&gt;s.id===candidate))current=candidate; }
+  function syncPickers() { const active=screens.find(s=&gt;s.id===current); const groups=Array.from(new Set(screens.map(s=&gt;s.group))); groupPicker.innerHTML=groups.map(g=&gt;`&lt;option ${g===active.group?&#x27;selected&#x27;:&#x27;&#x27;}&gt;${g}&lt;/option&gt;`).join(&#x27;&#x27;); pagePicker.innerHTML=screens.filter(s=&gt;s.group===active.group).map(s=&gt;`&lt;option value=&quot;${s.id}&quot; ${s.id===current?&#x27;selected&#x27;:&#x27;&#x27;}&gt;${s.name}&lt;/option&gt;`).join(&#x27;&#x27;); }
+  function render() { phones.forEach((phone,v)=&gt;{phone.classList.toggle(&#x27;ja-customer&#x27;,screens.find(s=&gt;s.id===current).group===&#x27;客户&#x27;);phone.innerHTML=renderScreen(current,v);phone.style.setProperty(&#x27;--j-radius&#x27;,params[v].radius+&#x27;px&#x27;);phone.style.setProperty(&#x27;--j-space&#x27;,params[v].spacing+&#x27;px&#x27;);phone.style.setProperty(&#x27;--j-gold&#x27;,params[v].gold);}); syncPickers(); updateMoney(); if(globalThis.lucide)globalThis.lucide.createIcons({attrs:{width:18,height:18}}); if(typeof requestAnimationFrame===&#x27;function&#x27;)requestAnimationFrame(equalizeStages); }
+  let measuredWidth=0;
+  function equalizeStages() {
+    if(!root.getBoundingClientRect||!document.createElement)return;
+    const width=Math.min(390,root.getBoundingClientRect().width);
+    if(width&lt;100)return;
+    const measuring=document.createElement(&#x27;div&#x27;);
+    measuring.style.cssText=&#x27;position:absolute;visibility:hidden;pointer-events:none;inset-inline-start:0;top:0;contain:layout;&#x27;;
+    measuring.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
+    const copies=phones.map(phone=&gt;{const copy=phone.cloneNode(true);copy.style.width=width+&#x27;px&#x27;;copy.style.margin=&#x27;0&#x27;;copy.querySelectorAll(&#x27;[name]&#x27;).forEach(el=&gt;el.removeAttribute(&#x27;name&#x27;));measuring.appendChild(copy);return copy;});
+    root.appendChild(measuring);
+    const height=Math.ceil(Math.max(...copies.map(copy=&gt;copy.getBoundingClientRect().height)))+36;
+    measuring.remove();
+    root.style.setProperty(&#x27;--ja-stage-height&#x27;,height+&#x27;px&#x27;);
+    measuredWidth=width;
+  }
+  const history=[];
+  function navigate(key) { if(!screens.some(s=&gt;s.id===key))return;if(key!==current)history.push(current);current=key;query=&#x27;&#x27;;announce.textContent=&#x27;&#x27;;render();persist(); }
+  function say(message) { announce.textContent=message; }
+  function updateMoney() { if(current!==&#x27;complete&#x27;)return;const paid=Number(drafts[&#x27;complete-paid&#x27;]??3000),debt=Number(drafts[&#x27;complete-debt&#x27;]??0);root.querySelectorAll(&#x27;[data-money-summary]&#x27;).forEach(el=&gt;{el.innerHTML=rows([[&#x27;实际收款&#x27;,&#x27;¥&#x27;+(Number.isFinite(paid)?paid:0).toFixed(2)],[&#x27;本次欠款&#x27;,&#x27;¥&#x27;+(Number.isFinite(debt)?debt:0).toFixed(2)],[&#x27;合计&#x27;,&#x27;¥&#x27;+((Number.isFinite(paid)?paid:0)+(Number.isFinite(debt)?debt:0)).toFixed(2)]]);}); }
+  groupPicker.addEventListener(&#x27;change&#x27;,()=&gt;navigate(screens.find(s=&gt;s.group===groupPicker.value).id));
+  pagePicker.addEventListener(&#x27;change&#x27;,()=&gt;navigate(pagePicker.value));
+  root.addEventListener(&#x27;input&#x27;,event=&gt;{const el=event.target;if(el.dataset.field){drafts[current+&#x27;-&#x27;+el.dataset.field]=el.value;updateMoney();}});
+  root.addEventListener(&#x27;change&#x27;,event=&gt;{if(event.target.hasAttribute(&#x27;data-role&#x27;)){rolePick=event.target.value;render();persist();}});
+  root.addEventListener(&#x27;click&#x27;,event=&gt;{
+    const button=event.target.closest(&#x27;button&#x27;);if(!button||!root.contains(button)||button.disabled)return;
+    if(button.dataset.go){navigate(button.dataset.go);return;}
+    const pick=button.dataset.pick,value=button.dataset.value;
+    if(pick){if(pick===&#x27;status&#x27;)orderStatus=value;if(pick===&#x27;state&#x27;)statePick=value;if(pick===&#x27;danger&#x27;)dangerPick=value;if(pick===&#x27;period&#x27;)period=value;if(pick===&#x27;direction&#x27;)ledgerDirection=value;if(pick===&#x27;category&#x27;)category=value;if(pick===&#x27;bind&#x27;){bindMode=value;bindResolved=false;}if(pick===&#x27;pay&#x27;)payMethod=value;render();persist();return;}
+    const action=button.dataset.action;
+    if(action===&#x27;back&#x27;){const prev=history.pop();current=prev||&#x27;palette&#x27;;render();persist();return;}
+    if(action===&#x27;search&#x27;){query=String(drafts[current+&#x27;-query&#x27;]||&#x27;&#x27;).trim();render();say(query?&#x27;已按关键词筛选示例内容&#x27;:&#x27;已显示全部示例内容&#x27;);return;}
+    if(action===&#x27;pending-filter&#x27;){orderStatus=&#x27;pending&#x27;;render();return;}
+    if(action===&#x27;resolve&#x27;){const code=String(drafts[&#x27;bind-agent-agentcode&#x27;]||&#x27;&#x27;).trim();if(!/^[a-z0-9]{6}$/i.test(code)){say(&#x27;请输入 6 位字母或数字，示例可填 DEMO01。&#x27;);return;}bindResolved=true;render();say(&#x27;仅展示演示解析结果，没有查询真实代理。&#x27;);return;}
+    if(action===&#x27;scan&#x27;){drafts[&#x27;bind-agent-agentcode&#x27;]=&#x27;DEMO01&#x27;;bindResolved=false;render();say(&#x27;已演示扫码填码；尚未绑定。&#x27;);return;}
+    if(action===&#x27;bind&#x27;){say(bindMode===&#x27;first&#x27;?&#x27;已演示确认绑定；未提交云端。&#x27;:&#x27;已演示提交变更申请；真实流程需目标代理管理员接受。&#x27;);return;}
+    if(action===&#x27;fuel-submit&#x27;){if(!(Number(drafts[&#x27;fuel-amount&#x27;])&gt;0)){say(&#x27;请先填写大于 0 的油量。&#x27;);return;}demoRequest={amount:drafts[&#x27;fuel-amount&#x27;],expect:drafts[&#x27;fuel-expect&#x27;]||&#x27;&#x27;,remark:drafts[&#x27;fuel-remark&#x27;]||&#x27;&#x27;,status:&#x27;pending&#x27;};navigate(&#x27;progress&#x27;);say(&#x27;申报流程演示完成；未创建真实订单。&#x27;);return;}
+    if(action===&#x27;cancel-request&#x27;){if(demoRequest)demoRequest.status=&#x27;cancelled&#x27;;render();say(&#x27;已演示撤销自己的待接申报；未改动真实订单。&#x27;);return;}
+    if(action===&#x27;role-save&#x27;){const names={user:&#x27;客户&#x27;,staff:&#x27;员工&#x27;,finance:&#x27;财务&#x27;,admin:&#x27;管理员&#x27;};say(&#x27;变更核对：员工 → &#x27;+names[rolePick]+&#x27;。这里只演示，未更改真实权限。&#x27;);return;}
+    if(action===&#x27;danger-confirm&#x27;){const index=Number(button.closest(&#x27;.ja-phone&#x27;).dataset.design);if(index===2&amp;&amp;!button.closest(&#x27;.ja-phone&#x27;).querySelector(&#x27;[data-risk-check]&#x27;)?.checked){say(&#x27;请先勾选已核对操作对象与影响。&#x27;);return;}say(&#x27;已演示二次确认；没有终止、停用或注销任何真实数据。&#x27;);return;}
+    const messages={accept:&#x27;已演示接单反馈；未改动真实订单。&#x27;,complete:&#x27;已演示完成记账；员工提交应等待管理员确认。&#x27;,confirm:&#x27;已演示确认入账；没有写入云端。&#x27;,save:&#x27;已保留本次预览输入；未保存到真实业务系统。&#x27;,&#x27;ledger-save&#x27;:&#x27;已演示保存账目；本页不进行在线支付。&#x27;,settle:&#x27;核对：将 ¥240.00 标记已结清。这里只演示，没有产生账务。&#x27;,unlock:&#x27;已演示临时解锁确认；欠款不清零，期限按当前配置。&#x27;,transfer:&#x27;已演示接受申请；历史数据仍归原代理，未执行真实变更。&#x27;,refresh:&#x27;代理码展示已刷新（示例），未签发新码。&#x27;,retry:&#x27;已演示重新加载。这里没有调用真实业务接口。&#x27;,cancel:&#x27;已取消本次演示操作。&#x27;};
+    if(messages[action])say(messages[action]);
+  });
+  applyState(window.openai?.widgetState);
+  render();
+  window.addEventListener(&#x27;openai:set_globals&#x27;,event=&gt;{const saved=event.detail?.globals?.widgetState;if(saved){applyState(saved);render();}});
+  if(globalThis.ResizeObserver){const ro=new globalThis.ResizeObserver(()=&gt;{const w=Math.min(390,root.getBoundingClientRect().width);if(Math.abs(w-measuredWidth)&gt;1)equalizeStages();});ro.observe(root);}
+  root.addEventListener(&#x27;toggle&#x27;,()=&gt;{if(typeof requestAnimationFrame===&#x27;function&#x27;)requestAnimationFrame(equalizeStages);},true);
+  if(globalThis.Tweak)phones.forEach((phone,i)=&gt;{const tweak=new globalThis.Tweak({container:phone,onChange:()=&gt;{phone.style.setProperty(&#x27;--j-radius&#x27;,params[i].radius+&#x27;px&#x27;);phone.style.setProperty(&#x27;--j-space&#x27;,params[i].spacing+&#x27;px&#x27;);phone.style.setProperty(&#x27;--j-gold&#x27;,params[i].gold);equalizeStages();}});tweak.addSlider(params[i],&#x27;radius&#x27;,{label:&#x27;卡片圆角&#x27;,min:8,max:26,unit:&#x27;px&#x27;});tweak.addSlider(params[i],&#x27;spacing&#x27;,{label:&#x27;内容留白&#x27;,min:14,max:24,unit:&#x27;px&#x27;});tweak.addColorPicker(params[i],&#x27;gold&#x27;,{label:&#x27;品牌点缀色&#x27;,reference:&#x27;--j-gold&#x27;});});
+  root.__jadeAtlas={screens,variants,renderScreen};
+})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, () =&gt; {
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  }, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(
+        &quot;pagehide&quot;,
+        () =&gt; {
+          document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+          document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+          document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+          window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+          window.removeEventListener(&quot;resize&quot;, sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  let viewportHeight = globalThis.innerHeight;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const initialGlobals = {
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height === "number" &&
+        Number.isFinite(height) &&
+        height >= 0 &&
+        height <= 10_000
+      ) {
+        frame.style.height = Math.ceil(height) + "px";
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!Number.isFinite(height) || height <= viewportHeight) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  frame.srcdoc = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  delete frame.dataset.srcdoc;
+})();
+</script>
+</body>
+</html>

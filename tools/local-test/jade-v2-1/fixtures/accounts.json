@@ -1,0 +1,7 @@
+{
+  "fixtureId": "F-ACCOUNT",
+  "clock": "2026-10-13T12:00:00+08:00",
+  "aliases": ["U01", "ST01", "SA01", "F01", "O01", "STOP01", "UNBOUND01", "OWNER0", "DUAL01", "OTHER01"],
+  "credentials": [],
+  "loginCapable": false
+}

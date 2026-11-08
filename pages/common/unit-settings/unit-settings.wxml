@@ -1,0 +1,43 @@
+<view class="jade jade--manage jade-unit {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="默认申报单位" show-back="{{true}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">经营</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">默认申报单位</view>
+      <view class="jade-main-note jade-main-sub">只影响未来的默认，不改历史</view>
+    </view>
+    <view class="jade-main-work">
+      <jade-state wx:if="{{forbidden}}" state="forbidden" message="仅财务或老板可以修改默认申报单位。" />
+      <jade-state wx:elif="{{loading}}" state="loading" message="正在读取设置…" />
+      <jade-state wx:elif="{{loadError}}" state="error" message="{{loadError}}" action-text="重新加载" bind:action="loadSettings" />
+      <block wx:else>
+        <view class="jade-main-panel">
+          <view class="jade-main-note">当前代理：{{tenantName || '未命名'}}</view>
+          <view class="jade-main-note" wx:if="{{configured}}">当前默认：{{unit === 'litre' ? '升' : '元'}}</view>
+          <view class="jade-main-note" wx:else>尚未设置，按元执行。</view>
+        </view>
+        <view class="jade-main-panel">
+          <view class="jade-main-caption jade-section-title">选择默认单位</view>
+          <view class="jade-unit-row {{item.on ? 'jade-unit-row--on' : ''}}" wx:for="{{unitRows}}" wx:key="value" data-value="{{item.value}}" bindtap="onPickUnit" role="radio" aria-checked="{{item.on}}" aria-label="{{item.aria}}">
+            <view class="jade-unit-row__main">
+              <view class="jade-body">{{item.label}}</view>
+              <view class="jade-main-note">{{item.hint}}</view>
+            </view>
+            <view class="jade-unit-row__mark">{{item.on ? '✓' : ''}}</view>
+          </view>
+        </view>
+        <view class="jade-main-panel">
+          <view class="jade-main-note">修改只影响未来的默认申报单位；历史订单按原单位解释，不做价格换算。</view>
+        </view>
+        <view class="jade-error" wx:if="{{saveError}}">{{saveError}}</view>
+        <view class="jade-main-note" wx:if="{{savedText}}">{{savedText}}</view>
+        <view class="jade-main-panel">
+          <button class="jade-button jade-main-primary" bindtap="onSave" disabled="{{saving}}">{{saving ? '保存中…' : '保存'}}</button>
+          <button class="jade-main-link" wx:if="{{saveError}}" bindtap="loadSettings">刷新设置</button>
+        </view>
+      </block>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

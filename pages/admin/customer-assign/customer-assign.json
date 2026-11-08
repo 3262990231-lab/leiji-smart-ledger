@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "分配业务员",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state",
+    "jade-feedback": "/components/jade-feedback/jade-feedback"
+  }
+}

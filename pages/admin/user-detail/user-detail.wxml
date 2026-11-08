@@ -1,0 +1,243 @@
+<!--
+  UI-23 客户详情 ＋ UI-25 客户管理（JADE-03-A05）
+  顺序：返回 → 身份 → 期间消费 → 笔数/订单量/当前欠款 → 消费折线 → 资料/近期记录 → 管理入口。
+  管理项只保留现有许可；每项走 jade-dialog 二次确认（停用/注销用 R3 danger 预设原句）。
+-->
+<top-nav jade="{{true}}" tone="jade" show-back="{{true}}" title="客户详情" />
+
+<view class="jade jade--manage jade-customer-detail {{nightClass}}" data-part="customer-detail-page">
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
+  <jade-state
+    wx:elif="{{notFound}}"
+    state="forbidden"
+    title="对象不可用"
+    message="该客户不存在，或不在当前租户。"
+    action-text="返回客户"
+    bind:action="onBackToCustomers"
+  />
+  <jade-state wx:elif="{{loading}}" state="loading" message="正在读取客户…" />
+  <jade-state wx:elif="{{failed}}" state="error" message="{{errorText}}" bind:action="onRetryDetail" />
+
+  <block wx:else>
+    <!-- R4-R4 D01（S42-N007–013）：返回 → 墨玉身份/消费抬头 → 独立三卡 → 消费趋势 → 期间统计说明
+         → 客户资料折叠 → 最近记录 → 客户管理折叠（页面最末）。姓名与大金额移入墨玉，不再分两张身份/期间白卡。 -->
+    <view class="jade-main-hero jade-header jade-cd-hero" data-part="detail-identity">
+      <view class="jade-main-eyebrow jade-header-note">{{workspaceLabel}}</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title jade-cd-name">
+        {{user.nick_name}}
+        <text class="jade-cd-tag jade-order-row__unit" wx:if="{{user.roleText}}">{{user.roleText}}</text>
+        <text class="jade-cd-tag jade-cd-tag--state jade-order-row__unit" wx:if="{{user.activeText}}">{{user.activeText}}</text>
+      </view>
+      <view class="jade-cd-meta jade-order-row__line">归属：{{user.storeText}} · {{user.phoneText}}</view>
+      <view class="jade-cd-hero-label">期间消费 · {{periodText}}</view>
+      <view class="jade-cd-hero-value">{{stats.data ? stats.data.consumptionText : '—'}}</view>
+      <view class="jade-cd-hero-sub">客户消费含原始欠款，与实收分开。</view>
+      <view class="jade-cd-hero-sub" wx:if="{{user.isSelf}}">这是你自己的账号，不能执行管理操作。</view>
+    </view>
+
+    <view class="jade-main-work jade-r4-work">
+      <!-- 三卡（K01–K10：左右18、gap8、高82、圆角15、padding14px 10px、数值19/500、标签12；欠款红仅值） -->
+      <view class="jade-kpi-row" data-part="detail-stats">
+        <view class="jade-kpi">
+          <view class="jade-kpi__label">消费笔数</view>
+          <view class="jade-kpi__value">{{stats.data ? stats.data.orderCountText : '—'}} 笔</view>
+        </view>
+        <view class="jade-kpi">
+          <view class="jade-kpi__label">订单加油量</view>
+          <view class="jade-kpi__value">{{stats.data ? stats.data.volumeText : '—'}} 升</view>
+        </view>
+        <view class="jade-kpi">
+          <view class="jade-kpi__label">当前欠款</view>
+          <view class="jade-kpi__value {{stats.data && stats.data.hasDebt ? 'jade-kpi__value--debt' : ''}}">{{stats.data ? stats.data.debtText : '—'}}</view>
+        </view>
+      </view>
+      <view class="jade-cd-note jade-order-row__line" wx:if="{{stats.data && stats.data.debtAsOfText}}">当前欠款截至 {{stats.data.debtAsOfText}}，不属于所选期间。</view>
+
+      <!-- 消费趋势卡：212 高、消费单线、R3 五段点读区；期间两项 44/15/圆角10/gap7（文案写真实所选期间） -->
+      <view class="jade-cd-card" data-part="detail-trend">
+        <view class="jade-cd-card__title jade-section-title">消费趋势</view>
+        <view class="jade-cd-period">
+          <view class="jade-cd-choice {{monthChoiceClass}}" data-type="month" bindtap="onPickPeriodType" role="button" aria-pressed="{{periodType === 'month'}}">{{monthChipText}}</view>
+          <view class="jade-cd-choice {{yearChoiceClass}}" data-type="year" bindtap="onPickPeriodType" role="button" aria-pressed="{{periodType === 'year'}}">{{yearChipText}}</view>
+        </view>
+        <jade-state
+          wx:if="{{stats.unready}}"
+          state="error"
+          title="统计未就绪"
+          message="该期间数据未就绪（未返回部分合计）；可稍后手动重试。"
+          action-text="重试"
+          bind:action="onRetryStats"
+        />
+        <jade-state
+          wx:elif="{{stats.failed}}"
+          state="error"
+          message="{{stats.errorText}}"
+          bind:action="onRetryStats"
+        />
+        <customer-trend
+          wx:elif="{{stats.data}}"
+          period-type="{{periodType}}"
+          period="{{period}}"
+          mode="consumption"
+          show-mode-switch="{{false}}"
+          selected-bucket="{{selectedBucket}}"
+          as-of-text="{{stats.data.asOfText}}"
+          bind:retry="onRetryStats"
+          bind:pointselect="onTrendPointSelect"
+          trend="{{stats.data.trend}}"
+        />
+      </view>
+
+      <!-- 期间统计卡（A06/V2：customerDetail 已提供期间四分项＋当前时点欠款；MNY-04 分列不清算历史原欠） -->
+      <view class="jade-cd-card" data-part="detail-period">
+        <view class="jade-cd-card__title jade-section-title">期间统计</view>
+        <view class="jade-cd-data"><text class="jade-cd-data__label">期间消费</text><text class="jade-cd-data__value">{{stats.data ? stats.data.consumptionText : '—'}}</text></view>
+        <view class="jade-cd-data"><text class="jade-cd-data__label">期间实际收款</text><text class="jade-cd-data__value">{{stats.data ? stats.data.actualReceiptsText : '—'}}</text></view>
+        <view class="jade-cd-data"><text class="jade-cd-data__label">期间原始欠款</text><text class="jade-cd-data__value">{{stats.data ? stats.data.originalDebtText : '—'}}</text></view>
+        <view class="jade-cd-data" wx:if="{{stats.data && stats.data.hasCoupon}}"><text class="jade-cd-data__label">期间用券</text><text class="jade-cd-data__value">{{stats.data.couponText}}</text></view>
+        <view class="jade-cd-data"><text class="jade-cd-data__label">当前欠款</text><text class="jade-cd-data__value">{{stats.data ? stats.data.debtText : '—'}}（当前时点）</text></view>
+        <view class="jade-cd-note jade-order-row__line">口径：消费＝实收＋原始欠款＋券；实际收款为期间有效订单实收（不含回款）；当前欠款是当前时点值，不归所选期间。</view>
+      </view>
+
+      <!-- 客户资料折叠（默认收起；52 高折叠行；展开 label14/值15/长文本换行） -->
+      <view class="jade-cd-card jade-cd-card--fold" data-part="detail-profile">
+        <view class="jade-cd-fold" bindtap="onToggleProfile" role="button" aria-expanded="{{profileOpen}}">
+          <text class="jade-cd-fold__title">客户资料</text>
+          <text class="jade-cd-fold__mark">{{profileOpen ? '⌄' : '›'}}</text>
+        </view>
+        <view class="jade-cd-fold-body" wx:if="{{profileOpen}}">
+          <view class="jade-cd-data"><text class="jade-cd-data__label">手机号</text><text class="jade-cd-data__value">{{user.phoneText}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">归属门店</text><text class="jade-cd-data__value">{{user.storeText}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">注册时间</text><text class="jade-cd-data__value">{{user.createdText}}</text></view>
+          <view class="jade-cd-data" wx:if="{{user.internalCode}}"><text class="jade-cd-data__label">内部编号</text><text class="jade-cd-data__value">{{user.internalCode}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">角色</text><text class="jade-cd-data__value">{{user.roleText}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">累计已结清</text><text class="jade-cd-data__value">{{user.settledText || '0'}}</text></view>
+          <view class="jade-cd-data" wx:if="{{user.unlockText}}"><text class="jade-cd-data__label">临时解锁</text><text class="jade-cd-data__value">{{user.unlockText}}</text></view>
+        </view>
+      </view>
+
+      <!-- 最近记录：对象/状态与日期/量在左、真实金额可用时在右（不把升当元、不仿填样例） -->
+      <view class="jade-cd-card" data-part="detail-recent">
+        <view class="jade-cd-card__title jade-section-title">最近记录</view>
+        <jade-state wx:if="{{recentState === 'loading'}}" state="loading" message="正在读取最近记录…" />
+        <jade-state wx:elif="{{recentState === 'forbidden'}}" state="forbidden"
+          title="不可查看最近记录" message="当前身份只能查看客户基本资料，无权读取用油记录。" />
+        <jade-state wx:elif="{{recentState === 'error'}}" state="error" message="{{recentError}}"
+          bind:action="onRetryDetail" />
+        <jade-state wx:elif="{{recentState === 'empty'}}" state="empty" title="暂无记录"
+          message="该客户还没有用油记录。" />
+        <block wx:elif="{{recentState === 'ready'}}">
+          <view class="jade-cd-record" wx:for="{{recent}}" wx:key="id">
+            <view class="jade-cd-record__main">
+              <view class="jade-cd-record__title">{{item.categoryText}} · {{item.confirmedText}}</view>
+              <view class="jade-cd-record__meta">{{item.timeText}} · {{item.amountText}} 升</view>
+              <view class="jade-cd-record__meta" wx:if="{{item.hasDebt}}">欠款 {{item.debtText}}</view>
+            </view>
+            <view class="jade-cd-record__amount" wx:if="{{item.hasPaid}}">{{item.paidYuanText}}</view>
+          </view>
+        </block>
+      </view>
+
+      <!-- 客户管理折叠入口（页面最末 52 高，默认收起；展开既有五项操作，权限/二次确认/自身保护/软删除不变） -->
+      <view class="jade-cd-card jade-cd-card--fold" data-part="detail-manage" wx:if="{{hasManageActions}}">
+        <view class="jade-cd-fold" bindtap="onToggleManage" role="button" aria-expanded="{{manageOpen}}">
+          <text class="jade-cd-fold__title">客户管理操作</text>
+          <text class="jade-cd-fold__mark">{{manageOpen ? '⌄' : '›'}}</text>
+        </view>
+        <view class="jade-cd-fold-body" wx:if="{{manageOpen}}">
+          <view class="jade-cd-action" wx:if="{{user.canSettle}}" bindtap="onSettle" role="button" aria-label="标记欠款结清">
+            标记欠款结清
+            <view class="jade-cd-action__meta jade-order-row__line">当前欠款 {{user.debtText}} 元 · 二次确认</view>
+          </view>
+          <view class="jade-cd-action" wx:if="{{user.canUnlock}}" bindtap="onUnlock" role="button" aria-label="临时解开欠款限制">
+            临时解开 {{unlockDays}} 天
+            <view class="jade-cd-action__meta jade-order-row__line">欠款仍在账上，到期自动恢复限制</view>
+          </view>
+          <view class="jade-cd-action" wx:if="{{user.canUpdate}}" bindtap="onOpenCodeSheet" role="button" aria-label="备注编号">
+            备注编号
+            <view class="jade-cd-action__meta jade-order-row__line">{{user.internalCode ? '当前：' + user.internalCode : '未设置（不显示占位编号）'}} · 可改联系资料</view>
+          </view>
+          <view class="jade-cd-action" wx:if="{{user.canAssign}}" bindtap="onOpenAssign" role="button" aria-label="分配业务员">
+            分配业务员
+            <view class="jade-cd-action__meta jade-order-row__line">转交后原业务员下一次请求即失权</view>
+          </view>
+          <view class="jade-cd-action" wx:if="{{canManageAccess}}" bindtap="onOpenRoleSheet" role="button" aria-label="修改角色">
+            修改角色
+            <view class="jade-cd-action__meta jade-order-row__line">当前：{{user.roleText}}</view>
+          </view>
+          <view class="jade-cd-action" wx:if="{{canManageAccess}}" bindtap="onToggleActive" role="button" aria-label="{{user.is_active === false ? '启用账号' : '停用账号'}}">
+            {{user.is_active === false ? '启用账号' : '停用账号'}}
+            <view class="jade-cd-action__meta jade-order-row__line">账号状态：{{user.activeText}} · 二次确认</view>
+          </view>
+          <view class="jade-cd-action jade-cd-action--danger" wx:if="{{canManageAccess}}" bindtap="onDelete" role="button" aria-label="注销用户">
+            注销用户
+            <view class="jade-cd-action__meta jade-order-row__line">软删除；历史记录保留</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 改角色：既有四档选择层（P-137 结构保留；保存后走 jade 域提示） -->
+  <view class="sheet-mask" wx:if="{{roleSheetShow}}" bindtap="onRoleSheetClose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet__title jade-section-title">修改角色</view>
+      <view
+        class="sheet__row jade-body {{roleSheetPick === item.value ? 'sheet__row--on' : ''}}"
+        wx:for="{{roleOptions}}"
+        wx:key="value"
+        data-value="{{item.value}}"
+        bindtap="onRolePick"
+      >{{item.label}}</view>
+      <view class="sheet__actions">
+        <view class="sheet__btn sheet__btn--ghost jade-ghost-btn" bindtap="onRoleSheetClose" role="button" aria-label="取消">取消</view>
+        <view class="sheet__btn jade-primary-btn" bindtap="onRoleSave" role="button" aria-label="保存角色">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- A03：备注编号弹层（updateCustomerV2；保存不改账号登录信息，空编号不显示占位） -->
+  <view class="sheet-mask" wx:if="{{codeSheetShow}}" bindtap="onCodeSheetClose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet__title jade-section-title">备注编号</view>
+      <view class="jade-error" wx:if="{{codeError}}">{{codeError}}</view>
+      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">客户名称</text><input class="cmd-input jade-customers-search__input" value="{{contactNick}}" bindinput="onCodeInput" data-field="contactNick" maxlength="60" /></view>
+      <view class="cmd-field">
+        <text class="cmd-label jade-cd-data__label">联系手机</text>
+        <view class="cmd-note jade-order-row__line" wx:if="{{phoneMasked}}">现有：{{phoneMasked}}（编辑框仅填新号码）</view>
+        <input class="cmd-input jade-customers-search__input" value="{{contactPhone}}" placeholder="留空则不修改" bindinput="onCodeInput" data-field="contactPhone" maxlength="20" />
+      </view>
+      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">门店地址</text><input class="cmd-input jade-customers-search__input" value="{{contactAddress}}" bindinput="onCodeInput" data-field="contactAddress" maxlength="100" /></view>
+      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">内部编号（≤32 字）</text><input class="cmd-input jade-customers-search__input" value="{{codeInput}}" bindinput="onCodeInput" data-field="codeInput" maxlength="40" /></view>
+      <view class="sheet__actions">
+        <view class="sheet__btn sheet__btn--ghost fs-36" bindtap="onCodeSheetClose" role="button" aria-label="取消">取消</view>
+        <view class="sheet__btn sheet__btn--primary fs-36" bindtap="onCodeSave" role="button" aria-label="保存">{{codeSaving ? '保存中…' : '保存'}}</view>
+      </view>
+      <view class="cmd-note jade-order-row__line">编号空即不设置；不强制唯一；保存不改账号与登录凭证。</view>
+    </view>
+  </view>
+
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+</view>

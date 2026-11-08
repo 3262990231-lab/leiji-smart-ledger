@@ -1,0 +1,63 @@
+/* P-staff-detail · 布局与色值（字号走 styles/jade.wxss / 页面语义类）。 */
+
+.jade-staff-detail { min-height: 100vh; background: #F1F5F2; }
+.jade.jade--manage.jade-staff-detail .jade-main-work { padding: 0 18px 20px; margin-top: -17.5px; }
+
+.jsd-card { background: #FFFFFF; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+.jsd-card__title { color: #203129; margin-bottom: 8px; }
+
+.jd-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #D7E2DA; }
+.jd-row:last-child { border-bottom: 0; }
+.jd-row__label { flex: none; width: 92px; color: #5D7066; }
+.jd-row__value { flex: 1; min-width: 0; color: #203129; text-align: right; overflow-wrap: anywhere; }
+
+.jd-action { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 12px 0; border-bottom: 1px solid #D7E2DA; color: #203129; }
+.jd-action:last-child { border-bottom: 0; }
+.jd-action--off { color: #54665B; }
+.jd-action__meta { margin-top: 2px; color: #5D7066; }
+
+.jcl-note { color: #5D7066; }
+
+.sheet-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(23, 62, 50, 0.45); z-index: 110; display: flex; align-items: flex-end; }
+.sheet { width: 100%; background: #FFFFFF; border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+.sheet__title { color: #203129; margin-bottom: 8px; }
+.sheet__row { min-height: 52px; display: flex; align-items: center; color: #203129; border-bottom: 1px solid #D7E2DA; }
+.sheet__row--on { color: #2D6A55; }
+.sheet__actions { display: flex; align-items: center; margin-top: 14px; }
+.sheet__btn { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; }
+.sheet__btn--ghost { margin-right: 12px; border: 1px solid #D7E2DA; color: #2D6A55; }
+.sheet__btn--primary { background: #2D6A55; color: #FFFFFF; }
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-staff-detail,
+.jade-staff-detail.jade--night { background: #10221B; }
+.jade--night .jsd-card,
+.jsd-card.jade--night { background: #1B342A; }
+.jade--night .jsd-card__title,
+.jsd-card__title.jade--night { color: #EAF2EC; }
+.jade--night .jd-row,
+.jd-row.jade--night { border-bottom-color: #425D4F; }
+.jade--night .jd-row__label,
+.jd-row__label.jade--night { color: #B4C6BB; }
+.jade--night .jd-row__value,
+.jd-row__value.jade--night { color: #EAF2EC; }
+.jade--night .jd-action,
+.jd-action.jade--night { border-bottom-color: #425D4F; color: #EAF2EC; }
+.jade--night .jd-action--off,
+.jd-action--off.jade--night { color: #BDCDC2; }
+.jade--night .jd-action__meta,
+.jd-action__meta.jade--night { color: #B4C6BB; }
+.jade--night .jcl-note,
+.jcl-note.jade--night { color: #B4C6BB; }
+.jade--night .sheet,
+.sheet.jade--night { background: #1B342A; }
+.jade--night .sheet__title,
+.sheet__title.jade--night { color: #EAF2EC; }
+.jade--night .sheet__row,
+.sheet__row.jade--night { color: #EAF2EC; border-bottom-color: #425D4F; }
+.jade--night .sheet__row--on,
+.sheet__row--on.jade--night { color: #8EC8A8; }
+.jade--night .sheet__btn--ghost,
+.sheet__btn--ghost.jade--night { border-color: #425D4F; color: #8EC8A8; }
+.jade--night .sheet__btn--primary,
+.sheet__btn--primary.jade--night { background: #8EC8A8; color: #102A20; }

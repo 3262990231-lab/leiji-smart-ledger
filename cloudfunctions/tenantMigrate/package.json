@@ -1,0 +1,9 @@
+{
+  "name": "tenantMigrate",
+  "version": "1.0.0",
+  "description": "第 22 轮：现有数据 tenant_id 回填（幂等、可重跑、只补字段）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

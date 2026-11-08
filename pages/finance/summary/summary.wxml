@@ -1,0 +1,263 @@
+<!--
+  JADE-02-A03（T2 07/09、32/41）＋R5-D1：
+    · 默认 = UI-07 账面/账单：hero（账面/账单＋期间）→白卡三统计→待确认入口卡→按日流水→唯一深绿 FAB 52px；
+    · **R5-D1：整页滚动（与订单页同款）** —— hero/三卡/流水都在页面流里，向上滚头部随内容滑出；
+      下拉刷新走页面级 `enablePullDownRefresh`（summary.json）＋ `onPullDownRefresh`（summary.js），
+      原内嵌 scroll-view 的 refresher-* 与自绘 pull-ball（「已刷新」）整链路退场；
+    · view=pending = UI-22 待确认独立小页（navigateTo 推独立页栈，无底栏/FAB；WXML 未动）。
+  期间切换收进 hero 期间文字（picker）；类型筛选收进「收入/支出」两张统计卡（R3 §2.11）。
+-->
+<view class="jade jade--manage jade-ledger {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" show-brand="{{true}}" agent-name="{{agentName}}" title="{{pendingView ? '待确认账目' : pageTitle}}" />
+  <resume-notice />
+  <view class="ledger-page" style="{{ledgerPageStyle}}">
+
+  <!-- ===== UI-22 待确认（独立小页）===== -->
+  <block wx:if="{{pendingView}}">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{pageTitle}}</view>
+      <view class="jade-main-sub jade-header-note fs-32">只读核对 · 由管理员确认</view>
+    </view>
+    <view class="jade-main-work">
+      <!-- R3 第 10 项：待确认面 loading / 失败 / 无权限 / 空态 -->
+      <jade-state wx:if="{{showDaysLoading}}" state="loading" message="正在读取待确认…" />
+      <jade-state wx:elif="{{loadForbidden}}" state="forbidden" bind:action="onStreamStateAction" />
+      <jade-state wx:elif="{{loadFailed}}" state="error" bind:action="onStreamStateAction" />
+      <jade-state
+        wx:elif="{{showDaysEmpty && !pendingLatest}}"
+        state="empty"
+        title="{{emptyText}}"
+        message="有新的待确认时，会显示在这里。"
+        bind:action="onStreamStateAction"
+      />
+
+      <block wx:if="{{pendingLatest}}">
+        <view class="jade-pending-card">
+          <view class="jade-section-title">最新待确认</view>
+          <view class="jade-status-pill jade-pending">待确认</view>
+          <view class="jade-detail-row"><text class="jade-detail-label">门店</text><text class="jade-detail-value">{{pendingLatest.rowTitle}}</text></view>
+          <view class="jade-detail-row"><text class="jade-detail-label">实际油量</text><text class="jade-detail-value">{{pendingLatest.oilText}} 升</text></view>
+          <view class="jade-detail-row"><text class="jade-detail-label">实际收款</text><text class="jade-detail-value">¥{{pendingLatest.paidText}}</text></view>
+          <view class="jade-detail-row"><text class="jade-detail-label">本次欠款</text><text class="jade-detail-value jade-debt">¥{{pendingLatest.debtText}}</text></view>
+          <!-- D3（T2 41）：admin 有确认权时「看订单」+「确认入账」并排；财务只有看订单时全宽。 -->
+          <view class="jade-pending-actions" wx:if="{{isAdmin && pendingLatest.canConfirm}}">
+            <view class="jade-ghost-btn" wx:if="{{pendingLatest.canOpen}}" data-id="{{pendingLatest.request_id}}" bindtap="onOpenOrderFromPending">看订单</view>
+            <view class="jade-primary-btn" data-id="{{pendingLatest.id}}" bindtap="onConfirmEntry">确认入账</view>
+          </view>
+          <view class="jade-ghost-btn jade-primary-btn--block" wx:elif="{{pendingLatest.canOpen}}" data-id="{{pendingLatest.request_id}}" bindtap="onOpenOrderFromPending">看订单</view>
+        </view>
+
+        <view class="jade-pending-card" wx:if="{{hasPendingRest}}">
+          <view class="jade-section-title">其余待确认</view>
+          <tap-feedback
+            class="jade-pending-item"
+            wx:for="{{pendingRest}}"
+            wx:key="id"
+            index="{{index}}"
+            item-id="{{item.id}}"
+            data-id="{{item.id}}"
+            data-source="{{item.source}}"
+            bind:activate="onEntryTap"
+            bind:longpress="onEntryLongPress"
+          >
+            <view class="jade-ledger-row__main">
+              <view class="jade-pending-item__name">{{item.rowTitle}}</view>
+              <view class="jade-pending-item__sub">{{item.sourceLabel}} · {{item.dateText}}</view>
+            </view>
+            <view class="jade-pending-item__amount" style="{{item.amountStyle}}">{{item.amountText}}</view>
+          </tap-feedback>
+        </view>
+
+        <view class="jade-primary-btn jade-primary-btn--block" wx:if="{{hasMore}}" bindtap="onPendingMore">加载更多</view>
+        <view class="jade-orders-note" wx:if="{{!hasMore && endText}}">{{endText}}</view>
+      </block>
+    </view>
+  </block>
+
+  <!-- ===== UI-07/09 账面 / 账单 ===== -->
+  <block wx:else>
+    <!-- R5-D1：整页滚动（普通 view）——向上滚 hero 随内容滑出；下拉刷新/分页/月分隔/锚定/恢复全部走页面坐标。 -->
+    <view class="ledger-stream" data-part="ledger-stream">
+
+      <!-- R4-D3：账单分支的 hero 在滚动内容里（向上滚随内容滑出）；R4-D6：小字 13px/400 -->
+      <view class="jade-main-hero jade-header">
+        <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
+        <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+        <view class="jade-main-title">{{pageTitle}}</view>
+        <!-- R4-R4 B01：期间行保持在流内（等于原期间槽位的占位）；触到导航下沿后由下面的固定条原位接替。
+             A05 ART-07：期间行 =「月份 · 账本名」，月份与账本各自独立点击（账本名 → 我的账本）。 -->
+        <view class="ledger-period-slot" data-part="period-slot">
+          <view class="ledger-period-row">
+            <picker class="ledger-period-pick" mode="date" fields="month" value="{{month}}" bindchange="onPickMonth">
+              <view class="jade-main-sub jade-header-note fs-32 ledger-period-month">{{monthText}}</view>
+            </picker>
+            <view class="ledger-period-dot jade-header-note fs-32" aria-hidden="{{true}}">·</view>
+            <view
+              class="ledger-book-entry jade-main-sub jade-header-note fs-32"
+              data-part="ledger-book-entry"
+              bindtap="onOpenBooks"
+              role="button"
+              aria-label="我的账本"
+            >{{bookName}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- R4-R4 B01：当前视口月份的精确统计条（固定于导航下沿；未知显示 —，不用旧月/0 充数）。 -->
+      <view class="ledger-month-bar" wx:if="{{monthBarVisible}}" style="{{monthBarStyle}}" data-part="month-bar">
+        <picker class="ledger-month-bar__period" mode="date" fields="month" value="{{month}}" bindchange="onPickMonth">
+          <view class="ledger-month-bar__month jade-month-bar__month" role="button" aria-label="选择账单期间">{{monthBarMonthText}}</view>
+        </picker>
+        <view class="ledger-month-bar__group">
+          <text class="ledger-month-bar__label jade-month-bar__label">支出</text>
+          <text class="ledger-month-bar__amount jade-month-bar__amount">{{monthBarExpenseText}}</text>
+        </view>
+        <view class="ledger-month-bar__group">
+          <text class="ledger-month-bar__label jade-month-bar__label">入账</text>
+          <text class="ledger-month-bar__amount jade-month-bar__amount">{{monthBarIncomeText}}</text>
+        </view>
+      </view>
+
+      <!-- R3 第 3 项：统计区常驻展开（折叠摘要条与 statsCollapsed 已退场）；R4-D2：三卡压入 hero 17.5px -->
+      <view class="ledger-stats">
+        <view class="jade-kpi-row {{overview.kpiLayout.single ? 'jade-kpi-row--single' : ''}}">
+          <!-- R3 §2.11：收入 / 支出两张卡 = 类型筛选（再点同一张卡取消回全部）；结余卡不可点 -->
+          <view
+            class="jade-kpi {{typeFilter === typeIncome ? 'jade-kpi--selected' : ''}}"
+            style="{{overview.kpiLayout.styles[0]}}"
+            data-value="income"
+            bindtap="onPickType"
+            role="button"
+            aria-label="只看收入"
+          >
+            <view class="jade-kpi__label">收入</view>
+            <view class="jade-kpi__value">{{overview.incomeText}}</view>
+          </view>
+          <view
+            class="jade-kpi {{typeFilter === typeExpense ? 'jade-kpi--selected' : ''}}"
+            style="{{overview.kpiLayout.styles[1]}}"
+            data-value="expense"
+            bindtap="onPickType"
+            role="button"
+            aria-label="只看支出"
+          >
+            <view class="jade-kpi__label">支出</view>
+            <view class="jade-kpi__value">{{overview.expenseText}}</view>
+          </view>
+          <view class="jade-kpi" style="{{overview.kpiLayout.styles[2]}}">
+            <view class="jade-kpi__label">结余</view>
+            <view class="jade-kpi__value">{{overview.balanceText}}</view>
+          </view>
+        </view>
+        <view class="jade-pending-entry jade-r4-first-card" bindtap="onOpenPending" role="button" aria-label="当前待确认账目">
+          <view class="jade-pending-entry__main">
+            <view class="jade-pending-entry__title">待确认账目</view>
+            <view class="jade-muted-line">尚未计入收支小计</view>
+          </view>
+          <view class="jade-pending-entry__side">
+            <text class="jade-pending-badge">{{overview.pendingText}} 笔</text>
+            <image class="jade-order-link__icon" src="{{icons.chevron}}" mode="aspectFit" aria-hidden="{{true}}" />
+          </view>
+        </view>
+      </view>
+
+      <!-- R4-D3：滚动内容的内边距下沉到这一层，让 hero 保持通栏 -->
+      <view class="ledger-stream-body">
+      <!-- R3 第 10 项：流水加载 / 失败 / 无权限 / 空态（名词按页替换：订单→账目） -->
+      <jade-state wx:if="{{showDaysLoading}}" state="loading" message="正在读取流水…" />
+      <jade-state wx:elif="{{loadForbidden}}" state="forbidden" bind:action="onStreamStateAction" />
+      <jade-state wx:elif="{{loadFailed}}" state="error" bind:action="onStreamStateAction" />
+      <jade-state
+        wx:elif="{{showDaysEmpty}}"
+        state="empty"
+        title="{{emptyText}}"
+        message="有新的账目时，会显示在这里。"
+        bind:action="onStreamStateAction"
+      />
+
+      <block wx:for="{{days}}" wx:key="key" wx:for-item="row">
+        <view
+          class="ledger-month-sep"
+          wx:if="{{row.type === 'month'}}"
+          data-part="month-separator"
+          data-month="{{row.month}}"
+        >
+          <!-- R4-R4 B02：月份 13/600；支出/入账各一组（标签+金额 12/400 tabular-nums），不省略、不拆位。 -->
+          <view class="ledger-month-sep__month jade-month-sep__month">{{row.monthText}}</view>
+          <block wx:if="{{row.hasSummary}}">
+            <view class="ledger-month-sep__group">
+              <text class="ledger-month-sep__label jade-month-sep__label">支出</text>
+              <text class="ledger-month-sep__amount jade-month-sep__amount">{{row.expenseText}}</text>
+            </view>
+            <view class="ledger-month-sep__group">
+              <text class="ledger-month-sep__label jade-month-sep__label">入账</text>
+              <text class="ledger-month-sep__amount jade-month-sep__amount">{{row.incomeText}}</text>
+            </view>
+          </block>
+        </view>
+
+        <view class="jade-day-card ledger-day" wx:else data-part="ledger-day">
+          <view class="jade-day-title">{{row.dateText}}</view>
+          <tap-feedback
+            class="jade-ledger-row ledger-entry"
+            wx:for="{{row.entries}}"
+            wx:key="id"
+            wx:for-item="entry"
+            index="{{index}}"
+            item-id="{{entry.id}}"
+            data-id="{{entry.id}}"
+            data-source="{{entry.source}}"
+            bind:activate="onEntryTap"
+            bind:longpress="onEntryLongPress"
+          >
+            <view class="jade-ledger-row__main">
+              <view class="jade-ledger-row__name">{{entry.rowTitle}}</view>
+              <view class="jade-ledger-row__sub">{{entry.rowSub}}</view>
+            </view>
+            <view class="jade-ledger-row__amount" style="{{entry.amountStyle}}">{{entry.amountText}}</view>
+            <image class="jade-order-link__icon" src="{{icons.chevron}}" mode="aspectFit" aria-hidden="{{true}}" />
+          </tap-feedback>
+        </view>
+      </block>
+
+      <view class="ledger-loading fs-32" wx:if="{{loadingMore}}">正在加载…</view>
+      <view class="ledger-end muted fs-32" wx:if="{{endText}}">{{endText}}</view>
+      <view class="ledger-stream-safe-end" data-part="ledger-stream-safe-end" aria-hidden="true"></view>
+      </view>
+    </view>
+
+    <view class="jade-fab" wx:if="{{!loading && !loadFailed && !loadForbidden}}" bindtap="onAddEntry" data-part="ledger-fab">
+      <text class="jade-fab__plus">＋</text>
+      <text>记一笔</text>
+    </view>
+
+    <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+  </block>
+
+  <!-- R3 第 10 项：jade 提示层 / 确认层（替代系统 wx.showToast / showModal / showLoading） -->
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+  </view>
+</view>

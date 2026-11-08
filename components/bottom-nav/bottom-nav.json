@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "jade-feedback": "/components/jade-feedback/jade-feedback"
+  }
+}

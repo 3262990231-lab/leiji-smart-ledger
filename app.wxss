@@ -1,0 +1,198 @@
+@import "styles/jade.wxss";
+/**app.wxss**/
+.container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 200rpx 0;
+  box-sizing: border-box;
+} 
+/* 全局基础样式：页面里尽量复用这里的类，避免每个页面重复写样式 */
+
+page {
+  background: #f5f6f8;
+  font-size: 28rpx;
+  color: #1f2329;
+  line-height: 1.6;
+}
+
+.page {
+  padding: 24rpx;
+}
+
+/**
+ * 左右滑动的页面容器（第 4 轮方案 B）。
+ *
+ * WHY：`.page` 只有 padding、没有高度 —— 内容短的那一页（例如「了解我们」）
+ * 容器只有卡片那么高，**下半屏不在手势区内**：手指落在空白处滑，`bindtouchstart`
+ * 根本不触发（真机实测：中间那页左右都划不动）。
+ *
+ * `min-height` = 视口高度 − 底部条的撑高占位 − 机型安全区，数字必须与 `utils/config.js` 的
+ * `NAV.barHeight`（120rpx）一致 —— 用例 `P-62` 会对着 config 核这个数，改一处漏一处就红。
+ *
+ * ⚠️ `env(safe-area-inset-bottom)` 不能省（C 第 4 轮 R4-C-02）：刘海机型上底部条自身还要
+ * 再让出安全区，只减 120rpx 的话，容器底边到条顶边之间会留一条 ≈68rpx 的**横向滑动死区**。
+ */
+.page--swipe {
+  min-height: calc(100vh - 120rpx - env(safe-area-inset-bottom));
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.card__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+}
+
+.row__label {
+  color: #6b7280;
+}
+
+.row__value {
+  font-weight: 600;
+}
+
+.muted {
+  color: #9aa1ab;
+  font-size: 24rpx;
+}
+
+.btn {
+  margin-top: 32rpx;
+  background: #7eda84;
+  color: #1f2329;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+}
+
+.btn--ghost {
+  background: #f6fff6;
+  color: #1f2329;
+  border: 2rpx solid #2f7d36;
+}
+
+.btn:active {
+  background: #65c86c;
+}
+
+.btn--ghost:active {
+  background: #e2f7e4;
+}
+
+.btn[disabled],
+.btn[disabled]:active {
+  background: #b7ddba;
+  color: #4a554b;
+  opacity: 1;
+}
+
+.btn--ghost[disabled],
+.btn--ghost[disabled]:active {
+  background: #f4f8f4;
+  color: #647066;
+  border-color: #9cb69f;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #eef0f3;
+}
+
+.field__label {
+  width: 200rpx;
+  color: #6b7280;
+}
+
+.field__input {
+  flex: 1;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  background: #eef2ff;
+  color: #3b5bdb;
+}
+
+.tag--warn {
+  background: #fff4e5;
+  color: #d97706;
+}
+
+.tag--off {
+  background: #f1f2f4;
+  color: #8a9099;
+}
+
+.empty {
+  text-align: center;
+  color: #9aa1ab;
+  padding: 60rpx 0;
+}
+
+/* ==================== 适老字号刻度（线 A · A-13，2026-09-28）====================
+   背景：写界面时页面 .wxss 归线 A，线 B 只能把字号写在 WXML 的 style 属性里
+   （见 docs/76-todo.md 的 A-13）。现在全部收进这里 —— 页面里只加类、不写字号，
+   要整体放大缩小只改这一段。
+
+   刻度（适老下限，docs/72 B8）：
+     32 = 正文下限   36 = 次级关键字   40 = 卡片标题 / 关键数字
+     44 = 主按钮 / 大字输入             56 = 账面总额
+
+   ⚠️ 这一段必须留在 app.wxss 的最后。它们都是单类选择器，靠"后出现的赢"覆盖
+   上面的 .muted(24rpx) / .tag(22rpx) / .card__title(30rpx) / .row__label 等。
+   新增规则请追加到末尾，不要插到这一段前面去。 */
+.fs-32 { font-size: 32rpx; }
+.fs-36 { font-size: 36rpx; }
+.fs-40 { font-size: 40rpx; }
+.fs-44 { font-size: 44rpx; }
+.fs-56 { font-size: 56rpx; }
+
+.fw-600 { font-weight: 600; }
+.fw-700 { font-weight: 700; }
+
+.text-center { text-align: center; }
+
+.mt-12 { margin-top: 12rpx; }
+.mt-16 { margin-top: 16rpx; }
+.mt-24 { margin-top: 24rpx; }
+.mb-8 { margin-bottom: 8rpx; }
+.mb-16 { margin-bottom: 16rpx; }
+.lh-12 { line-height: 1.2; }
+.lh-13 { line-height: 1.3; }
+
+/* 欠款：红色加粗（docs/72 B4）。行内欠款配 .fs-32 / .fs-44 用，总额配 .debt--total */
+.debt { color: #d93025; font-weight: 700; }
+.debt--total { font-size: 56rpx; font-weight: 700; color: #d93025; line-height: 1.3; }
+
+/* 按钮三档（.btn 之上）：xl = 页面主操作，lg = 卡片内重试，md = 次要操作 */
+.btn--xl { font-size: 44rpx; font-weight: 700; padding: 44rpx 0; }
+.btn--lg { font-size: 40rpx; padding: 40rpx 0; }
+.btn--md { font-size: 36rpx; padding: 32rpx 0; }
+
+/* 标签两档（.tag 之上）：lg = 状态字，xl = 可点的操作字 */
+.tag--lg { font-size: 32rpx; padding: 12rpx 24rpx; }
+.tag--xl { font-size: 36rpx; padding: 16rpx 28rpx; }
+
+/* 表单标签：只放大字号；宽度各页不同，放页面 .wxss（request / requests） */
+.field__label--lg { font-size: 32rpx; }

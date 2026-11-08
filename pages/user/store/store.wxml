@@ -1,0 +1,32 @@
+<!--
+  ⚠️ 第 23 轮起**废弃**（代理码取代门店码）：本页已从 app.json 摘掉、无入口；文件保留不删。
+  第 22 轮 B22-4.4：选店页（一租户一码模式：注册后只列**同租户**的启用门店）。
+  数据来自 login.listStores；点一行 → 二次确认 → login.pickStore（跨租户门店会被云函数拒成"不存在"）。
+  样式归线 A（本页只用全局类）；本文件不许新增字面量 style。
+-->
+<top-nav title="选择门店" />
+<view class="page">
+  <view class="card">
+    <view class="card__title fs-40">选择你的门店</view>
+    <view class="muted fs-32">归属：{{tenantText}}</view>
+    <view class="muted fs-32">选完可以直接开始报油；之后管理员也能帮你改归属。</view>
+  </view>
+
+  <view class="muted fs-32" wx:if="{{loading}}">正在加载…</view>
+  <view class="empty fs-32" wx:if="{{!loading && list.length === 0}}">本租户还没有可选门店</view>
+
+  <view class="card" wx:for="{{list}}" wx:key="id" data-part="store-row">
+    <view class="dline">
+      <view class="fs-36 fw-700">{{item.name}}</view>
+      <view
+        class="tag tag--xl"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}"
+        bindtap="onPick"
+        disabled="{{submitting}}"
+      >选它</view>
+    </view>
+  </view>
+
+  <button class="btn btn--ghost btn--md" bindtap="onSkip" disabled="{{submitting}}">先不选，直接开始</button>
+</view>

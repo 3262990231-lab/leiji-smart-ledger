@@ -1,0 +1,43 @@
+.r4-profile{min-height:100vh;background:#F1F5F2;color:#203129;}
+.r4-profile__page{padding:12px 18px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;}
+.r4-profile__title{font-size:27px;font-weight:700;line-height:1.4;margin:20px 0 8px;}
+.r4-profile__note{font-size:18px;line-height:1.65;color:#5D7066;overflow-wrap:anywhere;}
+.r4-profile__card{padding:20px;background:#FFFFFF;border-radius:20px;margin-top:20px;}
+.r4-profile__section{font-size:20px;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.r4-profile label{display:block;font-size:18px;line-height:1.5;margin:16px 0 8px;}
+.r4-profile input,.r4-profile textarea{box-sizing:border-box;width:100%;min-width:0;min-height:54px;border:1px solid #84988C;border-radius:10px;padding:12px;font-size:18px;line-height:1.5;background:#FFFFFF;color:#203129;}
+.r4-profile textarea{height:120px;}
+.r4-profile button{box-sizing:border-box;margin:0;white-space:normal;}
+.r4-profile button::after{border:0;}
+.r4-profile__back{background:transparent;color:#173E32;min-height:48px;font-size:18px;line-height:1.5;padding:10px 0;text-align:left;}
+.r4-profile__save{width:100%;margin-top:20px!important;padding:14px;min-height:54px;background:#2D6A55;color:#FFFFFF;font-size:18px;font-weight:500;line-height:1.5;border-radius:12px;}
+.r4-profile__save:active{background:#103027;}
+.r4-profile button[disabled]{opacity:.55;}
+.r4-profile__error{color:#C5221F;font-size:18px;line-height:1.65;margin-top:16px;overflow-wrap:anywhere;}
+.r4-profile.jade--night{background:#10221B;color:#EAF2EC;}
+.r4-profile.jade--night .r4-profile__card,.r4-profile.jade--night input,.r4-profile.jade--night textarea{background:#1B342A;color:#EAF2EC;border-color:#8CA597;}
+.r4-profile.jade--night .r4-profile__note{color:#B4C6BB;}
+.r4-profile.jade--night .r4-profile__back{color:#8EC8A8;}
+.r4-profile.jade--night .r4-profile__save{background:#8EC8A8;color:#102A20;}
+.r4-profile.jade--night .r4-profile__save:active{background:#102A20;color:#8EC8A8;}
+.r4-profile.jade--night .r4-profile__error{color:#FFABA3;}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .r4-profile,
+.r4-profile.jade--night { background: #10221B; color: #EAF2EC; }
+.jade--night .r4-profile__note,
+.r4-profile__note.jade--night { color: #B4C6BB; }
+.jade--night .r4-profile__card,
+.r4-profile__card.jade--night { background: #1B342A; }
+.jade--night .r4-profile input,
+.r4-profile.jade--night input,
+.jade--night .r4-profile textarea,
+.r4-profile.jade--night textarea { border-color: #8CA597; background: #1B342A; color: #EAF2EC; }
+.jade--night .r4-profile__back,
+.r4-profile__back.jade--night { color: #8EC8A8; }
+.jade--night .r4-profile__save,
+.r4-profile__save.jade--night { background: #8EC8A8; color: #102A20; }
+.jade--night .r4-profile__save:active,
+.r4-profile__save.jade--night:active { background: #102A20; }
+.jade--night .r4-profile__error,
+.r4-profile__error.jade--night { color: #FFABA3; }

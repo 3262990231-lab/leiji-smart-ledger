@@ -1,0 +1,9 @@
+{
+  "name": "activationService",
+  "version": "1.0.0",
+  "description": "开通服务：status/redeemActivation（JADE-V2 B02；真实支付锁定）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

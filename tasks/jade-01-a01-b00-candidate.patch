@@ -1,0 +1,3167 @@
+diff --git a/app.js b/app.js
+index 9b6ae0be4fc70b4cd9429eeec060fabff8a4d999..d849297ba932b58bd72f509d3c8511a3d9818e9d 100644
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,6 @@
+ const CONFIG = require('./utils/config');
+ const invite = require('./utils/invite');
++const session = require('./utils/session-state');
+ 
+ App({
+   // 全局状态：登录后把用户信息放这里，页面通过 getApp().globalData 取
+@@ -17,6 +18,15 @@ App({
+     cacheDirty: {},
+   },
+ 
++  // A01：入口/归属刷新可原子采用服务端会话；不改变云初始化或角色来源。
++  updateSession(payload) {
++    return session.updateSession(payload);
++  },
++
++  onShow() {
++    session.currentIdentity();
++  },
++
+   onLaunch(options) {
+     // 第 23 轮：启动即解析**代理码**（小程序码 scene = `c=<code>`；普通链接 `?c=<code>`），
+     // 暂存到 globalData + 本地 —— 扫码/输入只自动填码，**写库必须用户点「确认绑定」**。
+diff --git a/app.wxss b/app.wxss
+index b1ecf35ea6c1cb291f2ebb7f09b0d921cd20fb4b..40ed03554c391ff52040019452ad2ea86d700c2b 100644
+--- a/app.wxss
++++ b/app.wxss
+@@ -1,3 +1,4 @@
++@import "styles/jade.wxss";
+ /**app.wxss**/
+ .container {
+   height: 100%;
+diff --git a/cloudfunctions/oilRequest/index.js b/cloudfunctions/oilRequest/index.js
+index edae04a21d6c5875be751fc7f5d99dc604080310..ffdfd3a3197c98928bf88d1e456767683e5ec570 100644
+--- a/cloudfunctions/oilRequest/index.js
++++ b/cloudfunctions/oilRequest/index.js
+@@ -434,8 +434,158 @@ function toPublicRequest(req, internal, extras) {
+   return out;
+ }
+ 
++// JADE-01-B00：专用只读入口；不复用旧 list 的平台权限、租户兜底或条数上限。
++const MINE_SECTIONS = {
++  current: [C.STATUS.PENDING, C.STATUS.ACCEPTED],
++  history: [C.STATUS.DONE, C.STATUS.CANCELLED, C.STATUS.TERMINATED],
++};
++const MINE_RESERVED = [
++  'role', 'openid', 'userId', 'owner', 'ownerOpenid',
++  'tenant', 'tenantId', 'tenant_id', 'scope',
++];
++const MINE_CURSOR_MAX = 1024;
++const MINE_TIME_MAX = 8640000000000000; // ECMAScript Date 的有效毫秒边界。
++
++function mineTimeMs(value) {
++  // 真云 serverDate 落库后为 Date；未解析的 serverDate 标记不能猜成“现在”。
++  const ms = value instanceof Date ? value.getTime() : value;
++  return typeof ms === 'number' && Number.isSafeInteger(ms) &&
++    Math.abs(ms) <= MINE_TIME_MAX ? ms : null;
++}
++
++function encodeMineCursor(section, row) {
++  return Buffer.from(JSON.stringify({
++    v: 1, section, anchorId: row._id, anchorCreatedAt: mineTimeMs(row.created_at),
++  }), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
++}
++
++function decodeMineCursor(raw, section) {
++  if (typeof raw !== 'string' || !raw || Buffer.byteLength(raw, 'utf8') > MINE_CURSOR_MAX ||
++      !/^[A-Za-z0-9_-]+$/.test(raw)) return null;
++  try {
++    const buffer = Buffer.from(raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
++    const canonical = buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
++    // Buffer 的宽松解码不能让坏编码、尾部残位或坏 UTF-8 悄悄通过。
++    if (canonical !== raw) return null;
++    const text = buffer.toString('utf8');
++    if (!Buffer.from(text, 'utf8').equals(buffer)) return null;
++    const cursor = JSON.parse(text);
++    if (!cursor || Array.isArray(cursor) || Object.keys(cursor).sort().join(',') !==
++        'anchorCreatedAt,anchorId,section,v' || cursor.v !== 1 || cursor.section !== section ||
++        typeof cursor.anchorId !== 'string' || !cursor.anchorId.trim() ||
++        mineTimeMs(cursor.anchorCreatedAt) === null) return null;
++    return cursor;
++  } catch (err) {
++    return null;
++  }
++}
++
++function mineDataError(reason) {
++  // 只记录固定诊断码：不带账号、租户、记录 ID、游标、库错误或原始日期。
++  console.error('[oilRequest.listMine] 数据异常', reason);
++  return fail(C.CODE.INTERNAL, '申请数据暂时无法完整读取，请稍后重试');
++}
++
++async function listMine(event, openid) {
++  try {
++    if (!openid) return fail(C.CODE.FORBIDDEN, '当前账号无法访问申请进度');
++    const caller = await getCaller(openid);
++    if (!caller || caller.role !== 'user' || caller.deleted === true || caller.is_active === false ||
++        typeof caller.tenant_id !== 'string' || !caller.tenant_id.trim()) {
++      return fail(C.CODE.FORBIDDEN, '当前账号无法访问申请进度');
++    }
++    const section = event.section;
++    const pageSize = event.pageSize === undefined ? 20 : event.pageSize;
++    if (typeof section !== 'string' || !Object.prototype.hasOwnProperty.call(MINE_SECTIONS, section) ||
++        !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50 ||
++        MINE_RESERVED.some((key) => Object.prototype.hasOwnProperty.call(event, key))) {
++      return fail(C.CODE.INVALID_PARAM, '申请进度查询参数无效');
++    }
++    const rawCursor = event.cursor === undefined ? null : event.cursor;
++    const cursor = rawCursor === null ? null : decodeMineCursor(rawCursor, section);
++    const invalidCursor = () => fail('INVALID_CURSOR', '翻页位置已不可用，请刷新申请进度');
++    if (rawCursor !== null && !cursor) return invalidCursor();
++
++    const base = {
++      tenant_id: caller.tenant_id,
++      user_openid: openid,
++      status: _.in(MINE_SECTIONS[section]),
++    };
++    let anchor = null;
++    if (cursor) {
++      // where+limit(1) 找不到统一返回不可用；不通过 doc.get 的存在性错误区分他人对象。
++      const found = await db.collection(C.COLLECTION_REQUESTS)
++        .where(Object.assign({}, base, { _id: cursor.anchorId })).limit(1).get();
++      anchor = (found.data || [])[0];
++      if (!anchor) return invalidCursor();
++      const anchorMs = mineTimeMs(anchor.created_at);
++      if (anchorMs === null) return mineDataError('ANCHOR_TIME_INVALID');
++      if (anchorMs !== cursor.anchorCreatedAt) return invalidCursor();
++    }
++
++    // 有排序字段的查询可能隐藏无日期行。由数据库 count 检查整个可信分区，
++    // 不将全部记录拉回 JS，也不依赖默认查询上限；坏日期不能变成“完整空页”。
++    const dateRange = _.and([_.gte(new Date(-MINE_TIME_MAX)), _.lte(new Date(MINE_TIME_MAX))]);
++    const numberRange = _.and([_.gte(-MINE_TIME_MAX), _.lte(MINE_TIME_MAX)]);
++    const counts = await Promise.all([
++      db.collection(C.COLLECTION_REQUESTS).where(base).count(),
++      db.collection(C.COLLECTION_REQUESTS).where(Object.assign({}, base, { created_at: dateRange })).count(),
++      db.collection(C.COLLECTION_REQUESTS).where(Object.assign({}, base, { created_at: numberRange })).count(),
++    ]);
++    const totals = counts.map((res) => res.total);
++    if (totals.some((total) => !Number.isSafeInteger(total) || total < 0) ||
++        totals[0] !== totals[1] + totals[2]) return mineDataError('PARTITION_TIME_INVALID');
++    // Date 与 number 是不同数据库类型，不能假设跨类型排序等价于毫秒排序。
++    // 拒绝这种历史混型，不静默遗漏另一类型；是否存在混型须由 X 真云核查。
++    if (totals[1] && totals[2]) return mineDataError('PARTITION_TIME_MIXED');
++
++    let where = base;
++    if (anchor) {
++      // 沿用锚点的数据库类型；不能拿游标中的 number 直接比较 Date 字段。
++      const time = anchor.created_at instanceof Date ? new Date(cursor.anchorCreatedAt) : cursor.anchorCreatedAt;
++      where = _.and([base, _.or([
++        { created_at: _.lt(time) },
++        { created_at: _.eq(time), _id: _.lt(anchor._id) },
++      ])]);
++    }
++    const result = await db.collection(C.COLLECTION_REQUESTS).where(where)
++      .orderBy('created_at', 'desc').orderBy('_id', 'desc').limit(pageSize + 1).get();
++    if (!Array.isArray(result.data)) return mineDataError('PAGE_RESULT_INVALID');
++    const rows = result.data;
++    let previous = anchor;
++    for (const row of rows) {
++      const ms = mineTimeMs(row.created_at);
++      if (ms === null || typeof row._id !== 'string' || !row._id ||
++          row.tenant_id !== base.tenant_id || row.user_openid !== openid ||
++          MINE_SECTIONS[section].indexOf(row.status) === -1) return mineDataError('PAGE_ROW_INVALID');
++      if (previous) {
++        const previousMs = mineTimeMs(previous.created_at);
++        if (ms > previousMs || (ms === previousMs && row._id >= previous._id)) {
++          return mineDataError('PAGE_ORDER_INVALID');
++        }
++      }
++      previous = row;
++    }
++    if (rows.length > pageSize + 1 || (!anchor && totals[0] && !rows.length)) {
++      return mineDataError('PAGE_RESULT_INCOMPLETE');
++    }
++    const hasMore = rows.length > pageSize;
++    const page = rows.slice(0, pageSize);
++    const nextCursor = hasMore ? encodeMineCursor(section, page[page.length - 1]) : null;
++    if (nextCursor && Buffer.byteLength(nextCursor, 'utf8') > MINE_CURSOR_MAX) {
++      return mineDataError('CURSOR_RESULT_TOO_LONG');
++    }
++    return ok({ schemaVersion: 1, section, list: page.map((row) => toPublicRequest(row, false)), hasMore, nextCursor });
++  } catch (err) {
++    // 新入口不沿用旧 catch 的原始异常日志，避免 SDK 错误附带敏感查询条件。
++    console.error('[oilRequest.listMine] 服务异常');
++    return fail(C.CODE.INTERNAL, '服务异常，请稍后重试');
++  }
++}
++
+ exports.main = async (event = {}) => {
+   const { OPENID } = cloud.getWXContext();
++  if (event.action === 'listMine') return listMine(event, OPENID);
+   if (!OPENID) {
+     return fail(C.CODE.UNAUTHORIZED, '无法识别身份，请重新进入小程序');
+   }
+diff --git a/components/bottom-nav/bottom-nav.js b/components/bottom-nav/bottom-nav.js
+index 921692a489456b0147e74fcb34ca180ef27b5d66..e8cd97e59136484e01b535c17dc648aa92ee2308 100644
+--- a/components/bottom-nav/bottom-nav.js
++++ b/components/bottom-nav/bottom-nav.js
+@@ -11,38 +11,44 @@
+  */
+ 
+ const CONFIG = require('../../utils/config');
++const nav = require('../../utils/nav');
++const session = require('../../utils/session-state');
+ 
+ const NAV = CONFIG.NAV;
+ const THEME = CONFIG.THEME;
+ 
+ /** 把 config 里的尺寸/颜色拼成 style 字符串：结构里因此没有任何字面量 */
+-function styles() {
++function styles(jade, role) {
++  const skin = jade ? NAV.jade : NAV;
++  const theme = jade ? THEME.jade : THEME;
++  const height = skin.barHeight;
+   return {
+-    barStyle: 'position:fixed;left:0;right:0;bottom:0;z-index:' + NAV.zIndex
+-      + ';display:flex;background:' + NAV.barBg
+-      + ';border-top:1rpx solid ' + NAV.barBorder
++    barStyle: 'position:fixed;left:0;right:0;bottom:0;z-index:' + skin.zIndex
++      + ';display:flex;background:' + (jade ? theme.surface : NAV.barBg)
++      + ';border-top:1rpx solid ' + (jade ? theme.divider : NAV.barBorder)
+       + ';padding-bottom:env(safe-area-inset-bottom);',
+     // 撑高占位：底部条是 fixed 的，不占位的话页面最后一行会被盖住
+-    spacerStyle: 'height:calc(' + NAV.barHeight + ' + env(safe-area-inset-bottom));',
++    spacerStyle: 'height:calc(' + height + ' + env(safe-area-inset-bottom));',
+     itemStyle: 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:'
+-      + NAV.barHeight + ';',
+-    iconStyle: 'width:' + NAV.iconSize + ';height:' + NAV.iconSize + ';',
+-    labelStyle: 'font-size:' + NAV.labelSize + ';margin-top:6rpx;',
++      + height + ';min-height:' + (role === CONFIG.ROLE.USER ? NAV.jade.userTap : NAV.jade.manageTap) + ';',
++    iconStyle: 'width:' + skin.iconSize + ';height:' + skin.iconSize + ';',
++    labelStyle: 'font-size:' + skin.labelSize + ';margin-top:6rpx;',
+   };
+ }
+ 
+ Component({
+   properties: {
+-    // 当前看的人是谁（页面传 getApp().globalData.role，缺省由 utils/nav.js 兜底）
++    // 页面角色仅核验一致性；真正身份来自已登录会话。
+     role: { type: String, value: '' },
+     // 当前页对应哪个格（home / fuel / about / order / record / ledger / user）
+     active: { type: String, value: '' },
++    jade: { type: Boolean, value: false },
+   },
+ 
+   data: Object.assign({ items: [] }, styles()),
+ 
+   observers: {
+-    'role, active': function () {
++    'role, active, jade': function () {
+       this.refresh();
+     },
+   },
+@@ -50,13 +56,19 @@ Component({
+   lifetimes: {
+     attached: function () {
+       this.refresh();
++      this.stopIdentityListener = session.subscribe(() => this.refresh());
+     },
++    detached: function () { if (this.stopIdentityListener) this.stopIdentityListener(); },
+   },
+ 
++  pageLifetimes: { show: function () { this.refresh(); } },
++
+   methods: {
+     refresh: function () {
+-      const patch = styles();
+-      patch.items = this.buildItems(this.data.role, this.data.active);
++      const role = nav.roleOf();
++      const patch = styles(this.data.jade, role);
++      // 页面传参只作一致性核验；不能覆盖实际会话身份。
++      patch.items = this.buildItems(role && (!this.data.role || this.data.role === role) ? role : '', this.data.active);
+       this.setData(patch);
+     },
+ 
+@@ -65,15 +77,10 @@ Component({
+      *
+      * `NAV.items` 里没定义的 key **直接跳过** —— 四个角色共用这一条底栏，
+      * 配置里写错一个 key 不该把整条栏炸成白屏；`utils/nav.js` 对认不出的角色值
+-     * 也有同口径的兜底。整条都认不出时退回用户那三格（仍为空就渲染空栏，不抛异常）。
++     * 也使用同一注册路由表；身份或配置未知时空栏，不猜测权限。
+      */
+     resolveKeys: function (role) {
+-      const byRole = NAV.byRole || {};
+-      const items = NAV.items || {};
+-      const known = function (key) { return !!items[key]; };
+-      const primary = (byRole[role] || byRole.user || []).filter(known);
+-      if (primary.length) return primary;
+-      return (byRole.user || []).filter(known);
++      return nav.availableKeys(role);
+     },
+ 
+     /**
+@@ -87,8 +94,8 @@ Component({
+     buildItems: function (role, active) {
+       const keys = this.resolveKeys(role);
+       const highlight = keys.indexOf(active) !== -1 ? active : (keys[0] || '');
+-      const base = this.data.itemStyle || styles().itemStyle;
+-      return keys.map(function (key) {
++      const base = styles(this.data.jade, role).itemStyle;
++      return keys.map((key) => {
+         const def = NAV.items[key];
+         const selected = key === highlight;
+         return {
+@@ -98,12 +105,15 @@ Component({
+           icon: NAV.iconDir + def.icon + '.png',
+           iconActive: NAV.iconDir + def.icon + '-active.png',
+           selected: selected,
+-          style: base + 'color:' + (selected ? THEME.primary : THEME.inactive) + ';',
++          style: base + 'color:' + (this.data.jade
++            ? (selected ? THEME.jade.action : THEME.jade.muted)
++            : (selected ? THEME.primary : THEME.inactive)) + ';',
+         };
+       });
+     },
+ 
+-    onTap: function (e) {
++    onTap: async function (e) {
++      this.refresh();
+       const key = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.key) || '';
+       if (!key) return;
+ 
+@@ -118,6 +128,13 @@ Component({
+       // 要判的是"**当前页那一格**"，也就是下面这句：`hit.key === this.data.active`。
+       if (!hit || hit.key === this.data.active) return;
+ 
++      // A02页面可提供自己的未保存处理；同一入口也供横滑调用。
++      const ticket = session.capture();
++      let page = null;
++      try { const pages = getCurrentPages(); page = pages[pages.length - 1]; } catch (err) { /* 无当前页 */ }
++      if (page && typeof page.beforeLeave === 'function' && !await page.beforeLeave()) return;
++      if (!session.isCurrent(ticket) || !this.resolveKeys(nav.roleOf()).includes(key)) return;
++
+       wx.redirectTo({
+         url: hit.url,
+         // 点了不许没反应：万一跳转失败也要看得见
+diff --git a/components/bottom-nav/bottom-nav.wxml b/components/bottom-nav/bottom-nav.wxml
+index 10b9606ccd6926b2f7bad1b665a5767e58ffb00e..d9ba8124a6c78f28e5783e4be34bc0162bc8fa20 100644
+--- a/components/bottom-nav/bottom-nav.wxml
++++ b/components/bottom-nav/bottom-nav.wxml
+@@ -13,11 +13,14 @@
+       style="{{item.style}}"
+       data-key="{{item.key}}"
+       bindtap="onTap"
++      role="button"
++      aria-label="{{item.label + (item.key === active ? '，当前页面' : '')}}"
+     >
+       <image
+         src="{{item.selected ? item.iconActive : item.icon}}"
+         style="{{iconStyle}}"
+         mode="aspectFit"
++        aria-hidden="{{true}}"
+       />
+       <view style="{{labelStyle}}">{{item.label}}</view>
+     </view>
+diff --git a/components/top-nav/top-nav.js b/components/top-nav/top-nav.js
+index 2f9e17078a3e6915d381b1d94bf09004bcfb9165..c266ae4793c73829068e5baff57ed44d73f279d8 100644
+--- a/components/top-nav/top-nav.js
++++ b/components/top-nav/top-nav.js
+@@ -16,6 +16,7 @@
+ const CONFIG = require('../../utils/config');
+ const navbar = require('../../utils/navbar');
+ const { roleOf, landingUrl } = require('../../utils/nav');
++const session = require('../../utils/session-state');
+ 
+ Component({
+   options: {
+@@ -27,13 +28,23 @@ Component({
+     title: { type: String, value: '' },
+     showBack: { type: Boolean, value: false },
+     showRefresh: { type: Boolean, value: false },
++    jade: { type: Boolean, value: false },
++    tone: { type: String, value: 'light' },
++    density: { type: String, value: 'user' },
++    showBrand: { type: Boolean, value: false },
++    agentName: { type: String, value: '' },
+   },
+ 
+-  data: Object.assign({ icons: CONFIG.ICON, canBack: false }, navbar.styles()),
++  data: Object.assign({ icons: CONFIG.ICON, canBack: false, touchStyle: '', brandStyle: '', jadeClasses: '' }, navbar.styles()),
++
++  observers: {
++    'jade, tone, density, showBrand, canBack, agentName': function () { this.refreshStyles(); },
++  },
+ 
+   lifetimes: {
+     attached() {
+       this.refreshCanBack();
++      this.refreshStyles();
+     },
+   },
+ 
+@@ -41,10 +52,44 @@ Component({
+   pageLifetimes: {
+     show() {
+       this.refreshCanBack();
++      this.refreshStyles();
+     },
+   },
+ 
+   methods: {
++    refreshStyles() {
++      const metrics = navbar.metrics();
++      if (!this.data.jade) { this.setData(Object.assign({ touchStyle: '', brandStyle: '', jadeClasses: '' }, navbar.styles(metrics))); return; }
++      const manage = this.data.density === 'manage';
++      const touch = manage ? 44 : 48;
++      const bar = Math.max(metrics.bar, manage ? 48 : 56);
++      const theme = CONFIG.THEME.jade;
++      const dark = this.data.tone === 'jade';
++      const left = this.data.showBack && this.data.canBack ? touch : 16;
++      // 品牌容器可以换行，不与胶囊/刷新/返回热区重叠。
++      this.setData({
++        jadeClasses: 'jade jade--' + (manage ? 'manage' : 'user'),
++        navStyle: 'padding-top:' + metrics.statusBar + 'px;background:' + (dark ? theme.brand : theme.surface)
++          + ';color:' + (dark ? theme.surface : theme.text) + ';z-index:30;',
++        navBarStyle: 'min-height:' + bar + 'px;padding-right:' + metrics.rightPad + 'px;',
++        navSpacerStyle: 'height:' + (metrics.statusBar + bar) + 'px;',
++        navActionStyle: 'padding-right:0;',
++        touchStyle: 'width:' + touch + 'px;min-width:' + touch + 'px;height:' + touch + 'px;padding-left:0;',
++        brandStyle: 'padding-left:' + (left === 16 ? 16 : 0) + 'px;max-width:calc(100% - '
++          + (left + (this.data.showRefresh ? touch : 0)) + 'px);',
++      });
++      // 长代理名换行后用实际条高更新占位；只读布局，不改变返回/胶囊算法。
++      const measure = () => {
++        if (typeof this.createSelectorQuery !== 'function') return;
++        this.createSelectorQuery().select('.top-nav').boundingClientRect(rect => {
++          if (rect && Number.isFinite(rect.height) && rect.height > 0) {
++            this.setData({ navSpacerStyle: 'height:' + rect.height + 'px;' });
++          }
++        }).exec();
++      };
++      if (typeof wx.nextTick === 'function') wx.nextTick(measure);
++      else measure();
++    },
+     /**
+      * 第 20 轮 B20-4：`show-back="{{true}}"` 只代表"这一页允许有返回"，
+      * **真有没有上一页**由这里判 —— 栈深 > 1 才渲染返回键；判不出来按"没有上一页"处理。
+@@ -61,7 +106,12 @@ Component({
+     },
+ 
+     /** 有上一页就返回；没有（扫码/分享直接进）就回落地页 —— 不回退出小程序 */
+-    onBack() {
++    async onBack() {
++      const ticket = session.capture();
++      let page = null;
++      try { const pages = getCurrentPages(); page = pages[pages.length - 1]; } catch (err) { /* 无栈 */ }
++      if (page && typeof page.beforeLeave === 'function' && !await page.beforeLeave()) return;
++      if (!session.isCurrent(ticket)) return;
+       let stack = 0;
+       try {
+         stack = typeof getCurrentPages === 'function' ? getCurrentPages().length : 0;
+diff --git a/components/top-nav/top-nav.json b/components/top-nav/top-nav.json
+index a89ef4dbeefa01f5cd7971973aa4db6498d139f7..a78ea56ccbf7edd5c4d8b7c001ba3b2777a447eb 100644
+--- a/components/top-nav/top-nav.json
++++ b/components/top-nav/top-nav.json
+@@ -1,4 +1,4 @@
+ {
+   "component": true,
+-  "usingComponents": {}
++  "usingComponents": { "brand-mark": "/components/brand-mark/brand-mark" }
+ }
+diff --git a/components/top-nav/top-nav.wxml b/components/top-nav/top-nav.wxml
+index 29beb5c1f4bd693d2d4346048fd914f302691855..91813e692485e3797349a3b58b4fe1e369572a1c 100644
+--- a/components/top-nav/top-nav.wxml
++++ b/components/top-nav/top-nav.wxml
+@@ -4,18 +4,24 @@
+   结构：固定的条（.top-nav）+ 页面流里的占位（.top-nav__spacer，把内容顶下去）。
+ -->
+ <view>
+-  <view class="top-nav" style="{{navStyle}}">
++  <view class="top-nav {{jadeClasses}}" style="{{navStyle}}">
+     <view class="top-nav__bar" style="{{navBarStyle}}">
+       <!-- 第 20 轮 B20-4：没有上一页时不渲染返回键（canBack 由 JS 按 getCurrentPages() 判） -->
+-      <view class="top-nav__back" wx:if="{{showBack && canBack}}" bindtap="onBack">
+-        <image class="top-nav__icon" src="{{icons.back}}" mode="aspectFit" />
++      <view class="top-nav__back" style="{{touchStyle}}" wx:if="{{showBack && canBack}}" bindtap="onBack" role="button" aria-label="返回">
++        <image class="top-nav__icon" src="{{icons.back}}" mode="aspectFit" aria-hidden="true" />
+       </view>
+-      <view class="top-nav__title fs-40 fw-700">
++      <view wx:if="{{jade && showBrand}}" class="top-nav__brand" style="{{brandStyle}}">
++        <brand-mark agent-name="{{agentName}}" tone="{{tone}}" />
++      </view>
++      <view wx:elif="{{jade}}" class="top-nav__title jade-title">
++        <text>{{title}}</text>
++      </view>
++      <view wx:else class="top-nav__title fs-40 fw-700">
+         <text>{{title}}</text>
+       </view>
+       <view class="top-nav__acts" style="{{navActionStyle}}">
+-        <view class="top-nav__act" wx:if="{{showRefresh}}" bindtap="onRefresh">
+-          <image class="top-nav__icon" src="{{icons.refresh}}" mode="aspectFit" />
++        <view class="top-nav__act" style="{{touchStyle}}" wx:if="{{showRefresh}}" bindtap="onRefresh" role="button" aria-label="刷新">
++          <image class="top-nav__icon" src="{{icons.refresh}}" mode="aspectFit" aria-hidden="true" />
+         </view>
+       </view>
+     </view>
+diff --git a/components/top-nav/top-nav.wxss b/components/top-nav/top-nav.wxss
+index fdc53ab0e18c15816599a5264a54c15b79890113..aad28e2f090e274ef693961acdab15af1370c198 100644
+--- a/components/top-nav/top-nav.wxss
++++ b/components/top-nav/top-nav.wxss
+@@ -85,3 +85,5 @@
+ .top-nav__spacer {
+   width: 100%;
+ }
++
++.top-nav__brand { flex: 1; min-width: 0; box-sizing: border-box; }
+diff --git a/pages/index/index.js b/pages/index/index.js
+index 2c6a39b3893ef17c1fb758eaac59b62cde226149..df52600f2192e2aed242e53363f7e5fb420506aa 100644
+--- a/pages/index/index.js
++++ b/pages/index/index.js
+@@ -12,6 +12,7 @@
+ const { call, toastError } = require('../../utils/cloud');
+ const CONFIG = require('../../utils/config');
+ const { landingUrl } = require('../../utils/nav');
++const session = require('../../utils/session-state');
+ 
+ Page({
+   data: {
+@@ -55,19 +56,21 @@ Page({
+   async routeByRole() {
+     try {
+       const data = await call('login', { action: 'login' });
+-      const app = getApp();
+-      app.globalData.openid = data.openid;
+-      app.globalData.role = data.role;
+-      app.globalData.profile = data.profile;
+-      // 第 22 轮 B22-4：归属（tenant + 门店名）一起进全局，落地页那一行直接用它
+-      app.globalData.attribution = data.attribution || null;
++      // A01导航安全态：原子采纳服务端身份，立即清除前一作用域的缓存。
++      const identity = session.updateSession(data);
+ 
+       if (!data.isRegistered) {
+         wx.redirectTo({ url: '/pages/register/register' });
+         return;
+       }
+ 
+-      wx.redirectTo({ url: this.homeUrlByRole(data.role) });
++      if (!identity) {
++        const error = new Error('身份或归属尚未确认，请重试');
++        error.code = 'SESSION_UNKNOWN';
++        throw error; // 留在入口重试，不把入口自己redirect到自己形成循环。
++      }
++
++      wx.redirectTo({ url: this.homeUrlByRole(identity.role) });
+     } catch (err) {
+       toastError(err);
+       this.setData({ loading: false, errorMessage: err.message || '加载失败' });
+@@ -78,7 +81,7 @@ Page({
+    * 角色 → 落地页。新增角色时在这里加一行。
+    *
+    * 口径（需求方 2026-09-28 定，第 2 轮更新）：
+-   *   - 用户（以及认不出的角色值）→ **加油页**：打开小程序要做的第一件事就是报一份补油；
++   *   - 已识别用户 → **加油页**；未知身份留入口显示重试，不猜角色；
+    *   - **财务 / 老板 → 账面页**（第 2 轮拍板：他们的第一格是账面，落地页跟着走）；
+    *   - 工作人员 → **订单页**（底部条第一格是订单）。
+    * 工作台页 `pages/workbench/` 已废弃：**不删文件、不挂入口**（同 Y-8 排班页的处理）。
+diff --git a/tools/local-test/run-pages.js b/tools/local-test/run-pages.js
+index 223d219d297df792ecff84acad28e8179001c282..a7d50fd002e1b4cb5f9cfd10dc14a612ab123c98 100644
+--- a/tools/local-test/run-pages.js
++++ b/tools/local-test/run-pages.js
+@@ -104,18 +104,19 @@ function unstubCanvas() {
+   { id: 'P-02', role: 'staff', registered: true, expect: '/pages/staff/requests/requests' },
+   { id: 'P-03', role: 'user', registered: true, expect: '/pages/user/request/request' },
+   { id: 'P-30', role: 'finance', registered: true, expect: '/pages/finance/summary/summary' },
+-  // 认不出的角色值不许被送进内部页面：按用户兜底
+-  { id: 'P-47', role: 'ghost', registered: true, expect: '/pages/user/request/request' },
++  // JADE-01：未知角色返回登录安全入口，不从页面位置推断角色。
++  { id: 'P-47', role: 'ghost', registered: true, expect: '' },
+   { id: 'P-04', role: '', registered: false, expect: '/pages/register/register' },
+ ].forEach(function (c) {
+   must(c.id, 'index routes ' + (c.registered ? 'role=' + c.role : 'unregistered') + ' correctly', {
+     run: async function () {
+-      state.handler = ok({ openid: 'o1', role: c.role, isRegistered: c.registered, profile: null });
++      state.handler = ok({ openid: 'o1', role: c.role, isRegistered: c.registered, profile: null, attribution: { tenantId: 'leicheng' } });
+       const page = wxMock.instantiate(wxMock.loadPage('pages/index/index.js'));
+       await page.routeByRole();
+-      return { redirect: state.redirects[0] || '', expect: c.expect };
++      return { redirect: state.redirects[0] || '', expect: c.expect,
++        safelyRejected: c.role !== 'ghost' || (page.data.loading === false && !!page.data.errorMessage) };
+     },
+-    check: function (r) { return { pass: r.redirect === r.expect, note: 'redirect=' + r.redirect }; },
++    check: function (r) { return { pass: r.redirect === r.expect && r.safelyRejected, note: 'redirect=' + r.redirect }; },
+   });
+ });
+ 
+@@ -124,16 +125,18 @@ function unstubCanvas() {
+ must('P-48', 'no role is ever routed to the retired workbench page', {
+   run: async function () {
+     const roles = ['admin', 'staff', 'finance', 'user', 'ghost', '', 'ADMIN'];
++    let rejected = 0;
+     for (const role of roles) {
+-      state.handler = ok({ openid: 'o1', role: role, isRegistered: true, profile: null });
++      state.handler = ok({ openid: 'o1', role: role, isRegistered: true, profile: null, attribution: { tenantId: 'leicheng' } });
+       const page = wxMock.instantiate(wxMock.loadPage('pages/index/index.js'));
+       await page.routeByRole();
++      if (page.data.loading === false && page.data.errorMessage) rejected++;
+     }
+     const hits = state.redirects.filter((u) => u.indexOf('/pages/workbench/') !== -1);
+-    return { hits: hits.join(','), total: state.redirects.length };
++    return { hits: hits.join(','), total: state.redirects.length, rejected: rejected };
+   },
+   check: function (r) {
+-    return { pass: r.hits === '' && r.total >= 7, note: 'redirects=' + r.total + ' workbench=' + (r.hits || 'none') };
++    return { pass: r.hits === '' && r.total === 4 && r.rejected === 3, note: 'redirects=' + r.total + ' rejected=' + r.rejected + ' workbench=' + (r.hits || 'none') };
+   },
+ });
+ 
+@@ -144,7 +147,7 @@ must('P-49', 'finance and admin land on 账面; staff on 订单; user on 加油'
+   run: async function () {
+     const got = {};
+     for (const role of ['finance', 'admin', 'staff', 'user']) {
+-      state.handler = ok({ openid: 'o1', role: role, isRegistered: true, profile: null });
++      state.handler = ok({ openid: 'o1', role: role, isRegistered: true, profile: null, attribution: { tenantId: 'leicheng' } });
+       const page = wxMock.instantiate(wxMock.loadPage('pages/index/index.js'));
+       await page.routeByRole();
+       got[role] = state.redirects[state.redirects.length - 1] || '';
+@@ -972,12 +975,20 @@ must('P-35', '账面渲染月统计、前三排行和按日流水', {
+ 
+ // ---------- bottom-nav (B-11: shared bottom bar) ----------
+ function navComponent(role, active) {
++  state.app = trustedApp(role);
+   const cfg = wxMock.loadComponent('components/bottom-nav/bottom-nav.js');
+   const comp = wxMock.instantiateComponent(cfg, { role: role, active: active });
+   comp.attached();
++  // 此处测试是独立身份快照；动态身份清理另由jade-foundation实际订阅测试覆盖。
++  if (cfg.lifetimes.detached) cfg.lifetimes.detached.call(comp);
+   return comp;
+ }
+ 
++function trustedApp(role, openid) {
++  return { globalData: { role: role, openid: openid || 'fixture-' + role,
++    attribution: { tenantId: 'leicheng' } } };
++}
++
+ must('P-40', 'bottom-nav: customer gets fuel/about/home (加油第一格、主页最右) with the theme colours from config', {
+   run: function () {
+     // 用户现在落地就是加油页 → 第一格选中，正好顺带验"落地页高亮的是第一格"
+@@ -1075,12 +1086,12 @@ must('P-43', 'bottom-nav: admin has 账面 + 订单 + 用户 management (账面
+   },
+ });
+ 
+-must('P-44', 'bottom-nav: unknown/empty role falls back to the customer tabs without throwing', {
++must('P-44', 'JADE-01 bottom-nav: unknown identity stays empty and page fallback never grants a role', {
+   run: function () {
+     const empty = navComponent('', '');
+     const unknown = navComponent('some-new-role', 'home');
+ 
+-    state.app = { globalData: { role: 'admin' } };
++    state.app = trustedApp('admin');
+     const fromGlobal = navUtil.roleOf('staff');
+     state.app = { globalData: {} };
+     const fromFallback = navUtil.roleOf('staff');
+@@ -1098,11 +1109,11 @@ must('P-44', 'bottom-nav: unknown/empty role falls back to the customer tabs wit
+   check: function (r) {
+     return {
+       pass:
+-        r.emptyKeys === 'fuel,about,home' &&
+-        r.unknownKeys === 'fuel,about,home' &&
++        r.emptyKeys === '' &&
++        r.unknownKeys === '' &&
+         r.fromGlobal === 'admin' &&
+-        r.fromFallback === 'staff' &&
+-        r.fromNothing === 'user',
++        r.fromFallback === '' &&
++        r.fromNothing === '',
+       note: 'empty=' + r.emptyKeys + ' unknown=' + r.unknownKeys + ' roleOf=' + r.fromGlobal + '/' + r.fromFallback + '/' + r.fromNothing,
+     };
+   },
+@@ -1455,7 +1466,7 @@ must('P-53', 'bottom-nav C-05: 进非本角色页面时高亮该角色第一格
+   },
+ });
+ 
+-must('P-54', 'bottom-nav C-06: byRole 里出现未定义的 key 时跳过、不抛异常，整条认不出才退回用户格', {
++must('P-54', 'JADE-01 bottom-nav C-06: 未定义key跳过，整条无效时空栏、不猜其他角色', {
+   run: function () {
+     const byRole = CONFIG.NAV.byRole;
+     const originalUser = byRole.user;
+@@ -1483,7 +1494,7 @@ must('P-54', 'bottom-nav C-06: byRole 里出现未定义的 key 时跳过、不
+   },
+   check: function (r) {
+     return {
+-      pass: r.threw === '' && r.skipped === 'home' && r.fallback === 'fuel,about,home',
++      pass: r.threw === '' && r.skipped === 'home' && r.fallback === '',
+       note: '抛异常=' + (r.threw || '无') + ' 跳过未知=' + r.skipped + ' 整条兜底=' + r.fallback,
+     };
+   },
+@@ -1501,7 +1512,7 @@ function fireSwipe(rel, from, to, durationMs) {
+ 
+ must('P-58', '第4轮滑动手势: 左滑下一格、右滑上一格、到边界不循环', {
+   run: function () {
+-    state.app = { globalData: { role: 'user' } };
++    state.app = trustedApp('user');
+     const REQ = 'pages/user/request/request.js';
+     const HOME = 'pages/user/home/home.js';
+ 
+@@ -1543,7 +1554,7 @@ must('P-58', '第4轮滑动手势: 左滑下一格、右滑上一格、到边界
+ must('P-59', '第4轮滑动手势: 纵向/太短/太慢/非客户端 都不触发', {
+   run: function () {
+     const REQ = 'pages/user/request/request.js';
+-    state.app = { globalData: { role: 'user' } };
++    state.app = trustedApp('user');
+     const base = state.redirects.length;
+ 
+     fireSwipe(REQ, { x: 300, y: 100 }, { x: 200, y: 400 }, 100); // 纵向为主（dy=300 > dx=100）
+@@ -1555,11 +1566,11 @@ must('P-59', '第4轮滑动手势: 纵向/太短/太慢/非客户端 都不触
+     fireSwipe(REQ, { x: 300, y: 100 }, { x: 150, y: 101 }, 900); // 太慢（900ms > 500）
+     const afterSlow = state.redirects.length;
+ 
+-    state.app = { globalData: { role: 'staff' } };
++    state.app = trustedApp('staff');
+     fireSwipe(REQ, { x: 300, y: 100 }, { x: 150, y: 101 }, 120); // 工作人员：不响应
+     const afterStaff = state.redirects.length;
+ 
+-    state.app = { globalData: { role: 'finance' } };
++    state.app = trustedApp('finance');
+     fireSwipe(REQ, { x: 300, y: 100 }, { x: 150, y: 101 }, 120); // 财务：不响应
+     const afterFinance = state.redirects.length;
+ 
+@@ -1937,7 +1948,7 @@ must('P-68', '第12轮「终止（作废）」：老板看到按钮；二次确
+       }
+       return { result: { ok: true, data: { request: { _id: 'r1' } } } };
+     };
+-    state.app = { globalData: { role: 'admin' } };
++    state.app = trustedApp('admin');
+     const page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
+     page.onShow();
+     await page.loadList(); // onShow 只在"脏"时重拉，这里显式拉一次才拿得到 row.canTerminate
+@@ -2349,7 +2360,7 @@ must('P-76', '第13轮次要订单操作迁入详情，列表详情跳转不再
+     };
+ 
+     // ① 列表页始终只带 id 进入详情，不再有旧 edit=1 / FAB 编辑模式。
+-    state.app = { globalData: { role: 'admin' } };
++    state.app = trustedApp('admin');
+     const list = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
+     list.onDetail({ currentTarget: { dataset: { id: 'r1' } } });
+     const url = (state.navCalls[state.navCalls.length - 1] || {}).url || '';
+@@ -2526,7 +2537,7 @@ must('P-79', '第21轮详情页动作：接单只在 pending+内部岗位；「
+     };
+ 
+     // ① staff + pending：接单出现、填写区不出现
+-    state.app = { globalData: { role: 'staff' } };
++    state.app = trustedApp('staff');
+     state.handler = seed('pending');
+     let page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/detail.js'));
+     page.onLoad({ id: 'r1' });
+@@ -2564,7 +2575,7 @@ must('P-79', '第21轮详情页动作：接单只在 pending+内部岗位；「
+     const noOldSave = wxml.indexOf('onSaveFill') === -1 && wxml.indexOf('保存填写') === -1;
+ 
+     // ④ 普通用户 + pending：两个动作都不显示
+-    state.app = { globalData: { role: 'user' } };
++    state.app = trustedApp('user');
+     state.handler = seed('pending');
+     page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/detail.js'));
+     page.onLoad({ id: 'r1' });
+@@ -2605,7 +2616,7 @@ must('P-79', '第21轮详情页动作：接单只在 pending+内部岗位；「
+   },
+ });
+ 
+-must('P-80', '第10轮缓存：首屏 onLoad 拉一次；新鲜期内 onShow 不重复；置脏后强制重拉（键按 openid）', {
++must('P-80', 'JADE-01缓存：首屏拉一次/新鲜期不重复/置脏强制重拉，v2身份作用域键', {
+   run: async function () {
+     const cache = require('../../utils/cache');
+     const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
+@@ -2620,7 +2631,7 @@ must('P-80', '第10轮缓存：首屏 onLoad 拉一次；新鲜期内 onShow 不
+       }
+       return { result: { ok: true, data: {} } };
+     };
+-    state.app = { globalData: { openid: 'o1', role: 'user' } };
++    state.app = trustedApp('user', 'o1');
+     const listCalls = function () {
+       return state.cloudCalls.filter(function (c) { return c.data.action === 'list'; }).length;
+     };
+@@ -2651,7 +2662,7 @@ must('P-80', '第10轮缓存：首屏 onLoad 拉一次；新鲜期内 onShow 不
+       pass:
+         r.afterLoad === 1 && r.afterFirstShow === 1 &&
+         r.freshShow === 1 && r.dirtyShow === 2 &&
+-        r.key === 'cache:home:o1',
++        r.key === 'cache:v2:["o1","user","leicheng","home"]',
+       note:
+         'onLoad 后=' + r.afterLoad + ' 首次 onShow=' + r.afterFirstShow +
+         ' 新鲜期 onShow=' + r.freshShow + ' 置脏后=' + r.dirtyShow + ' 键=' + r.key,
+@@ -2720,7 +2731,7 @@ must('P-82', '第11轮顶栏组件行为：刷新只发事件；有上一页就
+ 
+     // 没有上一页（扫码直接进）→ 回**角色落地页**
+     state.pageStackLength = 1;
+-    state.app = { globalData: { role: 'admin' } };
++    state.app = trustedApp('admin');
+     comp.onBack();
+     const landing = state.redirects[state.redirects.length - 1] || '';
+ 
+@@ -5744,7 +5755,7 @@ must('P-128', '第21轮 B21-2 订单行长按终止：finance 弹确认（带客
+     };
+ 
+     // ① staff：长按**不响应**（零弹窗、零请求 —— 真拦截在云函数）
+-    state.app = { globalData: { role: 'staff', openid: 'staff-r21' } };
++    state.app = trustedApp('staff', 'staff-r21');
+     let page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
+     page.onShow();
+     const staffCan = page.data.canTerminate;
+@@ -5753,7 +5764,7 @@ must('P-128', '第21轮 B21-2 订单行长按终止：finance 弹确认（带客
+     const staff = { modal: state.modalCount, calls: seen.length };
+ 
+     // ② finance：长按 → 确认弹窗（客户 + 当前状态、确认键「终止」）→ 取消 → 零请求
+-    state.app = { globalData: { role: 'finance', openid: 'finance-r21' } };
++    state.app = trustedApp('finance', 'finance-r21');
+     page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
+     page.onShow();
+     const financeCan = page.data.canTerminate;
+@@ -6881,7 +6892,7 @@ must('P-146', '第25轮 B25-3：订单页无确认入口；tap-feedback 双击
+     const path = require('path');
+     const wxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/requests/requests.wxml'), 'utf8');
+     const js = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/requests/requests.js'), 'utf8');
+-    state.app = { globalData: { role: 'admin', openid: 'admin-x' } };
++    state.app = trustedApp('admin', 'admin-x');
+     const record = {
+       _id: 'req-9', status: 'done', confirmed: false, contact_name: 'A店', shop_address: 'A店地址',
+       amount: 10, paid_amount: 100, debt_amount: 0, created_at: 1,
+diff --git a/tools/local-test/run-session.js b/tools/local-test/run-session.js
+index 9b14b92f4a0c338d4ec35bf600d7789f334ae759..d2ba91c4bcd55a0411a0fb22cca8a96c9257a171 100644
+--- a/tools/local-test/run-session.js
++++ b/tools/local-test/run-session.js
+@@ -11,7 +11,7 @@ const fs = require('fs');
+ const path = require('path');
+ const ROOT = path.resolve(__dirname, '..', '..');
+ 
+-const app = { globalData: { openid: 'openid_a', sessionViewState: {} } };
++const app = { globalData: { openid: 'openid_a', role: 'user', attribution: { tenantId: 'leicheng' }, sessionViewState: {} } };
+ global.getApp = function () { return app; };
+ const scrollCalls = [];
+ global.wx = {
+@@ -125,6 +125,34 @@ check('S-12', '年度页只保存年份与滚动位置（双图同页，不再
+     statsSaved.year === '2026' && statsSaved.scrollTop === 456,
+   JSON.stringify(statsSaved));
+ 
++session.write('/route?section=current', { scrollTop: 22 });
++session.write('/route?section=history', { scrollTop: 33 });
++check('S-13', '同一页面不同查询串隔离，不混current/history视图',
++  session.read('/route?section=current').scrollTop === 22 && session.read('/route?section=history').scrollTop === 33);
++const userKey = session.keyOf('/route-a');
++app.globalData.role = 'staff';
++check('S-14', '同账号角色变化清旧视图，键包含角色',
++  session.read('/route?section=current') === null && session.keyOf('/route-a') !== userKey);
++session.write('/route-a', { scrollTop: 44 });
++const tenantKey = session.keyOf('/route-a');
++app.globalData.attribution = { tenantId: 'other-agent' };
++check('S-15', '同账号同角色换租户清旧视图，键包含租户',
++  session.read('/route-a') === null && session.keyOf('/route-a') !== tenantKey);
++session.write('/route-a', { scrollTop: 55 });
++app.globalData.attribution = null;
++session.write('/route-a', { scrollTop: 99 });
++check('S-16', '未知租户不能读取或写入有效视图',
++  session.keyOf('/route-a') === '' && session.read('/route-a') === null && Object.keys(app.globalData.sessionViewState).length === 0);
++app.globalData.attribution = { tenantId: 'leicheng' };
++session.currentIdentity();
++app.globalData.sessionViewState['view:openid_b:/legacy'] = { scrollTop: 77 };
++check('S-17', '旧openid-only视图键不被重新读取', session.read('/legacy') === null);
++const ticket = session.capture();
++app.globalData.role = 'finance';
++session.currentIdentity();
++app.globalData.role = 'staff';
++check('S-18', '身份A→B→A也不能复用旧异步票据', session.isCurrent(ticket) === false);
++
+ let pass = 0;
+ let fail = 0;
+ console.log('case   result  detail');
+diff --git a/tools/local-test/scale-map.js b/tools/local-test/scale-map.js
+index dd4c5c86f6ec31b270c04184f631975994b2b821..5a42691a44bae4f00ba612bd0c23ff1ab34c1308 100644
+--- a/tools/local-test/scale-map.js
++++ b/tools/local-test/scale-map.js
+@@ -15,10 +15,11 @@
+  *      `style="{{…}}"` 这种内联样式（如 bottom-nav 的 labelSize）也**不参与解析**。
+  *   2. **组件 WXML 不在体检范围**：`components/**` 的文字尺寸由配置（`utils/config.js`）管，
+  *      这里只扫 `pages/**`。
+- *   3. **不支持 `@media`**：媒体查询里的字号本项目没有用；真要用得先扩这个解析器。
++ *   3. 不支持 `@media`/`@supports`：出现时 audit 明确拒绝，不能静默漏算。
+  *   4. **页级 `.wxss` 的字号不参与"元素实际字号"**（表只来自 `app.wxss`）——
+  *      但 `audit()` 会**把页级 font-size/font-weight 声明报出来**（`warnings`），不许静默漏算。
+- *   5. 非单类/元素选择器（复合、后代）带字号 → `audit()` 报 `problems`（不静默跳过）。
++ *   5. JADE-01增加px、递归import、类后代/多类选择器与优先级；其余字体选择器仍报problems。
++ *      size保留375px宽度的rpx参考值，rawSize/unit/sizePx保留真正px口径。
+  *
+  * 口径出处：docs/72 B8 —— 正文 ≥ 32rpx；关键数字 ≥ 40rpx 且加粗。
+  */
+@@ -75,28 +76,49 @@ function stripComments(css) {
+ /**
+  * 解析 CSS 文本 → 按**文件顺序**排列的规则数组：
+  *   { selector, size, weight, line, source }
+- * size 只认 `font-size: <n>rpx`；weight 只认 `font-weight: <n>|bold`。
++ * size认rpx/px；weight认数值/bold。import按出现顺序展开且保留文件行号。
+  */
+ function parseRules(cssText, sourceName) {
+   const name = sourceName || 'app.wxss';
+   const css = stripComments(cssText);
+   const rules = [];
+-  const re = /([^{}]+)\{([^{}]*)\}/g;
++  rules.problems = [];
++  const chain = arguments[2] || [];
++  if (chain.includes(name)) { rules.problems.push('循环 import: ' + name); return rules; }
++  if (/@media|@supports/.test(css)) rules.problems.push('未支持的条件样式: ' + name);
++  const re = /@import\s+["']([^"']+)["']\s*;|([^{}]+)\{([^{}]*)\}/g;
+   let m;
+   while ((m = re.exec(css)) !== null) {
++    if (m[1]) {
++      const imported = path.resolve(ROOT, path.dirname(name), m[1]);
++      const rel = path.relative(ROOT, imported).split(path.sep).join('/');
++      if (rel.startsWith('../') || !fs.existsSync(imported)) {
++        rules.problems.push('缺失/越界 import: ' + m[1] + ' @' + name);
++        continue;
++      }
++      const child = parseRules(readText(imported), rel, chain.concat(name));
++      rules.push(...child);
++      rules.problems.push(...child.problems);
++      continue;
++    }
+     // 行号取"选择器文字"所在行：正则会把上一条规则 `}` 之后的换行也算进 m[1]
+-    const selectorText = m[1];
++    const selectorText = m[2];
+     const leading = selectorText.length - selectorText.replace(/^\s+/, '').length;
+     const line = css.slice(0, m.index + leading).split('\n').length;
+-    const body = m[2];
+-    const sizeMatch = /font-size:\s*([0-9.]+)rpx/.exec(body);
+-    const weightMatch = /font-weight:\s*(\d+|bold)/.exec(body);
+-    m[1].split(',').forEach(function (raw) {
++    const body = m[3];
++    const sizeMatch = /font-size\s*:\s*([0-9.]+)(rpx|px)\s*(?:;|$)/.exec(body);
++    const weightMatch = /font-weight\s*:\s*(\d+|bold)\s*(?:;|$)/.exec(body);
++    if (/font-size\s*:/.test(body) && !sizeMatch) rules.problems.push('未支持的字号 @' + name + ':' + line);
++    if (/font-weight\s*:/.test(body) && !weightMatch) rules.problems.push('未支持的字重 @' + name + ':' + line);
++    selectorText.split(',').forEach(function (raw) {
+       const selector = raw.trim();
+       if (!selector) return;
+       rules.push({
+         selector: selector,
+-        size: sizeMatch ? Number(sizeMatch[1]) : null,
++        // size保留375px参考宽度下的rpx值，使旧字号负例不变；px另保留原单位。
++        size: sizeMatch ? Number(sizeMatch[1]) * (sizeMatch[2] === 'px' ? 2 : 1) : null,
++        rawSize: sizeMatch ? Number(sizeMatch[1]) : null,
++        unit: sizeMatch ? sizeMatch[2] : null,
+         weight: weightMatch ? (weightMatch[1] === 'bold' ? 700 : Number(weightMatch[1])) : null,
+         line: line,
+         source: name + ':' + line,
+@@ -106,15 +128,36 @@ function parseRules(cssText, sourceName) {
+   return rules;
+ }
+ 
+-/** 选择器是否命中（只支持"元素"与"单类"两种形态） */
+-function selectorMatches(selector, tag, classes) {
+-  if (/^[a-z][a-z0-9-]*$/.test(selector)) return selector === tag;
+-  if (/^\.[A-Za-z0-9_-]+$/.test(selector)) return classes.indexOf(selector.slice(1)) !== -1;
+-  return false;
++/** 元素/类/多类/后代选择器匹配；祖先由WXML栈传入。 */
++function selectorMatches(selector, tag, classes, ancestors) {
++  if (!isSupportedSelector(selector)) return false;
++  const parts = selector.split(/\s+/);
++  function match(part, node) {
++    const element = /^[a-z][a-z0-9-]*/.exec(part);
++    if (element && element[0] !== node.tag) return false;
++    const names = part.match(/\.[A-Za-z0-9_-]+/g) || [];
++    return names.every(function (name) { return (node.classes || []).includes(name.slice(1)); });
++  }
++  if (!match(parts.pop(), { tag: tag, classes: classes })) return false;
++  const parents = ancestors || [];
++  let index = parents.length - 1;
++  while (parts.length) {
++    const part = parts.pop();
++    while (index >= 0 && !match(part, parents[index])) index--;
++    if (index < 0) return false;
++    index--;
++  }
++  return true;
+ }
+ 
+ function isSupportedSelector(selector) {
+-  return /^[a-z][a-z0-9-]*$/.test(selector) || /^\.[A-Za-z0-9_-]+$/.test(selector);
++  return selector.split(/\s+/).every(function (part) {
++    return /^(?:[a-z][a-z0-9-]*)?(?:\.[A-Za-z0-9_-]+)+$/.test(part) || /^[a-z][a-z0-9-]*$/.test(part);
++  });
++}
++
++function specificity(selector) {
++  return (selector.match(/\./g) || []).length * 100 + selector.split(/\s+/).filter(p => /^[a-z]/.test(p)).length;
+ }
+ 
+ /**
+@@ -161,19 +204,28 @@ function scanPageFontRules() {
+ function createResolver(cssText, sourceName) {
+   const rules = parseRules(cssText, sourceName);
+ 
+-  /** 算一个元素的最终字号/字重：父级继承 + 同优先级"后出现的赢" */
+-  function effective(tag, classes, inherited) {
++  /** 父级继承 + CSS选择器优先级 + 同优先级后出现者优先。 */
++  function effective(tag, classes, inherited, ancestors, width) {
+     const parent = inherited || { size: null, weight: 400, sizeSrc: null, weightSrc: null };
+     let size = parent.size;
+     let weight = parent.weight;
+     let sizeSrc = parent.sizeSrc;
+     let weightSrc = parent.weightSrc;
++    let unit = parent.unit || null;
++    let rawSize = parent.rawSize === undefined ? null : parent.rawSize;
++    let sizePriority = -1;
++    let weightPriority = -1;
+     rules.forEach(function (r) {
+-      if (!selectorMatches(r.selector, tag, classes)) return;
+-      if (r.size !== null) { size = r.size; sizeSrc = r.source; }
+-      if (r.weight !== null) { weight = r.weight; weightSrc = r.source; }
++      if (!selectorMatches(r.selector, tag, classes, ancestors)) return;
++      const priority = specificity(r.selector);
++      if (r.size !== null && priority >= sizePriority) {
++        size = r.size; sizeSrc = r.source; unit = r.unit; rawSize = r.rawSize; sizePriority = priority;
++      }
++      if (r.weight !== null && priority >= weightPriority) { weight = r.weight; weightSrc = r.source; weightPriority = priority; }
+     });
+-    return { size: size, weight: weight, sizeSrc: sizeSrc, weightSrc: weightSrc };
++    return { size: size, rawSize: rawSize, unit: unit,
++      sizePx: unit === 'px' ? rawSize : size === null ? null : size * (Number(width) || 375) / 750,
++      weight: weight, sizeSrc: sizeSrc, weightSrc: weightSrc };
+   }
+ 
+   /** 根节点 page（app.wxss 里的 `page { font-size: 28rpx }` 会命中它） */
+@@ -188,7 +240,7 @@ function createResolver(cssText, sourceName) {
+    * - `attrs` 是开标签原文，测试可用来按 `bindtap="onCancel"` 这类属性定位
+    * - 不支持真正的 WXML 语义（wx:if / 模板 / 自定义组件内部），够本项目用
+    */
+-  function scanWxml(src) {
++  function scanWxml(src, options) {
+     const cleaned = src.replace(/<!--[\s\S]*?-->/g, function (block) {
+       return block.replace(/[^\n]/g, ' ');
+     });
+@@ -222,7 +274,7 @@ function createResolver(cssText, sourceName) {
+       const dynamicFont = !!(
+         styleMatch && /font-size\s*:/.test(styleMatch[1]) && styleMatch[1].indexOf('{{') !== -1
+       );
+-      const computed = effective(tag, classes, stack[stack.length - 1]);
++      const computed = effective(tag, classes, stack[stack.length - 1], stack, options && options.width);
+       const record = {
+         tag: tag,
+         classes: classes,
+@@ -231,6 +283,9 @@ function createResolver(cssText, sourceName) {
+         line: line,
+         text: '',
+         size: computed.size,
++        rawSize: computed.rawSize,
++        unit: computed.unit,
++        sizePx: computed.sizePx,
+         weight: computed.weight,
+         sizeSrc: computed.sizeSrc,
+         weightSrc: computed.weightSrc,
+@@ -245,11 +300,11 @@ function createResolver(cssText, sourceName) {
+   /**
+    * 类名 ↔ app.wxss 对账：
+    *   1) 刻度类必须存在，且字号等于 SCALE_REQUIRED 里的期望值
+-   *   2) 带 font-size/weight 的规则必须是我们支持的两种选择器形态（否则解析器会漏算）
++   *   2) 字体声明/选择器/import必须是支持形态（不能默默漏算）
+    *   3) 文件最后一条 font-size 规则必须落在刻度段里（app.wxss 注释写明的约定）
+    */
+   function audit() {
+-    const problems = [];
++    const problems = (rules.problems || []).slice();
+     Object.keys(SCALE_REQUIRED).forEach(function (cls) {
+       const rule = rules.filter(function (r) { return r.selector === '.' + cls; }).pop();
+       if (!rule) {
+@@ -265,7 +320,7 @@ function createResolver(cssText, sourceName) {
+         problems.push('.' + cls + ' 没写 font-size（@' + rule.source + '）');
+         return;
+       }
+-      if (rule.size !== SCALE_REQUIRED[cls]) {
++      if (rule.size !== SCALE_REQUIRED[cls] || rule.unit !== 'rpx') {
+         problems.push('.' + cls + ' 期望 ' + SCALE_REQUIRED[cls] + 'rpx，实际 ' + rule.size + 'rpx @' + rule.source);
+       }
+     });
+diff --git a/utils/cache.js b/utils/cache.js
+index dd7156187ef038a901d6fe6efdb2432e7c1bf3be..45a71d30addb6581dd33ea9634ef352d1758b3c0 100644
+--- a/utils/cache.js
++++ b/utils/cache.js
+@@ -2,7 +2,7 @@
+  * 页面级缓存（第 10 轮 R10-U-04）：**缓存先渲染 + 30 秒新鲜期 + 脏标记**。
+  *
+  * 口径（与 `staff/requests` 已有的 `ordersDirty` 是同一套思路，照它抄的）：
+- *   · 键按 **openid 分**（换号绝不串数据）：`cache:<页名>:<openid>`；
++ *   · v2键按账号/角色/租户/路由查询名隔离，旧 cache:<页名>:<openid> 不读取；
+  *   · `onShow` 先读缓存**立刻渲染** → 再判断"新鲜期 / 脏标记"，**都过才发请求**；
+  *   · 写操作（记账 / 接单 / 结清 / 停启用 / 完成）后 `markDirty('<页名>')`，下次进来强制重拉。
+  *
+@@ -17,36 +17,40 @@
+ 
+ 'use strict';
+ 
++const session = require('./session-state');
++
+ const TTL_MS = 30 * 1000;
+ 
+-function currentOpenid() {
+-  try {
+-    const app = typeof getApp === 'function' ? getApp() : null;
+-    return (app && app.globalData && app.globalData.openid) || 'anon';
+-  } catch (err) {
+-    return 'anon';
+-  }
+-}
++function clone(value) { return JSON.parse(JSON.stringify(value)); }
+ 
+ function keyOf(name) {
+-  return 'cache:' + name + ':' + currentOpenid();
++  const identity = session.currentIdentity();
++  return identity ? 'cache:v2:' + JSON.stringify([identity.openid, identity.role, identity.tenant, String(name || '')]) : '';
+ }
+ 
+ /** 读缓存：返回 `{ at, data }` 或 null（没有/读坏了） */
+ function read(name) {
+   try {
+-    const entry = wx.getStorageSync(keyOf(name));
++    const key = keyOf(name);
++    if (!key) return null;
++    const entry = wx.getStorageSync(key);
+     if (!entry || typeof entry !== 'object' || entry.data === undefined) return null;
+-    return entry;
++    return clone(entry);
+   } catch (err) {
+     return null;
+   }
+ }
+ 
+ /** 写缓存：存不下（配额/异常）就算了，不能让缓存把页面搞崩 */
+-function write(name, data) {
++function write(name, data, ticket) {
+   try {
+-    wx.setStorageSync(keyOf(name), { at: Date.now(), data: data });
++    if (ticket && !session.isCurrent(ticket)) return;
++    const key = keyOf(name);
++    if (!key) return;
++    const app = getApp();
++    if (!app.globalData.jadeCacheKeys) app.globalData.jadeCacheKeys = {};
++    app.globalData.jadeCacheKeys[key] = true;
++    wx.setStorageSync(key, { at: Date.now(), data: clone(data) });
+   } catch (err) {
+     /* 忽略 */
+   }
+@@ -58,6 +62,7 @@ function isFresh(entry) {
+ 
+ function dirtyMap() {
+   try {
++    if (!session.currentIdentity()) return null;
+     const app = typeof getApp === 'function' ? getApp() : null;
+     if (!app || !app.globalData) return null;
+     if (!app.globalData.cacheDirty) app.globalData.cacheDirty = {};
+@@ -89,6 +94,8 @@ function shouldFetch(name) {
+ }
+ 
+ module.exports = {
++  capture: session.capture,
++  isCurrent: session.isCurrent,
+   TTL_MS: TTL_MS,
+   keyOf: keyOf,
+   read: read,
+diff --git a/utils/cloud.js b/utils/cloud.js
+index 036fc8f323eea9b68ce2166e94c2e84da241fea1..f9297bf5d6c121223df3ad57a6fcfc82bc3c472e 100644
+--- a/utils/cloud.js
++++ b/utils/cloud.js
+@@ -1,11 +1,12 @@
+ /**
+  * 云函数调用封装。
+  *
+- * 约定：所有云函数都返回 { ok: true, data } 或 { ok: false, code, message }。
++ * 兼容旧 ok 信封和墨玉计划接口的 code 信封，成功仍只返回 data。
+  * 封装之后，页面里只需要 try/catch 一次，不用每个页面都写 if (res.result)。
+  */
+ 
+ const CONFIG = require('./config');
++const session = require('./session-state');
+ 
+ /**
+  * 调用云函数。
+@@ -16,6 +17,7 @@ const CONFIG = require('./config');
+  */
+ async function call(name, data = {}, options = {}) {
+   const { loading = false, loadingText = '处理中' } = options;
++  const identity = session.capture();
+ 
+   if (loading) {
+     wx.showLoading({ title: loadingText, mask: true });
+@@ -23,11 +25,21 @@ async function call(name, data = {}, options = {}) {
+ 
+   try {
+     const res = await wx.cloud.callFunction({ name, data });
+-    const result = res && res.result ? res.result : {};
++    // 身份切换后的旧响应不得交给页面或写入新身份缓存。
++    if (!session.isCurrent(identity)) {
++      const stale = new Error('账号或归属已变化，请重新加载');
++      stale.code = 'SESSION_CHANGED';
++      throw stale;
++    }
++    const result = res && res.result;
++    const valid = result && typeof result === 'object' && !Array.isArray(result);
++    const legacy = valid && typeof result.ok === 'boolean';
++    const success = valid && (legacy ? result.ok === true : result.code === 0);
+ 
+-    if (!result.ok) {
+-      const err = new Error(result.message || '操作失败，请稍后重试');
+-      err.code = result.code || CONFIG.CODE.INTERNAL;
++    if (!success) {
++      const err = new Error((valid && result.message) || '操作失败，请稍后重试');
++      err.code = (valid && typeof result.code === 'string' && result.code !== '0' && result.code)
++        || CONFIG.CODE.INTERNAL;
+       throw err;
+     }
+ 
+diff --git a/utils/config.js b/utils/config.js
+index 76559904a45e114158ef3050ae4a9bbd7862cdf7..c0df9d74496327ba5b5c8f8a03798244cdb8f727 100644
+--- a/utils/config.js
++++ b/utils/config.js
+@@ -30,6 +30,16 @@ const CONFIG = {
+ 
+   // 主题色（docs/72 B9 第七节，需求方 2026-09-28 定）
+   THEME: {
++    // JADE-1.0-T2：只供显式采用墨玉的根类/组件。旧管理页主题暂保留。
++    jade: {
++      brand: '#173E32', pressed: '#103027', action: '#2D6A55',
++      page: '#F1F5F2', surface: '#FFFFFF', celadon: '#DFEBE4',
++      text: '#203129', muted: '#5D7066', inverseMuted: '#C3D6CA',
++      divider: '#D7E2DA', inputBorder: '#84988C', gold: '#B79A63',
++      goldInk: '#80612F', goldBg: '#F4ECDD', pending: '#936321', pendingBg: '#FFF1D9',
++      info: '#426B80', infoBg: '#E9F1F5', expense: '#896142',
++      debt: '#C5221F', debtBg: '#FCEBEA', closed: '#54665B', closedBg: '#E9EDEB',
++    },
+     primary: '#7EDA84',   // 选中态（底部条当前格）/ 主按钮底色
+     inactive: '#CDCDCD',  // 未选中态
+     ledgerSurfaceText: '#173A1B', // 账面绿色统计区深色字；与 primary 配套，避免页面散落色值
+@@ -101,9 +111,14 @@ const CONFIG = {
+     barBg: '#FFFFFF',
+     barBorder: '#E5E5E5',
+     zIndex: 1000,
++    jade: {
++      barHeight: '72px', iconSize: '24px', labelSize: '16px',
++      userTap: '48px', manageTap: '44px', zIndex: 20,
++    },
+     items: {
+-      home:   { label: '主页',     icon: 'home',   url: '/pages/user/home/home' },
++      home:   { label: '我的',     icon: 'home',   url: '/pages/user/home/home' },
+       fuel:   { label: '加油',     icon: 'fuel',   url: '/pages/user/request/request' },
++      progress: { label: '进度', icon: 'order', url: '/pages/user/progress/progress' },
+       about:  { label: '了解我们', icon: 'about',  url: '/pages/user/service/service' },
+       order:  { label: '订单',     icon: 'order',  url: '/pages/staff/requests/requests' },
+       record: { label: '记录',     icon: 'record', url: '/pages/staff/record/record' },
+@@ -111,7 +126,8 @@ const CONFIG = {
+       user:   { label: '用户',     icon: 'user',   url: '/pages/admin/users/users' },
+     },
+     byRole: {
+-      user:    ['fuel', 'about', 'home'],
++      // A01只定义四格目标；nav.availableKeys过滤未注册的progress，A02成套落地后才可达。
++      user:    ['fuel', 'progress', 'about', 'home'],
+       staff:   ['order', 'record'],
+       finance: ['ledger', 'order'],
+       admin:   ['ledger', 'order', 'user'],
+diff --git a/utils/nav.js b/utils/nav.js
+index 4eddf6ad34750ac049935893ca10d46757d2c7e8..33cf9e9632decbd1c7725f9214881e4eb7b568e2 100644
+--- a/utils/nav.js
++++ b/utils/nav.js
+@@ -2,30 +2,31 @@
+  * 底部导航的角色判定。
+  *
+  * 这么小的事单独放一个文件，是为了让七个页面共用同一份口径：
+- * 页面只写 `roleOf('<自己的角色>')`，规则改了不用去七个文件里找。
+- *
+- * 为什么要兜底：`getApp().globalData.role` 在"直接扫码/分享进来"时是空的。
+- * 兜底给**页面自己的角色**，而不是空着 —— 空着会让底部条按"用户"渲染，
+- * 工作人员会看到一排他点不了的客户入口（适老化最忌讳这个）。
++ * JADE-01：缺少账号/角色/租户时返回安全空态，不能根据页面位置推断管理资格。
++ * 保留旧函数签名；fallback不再授予身份。云端仍负责最终权限判断。
+  */
+ 
+ const CONFIG = require('./config');
++const session = require('./session-state');
++const APP = require('../app.json');
+ 
+ /**
+- * @param {string} fallback 页面自己的角色（拿不到全局角色时用它）
+- * @returns {string} 一定落在 CONFIG.NAV.byRole 里的角色值
++ * @param {string} fallback 历史兼容参数，不参与身份判定
++ * @returns {string} 已识别的会话角色或空字符串
+  */
+ function roleOf(fallback) {
+-  let role = '';
+-  try {
+-    const app = typeof getApp === 'function' ? getApp() : null;
+-    role = (app && app.globalData && app.globalData.role) || '';
+-  } catch (err) {
+-    role = '';
+-  }
+-  if (role && CONFIG.NAV.byRole[role]) return role;
+-  if (fallback && CONFIG.NAV.byRole[fallback]) return fallback;
+-  return CONFIG.ROLE.USER;
++  // fallback 是页面位置，不能把位置当会话身份或管理资格。
++  const identity = session.currentIdentity();
++  return identity ? identity.role : '';
++}
++
++function availableKeys(role, pages) {
++  if (!Object.prototype.hasOwnProperty.call(CONFIG.NAV.byRole, role)) return [];
++  const routes = pages || APP.pages;
++  return CONFIG.NAV.byRole[role].filter(function (key) {
++    const item = CONFIG.NAV.items[key];
++    return !!item && typeof item.url === 'string' && routes.indexOf(item.url.replace(/^\//, '')) !== -1;
++  });
+ }
+ 
+ /**
+@@ -37,7 +38,8 @@ function landingUrl(role) {
+     return '/pages/finance/summary/summary';
+   }
+   if (role === CONFIG.ROLE.STAFF) return '/pages/staff/requests/requests';
+-  return '/pages/user/request/request';
++  if (role === CONFIG.ROLE.USER) return '/pages/user/request/request';
++  return '/pages/index/index';
+ }
+ 
+-module.exports = { roleOf: roleOf, landingUrl: landingUrl };
++module.exports = { roleOf: roleOf, landingUrl: landingUrl, availableKeys: availableKeys };
+diff --git a/utils/session-state.js b/utils/session-state.js
+index b573178a7d54ac237bf7ce037d0d9fbb8d8b70d8..576e9b999960353daefa00ec9fbde831372c2d36 100644
+--- a/utils/session-state.js
++++ b/utils/session-state.js
+@@ -2,12 +2,17 @@
+  * 会话级页面视图状态。
+  *
+  * `redirectTo` 会销毁页面实例，但不会销毁 App；因此把滚动位置、筛选等纯视图状态
+- * 放在 `app.globalData`。键固定包含 openid + route，换账号不会串状态。
+- * 这里不碰本地存储：关闭小程序后自然清空，也不会误存未提交表单。
++ * 放在 `app.globalData`。v2 键含账号 + role + tenant + route，旧键不读取。
++ * 视图状态只在内存；身份变化同时使本地页面缓存失效。
+  */
+ 
+ 'use strict';
+ 
++const CONFIG = require('./config');
++
++// 订阅只用于本会话前端清理，不是服务端授权。
++const listeners = new Set();
++
+ function appData() {
+   try {
+     const app = typeof getApp === 'function' ? getApp() : null;
+@@ -17,13 +22,99 @@ function appData() {
+   }
+ }
+ 
+-function currentOpenid() {
++function describe(data) {
++  const g = data || {};
++  const profile = g.profile || {};
++  const openid = typeof g.openid === 'string' ? g.openid : '';
++  const role = typeof g.role === 'string' ? g.role : '';
++  const tenantValue = (g.attribution && g.attribution.tenantId) || profile.tenant_id || '';
++  const tenant = typeof tenantValue === 'string' ? tenantValue.trim() : '';
++  const valid = !!openid && Object.values(CONFIG.ROLE).indexOf(role) !== -1 && !!tenant
++    && profile.is_active !== false && profile.deleted !== true;
++  // 同时编码失权状态，停用后再启用也不能复用停用前的请求票据。
++  return { openid: openid, role: role, tenant: tenant, valid: valid,
++    signature: JSON.stringify([openid, role, tenant, valid]) };
++}
++
++function removeStored(keys) {
++  if (typeof wx === 'undefined' || typeof wx.removeStorageSync !== 'function') return;
++  (keys || []).forEach(function (key) {
++    try { wx.removeStorageSync(key); } catch (err) { /* 清理失败也不会读取旧作用域 */ }
++  });
++}
++
++function clearLocalState(data, oldIdentity) {
++  const keys = Object.keys(data.jadeCacheKeys || {});
++  try {
++    if (typeof wx !== 'undefined' && typeof wx.getStorageInfoSync === 'function') {
++      (wx.getStorageInfoSync().keys || []).forEach(function (key) {
++        if (key.indexOf('cache:') === 0) keys.push(key);
++      });
++    }
++  } catch (err) { /* 配额/平台异常按无缓存处理 */ }
++  if (oldIdentity && oldIdentity.openid) {
++    ['home', 'requests', 'summary', 'users'].forEach(function (name) {
++      keys.push('cache:' + name + ':' + oldIdentity.openid);
++    });
++  }
++  removeStored(keys);
++  data.sessionViewState = {};
++  data.cacheDirty = {};
++  data.jadeCacheKeys = {};
++  // 仅清理前端暂存，扫码解析与绑定协议不变。
++  data.sessionDrafts = {};
++  data.agentCodeInfo = null;
++}
++
++function currentIdentity() {
++  const data = appData();
++  if (!data) return null;
++  const next = describe(data);
++  const previous = data.jadeIdentity;
++  if (!previous || previous.signature !== next.signature) {
++    clearLocalState(data, previous || next);
++    if (previous && previous.openid && previous.signature !== next.signature) {
++      data.agentCode = '';
++      removeStored(['agent_code']);
++    }
++    data.jadeIdentity = next;
++    data.jadeIdentityRevision = (Number(data.jadeIdentityRevision) || 0) + 1;
++    listeners.forEach(function (fn) { try { fn(next.valid ? next : null); } catch (err) { /* 不阻断身份刷新 */ } });
++  }
++  return next.valid ? next : null;
++}
++
++function capture() {
++  currentIdentity();
++  const data = appData();
++  return { signature: data && data.jadeIdentity ? data.jadeIdentity.signature : '',
++    revision: data ? Number(data.jadeIdentityRevision) || 0 : 0 };
++}
++
++function isCurrent(ticket) {
++  const now = capture();
++  return !!ticket && ticket.signature === now.signature && ticket.revision === now.revision;
++}
++
++function subscribe(fn) {
++  listeners.add(fn);
++  return function () { listeners.delete(fn); };
++}
++
++function updateSession(payload) {
+   const data = appData();
+-  return (data && data.openid) || 'anon';
++  if (!data) return null;
++  const next = payload || {};
++  data.openid = typeof next.openid === 'string' ? next.openid : '';
++  data.role = typeof next.role === 'string' ? next.role : '';
++  data.profile = next.profile || null;
++  data.attribution = next.attribution || null;
++  return currentIdentity();
+ }
+ 
+ function keyOf(route) {
+-  return 'view:' + currentOpenid() + ':' + String(route || '');
++  const identity = currentIdentity();
++  return identity ? 'view:v2:' + JSON.stringify([identity.openid, identity.role, identity.tenant, String(route || '')]) : '';
+ }
+ 
+ function store() {
+@@ -46,16 +137,20 @@ function clone(value) {
+ }
+ 
+ function read(route) {
++  const key = keyOf(route);
++  if (!key) return null;
+   const map = store();
+   if (!map) return null;
+-  const value = map[keyOf(route)];
++  const value = map[key];
+   return value && typeof value === 'object' ? clone(value) : null;
+ }
+ 
+ function write(route, value) {
++  const key = keyOf(route);
++  if (!key) return;
+   const map = store();
+   if (!map) return;
+-  map[keyOf(route)] = clone(value);
++  map[key] = clone(value);
+ }
+ 
+ function patch(route, value) {
+@@ -93,6 +188,11 @@ function pick(page, fields) {
+ }
+ 
+ module.exports = {
++  currentIdentity: currentIdentity,
++  capture: capture,
++  isCurrent: isCurrent,
++  subscribe: subscribe,
++  updateSession: updateSession,
+   keyOf: keyOf,
+   read: read,
+   write: write,
+diff --git a/utils/swipe.js b/utils/swipe.js
+index cab89316ea7d8af99f8d066deda10573f0714408..2ab2b98bdea8a4e758377fe80a7a8a77d64a91d1 100644
+--- a/utils/swipe.js
++++ b/utils/swipe.js
+@@ -22,6 +22,7 @@
+ 
+ const CONFIG = require('./config');
+ const nav = require('./nav');
++const session = require('./session-state');
+ 
+ const MIN_DISTANCE_PX = 70;
+ const MAX_DURATION_MS = 500;
+@@ -85,7 +86,7 @@ function touchEnd(tracker, e, ownKey) {
+   if (Math.abs(dx) < Math.abs(dy) * HORIZONTAL_RATIO) return null;
+   if (!(elapsed >= 0) || elapsed > MAX_DURATION_MS) return null;
+ 
+-  const keys = (CONFIG.NAV.byRole && CONFIG.NAV.byRole[role]) || [];
++  const keys = nav.availableKeys(role);
+   const idx = keys.indexOf(ownKey);
+   if (idx === -1) return null;
+ 
+@@ -97,6 +98,18 @@ function touchEnd(tracker, e, ownKey) {
+   return { targetKey: keys[nextIdx], url: def.url };
+ }
+ 
++/** A02使用的跳转入口：与点底栏/顶栏返回共享页面 beforeLeave，旧管理手势不变。 */
++async function navigate(page, target) {
++  if (!target) return false;
++  const ticket = session.capture();
++  if (page && typeof page.beforeLeave === 'function' && !await page.beforeLeave()) return false;
++  if (!session.isCurrent(ticket) || nav.roleOf() !== CONFIG.ROLE.USER
++    || !nav.availableKeys(CONFIG.ROLE.USER).includes(target.targetKey)
++    || CONFIG.NAV.items[target.targetKey].url !== target.url) return false;
++  wx.redirectTo({ url: target.url, fail: function () { wx.showToast({ title: '打开失败', icon: 'none' }); } });
++  return true;
++}
++
+ module.exports = {
+   MIN_DISTANCE_PX: MIN_DISTANCE_PX,
+   MAX_DURATION_MS: MAX_DURATION_MS,
+@@ -104,4 +117,5 @@ module.exports = {
+   createTracker: createTracker,
+   touchStart: touchStart,
+   touchEnd: touchEnd,
++  navigate: navigate,
+ };
+diff --git a/styles/jade.wxss b/styles/jade.wxss
+new file mode 100644
+--- /dev/null
++++ b/styles/jade.wxss
+@@ -0,0 +1,53 @@
++/* JADE-1.0-T2：仅jade根类生效，不重染尚未改造的管理页面。 */
++.jade {
++  background: #F1F5F2;
++  color: #203129;
++  box-sizing: border-box;
++  line-height: 1.6;
++}
++.jade--user { font-size: 18px; }
++.jade--manage { font-size: 16px; }
++.jade .jade-title { font-size: 26px; font-weight: 600; line-height: 1.5; }
++.jade--manage .jade-title { font-size: 24px; }
++.jade .jade-body { font-size: 18px; }
++.jade--manage .jade-body { font-size: 16px; }
++.jade .jade-note { font-size: 16px; color: #5D7066; }
++.jade--manage .jade-note { font-size: 14px; }
++.jade .jade-value { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
++.jade--manage .jade-value { font-size: 26px; }
++.jade .jade-button { box-sizing: border-box; min-height: 54px; font-size: 18px; padding: 12px 20px; border-radius: 12px; background: #2D6A55; color: #FFFFFF; }
++.jade--manage .jade-button { min-height: 48px; font-size: 16px; }
++.jade .jade-button:active { background: #103027; }
++.jade .jade-button[disabled] { background: #E9EDEB; color: #54665B; }
++.jade .jade-ghost { background: #FFFFFF; color: #2D6A55; border: 1px solid #2D6A55; }
++.jade .jade-tap { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; }
++.jade--manage .jade-tap { min-width: 44px; min-height: 44px; }
++.jade .jade-input { min-height: 48px; font-size: 20px; border: 1px solid #84988C; border-radius: 12px; background: #FFFFFF; color: #203129; padding: 12px; box-sizing: border-box; }
++.jade--manage .jade-input { min-height: 44px; font-size: 16px; }
++.jade .jade-input--quantity { font-size: 40px; }
++.jade .jade-input:focus { outline: 2px solid #2D6A55; }
++.jade .jade-surface { background: #FFFFFF; padding: 20px; margin-bottom: 20px; border-radius: 20px; box-sizing: border-box; }
++.jade--manage .jade-surface { padding: 16px; }
++.jade .jade-celadon { background: #DFEBE4; color: #173E32; }
++.jade .jade-header { background: #173E32; color: #FFFFFF; }
++.jade .jade-header-note { color: #C3D6CA; }
++.jade .jade-divider { border-bottom: 1px solid #D7E2DA; }
++.jade .jade-gold { color: #80612F; background: #F4ECDD; }
++.jade .jade-accent { border-top: 2px solid #B79A63; width: 24px; }
++.jade .jade-row { padding: 16px 0; border-bottom: 1px solid #D7E2DA; }
++.jade--manage .jade-row { padding: 12px 0; }
++.jade .jade-money { font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
++.jade .jade-income { color: #2D6A55; }
++.jade .jade-expense { color: #896142; }
++.jade .jade-debt { color: #C5221F; }
++.jade .jade-debt-warning { background: #FCEBEA; color: #C5221F; }
++.jade .jade-pending { background: #FFF1D9; color: #936321; border-left: 4px solid #936321; }
++.jade .jade-accepted { background: #E9F1F5; color: #426B80; border-left: 4px solid #426B80; }
++.jade .jade-confirmed { background: #DFEBE4; color: #2D6A55; border-left: 4px solid #2D6A55; }
++.jade .jade-closed { background: #E9EDEB; color: #54665B; border-left: 4px solid #54665B; }
++.jade .jade-error { color: #203129; background: #FFF1D9; padding: 16px; }
++.jade .jade-content { padding: 20px; }
++.jade--manage .jade-content { padding: 16px; }
++.jade .jade-safe-end { height: 20px; }
++.jade .jade-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(23,62,50,.45); }
++.jade .jade-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: #FFFFFF; color: #203129; }
+diff --git a/components/brand-mark/brand-mark.js b/components/brand-mark/brand-mark.js
+new file mode 100644
+--- /dev/null
++++ b/components/brand-mark/brand-mark.js
+@@ -0,0 +1,23 @@
++'use strict';
++
++const CONFIG = require('../../utils/config');
++
++Component({
++  properties: {
++    agentName: { type: String, value: '' },
++    tone: { type: String, value: 'light' },
++  },
++  data: { name: '绿创', readingName: '绿创', textStyle: 'color:' + CONFIG.THEME.jade.brand + ';' },
++  observers: { 'agentName, tone': function () { this.refresh(); } },
++  lifetimes: { attached: function () { this.refresh(); } },
++  methods: {
++    refresh: function () {
++      const agent = String(this.data.agentName || '').trim();
++      this.setData({
++        name: agent ? '绿创 · ' + agent : '绿创',
++        readingName: agent ? '绿创，' + agent : '绿创',
++        textStyle: 'color:' + (this.data.tone === 'jade' ? CONFIG.THEME.jade.surface : CONFIG.THEME.jade.brand) + ';',
++      });
++    },
++  },
++});
+diff --git a/components/brand-mark/brand-mark.json b/components/brand-mark/brand-mark.json
+new file mode 100644
+--- /dev/null
++++ b/components/brand-mark/brand-mark.json
+@@ -0,0 +1,3 @@
++{
++  "component": true
++}
+diff --git a/components/brand-mark/brand-mark.wxml b/components/brand-mark/brand-mark.wxml
+new file mode 100644
+--- /dev/null
++++ b/components/brand-mark/brand-mark.wxml
+@@ -0,0 +1,3 @@
++<view class="brand-mark" style="{{textStyle}}" role="text" aria-label="{{readingName}}">
++  <text aria-hidden="{{true}}">{{name}}</text>
++</view>
+diff --git a/components/brand-mark/brand-mark.wxss b/components/brand-mark/brand-mark.wxss
+new file mode 100644
+--- /dev/null
++++ b/components/brand-mark/brand-mark.wxss
+@@ -0,0 +1,9 @@
++.brand-mark {
++  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
++  font-size: 13px;
++  font-weight: 500;
++  line-height: inherit;
++  text-align: left;
++  overflow-wrap: anywhere;
++  word-break: break-word;
++}
+diff --git a/tools/local-test/run-jade-foundation.js b/tools/local-test/run-jade-foundation.js
+new file mode 100644
+--- /dev/null
++++ b/tools/local-test/run-jade-foundation.js
+@@ -0,0 +1,330 @@
++/** JADE-01-A01行为回归。独立本地夹具，不代表微信渲染、真云或设备证据。 */
++'use strict';
++const assert = require('assert');
++const fs = require('fs');
++const path = require('path');
++const mock = require('./mock-wx');
++mock.install();
++const state = mock.state;
++const ROOT = mock.ROOT;
++const CONFIG = require('../../utils/config');
++const session = require('../../utils/session-state');
++const cache = require('../../utils/cache');
++const cloud = require('../../utils/cloud');
++const nav = require('../../utils/nav');
++const swipe = require('../../utils/swipe');
++const scale = require('./scale-map');
++const cases = [];
++const liveComponents = [];
++const originalGetPages = global.getCurrentPages;
++function test(id, desc, fn) { cases.push({ id, desc, fn }); }
++function text(file) { return fs.readFileSync(path.join(ROOT, file), 'utf8'); }
++function identity(role = 'user', tenant = 'leicheng', openid = 'fixture-account') {
++  return session.updateSession({ openid, role, profile: {}, attribution: tenant ? { tenantId: tenant } : null });
++}
++function component(name, props) {
++  const cfg = mock.loadComponent('components/' + name + '/' + name + '.js');
++  const comp = mock.instantiateComponent(cfg, props);
++  comp.attached(); liveComponents.push({ cfg, comp });
++  return comp;
++}
++function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
++async function refused(promise, code) { await assert.rejects(promise, err => err.code === code); }
++
++[
++  ['JF-01', '旧ok:true返回data', { ok: true, data: { value: 1 } }, null],
++  ['JF-02', '旧ok:false即使code=0仍拒绝', { ok: false, code: 0, data: { value: 1 } }, 'INTERNAL'],
++  ['JF-03', '数值code:0返回data', { code: 0, data: { value: 1 } }, null],
++  ['JF-04', '字符串code:"0"不是成功', { code: '0' }, 'INTERNAL'],
++  ['JF-05', '业务错误码原样拒绝', { code: 'FORBIDDEN', message: '无权限' }, 'FORBIDDEN'],
++  ['JF-06', '空对象不是成功', {}, 'INTERNAL'],
++  ['JF-07', '缺少信封不是成功', undefined, 'INTERNAL'],
++  ['JF-08', '数组畸形信封不是成功', [], 'INTERNAL'],
++  ['JF-09', 'boolean ok优先于矛盾code', { ok: true, code: 'FORBIDDEN', data: { value: 1 } }, null],
++  ['JF-10', '非boolean ok仅按数值code判定', { ok: 'false', code: 0, data: { value: 1 } }, null],
++].forEach(([id, desc, envelope, error]) => test(id, desc, async () => {
++  state.handler = () => ({ result: envelope });
++  const work = cloud.call('fixture', { action: 'read' }, { loading: true });
++  if (error) await refused(work, error); else assert.deepStrictEqual(await work, { value: 1 });
++  assert.strictEqual(state.loadingShown, 0);
++  assert.deepStrictEqual(state.cloudCalls[0], { name: 'fixture', data: { action: 'read' } });
++}));
++test('JF-11', '网络失败单独归类且加载复位', async () => {
++  state.handler = () => { throw new Error('offline'); };
++  await refused(cloud.call('fixture', {}, { loading: true }), 'NETWORK_ERROR');
++  assert.strictEqual(state.loadingShown, 0);
++});
++test('JF-12', '慢响应在换账号后不能交给调用页', async () => {
++  const wait = deferred(); state.handler = () => wait.promise;
++  const work = cloud.call('fixture', {}, { loading: true });
++  identity('user', 'leicheng', 'other-account');
++  wait.resolve({ result: { ok: true, data: { private: 'old' } } });
++  await refused(work, 'SESSION_CHANGED'); assert.strictEqual(state.loadingShown, 0);
++});
++test('JF-13', '同账号换租户也拒绝旧响应', async () => {
++  const wait = deferred(); state.handler = () => wait.promise;
++  const work = cloud.call('fixture'); identity('user', 'other-tenant');
++  wait.resolve({ result: { code: 0, data: 'old-tenant' } });
++  await refused(work, 'SESSION_CHANGED');
++});
++test('JF-14', '同账号换角色也拒绝旧响应', async () => {
++  const wait = deferred(); state.handler = () => wait.promise;
++  const work = cloud.call('fixture'); identity('finance');
++  wait.resolve({ result: { ok: true, data: 'old-role' } });
++  await refused(work, 'SESSION_CHANGED');
++});
++test('JF-15', '品牌只显示完整文字，空代理仅绿创', () => {
++  const brand = component('brand-mark', {});
++  assert.strictEqual(brand.data.name, '绿创');
++  brand.setData({ agentName: '莆田' }); assert.strictEqual(brand.data.name, '绿创 · 莆田');
++  brand.setData({ agentName: '  ' }); assert.strictEqual(brand.data.name, '绿创');
++  const src = text('components/brand-mark/brand-mark.wxml');
++  assert(!/<image|<button|bindtap|catchtap/.test(src));
++  assert(src.includes('aria-label="{{readingName}}"') && src.includes('aria-hidden="{{true}}"'));
++});
++test('JF-16', '品牌13px/500且深浅底只改变字色，长名不截断', () => {
++  const name = '很长的区域代理名称'.repeat(5);
++  const brand = component('brand-mark', { agentName: name });
++  assert.strictEqual(brand.data.name, '绿创 · ' + name);
++  assert(brand.data.textStyle.includes('#173E32'));
++  brand.setData({ tone: 'jade' }); assert(brand.data.textStyle.includes('#FFFFFF'));
++  const css = text('components/brand-mark/brand-mark.wxss');
++  assert(/font-size:\s*13px/.test(css) && /font-weight:\s*500/.test(css));
++  assert(!/background\s*:|text-overflow\s*:\s*ellipsis/.test(css));
++  assert(/word-break:\s*break-word/.test(css));
++});
++test('JF-17', '用户四格目标已定义，未登记progress不渲染死入口', () => {
++  assert.deepStrictEqual(CONFIG.NAV.byRole.user, ['fuel', 'progress', 'about', 'home']);
++  const actual = nav.availableKeys('user');
++  assert.deepStrictEqual(actual, ['fuel', 'about', 'home']);
++  const plannedRoutes = require('../../app.json').pages.concat('pages/user/progress/progress');
++  assert.deepStrictEqual(nav.availableKeys('user', plannedRoutes), CONFIG.NAV.byRole.user);
++  assert.strictEqual(CONFIG.NAV.items.home.label, '我的');
++});
++test('JF-18', '工作人员/财务/老板2/2/3，财务无分析，老板不挂统计空页', () => {
++  assert.deepStrictEqual(nav.availableKeys('staff'), ['order', 'record']);
++  assert.deepStrictEqual(nav.availableKeys('finance'), ['ledger', 'order']);
++  assert.deepStrictEqual(nav.availableKeys('admin'), ['ledger', 'order', 'user']);
++});
++test('JF-19', '未知role或tenant无导航，页面fallback不能伪造管理身份', () => {
++  identity('ghost'); assert.strictEqual(nav.roleOf('admin'), '');
++  assert.strictEqual(component('bottom-nav', { role: 'admin' }).data.items.length, 0);
++  identity('admin', ''); assert.strictEqual(nav.roleOf('admin'), '');
++  assert.strictEqual(nav.landingUrl(nav.roleOf('admin')), '/pages/index/index');
++  identity('user'); assert.strictEqual(component('bottom-nav', { role: 'admin' }).data.items.length, 0);
++});
++test('JF-20', '底栏未知key无动作，当前格不重建，其他可达格跳转', async () => {
++  const bar = component('bottom-nav', { role: 'user', active: 'fuel', jade: true });
++  for (const key of ['fuel', 'missing', 'progress']) await bar.onTap({ currentTarget: { dataset: { key } } });
++  assert.strictEqual(state.navCalls.length, 0);
++  await bar.onTap({ currentTarget: { dataset: { key: 'about' } } });
++  assert.deepStrictEqual(state.navCalls, [{ type: 'redirectTo', url: CONFIG.NAV.items.about.url }]);
++});
++test('JF-21', '底栏用户48px/管理44px热区和底部安全区有实际绑定', () => {
++  const bar = component('bottom-nav', { active: 'fuel', jade: true });
++  assert(bar.data.items[0].style.includes('min-height:48px'));
++  assert(bar.data.spacerStyle.includes('env(safe-area-inset-bottom)'));
++  assert(bar.data.barStyle.includes(CONFIG.THEME.jade.surface));
++  identity('finance'); bar.setData({ active: 'ledger' });
++  assert(bar.data.items[0].style.includes('min-height:44px'));
++  for (const width of [320, 375, 430]) {
++    assert(width / 4 >= 48); assert(width / 3 >= 44);
++  }
++});
++test('JF-22', '身份变化通知真实组件立即清除旧角色入口', () => {
++  const bar = component('bottom-nav', { role: 'user', active: 'fuel', jade: true });
++  assert.strictEqual(bar.data.items.length, 3);
++  identity('finance'); assert.strictEqual(bar.data.items.length, 0);
++  bar.setData({ role: 'finance', active: 'ledger' });
++  assert.deepStrictEqual(bar.data.items.map(i => i.key), ['ledger', 'order']);
++  identity('finance', ''); assert.strictEqual(bar.data.items.length, 0);
++});
++test('JF-23', '底栏未保存守卫拒绝离开，等待期间换身份不跳转', async () => {
++  const bar = component('bottom-nav', { role: 'user', active: 'fuel', jade: true });
++  global.getCurrentPages = () => [{ beforeLeave: async () => false }];
++  await bar.onTap({ currentTarget: { dataset: { key: 'home' } } }); assert.strictEqual(state.navCalls.length, 0);
++  const wait = deferred(); global.getCurrentPages = () => [{ beforeLeave: () => wait.promise }];
++  const work = bar.onTap({ currentTarget: { dataset: { key: 'home' } } });
++  identity('user', 'other-tenant'); wait.resolve(true); await work;
++  assert.strictEqual(state.navCalls.length, 0);
++});
++test('JF-24', '用户横滑遵循可达相邻格，管理与未知身份不响应', () => {
++  function gesture(key) { const t = swipe.createTracker(); swipe.touchStart(t, { touches: [{ clientX: 300, clientY: 50 }], timeStamp: 1000 }); return swipe.touchEnd(t, { changedTouches: [{ clientX: 180, clientY: 51 }], timeStamp: 1100 }, key); }
++  assert.strictEqual(gesture('fuel').targetKey, 'about'); assert.strictEqual(gesture('home'), null);
++  identity('staff'); assert.strictEqual(gesture('fuel'), null);
++  identity('user', ''); assert.strictEqual(gesture('fuel'), null);
++});
++test('JF-25', '横滑跳转也调用未保存守卫且防伪造目标', async () => {
++  const target = { targetKey: 'home', url: CONFIG.NAV.items.home.url };
++  assert.strictEqual(await swipe.navigate({ beforeLeave: async () => false }, target), false);
++  assert.strictEqual(await swipe.navigate(null, { targetKey: 'home', url: '/pages/admin/users/users' }), false);
++  assert.strictEqual(state.navCalls.length, 0);
++  assert.strictEqual(await swipe.navigate({ beforeLeave: async () => true }, target), true);
++  assert.strictEqual(state.navCalls[0].url, target.url);
++});
++test('JF-26', '顶栏墨玉深浅底、胶囊避让、48/44px热区，旧样式仍保持', () => {
++  const top = component('top-nav', { jade: true, tone: 'jade', showBrand: true });
++  assert(top.data.navStyle.includes('#173E32') && top.data.navStyle.includes('color:#FFFFFF'));
++  assert(top.data.touchStyle.includes('width:48px'));
++  assert.strictEqual(top.data.jadeClasses, 'jade jade--user');
++  assert(top.data.navBarStyle.includes('padding-right:12px'));
++  top.setData({ tone: 'light', density: 'manage' });
++  assert.strictEqual(top.data.jadeClasses, 'jade jade--manage');
++  assert(top.data.navStyle.includes('background:#FFFFFF') && top.data.touchStyle.includes('width:44px'));
++  top.setData({ jade: false }); assert(top.data.navStyle.includes(CONFIG.THEME.primary));
++});
++test('JF-27', '顶栏长代理名按实际测量高度更新占位', () => {
++  const top = component('top-nav', { jade: true, showBrand: true });
++  top.createSelectorQuery = () => ({ select() { return this; }, boundingClientRect(fn) { fn({ height: 112 }); return this; }, exec() {} });
++  top.setData({ agentName: '代理'.repeat(40) });
++  assert.strictEqual(top.data.navSpacerStyle, 'height:112px;');
++});
++test('JF-28', '顶栏返回使用同一未保存守卫，未知身份回安全入口', async () => {
++  const top = component('top-nav', { jade: true, showBack: true });
++  global.getCurrentPages = () => [{}, { beforeLeave: async () => false }];
++  await top.onBack(); assert.strictEqual(state.back, 0);
++  global.getCurrentPages = () => [{}, { beforeLeave: async () => true }];
++  await top.onBack(); assert.strictEqual(state.back, 1);
++  identity('ghost'); global.getCurrentPages = () => [{}];
++  await top.onBack(); assert.strictEqual(state.navCalls[0].url, '/pages/index/index');
++});
++test('JF-29', '旧缓存/视图键失效；新键含账号角色租户查询作用域', () => {
++  state.storage['cache:home:fixture-account'] = { at: Date.now(), data: { old: true } };
++  state.app.globalData.sessionViewState['view:fixture-account:/home'] = { old: true };
++  assert.strictEqual(cache.read('home'), null); assert.strictEqual(session.read('/home'), null);
++  cache.write('/progress?section=current', { list: ['current'] });
++  cache.write('/progress?section=history', { list: ['history'] });
++  assert.deepStrictEqual(cache.read('/progress?section=current').data.list, ['current']);
++  assert.deepStrictEqual(cache.read('/progress?section=history').data.list, ['history']);
++  assert(cache.keyOf('home').includes('["fixture-account","user","leicheng","home"]'));
++});
++test('JF-30', '换租户清缓存/草稿/旧代理码/脏标记，不重读旧内容', () => {
++  cache.write('home', { private: 1 }); const key = cache.keyOf('home');
++  cache.markDirty('home'); session.write('/home', { scrollTop: 40 });
++  state.app.globalData.sessionDrafts = { amount: '100' }; state.app.globalData.agentCode = 'ZZZZZZ';
++  state.storage.agent_code = { code: 'ZZZZZZ' };
++  identity('user', 'other-tenant');
++  assert(!state.storage[key]); assert.strictEqual(cache.read('home'), null);
++  assert.strictEqual(session.read('/home'), null); assert.strictEqual(cache.isDirty('home'), false);
++  assert.deepStrictEqual(state.app.globalData.sessionDrafts, {});
++  assert.strictEqual(state.app.globalData.agentCode, ''); assert(!state.storage.agent_code);
++});
++test('JF-31', '同账号换角色/账号切换均清缓存，旧请求票据不能写新身份', () => {
++  const ticket = cache.capture(); cache.write('home', { private: 1 });
++  identity('finance'); assert.strictEqual(cache.read('home'), null);
++  cache.write('home', { private: 'old' }, ticket); assert.strictEqual(cache.read('home'), null);
++  cache.write('home', { private: 'finance' }); identity('finance', 'leicheng', 'other-account');
++  assert.strictEqual(cache.read('home'), null);
++});
++test('JF-32', '未知身份不持久化数据，停用/删用户不提供入口', () => {
++  identity('user', ''); cache.write('home', { old: 1 }); session.write('/home', { old: 1 });
++  assert.strictEqual(cache.keyOf('home'), ''); assert.strictEqual(session.read('/home'), null);
++  identity(); state.app.globalData.profile.is_active = false; assert.strictEqual(nav.roleOf('admin'), '');
++  identity(); state.app.globalData.profile.deleted = true; assert.strictEqual(nav.roleOf('admin'), '');
++});
++test('JF-33', '缓存读写为副本，新鲜期/脏标记仍生效', () => {
++  const data = { list: ['original'] }; cache.write('home', data); data.list[0] = 'changed';
++  const copy = cache.read('home'); copy.data.list[0] = 'read-mutation';
++  assert.deepStrictEqual(cache.read('home').data.list, ['original']);
++  assert.strictEqual(cache.shouldFetch('home'), false); cache.markDirty('home');
++  assert.strictEqual(cache.shouldFetch('home'), true); cache.clearDirty('home');
++  assert.strictEqual(cache.shouldFetch('home'), false);
++  assert.strictEqual(cache.isFresh({ at: Date.now() - cache.TTL_MS - 1 }), false);
++});
++test('JF-34', '作用域样式不覆盖旧管理页；import与字号源码可追溯', () => {
++  const resolver = scale.appResolver(); assert.strictEqual(resolver.audit().ok, true);
++  assert(resolver.rules.some(r => r.source.startsWith('styles/jade.wxss:') && r.unit === 'px'));
++  const jade = scale.parseRules(text('styles/jade.wxss'), 'styles/jade.wxss');
++  assert(jade.every(r => /^\.jade(?:[ .:-]|$)/.test(r.selector)));
++  assert.strictEqual(CONFIG.THEME.primary, '#7EDA84');
++  assert.strictEqual(resolver.scanWxml('<view class="card"><text>旧正文</text></view>')[1].unit, 'rpx');
++});
++test('JF-35', '320/375/430的用户/管理双密度px不随屏宽缩水', () => {
++  const resolver = scale.appResolver();
++  for (const width of [320, 375, 430]) for (const density of ['user', 'manage']) {
++    const nodes = resolver.scanWxml('<view class="jade jade--' + density + '"><text class="jade-body">正文</text><text class="jade-value">100</text><button class="jade-button">提交</button></view>', { width });
++    assert.strictEqual(nodes[1].sizePx, density === 'user' ? 18 : 16);
++    assert.strictEqual(nodes[2].sizePx, density === 'user' ? 40 : 26);
++    assert.strictEqual(nodes[3].sizePx, density === 'user' ? 18 : 16);
++    assert.strictEqual(nodes[2].weight, 600);
++  }
++});
++test('JF-36', '解析器正确处理后代/多类选择器优先级并在无jade时不泄漏', () => {
++  const resolver = scale.createResolver('.jade .jade-body {font-size:18px;} .jade--manage .jade-body {font-size:16px;} .jade-body {font-size:10px;} .jade.jade--user .jade-body {font-weight:600;}');
++  assert.strictEqual(resolver.scanWxml('<view class="jade jade--user"><text class="jade-body">字</text></view>')[1].sizePx, 18);
++  assert.strictEqual(resolver.scanWxml('<view class="jade jade--user"><text class="jade-body">字</text></view>')[1].weight, 600);
++  assert.strictEqual(resolver.scanWxml('<view class="jade--manage"><text class="jade-body">字</text></view>')[1].sizePx, 16);
++  assert.strictEqual(resolver.scanWxml('<text class="jade-body">字</text>')[0].sizePx, 10);
++});
++test('JF-37', '旧fs-40篡改负例仍拒绝，unsupported字体/条件/import不静默放行', () => {
++  const app = text('app.wxss');
++  assert.strictEqual(scale.createResolver(app.replace(/(\.fs-40\s*\{\s*font-size:\s*)40rpx/, '$124rpx')).audit().ok, false);
++  for (const bad of ['\n#unknown {font-size:24px;}', '\n.bad {font-size:1em;}', '\n@media (min-width:1px) {.bad {font-size:10px;}}', '\n@import "missing-jade-fixture.wxss";']) {
++    assert.strictEqual(scale.createResolver(app + bad).audit().ok, false);
++  }
++});
++test('JF-38', '文字前景对比、债务红与普通支出分离，状态不只依赖颜色', () => {
++  const t = CONFIG.THEME.jade;
++  function luminance(hex) { const c = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return c[0] * .2126 + c[1] * .7152 + c[2] * .0722; }
++  function ratio(a, b) { const v = [luminance(a), luminance(b)].sort((x, y) => y - x); return (v[0] + .05) / (v[1] + .05); }
++  for (const [fg, bg] of [[t.text, t.page], [t.muted, t.surface], [t.surface, t.action], [t.surface, t.brand], [t.debt, t.debtBg], [t.goldInk, t.goldBg]]) assert(ratio(fg, bg) >= 4.5, fg + '/' + bg);
++  assert.strictEqual(t.debt, '#C5221F'); assert.notStrictEqual(t.expense, t.debt);
++  const css = text('styles/jade.wxss');
++  for (const status of ['pending', 'accepted', 'confirmed', 'closed']) assert(new RegExp('\\.jade-' + status + '\\s*\\{[^}]*border-left: 4px').test(css));
++});
++test('JF-39', '系统大字/安全区基础策略无固定文字高度与省略，品牌辅助名称只读一次', () => {
++  const css = text('styles/jade.wxss');
++  assert(/\.jade \.jade-button \{[^}]*min-height: 54px/.test(css));
++  assert(!/animation\s*:|text-overflow\s*:\s*ellipsis/.test(css));
++  assert(css.includes('env(safe-area-inset-bottom)'));
++  const brand = text('components/brand-mark/brand-mark.wxml');
++  assert.strictEqual((brand.match(/aria-label=/g) || []).length, 1);
++});
++
++test('JF-40', '登录返回未知角色/租户留入口重试，不自我跳转或进入管理页', async () => {
++  for (const data of [
++    { openid: 'fixture-account', role: 'ghost', attribution: { tenantId: 'leicheng' } },
++    { openid: 'fixture-account', role: 'admin', attribution: null },
++  ]) {
++    state.handler = () => ({ result: { ok: true, data: Object.assign({ isRegistered: true }, data) } });
++    const page = mock.instantiate(mock.loadPage('pages/index/index.js'));
++    await page.routeByRole();
++    assert.strictEqual(page.data.loading, false); assert(page.data.errorMessage.includes('身份或归属'));
++    assert.strictEqual(state.navCalls.length, 0);
++  }
++});
++test('JF-41', '登录原子更新真实角色/租户，旧缓存立刻清理后再落地', async () => {
++  cache.write('home', { private: 1 }); const oldKey = cache.keyOf('home');
++  state.handler = () => ({ result: { ok: true, data: { openid: 'fixture-account', role: 'finance',
++    isRegistered: true, profile: {}, attribution: { tenantId: 'new-agent' } } } });
++  const page = mock.instantiate(mock.loadPage('pages/index/index.js'));
++  await page.routeByRole(); assert(!state.storage[oldKey]);
++  assert.strictEqual(nav.roleOf(), 'finance'); assert.strictEqual(session.currentIdentity().tenant, 'new-agent');
++  assert.strictEqual(state.navCalls[0].url, '/pages/finance/summary/summary');
++});
++
++test('JF-42', '实际存储枚举清掉旧缓存，但保留非缓存偏好', () => {
++  state.storage['cache:legacy-custom:fixture-account'] = { private: 1 };
++  state.storage['cache:v2:old-scope'] = { private: 2 };
++  state.storage['preference:scale'] = 'large';
++  wx.getStorageInfoSync = () => ({ keys: Object.keys(state.storage) });
++  try {
++    identity('finance');
++    assert(!state.storage['cache:legacy-custom:fixture-account']);
++    assert(!state.storage['cache:v2:old-scope']);
++    assert.strictEqual(state.storage['preference:scale'], 'large');
++  } finally { delete wx.getStorageInfoSync; }
++});
++
++(async () => {
++  let pass = 0; let fail = 0;
++  for (const c of cases) {
++    mock.reset(); global.getCurrentPages = originalGetPages; identity();
++    try { await c.fn(); pass++; console.log(c.id + ' PASS ' + c.desc); }
++    catch (err) { fail++; console.log(c.id + ' FAIL ' + c.desc + ' -> ' + err.message); }
++    finally { while (liveComponents.length) { const { cfg, comp } = liveComponents.pop(); if (cfg.lifetimes.detached) cfg.lifetimes.detached.call(comp); } }
++  }
++  console.log('JADE FOUNDATION PASS=' + pass + ' FAIL=' + fail + ' (total ' + cases.length + ')');
++  console.log('LIMIT: 本地替身与静态字号计算；未证明微信渲染、键盘、系统大字、读屏或真机。');
++  process.exitCode = fail ? 1 : 0;
++})();
+diff --git a/tasks/delivery-jade-01-a.md b/tasks/delivery-jade-01-a.md
+new file mode 100644
+--- /dev/null
++++ b/tasks/delivery-jade-01-a.md
+@@ -0,0 +1,317 @@
++# JADE-01-A · A01 公共基础自测交回
++
++日期：2026-10-04。执行身份：A（完整前端），规格 JADE-1.1 / JADE-1.0-T2。
++基线 HEAD：`7a4217d78f985aea229cabf23605e4222a56b5db`。
++开工依据：C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-x-start-review.md 与 docs/76 当前 A01 放行；原任务白名单不扩展。
++
++## 1. 结论与分阶段边界
++
++**本报告只交 A01，不是 JADE-01-A 整包完成或产品验收。** 公共基础代码与本地行为检查已落盘，等待 X 复核组件/适配器。A02 页面视觉改造、progress 四件套、真实分页接入、用户闭环测试尚未实施，B00 尚未经 X 验收放行。没有使用任何“已验收/已部署”的 B00 版本。
++
++原十套件 419 项覆盖保留：418 PASS + 1 旧 DEFECT。会话新增 S-13 至 S-18 共 6 项，十套件现在 424 PASS + 1 DEFECT = 425 项。独立执行新增基础套件 JF-01 至 JF-42 共 42 项，全部 PASS。因此本阶段合计 **466 PASS + 1 旧 DEFECT = 467 项，FAIL=0**（重复运行不重复计数）。
++
++双解释器 selfcheck 均 exit=0、FAIL=0/WARN=1；PAGE 152/152；SESSION 18/18；JADE FOUNDATION 42/42；git diff --check exit=0、无输出。A/B 自测不是 C 独立审查，也不证明微信编译、真云或真机。
++
++## 2. 实现内容及接入限制
++
++- 新建纯文字 brand-mark 四件套，完整“绿创 · 真实代理名”，空代理仅“绿创”；13px/500，原字体栈，无图形、底色或点击动作。静态辅助阅读只标一次完整名称，子文字 aria-hidden；实际读屏仍未采集。
++- 新建 styles/jade.wxss，通过 app.wxss 首行 import 引入。仅 jade 作用域生效；用户/管理双密度、状态边条、欠款红与普通支出分开。原 fs-* 刻度、旧 THEME 和管理页样式保留。全局字号仍在 app.wxss/import 链，不新添页级字号。
++- 顶栏 opt-in 属性 jade/tone/density/showBrand/agentName；保留旧模式、返回栈判断和原胶囊尺寸算法。用户48px、管理44px热区；长代理名允许换行，实际导航高度测量回填占位。墨玉深底只是显式组件属性，不重染旧管理页。
++- 底栏 opt-in jade；用户四格配置顺序 fuel/progress/about/home，文案“我的”，复用现有线性位图。**当前 app.json 未登记 progress 且四件套未创建，实际只渲染可达的 fuel/about/home 三格**。工作人员/财务/老板维持 2/2/3，不挂未来统计。可达格源自实际注册路由。
++- 导航仅接受全局会话中的账号、已知角色、有效字符串租户；停用/删除身份为空态。页面 role/fallback 只核验一致性，不授予管理资格，服务端仍是最终权限依据。
++- cloud.call 保留签名并只返回 data：boolean ok 优先；否则只认数值 code:0；拒绝字符串“0”、空/缺失/数组信封、业务错误与 ok:false+code:0；网络错误单独归类。身份票据阻止换账号/租户/角色后的旧云响应返回。
++- cache/session v2 作用域含账号/角色/租户及传入页面名或完整 route/query 字符串。旧键不读；身份变化清理本地页面缓存、非敏感视图、sessionDrafts、脏标记和旧代理码暂存。cache 返回副本，保留30秒新鲜期。新增 capture/isCurrent 供 A02 在处理响应与写缓存时核验。
++- app.js 只增加身份清理/原子更新入口，云初始化未改。pages/index/index.js 仅接入原子服务端身份和未知身份重试安全态：防止新的安全落地 URL 让旧入口反复 redirect 自己。不进行 UI-10 视觉改造，不改登录动作、注册流程或绑定协议。
++- 顶栏返回/底栏点击/新 swipe.navigate 可调用当前页 beforeLeave；等待确认期间换身份不跳转。**现存用户页尚未实现 beforeLeave 草稿提示，也未切换到 swipe.navigate**，属于 A02，不能将基础守卫测试写成用户全流程验收。
++- scale-map 增加递归 import（源码行号可追溯）、px/rpx、多类/后代选择器、CSS优先级及各屏宽 sizePx。保留旧刻度值/最后字号段/页级字体告警与篡改负例；未知字体单位、选择器、条件样式、缺失/越界/循环 import 不静默放行。
++
++未改云函数、管理页面、图片、业务配置、共享 mock、selfcheck、docs/76/80、原任务书或他人交付报告；未提交、部署、建集合/索引、发布、创建聊天、派子智能体或改模型配置。共享工作区中 B 的 oilRequest.listMine 差异不是 A 产出，也不是 B00 已验收的证明。
++
++## 3. 实际产出文件
++
++以下24个源码/测试文件已用 Get-Item 与 Get-FileHash 核实；路径均为绝对路径。报告本身为第25个文件，字节数在聊天交回时给出，避免自引用 hash。
++
++| 绝对路径 | 字节数 | SHA256 |
++| --- | ---: | --- |
++| C:/Users/180423/WeChatProjects/miniprogram-7/app.js | 2134 | A2385AC236874CADFE74831BEE651B91F5C892CD49594D2EA5BBCF4F79C7B391 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/app.wxss | 4956 | F4A5E5443229DA96D6CAEE50A8968676E35299F0C66ABA5A8A4FBFA85B9AB2F7 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/pages/index/index.js | 3762 | 863769094CF23D3CC17EBB1CABFDFD89310B68DC1EE557A69DFE15D27B028BA3 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/styles/jade.wxss | 3453 | B2EA14D5B3D6245D93627AE1B7451D84F73661DCAFC4A5EEB721E396FE2624BA |
++| C:/Users/180423/WeChatProjects/miniprogram-7/utils/config.js | 24336 | 6C2D9E18B7B620DEEA0E0175AA3BCF50B83F5D33DDA57BAF6E763B1E0668AD38 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/utils/nav.js | 1788 | 52DFA518334394740096F590A70F784D098514976FC4DE3A2285D9E8F3D9A81C |
++| C:/Users/180423/WeChatProjects/miniprogram-7/utils/cloud.js | 2293 | 292B6953743E76EA7B77B92A255E38FB0793F2667364DF763D437964F0D998F2 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/utils/cache.js | 3461 | 2ADAB42DD131296BF043C992F1FA43427613BD7650C13730A02F17AC31F12B1A |
++| C:/Users/180423/WeChatProjects/miniprogram-7/utils/session-state.js | 6537 | 35FEC9FE8F767C1DEAC6852F26FF50A1C26C48A18CD6B0F4025A26A0BCE05555 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/utils/swipe.js | 4492 | 34D90434A4D22D5F578F26E4BA6029A594C702AE8250DBC560D2DE1CCC904819 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.js | 800 | FA6B140C1D95A087DA2747778D76E2C9D7E028C2211F7088EE05E74AA01E927E |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.json | 24 | 3CAC147888C7F1804CA5C8FD5AECA071CC29E1A776C6C7C6D52D823C4F568EF3 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.wxml | 144 | B68438BAC75CD03B0A71AC11D370C4172ECC191C01C88386747CFF55E698573B |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/brand-mark/brand-mark.wxss | 260 | D5033DE842EDF66B41D00A49FE27FDD81D2687471C147F879D1B18BDCADB4CE0 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.js | 6356 | 47AAA088D77E3DE713C1B420242AF989467A69A3D9398BF63D36C64787037953 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/bottom-nav/bottom-nav.wxml | 899 | AD9B3C80709EC71135F6C1BFE34D8CBFBBEA680C11CAFDDADBFBF76E3F5048E3 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.js | 5812 | 63376F430A77B76BE50DA7024DCA272AF827F2DA031CB3BB410406E94E630EFA |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.json | 100 | 7A28CE12F7B63BC277DEF87FB0B6935EE395CE4681C64258AC5184D43D757385 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxml | 1629 | 1E5FD7EAE53E151077D7632418BD84771F6472925827C302FCD7D1EC9DE3C38C |
++| C:/Users/180423/WeChatProjects/miniprogram-7/components/top-nav/top-nav.wxss | 2481 | 997371C5C812117C6F15450A9B66D0AC183D521293A418304AA23E153AEBF907 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-foundation.js | 21713 | 245355FE5E188B4695304593CC154D3BF8BC352D370046D532CB29DBF0B3931E |
++| C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-pages.js | 372590 | 8A783BF4BA124D3166A26659E0061E4880D8B982E03362DFB6B4C1DC7A712723 |
++| C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-session.js | 8744 | 7E477FA7AC0FDD3B8BD1F8280E296FAA84115E6DEC899C3E6FF4B176183F37AE |
++| C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/scale-map.js | 16289 | 2976CFDA3A129772070F67D2BB6A7E59583D99341594A248D3DB4730BA7A66D1 |
++
++报告路径：C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-a.md。
++
++## 4. 原测试迁移表
++
++没有删除或改名原 PAGE ID；只读比对输出：`Existing PAGE test IDs preserved: 152/152 PASS`。原 S-01 至 S-12 全部保留，新增 S-13 至 S-18。
++
++| 原ID | 新断言/夹具与理由 |
++| --- | --- |
++| P-01/02/03/04/30/49 | 登录夹具补服务端 attribution.tenantId；四个已知角色分流与未注册去注册页断言不变 |
++| P-47 | ghost 原“按客户兜底”迁移为零导航、入口停止加载且可见错误；不自我重定向或猜管理身份 |
++| P-48 | 七种身份仍全部覆盖；四种已知身份正确导航，ghost/空/大写 ADMIN 三种被明确拒绝，无废弃工作台 |
++| P-40/41/42/43/45/53/54/57 | navComponent 夹具拥有真实账号/角色/租户；单个快照结束取消订阅，动态订阅另由 JF-22 实测；原主题、角色格子、高亮/非当前格可点等正反例保留 |
++| P-44 | 未知/空身份从旧“fallback给用户/工作人员”迁移为安全空栏；合法全局admin仍优先，页面fallback不授角色 |
++| P-54 | typo key仍跳过、不崩溃；整组无有效key改为空栏，不跳到另一个角色 |
++| P-58/59 | 补齐用户、staff、finance真实会话夹具；仍验证左右相邻、不循环、短/慢/纵向/非用户不跳转；未注册progress被过滤 |
++| P-68/76/79/128/146 | 管理/用户行为夹具补账号租户，避免把“只有role”的未知身份误当有效登录；终止、确认、取消、填单等原业务断言不变 |
++| P-80 | 补有效会话；旧 cache:home:o1 断言迁为 cache:v2:[账号,user,leicheng,home]；首屏/新鲜期/置脏请求次数不变 |
++| P-82 | 管理顶栏夹具补账号租户，保留刷新事件、上一页返回和合法角色落地；未知身份返回另由 JF-28/40 覆盖 |
++| S-01至12 | 初始会话夹具补user+tenant，所有原断言保留 |
++| S-13至18 | 新增route/query隔离、同号换角色/租户、未知租户拒绝、旧视图键失效、A→B→A旧票据拒绝 |
++| P-50/51/52/55/56 | 未删除或关闭字号检查；旧fs-40篡改对照仍失败，新px/import和双密度反例由JF-34至37补充 |
++
++额外只读配置对比：除NAV/THEME外所有CONFIG字段与HEAD完全一致；去掉新增jade后旧THEME完全一致；staff/finance/admin NAV顺序一致。实际输出：`Business CONFIG + legacy THEME + management NAV unchanged: PASS`。
++
++## 5. 实际命令与输出
++
++以下输出来自本阶段真实命令；所有新组件/作用域文件在检查前已落盘。没有将预览HTML、静态图册或 B 的测试计入 A 的证明。
++
++### windowsPS51
++
++命令：`powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1`；exit=0。
++
++```text
++== 1. JS syntax (node --check) ==
++  [PASS] checked 62 files, 0 failed
++
++== 2. JSON validity ==
++  [PASS] checked 45 files, 0 invalid
++
++== 3. Route files declared in app.json ==
++  [PASS] all 16 pages have .js and .wxml
++
++== 4. Document references (numbered docs and round task books) ==
++  [PASS] all 107 referenced docs exist
++
++== 5. Cloud functions ==
++  [PASS] checked 9 functions, all have index.js + exports.main + package.json
++  [PASS] no ADMIN_OPENIDS whitelist in cloud functions (admin check single-sourced)
++
++== 6. Secret scan (mini program side) ==
++  [PASS] no secret-like strings in pages/ utils/ app.js (rg)
++
++== 7. WXML class coverage ==
++  [PASS] checked 24 wxml files, every class is defined in some wxss
++
++== 8. project.config.json ==
++  [PASS] cloudfunctionRoot = cloudfunctions/
++
++== 9. Local cloud-function cases (mock) ==
++  [PASS] privilege/boundary: PASS=40  FAIL=0  DEFECT=1  (total 41)
++  [PASS] features: FEATURE PASS=25  FAIL=0  (total 25)
++  [PASS] pages: PAGE PASS=152  FAIL=0  (total 152)
++  [PASS] services: PASS=11  FAIL=0  DEFECT=0  (total 11)
++  [PASS] requests: PASS=61  FAIL=0  DEFECT=0  (total 61)
++  [PASS] records: PASS=41  FAIL=0  DEFECT=0  (total 41)
++  [PASS] round-13 ledger: FEATURE PASS=43  FAIL=0  (total 43)
++  [PASS] round-13 session state: PAGE PASS=18  FAIL=0  (total 18)
++  [PASS] probe retry: PASS=7  FAIL=0  DEFECT=0  (total 7)
++  [PASS] config/cloud contracts: PASS=26  FAIL=0  UNKNOWN=0  (total 26)
++
++== 10. Compile-risk static checks (WXML / WXSS / usingComponents) ==
++  [PASS] checked 24 wxml files, all tags balanced
++  [PASS] checked 26 wxss files, braces balanced
++  [PASS] checked 31 component references, all files present
++
++== 11. Front-end -> cloud function action mapping ==
++  [PASS] checked 41 front-end call actions, every one is implemented
++  [WARN] implemented but never called by a page (dead feature?): agentCode|seed, agentCode|issue, agentCode|renew, agentCode|disable, login|resolveInvite, oilRequest|listMine, shiftList|all, shiftList|add, userList|pendingRecords, userList|setStore
++
++== 12. Image asset naming ==
++  [PASS] checked 24 image files, all follow the naming rule
++
++========================================
++FAIL=0  WARN=1
++RESULT: offline checks passed
++Still NOT verified: DevTools compile, cloud deploy, real device,
++and the docs/50 cases that need a live cloud environment.
++```
++
++### pwsh7
++
++命令：`pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1`；exit=0。
++
++```text
++== 1. JS syntax (node --check) ==
++  [PASS] checked 62 files, 0 failed
++
++== 2. JSON validity ==
++  [PASS] checked 45 files, 0 invalid
++
++== 3. Route files declared in app.json ==
++  [PASS] all 16 pages have .js and .wxml
++
++== 4. Document references (numbered docs and round task books) ==
++  [PASS] all 107 referenced docs exist
++
++== 5. Cloud functions ==
++  [PASS] checked 9 functions, all have index.js + exports.main + package.json
++  [PASS] no ADMIN_OPENIDS whitelist in cloud functions (admin check single-sourced)
++
++== 6. Secret scan (mini program side) ==
++  [PASS] no secret-like strings in pages/ utils/ app.js (rg)
++
++== 7. WXML class coverage ==
++  [PASS] checked 24 wxml files, every class is defined in some wxss
++
++== 8. project.config.json ==
++  [PASS] cloudfunctionRoot = cloudfunctions/
++
++== 9. Local cloud-function cases (mock) ==
++  [PASS] privilege/boundary: PASS=40  FAIL=0  DEFECT=1  (total 41)
++  [PASS] features: FEATURE PASS=25  FAIL=0  (total 25)
++  [PASS] pages: PAGE PASS=152  FAIL=0  (total 152)
++  [PASS] services: PASS=11  FAIL=0  DEFECT=0  (total 11)
++  [PASS] requests: PASS=61  FAIL=0  DEFECT=0  (total 61)
++  [PASS] records: PASS=41  FAIL=0  DEFECT=0  (total 41)
++  [PASS] round-13 ledger: FEATURE PASS=43  FAIL=0  (total 43)
++  [PASS] round-13 session state: PAGE PASS=18  FAIL=0  (total 18)
++  [PASS] probe retry: PASS=7  FAIL=0  DEFECT=0  (total 7)
++  [PASS] config/cloud contracts: PASS=26  FAIL=0  UNKNOWN=0  (total 26)
++
++== 10. Compile-risk static checks (WXML / WXSS / usingComponents) ==
++  [PASS] checked 24 wxml files, all tags balanced
++  [PASS] checked 26 wxss files, braces balanced
++  [PASS] checked 31 component references, all files present
++
++== 11. Front-end -> cloud function action mapping ==
++  [PASS] checked 41 front-end call actions, every one is implemented
++  [WARN] implemented but never called by a page (dead feature?): agentCode|seed, agentCode|issue, agentCode|renew, agentCode|disable, login|resolveInvite, oilRequest|listMine, shiftList|all, shiftList|add, userList|pendingRecords, userList|setStore
++
++== 12. Image asset naming ==
++  [PASS] checked 24 image files, all follow the naming rule
++
++========================================
++FAIL=0  WARN=1
++RESULT: offline checks passed
++Still NOT verified: DevTools compile, cloud deploy, real device,
++and the docs/50 cases that need a live cloud environment.
++```
++
++### foundation
++
++命令：`node tools/local-test/run-jade-foundation.js`；exit=0。
++
++```text
++JF-01 PASS 旧ok:true返回data
++JF-02 PASS 旧ok:false即使code=0仍拒绝
++JF-03 PASS 数值code:0返回data
++JF-04 PASS 字符串code:"0"不是成功
++JF-05 PASS 业务错误码原样拒绝
++JF-06 PASS 空对象不是成功
++JF-07 PASS 缺少信封不是成功
++JF-08 PASS 数组畸形信封不是成功
++JF-09 PASS boolean ok优先于矛盾code
++JF-10 PASS 非boolean ok仅按数值code判定
++JF-11 PASS 网络失败单独归类且加载复位
++JF-12 PASS 慢响应在换账号后不能交给调用页
++JF-13 PASS 同账号换租户也拒绝旧响应
++JF-14 PASS 同账号换角色也拒绝旧响应
++JF-15 PASS 品牌只显示完整文字，空代理仅绿创
++JF-16 PASS 品牌13px/500且深浅底只改变字色，长名不截断
++JF-17 PASS 用户四格目标已定义，未登记progress不渲染死入口
++JF-18 PASS 工作人员/财务/老板2/2/3，财务无分析，老板不挂统计空页
++JF-19 PASS 未知role或tenant无导航，页面fallback不能伪造管理身份
++JF-20 PASS 底栏未知key无动作，当前格不重建，其他可达格跳转
++JF-21 PASS 底栏用户48px/管理44px热区和底部安全区有实际绑定
++JF-22 PASS 身份变化通知真实组件立即清除旧角色入口
++JF-23 PASS 底栏未保存守卫拒绝离开，等待期间换身份不跳转
++JF-24 PASS 用户横滑遵循可达相邻格，管理与未知身份不响应
++JF-25 PASS 横滑跳转也调用未保存守卫且防伪造目标
++JF-26 PASS 顶栏墨玉深浅底、胶囊避让、48/44px热区，旧样式仍保持
++JF-27 PASS 顶栏长代理名按实际测量高度更新占位
++JF-28 PASS 顶栏返回使用同一未保存守卫，未知身份回安全入口
++JF-29 PASS 旧缓存/视图键失效；新键含账号角色租户查询作用域
++JF-30 PASS 换租户清缓存/草稿/旧代理码/脏标记，不重读旧内容
++JF-31 PASS 同账号换角色/账号切换均清缓存，旧请求票据不能写新身份
++JF-32 PASS 未知身份不持久化数据，停用/删用户不提供入口
++JF-33 PASS 缓存读写为副本，新鲜期/脏标记仍生效
++JF-34 PASS 作用域样式不覆盖旧管理页；import与字号源码可追溯
++JF-35 PASS 320/375/430的用户/管理双密度px不随屏宽缩水
++JF-36 PASS 解析器正确处理后代/多类选择器优先级并在无jade时不泄漏
++JF-37 PASS 旧fs-40篡改负例仍拒绝，unsupported字体/条件/import不静默放行
++JF-38 PASS 文字前景对比、债务红与普通支出分离，状态不只依赖颜色
++JF-39 PASS 系统大字/安全区基础策略无固定文字高度与省略，品牌辅助名称只读一次
++JF-40 PASS 登录返回未知角色/租户留入口重试，不自我跳转或进入管理页
++JF-41 PASS 登录原子更新真实角色/租户，旧缓存立刻清理后再落地
++JF-42 PASS 实际存储枚举清掉旧缓存，但保留非缓存偏好
++JADE FOUNDATION PASS=42 FAIL=0 (total 42)
++LIMIT: 本地替身与静态字号计算；未证明微信渲染、键盘、系统大字、读屏或真机。
++```
++
++### session
++
++命令：`node tools/local-test/run-session.js`；exit=0。
++
++```text
++case   result  detail
++-----  ------  ------------------------------------------
++S-01   PASS    数值与布尔状态原样保存且读取为副本 -> {"scrollTop":128,"folded":true,"keyword":"门店"}
++S-02   PASS    openid 与路由共同隔离状态 -> key=view:v2:["openid_b","user","leicheng","/route-a"]
++S-03   PASS    同一账号不同路由互不串状态 -> {"view:v2:[\"openid_b\",\"user\",\"leicheng\",\"/route-a\"]":{"scrollTop":9},"view:v2:[\"openid_b\",\"user\",\"leicheng\",\"/route-b\"]":{"scrollTop":10}}
++S-04   PASS    patch 保留旧字段且 clear 只清当前路由 -> {"scrollTop":9,"keyword":"新值"}
++S-05   PASS    白名单摘取不保存 loading、错误或未提交表单 -> {"month":"2026-09"}
++S-06   PASS    页面滚动恢复无动画并保留数值 -> [{"scrollTop":321,"duration":0}]
++S-07   PASS    七个角色底栏页面全部接入会话状态保存 -> 7/7
++S-08   PASS    未提交表单不进入页面状态白名单 -> request/record/orders/finance
++S-09   PASS    账面保留月份（含 baseMonth）筛选排行折叠与独立滚动位置 -> view-fields(含 baseMonth) + scroll-view
++S-10   PASS    统计折叠有 80/36rpx 回差且流水双击才进入详情 -> collapse=80 expand=36 doubleTap=350ms
++S-11   PASS    账面月/年收入切换按 openid + route 保存且不把年度响应塞进状态 -> incomeScope=true annualResponse=false
++S-12   PASS    年度页只保存年份与滚动位置（双图同页，不再存图形模式），不保存加载/错误/Canvas 对象 -> {"year":"2026","scrollTop":456}
++S-13   PASS    同一页面不同查询串隔离，不混current/history视图 -> 
++S-14   PASS    同账号角色变化清旧视图，键包含角色 -> 
++S-15   PASS    同账号同角色换租户清旧视图，键包含租户 -> 
++S-16   PASS    未知租户不能读取或写入有效视图 -> 
++S-17   PASS    旧openid-only视图键不被重新读取 -> 
++S-18   PASS    身份A→B→A也不能复用旧异步票据 -> 
++
++PAGE PASS=18  FAIL=0  (total 18)
++LIMIT: 静态接线与工具逻辑，不代表真机滚动手感。
++```
++
++### PAGE与差异检查
++
++命令：`node tools/local-test/run-pages.js`；exit=0。
++
++```text
++PAGE PASS=152  FAIL=0  (total 152)
++LIMIT: mock runtime. Does not render WXML or reproduce dataset coercion.
++```
++
++命令：`git -c core.safecrlf=false diff --check`；exit=0；stdout为空。其等价默认命令 `git diff --check` 也已 exit=0，仅有仓库原有LF/CRLF提示。
++
++保留 WARN=1 是“后端已实现但页面未调用”的动作集合告警，不是关闭检查。其中 oilRequest|listMine 是共享工作区 B00 新实现尚未接 A02 的明确阶段状态；其余为基线未接页面动作。早期自检发现 top-nav 动态类名被截为 jade--/manage 的额外告警，已改为真实 JS 密度类绑定，最终 WXML class coverage PASS，WARN由2回到1。
++
++## 6. 未实施/未验证项与X下一步
++
++- B00使用版本：无已通过X的版本，未声称部署/真云可用；不因共享文件出现listMine就接入。
++- app.json与用户/注册页面四件套未迁移；唯一页面JS变化是 UI-10入口身份安全态。UI-01至04、UI-10至14的真实视觉/闭环仍留A02，未把公共组件当成九模板或整个用户界面完成。
++- C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-user.js 尚未创建/执行；progress尚未创建/登记。整包“新增两套测试、用户四页可达、current/history独立分页、成功按request._id定位、取消移区”等验收仍未满足。
++- query慢响应、未保存草稿的页面级即时清理/提示、提交防连点、失败保输入、后页失败保前页、个人记录/归属变更真实接入：尚待A02。基础层只提供作用域键、身份票据和离开守卫入口。
++- 本阶段未执行微信开发者工具编译、微信预览或模拟器视觉截图。虽检测到本机CLI存在，没有把存在工具当编译/预览成功。截图原图路径：未采集；没有本轮可引用微信截图。
++- 320/375/430仅执行本地px计算与底栏格宽几何检查；长代理名仅组件数据与模拟测量行为检查，**不是实际渲染结论**。键盘、安全区真机布局、系统大字、读屏、实体点击、T2最终视觉：未验证。设备/OS/微信版本：未采集。
++- 真云调用、集合权限、索引、下载MATCH、云部署、发布：未执行。C独立审查：无。本报告为A作者自测。
++- 按lc-jade-art保留旧管理主题与品牌13px例外；按lc-jade-delivery分阶段交回，不自动接下一包。X需核实本报告文件真实存在与字节数、复核24文件白名单/组件/适配器/原ID迁移，维护唯一待办docs/76及证据docs/80。随后待B00经过X验收、明确A02放行，再由需求方转交继续指令。
++
++本阶段交回后停止；不自动等待或启动A02。
++
+diff --git a/tools/local-test/run-jade-progress.js b/tools/local-test/run-jade-progress.js
+new file mode 100644
+--- /dev/null
++++ b/tools/local-test/run-jade-progress.js
+@@ -0,0 +1,583 @@
++/**
++ * JADE-01-B00 / R1-P01..P10：本人进度真实游标的独立行为测试。
++ * node tools/local-test/run-jade-progress.js
++ * 仅内存证据，不连接云端，不证明真实索引、跨类型排序或并发快照。
++ * 共享 mock 原文件不改；本进程扩展 in、复合 orderBy、Date 等值和类型隔离范围。
++ * 新查询不支持 skip；不认识的命令抛错；所有写操作仍走原 mock 并记录次数。
++ */
++'use strict';
++
++const assert = require('assert');
++const path = require('path');
++const Module = require('module');
++const ROOT = path.resolve(__dirname, '..', '..');
++const MOCK = path.join(__dirname, 'mock-cloud.js');
++const sdk = require(MOCK);
++const mock = sdk.__mock;
++const baseDb = sdk.database();
++const originalCollection = baseDb.collection.bind(baseDb);
++const originalResolve = Module._resolveFilename;
++const originalError = console.error;
++const state = { reads: [], writes: 0, diagnostics: [], fail: null, transformPage: null };
++const SELF = 'fixture-user-a';
++const OTHER = 'fixture-user-b';
++const TENANT = 'fixture-tenant-a';
++const ELSEWHERE = 'fixture-tenant-b';
++const NOW = Date.UTC(2026, 9, 4, 0, 0, 0);
++const SECTIONS = { current: ['pending', 'accepted'], history: ['done', 'cancelled', 'terminated'] };
++
++function same(a, b) {
++  return a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b;
++}
++
++function comparable(a, b) {
++  return (a instanceof Date && b instanceof Date) ||
++    (typeof a === typeof b && (typeof a === 'number' || typeof a === 'string'));
++}
++
++function testValue(actual, expected) {
++  if (expected && !(expected instanceof Date) && typeof expected === 'object') {
++    const keys = Object.keys(expected);
++    if (keys.length !== 1) throw new Error('local query: unsupported field command');
++    const key = keys[0];
++    const value = expected[key];
++    if (key === '__and') return value.every((part) => testValue(actual, part));
++    if (key === '__or') return value.some((part) => testValue(actual, part));
++    if (key === '__in') return value.some((part) => same(actual, part));
++    if (key === '__neq') return !same(actual, value);
++    if (key === '__lt') return comparable(actual, value) && actual < value;
++    if (key === '__lte') return comparable(actual, value) && actual <= value;
++    if (key === '__gt') return comparable(actual, value) && actual > value;
++    if (key === '__gte') return comparable(actual, value) && actual >= value;
++    throw new Error('local query: unsupported field command ' + key);
++  }
++  return same(actual, expected);
++}
++
++function matches(row, condition) {
++  if (condition.__and) return condition.__and.every((part) => matches(row, part));
++  if (condition.__or) return condition.__or.some((part) => matches(row, part));
++  return Object.keys(condition).every((key) => testValue(row[key], condition[key]));
++}
++
++class LocalQuery {
++  constructor(name) {
++    this.name = name;
++    this.condition = {};
++    this.orders = [];
++    this.cap = 20;
++  }
++  where(condition) { this.condition = condition; return this; }
++  orderBy(field, direction) { this.orders.push([field, direction]); return this; }
++  limit(cap) {
++    assert(Number.isInteger(cap) && cap > 0 && cap <= 1000);
++    this.cap = cap;
++    return this;
++  }
++  skip() { throw new Error('local query: keyset must not use skip'); }
++  async guard(op) {
++    if (state.fail && state.fail.name === this.name && state.fail.op === op) {
++      throw new Error('synthetic secret query payload MUST NOT BE LOGGED');
++    }
++    // 复用共享 mock 的数据库故障机制，不让新查询把失败包装成空结果。
++    await originalCollection(this.name).limit(1).get();
++  }
++  async get() {
++    await this.guard('get');
++    let rows = mock.snapshot(this.name).filter((row) => matches(row, this.condition));
++    // 有序查询不返回缺排序字段行；生产因此还须在 DB 侧检查整个分区的日期。
++    if (this.orders.length) {
++      rows = rows.filter((row) => this.orders.every(([field]) => row[field] !== undefined));
++      rows.sort((a, b) => {
++        for (const [field, direction] of this.orders) {
++          if (same(a[field], b[field])) continue;
++          if (!comparable(a[field], b[field])) throw new Error('local query: mixed sort types');
++          const order = a[field] < b[field] ? -1 : 1;
++          return direction === 'desc' ? -order : order;
++        }
++        return 0;
++      });
++    }
++    rows = rows.slice(0, this.cap);
++    state.reads.push({ op: 'get', name: this.name, condition: this.condition,
++      orders: this.orders.slice(), limit: this.cap, returned: rows.length });
++    if (this.name === 'requests' && this.orders.length && state.transformPage) {
++      rows = state.transformPage(rows);
++    }
++    return { data: rows };
++  }
++  async count() {
++    await this.guard('count');
++    const total = mock.snapshot(this.name).filter((row) => matches(row, this.condition)).length;
++    state.reads.push({ op: 'count', name: this.name, condition: this.condition, total });
++    return { total };
++  }
++  aggregate() { return originalCollection(this.name).aggregate(); }
++  async add(options) {
++    state.writes += 1;
++    return originalCollection(this.name).add(options);
++  }
++  doc(id) {
++    const ref = originalCollection(this.name).doc(id);
++    return {
++      get: () => ref.get(),
++      update: (options) => { state.writes += 1; return ref.update(options); },
++      set: (options) => { state.writes += 1; return ref.set(options); },
++    };
++  }
++}
++
++const localDb = Object.assign({}, baseDb, {
++  command: Object.assign({}, baseDb.command, { in: (values) => ({ __in: values }) }),
++  collection: (name) => new LocalQuery(name),
++  // 共享替身留下 __serverDate 标记；这里只模拟“云端写入后成为 Date”的结果。
++  serverDate: () => new Date(NOW),
++});
++sdk.database = () => localDb;
++Module._resolveFilename = function (request, parent, isMain, options) {
++  if (request === 'wx-server-sdk') return MOCK;
++  return originalResolve.call(this, request, parent, isMain, options);
++};
++const oilRequest = require(path.join(ROOT, 'cloudfunctions', 'oilRequest', 'index.js'));
++Module._resolveFilename = originalResolve;
++console.error = (...args) => state.diagnostics.push(args);
++
++function user(extra) {
++  return Object.assign({ _id: 'caller', _openid: SELF, role: 'user', tenant_id: TENANT,
++    is_active: true, deleted: false, nick_name: '测试门店' }, extra);
++}
++
++function row(id, extra) {
++  return Object.assign({ _id: id, _openid: SELF, user_openid: SELF, tenant_id: TENANT,
++    status: 'done', contact_name: '测试门店', amount: 123, expect_at: '2026-10-06 上午',
++    remark: '客户备注', created_at: new Date(NOW), updated_at: new Date(NOW),
++    handler_name: '服务人员', handler_openid: 'fixture-handler-secret',
++    remarks: [{ text: 'INTERNAL-REMARK' }], paid_amount: 800, debt_amount: 200,
++    items: [{ label: 'INTERNAL', value: 'ITEM' }], change_logs: [{ by: SELF }],
++    status_logs: [{ status: 'done', at: new Date(NOW), by: SELF, note: '完成' }] }, extra);
++}
++
++function sample(count, section, timeFactory) {
++  return Array.from({ length: count }, (_, index) => row('r-' + String(index).padStart(6, '0'), {
++    status: SECTIONS[section][index % SECTIONS[section].length],
++    created_at: timeFactory ? timeFactory(index) : new Date(NOW - Math.floor(index / 3) * 1000),
++  })).reverse();
++}
++
++function reset(requests = [], callers = [user()]) {
++  mock.reset({ users: callers, requests, oil_records: [] });
++  mock.setOpenid(SELF);
++  oilRequest._test.setPlatformAdmins([]);
++  state.reads = [];
++  state.writes = 0;
++  state.diagnostics = [];
++  state.fail = null;
++  state.transformPage = null;
++}
++
++function request(extra) { return Object.assign({ action: 'listMine', section: 'history' }, extra); }
++function encode(cursor) { return Buffer.from(JSON.stringify(cursor)).toString('base64url'); }
++function position(id, section = 'history', time = NOW) {
++  return encode({ v: 1, section, anchorId: id, anchorCreatedAt: time });
++}
++function decode(cursor) { return JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')); }
++function error(result, code) {
++  assert.deepStrictEqual(Object.keys(result).sort(), ['code', 'message', 'ok']);
++  assert.strictEqual(result.ok, false);
++  assert.strictEqual(result.code, code);
++  assert.strictEqual(typeof result.message, 'string');
++  assert(!JSON.stringify(result).includes('fixture-'));
++}
++function page(result, section) {
++  assert.strictEqual(result.ok, true);
++  assert.deepStrictEqual(Object.keys(result).sort(), ['data', 'ok']);
++  assert.deepStrictEqual(Object.keys(result.data).sort(),
++    ['hasMore', 'list', 'nextCursor', 'schemaVersion', 'section']);
++  assert.strictEqual(result.data.schemaVersion, 1);
++  assert.strictEqual(result.data.section, section);
++  assert(Array.isArray(result.data.list));
++  assert.strictEqual(typeof result.data.hasMore, 'boolean');
++  assert.strictEqual(result.data.hasMore, result.data.nextCursor !== null);
++  return result.data;
++}
++function dbSnapshot() { return JSON.stringify(['users', 'requests', 'oil_records'].map(mock.snapshot)); }
++function assertScopedReads(pageSize) {
++  for (const query of state.reads.filter((read) => read.name === 'requests')) {
++    const base = query.condition.__and ? query.condition.__and[0] : query.condition;
++    assert.strictEqual(base.tenant_id, TENANT);
++    assert.strictEqual(base.user_openid, SELF);
++    assert(base.status.__in.length >= 2);
++    if (query.op === 'get') {
++      if (query.orders.length) {
++        assert.deepStrictEqual(query.orders, [['created_at', 'desc'], ['_id', 'desc']]);
++        assert.strictEqual(query.limit, pageSize + 1);
++        assert(query.returned <= pageSize + 1);
++      } else {
++        assert.strictEqual(query.limit, 1);
++        assert.strictEqual(typeof base._id, 'string');
++      }
++    }
++  }
++}
++
++async function walk(section, pageSize, expected) {
++  const ordered = expected.slice().sort((a, b) => {
++    const delta = Number(b.created_at) - Number(a.created_at);
++    return delta || (a._id < b._id ? 1 : a._id > b._id ? -1 : 0);
++  }).map((item) => item._id);
++  const ids = [];
++  const sizes = [];
++  const cursors = new Set();
++  let cursor = null;
++  do {
++    const data = page(await oilRequest.main(request({ section, pageSize, cursor })), section);
++    assert(data.list.length <= pageSize);
++    assert(data.list.every((item) => SECTIONS[section].includes(item.status)));
++    ids.push(...data.list.map((item) => item._id));
++    sizes.push(data.list.length);
++    if (data.nextCursor) {
++      assert(!cursors.has(data.nextCursor), 'cursor must progress');
++      cursors.add(data.nextCursor);
++      const payload = decode(data.nextCursor);
++      assert.deepStrictEqual(Object.keys(payload).sort(), ['anchorCreatedAt', 'anchorId', 'section', 'v']);
++      assert.strictEqual(payload.anchorId, data.list[data.list.length - 1]._id);
++      assert.strictEqual(payload.anchorCreatedAt, Number(data.list[data.list.length - 1].created_at));
++      assert(!JSON.stringify(payload).includes('fixture-'));
++    }
++    cursor = data.nextCursor;
++    assert(sizes.length <= expected.length + 1, 'page loop must terminate');
++  } while (cursor);
++  assert.deepStrictEqual(ids, ordered);
++  assert.strictEqual(new Set(ids).size, expected.length);
++  assert.strictEqual(state.writes, 0);
++  assertScopedReads(pageSize);
++  return 'records=' + ids.length + ' unique=' + new Set(ids).size + ' pages=' + sizes.length +
++    ' first=' + sizes[0] + ' last=' + sizes[sizes.length - 1] + ' orderedIds=MATCH';
++}
++
++let pass = 0;
++let fail = 0;
++async function check(id, label, run) {
++  try {
++    const note = await run();
++    pass += 1;
++    console.log('PASS ' + id + ' ' + label + (note ? ' | ' + note : ''));
++  } catch (err) {
++    fail += 1;
++    console.log('FAIL ' + id + ' ' + label + ' | ' + err.message);
++  }
++}
++
++async function main() {
++  await check('R1-P01-01', '本人当前tenant，两分区正确过滤', async () => {
++    reset([row('own'), row('active', { status: 'pending' }), row('other', { user_openid: OTHER }),
++      row('elsewhere', { tenant_id: ELSEWHERE }), row('legacy', { tenant_id: undefined })]);
++    assert.deepStrictEqual(page(await oilRequest.main(request()), 'history').list.map((r) => r._id), ['own']);
++    assert.deepStrictEqual(page(await oilRequest.main(request({ section: 'current' })), 'current').list.map((r) => r._id), ['active']);
++    assert.strictEqual(state.writes, 0);
++    assertScopedReads(20);
++  });
++  for (const role of ['staff', 'finance', 'admin']) {
++    await check('R1-P01-role-' + role, '内部角色拒绝且平台白名单不放行', async () => {
++      reset([row('own')], [user({ role, platform_admin: true })]);
++      oilRequest._test.setPlatformAdmins([SELF]);
++      error(await oilRequest.main(request()), 'FORBIDDEN');
++      assert(!state.reads.some((read) => read.name === 'requests'));
++    });
++  }
++  for (const [label, change] of [
++    ['no-tenant', { tenant_id: undefined }], ['empty-tenant', { tenant_id: '' }],
++    ['blank-tenant', { tenant_id: '  ' }], ['non-string-tenant', { tenant_id: 7 }],
++    ['inactive', { is_active: false }], ['deleted', { deleted: true }], ['unknown-role', { role: 'guest' }],
++  ]) {
++    await check('R1-P01-' + label, '无当前业务资格拒绝', async () => {
++      reset([], [user(change)]);
++      error(await oilRequest.main(request()), 'FORBIDDEN');
++      assert(!state.reads.some((read) => read.name === 'requests'));
++    });
++  }
++  await check('R1-P01-no-identity', '无WX身份与未注册均FORBIDDEN，旧入口仍UNAUTHORIZED', async () => {
++    reset(); mock.setOpenid('');
++    error(await oilRequest.main(request()), 'FORBIDDEN');
++    error(await oilRequest.main({ action: 'list' }), 'UNAUTHORIZED');
++    mock.setOpenid(OTHER);
++    error(await oilRequest.main(request()), 'FORBIDDEN');
++  });
++  await check('R1-P01-platform-user', 'user平台标记及旧名单不扩大本action范围', async () => {
++    reset([row('own'), row('other', { user_openid: OTHER }), row('other-tenant', { tenant_id: ELSEWHERE })],
++      [user({ platform_admin: true })]);
++    oilRequest._test.setPlatformAdmins([SELF]);
++    assert.deepStrictEqual(page(await oilRequest.main(request()), 'history').list.map((r) => r._id), ['own']);
++  });
++  for (const key of ['role', 'openid', 'userId', 'owner', 'ownerOpenid', 'tenant', 'tenantId', 'tenant_id', 'scope']) {
++    await check('R1-P02-' + key, '拒绝保留授权字段，含null/undefined', async () => {
++      for (const value of [OTHER, null, undefined]) {
++        reset([row('own')]);
++        error(await oilRequest.main(request({ [key]: value })), 'INVALID_PARAM');
++        assert(!state.reads.some((read) => read.name === 'requests'));
++      }
++    });
++  }
++  await check('R1-P02-public-fields', '客户白名单与状态log剔除身份/内部字段', async () => {
++    reset([row('own')]);
++    const item = page(await oilRequest.main(request()), 'history').list[0];
++    assert.deepStrictEqual(Object.keys(item).sort(), ['_id', 'amount', 'confirmed', 'contact_name',
++      'created_at', 'expect_at', 'handler_name', 'remark', 'status', 'status_logs', 'updated_at']);
++    assert.strictEqual(item.amount, 123);
++    assert.strictEqual(item.remark, '客户备注');
++    assert.deepStrictEqual(Object.keys(item.status_logs[0]).sort(), ['at', 'note', 'status']);
++    assert(!JSON.stringify(item).includes('fixture-'));
++    assert(!JSON.stringify(item).includes('INTERNAL'));
++  });
++  for (const section of ['current', 'history']) {
++    await check('R1-P03-' + section, '独立空页完整信封', async () => {
++      reset();
++      assert.deepStrictEqual(await oilRequest.main(request({ section })), {
++        ok: true, data: { schemaVersion: 1, section, list: [], hasMore: false, nextCursor: null },
++      });
++      assert.strictEqual(state.writes, 0);
++    });
++  }
++  for (const section of ['current', 'history']) {
++    for (const count of [21, 45, 1105]) {
++      await check('R1-P04-' + section + '-' + count, '超默认条数/1000条完整遍历', async () => {
++        const rows = sample(count, section);
++        reset(rows.concat([row('other', { user_openid: OTHER }), row('tenant', { tenant_id: ELSEWHERE })]));
++        return walk(section, 20, rows);
++      });
++    }
++  }
++  for (const pageSize of [1, 20, 50]) {
++    await check('R1-P05-tie-' + pageSize, '同毫秒按_id降序稳定跨页', async () => {
++      const rows = sample(111, 'history', () => new Date(NOW));
++      reset(rows);
++      const note = await walk('history', pageSize, rows);
++      return 'sameMs=true ' + note;
++    });
++  }
++  await check('R1-P05-number-date', '合法毫秒分区兼容，不将毫秒锚点误构造为Date', async () => {
++    const rows = sample(45, 'history', (index) => NOW - Math.floor(index / 3));
++    reset(rows);
++    return walk('history', 20, rows);
++  });
++  await check('R1-P05-default-and-replay', '缺省20、cursor缺省null；重试游标结果稳定', async () => {
++    reset(sample(45, 'history'));
++    const first = page(await oilRequest.main(request()), 'history');
++    assert.strictEqual(first.list.length, 20);
++    assertScopedReads(20);
++    const payload = decode(first.nextCursor);
++    assert.strictEqual(payload.v, 1);
++    assert.strictEqual(payload.section, 'history');
++    const second = await oilRequest.main(request({ cursor: first.nextCursor }));
++    assert.deepStrictEqual(await oilRequest.main(request({ cursor: first.nextCursor })), second);
++  });
++  await check('R1-P05-exact-terminal-page', '整页末尾直接结束，没有多请求空尾页', async () => {
++    for (const [section, count, pageSize] of [['current', 40, 20], ['history', 100, 50]]) {
++      const rows = sample(count, section);
++      reset(rows);
++      await walk(section, pageSize, rows);
++      assert.strictEqual(state.reads.filter((read) => read.name === 'requests' && read.orders && read.orders.length).length, 2);
++    }
++  });
++  await check('R1-P06-section', 'section必填/严格枚举，无原型键', async () => {
++    for (const section of [undefined, null, '', 'all', 'toString', '__proto__', 'CURRENT', 1, {}, []]) {
++      reset(); error(await oilRequest.main(request({ section })), 'INVALID_PARAM');
++    }
++  });
++  await check('R1-P06-pageSize', 'pageSize严格整数1..50，拒绝转换和非有限值', async () => {
++    for (const pageSize of [0, -1, 51, 1.5, '20', null, true, {}, [], NaN, Infinity]) {
++      reset(); error(await oilRequest.main(request({ pageSize })), 'INVALID_PARAM');
++    }
++  });
++  await check('R1-P06-cursor-format', '坏编码/UTF8/JSON/类型/1024字节上限', async () => {
++    const valid = position('own');
++    const malformed = [0, false, {}, [], '', ' ', '***', valid + '=', 'A',
++      Buffer.from([255, 254]).toString('base64url'), Buffer.from('not-json').toString('base64url'),
++      encode(null), encode([]), 'A'.repeat(1025)];
++    for (const cursor of malformed) {
++      reset([row('own')]);
++      error(await oilRequest.main(request({ cursor })), 'INVALID_CURSOR');
++      assert(!state.reads.some((read) => read.name === 'requests'));
++    }
++  });
++  await check('R1-P06-cursor-schema', '版本/section/ID/时间/额外身份字段严格校验', async () => {
++    const valid = { v: 1, section: 'history', anchorId: 'own', anchorCreatedAt: NOW };
++    for (const patch of [{ v: 2 }, { v: '1' }, { section: 'current' }, { anchorId: '' }, { anchorId: '  ' },
++      { anchorId: 1 }, { anchorCreatedAt: String(NOW) }, { anchorCreatedAt: null },
++      { anchorCreatedAt: 1.5 }, { anchorCreatedAt: 8640000000000001 }, { tenant: TENANT }]) {
++      reset([row('own')]);
++      error(await oilRequest.main(request({ cursor: encode(Object.assign({}, valid, patch)) })), 'INVALID_CURSOR');
++    }
++    reset([row('own')]);
++    error(await oilRequest.main(request({ cursor: encode({ v: 1, section: 'history', anchorId: 'own' }) })), 'INVALID_CURSOR');
++  });
++  await check('R1-P06-cursor-max-boundary', '1024字节合法游标可用，1025字节仍拒绝', async () => {
++    let id = '';
++    for (let length = 1; length < 1024; length += 1) {
++      const candidate = 'x'.repeat(length);
++      if (Buffer.byteLength(position(candidate), 'utf8') === 1024) { id = candidate; break; }
++    }
++    assert(id, 'fixture must reach cursor boundary');
++    reset([row(id)]);
++    const data = page(await oilRequest.main(request({ cursor: position(id) })), 'history');
++    assert.strictEqual(data.list.length, 0);
++    error(await oilRequest.main(request({ cursor: position(id) + 'A' })), 'INVALID_CURSOR');
++  });
++  await check('R1-P07-anchor-isolation', '他人/他租户/旧无tenant/不存在/错误分区锚点同错误', async () => {
++    reset([row('other', { user_openid: OTHER }), row('tenant', { tenant_id: ELSEWHERE }),
++      row('legacy', { tenant_id: undefined }), row('current', { status: 'pending' })]);
++    const outputs = [];
++    for (const id of ['other', 'tenant', 'legacy', 'missing', 'current']) {
++      const output = await oilRequest.main(request({ cursor: position(id) }));
++      error(output, 'INVALID_CURSOR');
++      outputs.push(output);
++    }
++    outputs.forEach((output) => assert.deepStrictEqual(output, outputs[0]));
++    assertScopedReads(20);
++  });
++  await check('R1-P07-anchor-time', '合法本人锚点仍需核对创建时间', async () => {
++    reset([row('own')]);
++    error(await oilRequest.main(request({ cursor: position('own', 'history', NOW - 1) })), 'INVALID_CURSOR');
++  });
++  await check('R1-P07-own-position', '修改为本人其他锚点只改变浏览位置', async () => {
++    reset([row('c'), row('b'), row('a')]);
++    assert.deepStrictEqual(page(await oilRequest.main(request({ cursor: position('b') })), 'history').list.map((r) => r._id), ['a']);
++    assert.strictEqual(state.writes, 0);
++  });
++  await check('R1-P08-create-detail-cancel', '沿用旧创建/详情/仅本人pending取消，两区刷新', async () => {
++    reset();
++    const created = await oilRequest.main({ action: 'create', amount: 100, expectAt: '2026-10-06 上午', remark: '新单' });
++    assert.strictEqual(created.ok, true);
++    const id = created.data.request._id;
++    assert.strictEqual(typeof id, 'string');
++    const detail = await oilRequest.main({ action: 'list', requestId: id });
++    assert.strictEqual(detail.ok, true);
++    assert.strictEqual(detail.data.request._id, id);
++    assert.deepStrictEqual(page(await oilRequest.main(request({ section: 'current' })), 'current').list.map((r) => r._id), [id]);
++    assert.strictEqual(page(await oilRequest.main(request()), 'history').list.length, 0);
++    const cancelled = await oilRequest.main({ action: 'updateStatus', requestId: id, status: 'cancelled' });
++    assert.strictEqual(cancelled.ok, true);
++    assert.strictEqual(page(await oilRequest.main(request({ section: 'current' })), 'current').list.length, 0);
++    assert.deepStrictEqual(page(await oilRequest.main(request()), 'history').list.map((r) => r._id), [id]);
++    assert.strictEqual(mock.snapshot('requests')[0].status, 'cancelled');
++    assert.strictEqual(mock.snapshot('oil_records').length, 0);
++    assert.strictEqual(state.writes, 2);
++    return '旧create/updateStatus各一次写入；listMine零写入';
++  });
++  await check('R1-P08-moved-anchor', '取消使current锚点失效，要求刷新两区', async () => {
++    reset([row('c', { status: 'pending' }), row('b', { status: 'pending' }), row('a', { status: 'accepted' })]);
++    const first = page(await oilRequest.main(request({ section: 'current', pageSize: 1 })), 'current');
++    assert.strictEqual((await oilRequest.main({ action: 'updateStatus', requestId: 'c', status: 'cancelled' })).ok, true);
++    error(await oilRequest.main(request({ section: 'current', cursor: first.nextCursor })), 'INVALID_CURSOR');
++    assert.strictEqual(page(await oilRequest.main(request()), 'history').list[0]._id, 'c');
++  });
++  for (const [label, patch] of [['inactive', { is_active: false }], ['deleted', { deleted: true }],
++    ['role-change', { role: 'staff' }], ['no-tenant', { tenant_id: '' }], ['tenant-change', { tenant_id: ELSEWHERE }]]) {
++    await check('R1-P09-' + label, '每页重新鉴权，旧游标不能绕过账号变化', async () => {
++      reset(sample(21, 'history'));
++      const first = page(await oilRequest.main(request()), 'history');
++      await originalCollection('users').doc('caller').update({ data: patch });
++      error(await oilRequest.main(request({ cursor: first.nextCursor })),
++        label === 'tenant-change' ? 'INVALID_CURSOR' : 'FORBIDDEN');
++      assert.strictEqual(state.writes, 0);
++    });
++  }
++  await check('R1-P09-switch-owner', '同tenant换账号旧游标同样不可访问', async () => {
++    reset(sample(21, 'history'), [user(), user({ _id: 'other-caller', _openid: OTHER })]);
++    const first = page(await oilRequest.main(request()), 'history');
++    mock.setOpenid(OTHER);
++    error(await oilRequest.main(request({ cursor: first.nextCursor })), 'INVALID_CURSOR');
++  });
++  await check('R1-P10-invalid-dates', '缺日期/无效Date/字符串/标记/非有限毫秒不回空成功', async () => {
++    for (const created_at of [undefined, null, new Date(NaN), '2026-10-04', String(NOW),
++      { __serverDate: true }, {}, NaN, Infinity, 8640000000000001, 1.5]) {
++      reset([row('broken', { created_at })]);
++      error(await oilRequest.main(request()), 'INTERNAL');
++      assert.strictEqual(state.writes, 0);
++      assert(state.diagnostics.length > 0);
++      assert(!JSON.stringify(state.diagnostics).includes('fixture-'));
++    }
++  });
++  await check('R1-P10-hidden-bad-date', '坏日期位于20/1000条之后也不作完整成功', async () => {
++    reset(sample(1105, 'history').concat([row('broken', { created_at: undefined })]));
++    error(await oilRequest.main(request()), 'INTERNAL');
++    assert(!state.reads.some((read) => read.name === 'requests' && read.orders && read.orders.length));
++  });
++  await check('R1-P10-other-bad-date', '他人/其他tenant/另分区坏日期不污染本人分区', async () => {
++    reset([row('own'), row('other', { user_openid: OTHER, created_at: undefined }),
++      row('tenant', { tenant_id: ELSEWHERE, created_at: undefined }), row('current', { status: 'pending', created_at: undefined })]);
++    assert.strictEqual(page(await oilRequest.main(request()), 'history').list[0]._id, 'own');
++  });
++  await check('R1-P10-mixed-time-types', 'Date/number混型不猜数据库排序、不截断成功', async () => {
++    reset([row('date'), row('number', { created_at: NOW })]);
++    error(await oilRequest.main(request()), 'INTERNAL');
++    assert(JSON.stringify(state.diagnostics).includes('PARTITION_TIME_MIXED'));
++  });
++  await check('R1-P10-bad-anchor-date', '可信锚点日期损坏返回INTERNAL，时间不猜现在', async () => {
++    reset([row('own', { created_at: undefined })]);
++    error(await oilRequest.main(request({ cursor: position('own') })), 'INTERNAL');
++    assert(JSON.stringify(state.diagnostics).includes('ANCHOR_TIME_INVALID'));
++  });
++  for (const [name, op] of [['users', 'get'], ['requests', 'count'], ['requests', 'get']]) {
++    await check('R1-P10-db-' + name + '-' + op, '数据库故障INTERNAL，日志与响应无原始错误', async () => {
++      reset([row('own')]); state.fail = { name, op };
++      error(await oilRequest.main(request()), 'INTERNAL');
++      assert(!JSON.stringify(state.diagnostics).includes('synthetic secret'));
++      assert.strictEqual(state.writes, 0);
++    });
++  }
++  await check('R1-P10-later-page-retry', '后页读失败不成空末页；同游标恢复重试', async () => {
++    reset(sample(45, 'history'));
++    const first = page(await oilRequest.main(request()), 'history');
++    state.fail = { name: 'requests', op: 'get' };
++    error(await oilRequest.main(request({ cursor: first.nextCursor })), 'INTERNAL');
++    state.fail = null;
++    const second = page(await oilRequest.main(request({ cursor: first.nextCursor })), 'history');
++    assert.strictEqual(second.list.length, 20);
++    assert(!second.list.some((item) => first.list.some((prior) => prior._id === item._id)));
++    assert.strictEqual(state.writes, 0);
++  });
++  await check('R1-P10-lookahead-invalid', '第pageSize+1条坏日期也不生成成功游标', async () => {
++    reset(sample(21, 'history'));
++    state.transformPage = (rows) => rows.map((item, index) => index === 20 ? Object.assign({}, item, { created_at: new Date(NaN) }) : item);
++    error(await oilRequest.main(request()), 'INTERNAL');
++  });
++  await check('R1-P10-order-result', 'SDK结果顺序或信封异常不返回完整成功', async () => {
++    reset(sample(3, 'history'));
++    state.transformPage = (rows) => rows.reverse();
++    error(await oilRequest.main(request()), 'INTERNAL');
++    reset([row('own')]); state.transformPage = () => undefined;
++    error(await oilRequest.main(request()), 'INTERNAL');
++    reset([row('own')]); state.transformPage = () => [];
++    error(await oilRequest.main(request()), 'INTERNAL');
++  });
++  await check('R1-P10-readonly-snapshot', '新入口成功/失败前后三集合零写、快照不变', async () => {
++    reset(sample(45, 'history'));
++    const before = dbSnapshot();
++    await walk('history', 20, mock.snapshot('requests'));
++    error(await oilRequest.main(request({ owner: OTHER })), 'INVALID_PARAM');
++    error(await oilRequest.main(request({ cursor: position('missing') })), 'INVALID_CURSOR');
++    assert.strictEqual(dbSnapshot(), before);
++    assert.strictEqual(state.writes, 0);
++  });
++  await check('R1-P10-old-list', '旧list仍20条及原信封，不偷换为分页新协议', async () => {
++    reset(sample(45, 'history'));
++    const result = await oilRequest.main({ action: 'list' });
++    assert.strictEqual(result.ok, true);
++    assert.strictEqual(result.data.list.length, 20);
++    assert(!Object.prototype.hasOwnProperty.call(result.data, 'schemaVersion'));
++    assert(!Object.prototype.hasOwnProperty.call(result.data, 'nextCursor'));
++    assert.strictEqual(state.writes, 0);
++  });
++  console.log('JADE_PROGRESS_SUMMARY: PASS=' + pass + ' FAIL=' + fail + ' TOTAL=' + (pass + fail) + ' MOCK_ONLY');
++  process.exitCode = fail ? 1 : 0;
++}
++
++main().catch((err) => {
++  originalError('JADE_PROGRESS_RUNNER_ERROR:', err.message);
++  process.exitCode = 1;
++}).finally(() => {
++  console.error = originalError;
++  sdk.database = () => baseDb;
++  Module._resolveFilename = originalResolve;
++});
+diff --git a/tasks/delivery-jade-01-b.md b/tasks/delivery-jade-01-b.md
+new file mode 100644
+--- /dev/null
++++ b/tasks/delivery-jade-01-b.md
+@@ -0,0 +1,271 @@
++# JADE-01-B / B00 交付 · 本人申请进度分页
++
++日期：2026-10-04。角色：B，仅后端及独立后端测试。规格：JADE-1.1执行补充；美术JADE-1.0-T2。HEAD：`7a4217d78f985aea229cabf23605e4222a56b5db`。按 `lc-jade-delivery` 执行三文件白名单与交回停止；不追溯修改旧轮次责任。
++
++结论：新增 `oilRequest.listMine` 实现候选和66项内存行为测试已落盘；最终双解释器 exit 0 / FAIL=0 / WARN=2，原十套件418 PASS＋1旧DEFECT=419。待X验收与真实查询/索引验证，不称已部署、A02已接入或整轮完成。本报告不是C独立审查。
++
++## 1. 开工依据、基线和写入边界
++
++本次依据：需求方转交 `C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-x-start-review.md` 并明确“可开”；首次复述已由X核对。开工时读取76确认A01/B00放行，A02须等B00经X验收。
++
++基线核对实际输出：
++
++```text
++tasks/jade-01-start-baseline.json: MATCH=140/140 MISMATCH=
++tasks/jade-01-plan-manifest.json: MATCH=11/11 MISMATCH=
++HEAD=7a4217d78f985aea229cabf23605e4222a56b5db
++```
++
++start-baseline SHA256：`d262d4e52583044df68692b32c5f6365a26043e5e3d41ececbe01b5793db0511`；plan-manifest SHA256：`94ebb43e9bedd4f8bb848af682fb4cea08fa6351cc82ee62a15233d03f534182`。它们未被B编辑。原 `selfcheck.ps1` 修复归X，hash仍匹配开工增量基线。
++
++本包B实际只写以下三文件；字节单位B，报告自身采用六位定宽字节数：
++
++| 绝对路径 | 字节数 | SHA256 |
++| --- | ---: | --- |
++| C:/Users/180423/WeChatProjects/miniprogram-7/cloudfunctions/oilRequest/index.js | 56760 | `0cbd925cb39aefad8905b631482c283248bfe52d72da39dede54feb91d7a61e6` |
++| C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/run-jade-progress.js | 30136 | `c5ad85d35f606f98b9320ae8474c77a1950e88fd95405dce9e671f669fd9a00f` |
++| C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-b.md | 021955 | 自身hash由X复核，不写自引用hash |
++
++唯一变更云函数：oilRequest，仅index.js；原49003 B → 56760 B。依赖文件 `C:/Users/180423/WeChatProjects/miniprogram-7/cloudfunctions/oilRequest/package.json` 保持219 B、SHA256 `0efdf4e37ebacd8f5b88962667fe55b5133be663da8f743a9ff4e282595f1a2e`，仍为wx-server-sdk ~2.6.3，不加库。
++
++共享替身 `C:/Users/180423/WeChatProjects/miniprogram-7/tools/local-test/mock-cloud.js` 保持14467 B、SHA256 `3a3779b005a3482d90706c186ea50b1218574fb3068bf449706a44f2bbd83934`。自检脚本保持18855 B、SHA256 `0f71fd6772ef7ef8d08429957547dd5fe0f4edc3fbcf9b98725c4263aad892a7`。
++
++未编辑前端、utils、共享mock、旧测试、selfcheck、76/80或模型配置。执行期间其他线陆续修改前端及其授权测试；工作树总diff不等于B的三文件diff。所有原设计、未跟踪资产、其他线修改均保留；未提交、部署、建集合/索引、修改真实数据、派agent、创建/消息通知其他聊天或自动接下一包。
++
++## 2. 实现与冻结契约
++
++源码定位：`C:/Users/180423/WeChatProjects/miniprogram-7/cloudfunctions/oilRequest/index.js:437` 为新增私有块，489行起专用入口，588行仅新增分发。对原源码进行LF/CRLF统一后，移除新增私有块和这一行分发，与基线Git对象逐字符比较，实际输出：
++
++```text
++OLD_ACTION_SOURCE=MATCH (only private block + listMine dispatch added)
++DEBT_LIMIT=2500; legacy list limits/state machine/platform rules unchanged
++exit=0
++```
++
++旧C常量、所有旧动作正文、list的20/100/1000上限、平台机制、2500欠款、admin＋finance终止与仅本人pending取消未修改。新增错误码 `INVALID_CURSOR` 只在新私有分支使用，不扩大旧共享CODE枚举，不通过修改一致性测试制造通过。
++
++完整请求：
++
++```json
++{"action":"listMine","section":"history","pageSize":20,"cursor":null}
++```
++
++section必填：current=`pending/accepted`；history=`done/cancelled/terminated`。pageSize缺省20，严格整数1—50，不接受字符串、null、布尔或小数。cursor缺省/null为第一页；其余必须是非空、canonical base64url、UTF-8 JSON字符串，最多1024字节，不把空串或坏游标当第一页。
++
++空页实际契约：
++
++```json
++{"ok":true,"data":{"schemaVersion":1,"section":"history","list":[],"hasMore":false,"nextCursor":null}}
++```
++
++错误仍为 `{ok:false,code,message}`：FORBIDDEN / INVALID_PARAM / INVALID_CURSOR / INTERNAL。每页重新用真实WX OPENID取users：role必须user，deleted不得true，is_active不得false，tenant_id必须非空字符串；无身份、无注册、三内部角色、停用、注销、无tenant均拒绝。新入口先独立分发，不继承旧tenant默认leicheng或平台跨租户权力。
++
++请求出现 `role/openid/userId/owner/ownerOpenid/tenant/tenantId/tenant_id/scope` 任一保留字段即INVALID_PARAM，包括null或作为自有属性的undefined。真正owner及tenant仅取服务端身份；其他未授予身份的附加字段不能改变scope。
++
++查询先在数据库限定真实 `tenant_id + user_openid + status IN(分区)`，再做 `created_at DESC, _id DESC`，仅取 `pageSize+1`；不使用skip，不先截20/1000，不全量拉回JS分页。list复用 `toPublicRequest(row,false)`，数量amount为升，公开字段和状态日志沿用原客户白名单；不返回openid、内部remarks/items/change_logs、内部欠款镜像或他人资料。
++
++游标JSON仅 `{v:1,section,anchorId,anchorCreatedAt}`，创建时间为合法epoch整数毫秒，无openid/tenant，严格检查四个字段、版本、分区、编码、长度和时间范围。续页先在真实本人/tenant/分区下where查锚点，核其创建时间，再以“时间更小，或同时间ID更小”keyset查询。不可访问、不存在、错误分区及时间篡改统一INVALID_CURSOR；合法本人其他锚点仅改变浏览位置，不授予权限。
++
++所有取回行（包括第pageSize+1条）检查排序时间、ID、范围及严格复合次序；数据库错误不吞成空页，原始异常和敏感查询条件不进入新入口日志。仅输出固定诊断码，不记录账号/租户/ID/游标/原始日期。
++
++取消后刷新两区；移动后的current锚点失效。旧create返回`data.request._id`，旧详情`list({requestId})`返回`data.request`，没有另造详情协议。翻页不承诺事务快照；重复游标在数据未变时稳定，后页故障可重试原游标，客户端去重和保留前页由A接入承担。
++
++## 3. 排序日期保护与执行限制
++
++真实新单仍用原create的serverDate写入。官方说明serverDate是写入时转为服务端时间的标记，Date与直接存毫秒并非同一数据库存储效果；本实现据此保留锚点原数据库类型进行比较，不把游标number直接拿去比较Date，也不把未解析serverDate标记猜成Date.now。[CloudBase官方Date说明](https://github.com/TencentCloudBase/node-sdk/blob/master/docs/database/database.md#时间-date)
++
++每页增加三个DB侧count：可信分区总数、合法Date范围数、合法number范围数。它们不拉回全体记录，也不受列表20/1000条的截断影响；用于阻止缺created_at行被有序查询隐藏后返回“完整空页”。小数毫秒及异常取回日期会在行检查时拒绝。
++
++同一可信分区混用Date与number时返回INTERNAL、固定诊断`PARTITION_TIME_MIXED`。这是防止跨类型排序/范围比较导致漏页的保护，不是自动转换或修历史规则；纯Date分区与纯合法毫秒分区均已测试。真实是否存在混型及这种保护的验收由X核查；若需要在混型分区继续成功分页，须X另冻结归一化查询或数据修复方案，本包不静默进行全量扫描、分状态合并、改存量或降级旧20条。
++
++count与get是多次实时查询，不是同一事务快照；并发新建/取消等可能使三个count不一致，当前按INTERNAL提示重试，不返回猜测完整结果。count成本、Date/number类型隔离、SDK ~2.6.3范围条件、多字段orderBy及IN+OR组合的真实可执行性均未被内存替身证明。官方查询操作符支持in/and/or/lt等，仅为语法参考，不是本环境云实证。[CloudBase官方查询操作符](https://docs.cloudbase.net/api-reference/server/node-sdk/database/command)
++
++候选索引说明（仅建议，没有创建）：
++
++| 查询 | 候选字段与核查点 |
++| --- | --- |
++| 首页与keyset续页 | `tenant_id ASC, user_openid ASC, status ASC, created_at DESC, _id DESC`；核IN两个/三个状态与OR两条keyset路径是否均能使用且保持全局复合排序 |
++| 全分区/时间范围count | 同一scope前缀及created_at；核count准确性与成本，无列表limit |
++| 可信scope锚点读取 | `_id`既有索引与tenant/user/status复合条件；必要候选`tenant_id/user_openid/_id`；以实际查询计划为准 |
++
++需要X授权后的真实验证：至少21/45条多页、同毫秒ID边界、pageSize1/20/50、两个分区、他人/他租户/停用/迁租户、缺日期及数据库错误不回空成功；观察查询/index需求、延迟和count并发行为。若IN+OR+sort需要分状态查询合并，按计划由X以云证据冻结，不由B静默替换算法。此段只是执行限制说明，不在本报告另建活待办；状态仍归76由X维护。
++
++## 4. 新增测试 · 实际命令、退出码与输出
++
++命令：`node tools/local-test/run-jade-progress.js`。最终exit=0，66个独立行为case；每个参数循环内有多条断言，不把它们另外灌水为case数。初跑63 PASS/1 FAIL是B测试把旧详情`data.request`误读为`data.list`，已只修新测试断言；随后64/64通过，再增加整页末尾与1024字节边界两项，最终66/66。
++
++局部SDK适配仅存在于新增测试进程：基于共享mock的读取快照扩展in、复合排序、Date等值、严格类型范围及调用记录；不识别命令抛错，skip抛错，写仍经共享mock并计数。serverDate在测试内固定模拟落库后Date，未改生产旧create，也未改共享mock。数量及ID集合逐项比完整预期顺序，不只检查返回页数。
++
++最终实际输出如下：
++
++```text
++PASS R1-P01-01 本人当前tenant，两分区正确过滤
++PASS R1-P01-role-staff 内部角色拒绝且平台白名单不放行
++PASS R1-P01-role-finance 内部角色拒绝且平台白名单不放行
++PASS R1-P01-role-admin 内部角色拒绝且平台白名单不放行
++PASS R1-P01-no-tenant 无当前业务资格拒绝
++PASS R1-P01-empty-tenant 无当前业务资格拒绝
++PASS R1-P01-blank-tenant 无当前业务资格拒绝
++PASS R1-P01-non-string-tenant 无当前业务资格拒绝
++PASS R1-P01-inactive 无当前业务资格拒绝
++PASS R1-P01-deleted 无当前业务资格拒绝
++PASS R1-P01-unknown-role 无当前业务资格拒绝
++PASS R1-P01-no-identity 无WX身份与未注册均FORBIDDEN，旧入口仍UNAUTHORIZED
++PASS R1-P01-platform-user user平台标记及旧名单不扩大本action范围
++PASS R1-P02-role 拒绝保留授权字段，含null/undefined
++PASS R1-P02-openid 拒绝保留授权字段，含null/undefined
++PASS R1-P02-userId 拒绝保留授权字段，含null/undefined
++PASS R1-P02-owner 拒绝保留授权字段，含null/undefined
++PASS R1-P02-ownerOpenid 拒绝保留授权字段，含null/undefined
++PASS R1-P02-tenant 拒绝保留授权字段，含null/undefined
++PASS R1-P02-tenantId 拒绝保留授权字段，含null/undefined
++PASS R1-P02-tenant_id 拒绝保留授权字段，含null/undefined
++PASS R1-P02-scope 拒绝保留授权字段，含null/undefined
++PASS R1-P02-public-fields 客户白名单与状态log剔除身份/内部字段
++PASS R1-P03-current 独立空页完整信封
++PASS R1-P03-history 独立空页完整信封
++PASS R1-P04-current-21 超默认条数/1000条完整遍历 | records=21 unique=21 pages=2 first=20 last=1 orderedIds=MATCH
++PASS R1-P04-current-45 超默认条数/1000条完整遍历 | records=45 unique=45 pages=3 first=20 last=5 orderedIds=MATCH
++PASS R1-P04-current-1105 超默认条数/1000条完整遍历 | records=1105 unique=1105 pages=56 first=20 last=5 orderedIds=MATCH
++PASS R1-P04-history-21 超默认条数/1000条完整遍历 | records=21 unique=21 pages=2 first=20 last=1 orderedIds=MATCH
++PASS R1-P04-history-45 超默认条数/1000条完整遍历 | records=45 unique=45 pages=3 first=20 last=5 orderedIds=MATCH
++PASS R1-P04-history-1105 超默认条数/1000条完整遍历 | records=1105 unique=1105 pages=56 first=20 last=5 orderedIds=MATCH
++PASS R1-P05-tie-1 同毫秒按_id降序稳定跨页 | sameMs=true records=111 unique=111 pages=111 first=1 last=1 orderedIds=MATCH
++PASS R1-P05-tie-20 同毫秒按_id降序稳定跨页 | sameMs=true records=111 unique=111 pages=6 first=20 last=11 orderedIds=MATCH
++PASS R1-P05-tie-50 同毫秒按_id降序稳定跨页 | sameMs=true records=111 unique=111 pages=3 first=50 last=11 orderedIds=MATCH
++PASS R1-P05-number-date 合法毫秒分区兼容，不将毫秒锚点误构造为Date | records=45 unique=45 pages=3 first=20 last=5 orderedIds=MATCH
++PASS R1-P05-default-and-replay 缺省20、cursor缺省null；重试游标结果稳定
++PASS R1-P05-exact-terminal-page 整页末尾直接结束，没有多请求空尾页
++PASS R1-P06-section section必填/严格枚举，无原型键
++PASS R1-P06-pageSize pageSize严格整数1..50，拒绝转换和非有限值
++PASS R1-P06-cursor-format 坏编码/UTF8/JSON/类型/1024字节上限
++PASS R1-P06-cursor-schema 版本/section/ID/时间/额外身份字段严格校验
++PASS R1-P06-cursor-max-boundary 1024字节合法游标可用，1025字节仍拒绝
++PASS R1-P07-anchor-isolation 他人/他租户/旧无tenant/不存在/错误分区锚点同错误
++PASS R1-P07-anchor-time 合法本人锚点仍需核对创建时间
++PASS R1-P07-own-position 修改为本人其他锚点只改变浏览位置
++PASS R1-P08-create-detail-cancel 沿用旧创建/详情/仅本人pending取消，两区刷新 | 旧create/updateStatus各一次写入；listMine零写入
++PASS R1-P08-moved-anchor 取消使current锚点失效，要求刷新两区
++PASS R1-P09-inactive 每页重新鉴权，旧游标不能绕过账号变化
++PASS R1-P09-deleted 每页重新鉴权，旧游标不能绕过账号变化
++PASS R1-P09-role-change 每页重新鉴权，旧游标不能绕过账号变化
++PASS R1-P09-no-tenant 每页重新鉴权，旧游标不能绕过账号变化
++PASS R1-P09-tenant-change 每页重新鉴权，旧游标不能绕过账号变化
++PASS R1-P09-switch-owner 同tenant换账号旧游标同样不可访问
++PASS R1-P10-invalid-dates 缺日期/无效Date/字符串/标记/非有限毫秒不回空成功
++PASS R1-P10-hidden-bad-date 坏日期位于20/1000条之后也不作完整成功
++PASS R1-P10-other-bad-date 他人/其他tenant/另分区坏日期不污染本人分区
++PASS R1-P10-mixed-time-types Date/number混型不猜数据库排序、不截断成功
++PASS R1-P10-bad-anchor-date 可信锚点日期损坏返回INTERNAL，时间不猜现在
++PASS R1-P10-db-users-get 数据库故障INTERNAL，日志与响应无原始错误
++PASS R1-P10-db-requests-count 数据库故障INTERNAL，日志与响应无原始错误
++PASS R1-P10-db-requests-get 数据库故障INTERNAL，日志与响应无原始错误
++PASS R1-P10-later-page-retry 后页读失败不成空末页；同游标恢复重试
++PASS R1-P10-lookahead-invalid 第pageSize+1条坏日期也不生成成功游标
++PASS R1-P10-order-result SDK结果顺序或信封异常不返回完整成功
++PASS R1-P10-readonly-snapshot 新入口成功/失败前后三集合零写、快照不变
++PASS R1-P10-old-list 旧list仍20条及原信封，不偷换为分页新协议
++JADE_PROGRESS_SUMMARY: PASS=66 FAIL=0 TOTAL=66 MOCK_ONLY
++```
++
++分组case数：P01=13，P02=10，P03=2，P04=6，P05=6，P06=5，P07=3，P08=2，P09=6，P10=13，总66。两区45条均为20/20/5；1105条均56页、末页5，orderedIds和unique集合全量匹配。pageSize1/20/50同毫秒排序、整页末尾无空尾页、1024字节边界均有独立断言。
++
++## 5. 旧十套件与双解释器自检
++
++最终命令，工作目录均 `C:/Users/180423/WeChatProjects/miniprogram-7`：
++
++```powershell
++powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1
++pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1
++node --check cloudfunctions/oilRequest/index.js
++node --check tools/local-test/run-jade-progress.js
++git diff --check
++```
++
++两个语法检查及git diff --check均exit=0；Git仅有LF/CRLF提示，无空白错误。GitHEAD未改变。双解释器最终均exit=0，实际关键输出（两者相同）：
++
++```text
++[PASS] checked 61 files, 0 failed
++[PASS] checked 45 files, 0 invalid
++[PASS] all 16 pages have .js and .wxml
++[PASS] all 107 referenced docs exist
++[PASS] checked 9 functions, all have index.js + exports.main + package.json
++[WARN] classes with no style rule: top-nav.wxml:jade--
++[PASS] privilege/boundary: PASS=40  FAIL=0  DEFECT=1  (total 41)
++[PASS] features: FEATURE PASS=25  FAIL=0  (total 25)
++[PASS] pages: PAGE PASS=152  FAIL=0  (total 152)
++[PASS] services: PASS=11  FAIL=0  DEFECT=0  (total 11)
++[PASS] requests: PASS=61  FAIL=0  DEFECT=0  (total 61)
++[PASS] records: PASS=41  FAIL=0  DEFECT=0  (total 41)
++[PASS] round-13 ledger: FEATURE PASS=43  FAIL=0  (total 43)
++[PASS] round-13 session state: PAGE PASS=12  FAIL=0  (total 12)
++[PASS] probe retry: PASS=7  FAIL=0  DEFECT=0  (total 7)
++[PASS] config/cloud contracts: PASS=26  FAIL=0  UNKNOWN=0  (total 26)
++[PASS] checked 24 wxml files, all tags balanced
++[PASS] checked 26 wxss files, braces balanced
++[PASS] checked 31 component references, all files present
++[PASS] checked 41 front-end call actions, every one is implemented
++[WARN] implemented but never called by a page (dead feature?): agentCode|seed, agentCode|issue, agentCode|renew, agentCode|disable, login|resolveInvite, oilRequest|listMine, shiftList|all, shiftList|add, userList|pendingRecords, userList|setStore
++[PASS] checked 24 image files, all follow the naming rule
++FAIL=0  WARN=2
++RESULT: offline checks passed
++Still NOT verified: DevTools compile, cloud deploy, real device,
++and the docs/50 cases that need a live cloud environment.
++```
++
++同日还单独执行以下八套件，全部实际exit=0：
++
++| 命令 | 实际摘要 |
++| --- | --- |
++| `node tools/local-test/run-cases.js` | PASS=40 FAIL=0 DEFECT=1 (total 41) |
++| `node tools/local-test/run-features.js` | FEATURE PASS=25 FAIL=0 (total 25) |
++| `node tools/local-test/run-services.js` | PASS=11 FAIL=0 DEFECT=0 (total 11) |
++| `node tools/local-test/run-requests.js` | PASS=61 FAIL=0 DEFECT=0 (total 61) |
++| `node tools/local-test/run-records.js` | PASS=41 FAIL=0 DEFECT=0 (total 41) |
++| `node tools/local-test/run-ledger.js` | FEATURE PASS=43 FAIL=0 (total 43) |
++| `node tools/local-test/run-probe.js` | PASS=7 FAIL=0 DEFECT=0 (total 7) |
++| `node tools/local-test/run-consistency.js` | PASS=26 FAIL=0 UNKNOWN=0 (total 26) |
++
++旧覆盖总数保持419，不将已知DEFECT算新增失败。新增66项在selfcheck现有十套件之外单独执行，没有擅自修改runner列表。
++
++WARN说明：
++
++- `oilRequest|listMine` 已实现但尚无A02真实接入，新映射与现有未消费动作合并为同一条WARN；符合本包阶段，不删检查或改前端消警。
++- `top-nav.wxml:jade--` 出现在同期前端动态类名检查，归A/X核对；B未改该文件或selfcheck，不自行认定已修复或误报。
++
++期间真实失败同样保留：首轮双解释器在前端修改中得到pages134 PASS/18 FAIL，session在`run-session.js:35`读null时报错；Windows PowerShell因此exit1中止，pwsh执行到末尾FAIL=2/WARN=1、exit1。B没有修改这些文件。为了定位回归影响，用`node -e`的只读fs/Module加载钩子从固定基线Git对象加载前端，逐份SHA256确认与start-baseline匹配；保留当前B云函数，无落盘、无覆盖或checkout：
++
++```text
++PAGE PASS=152  FAIL=0  (total 152)
++FROZEN_FRONTEND_HASH_MATCH=95; B oilRequest=current; NO_FILES_WRITTEN
++exit=0
++PAGE PASS=12  FAIL=0  (total 12)
++FROZEN_SESSION_HASH_MATCH=1; NO_FILES_WRITTEN
++exit=0
++```
++
++上述隔离结果只用于诊断，不冒充工作树G2通过。随后其他线对授权前端测试作适配，当前工作树页面独立重跑exit0/PASS152，最终双解释器十套件真实恢复419/FAIL0。最终该次自检所见 `run-pages.js` SHA256=`b8809107b47116dd5939a086eee2461d4bee4495cb8b4f79859f6dde7353d932`，`run-session.js` SHA256=`a9321276fcd7a95cfd3fcccc30745136e1b74705d65d014b0cf1bb082b582c57`；这两项不是B产出。其他线持续修改意味着X验收时应重新采集候选hash和全树检查，不能把开工140/140称为交付全树140/140。
++
++## 6. 分层状态与交回
++
++| 层级 | 本次证据 |
++| --- | --- |
++| B实现 | 三白名单文件落盘；旧动作源码不变；66项新行为测试通过 |
++| 本地全树回归 | 最终双解释器exit0/FAIL0/WARN2；418 PASS＋1旧DEFECT；仅所检查时点 |
++| Git提交 | 未提交；HEAD未改变 |
++| 云部署/下载MATCH | 未部署、未下载，不能称MATCH；后续部署范围仅oilRequest/index.js＋原package.json |
++| 真实DB查询/索引 | 未验证，未创建集合/索引；混型、count成本及并发需X核查 |
++| A02真实前端接入 | B未做；仍须X验收后由A接入 |
++| 微信编译/模拟器/preview | B本包未执行 |
++| C独立审查 | 本包无独立审查；B自测不等于C |
++| Android/iPhone真机 | 未采集设备、系统及微信版本，不写通过 |
++
++交回格式：
++
++做了什么：新增本人current/history只读keyset分页、严格身份/tenant/游标/日期保护；66项自测通过，原419覆盖保留。
++
++产出文件路径：本报告§1的三个绝对路径及字节数；源码与测试hash可复核，未打包混入其他线产出。
++
++待确认：X复核两条WARN、日期存储/混型保护、实际组合查询与候选索引；云/微信/独立C/真机仍未验证。
++
++下一步：交X验收、冻结实现候选并按授权安排后续真实验证和A02；B到此停止，不自动继续其他包。

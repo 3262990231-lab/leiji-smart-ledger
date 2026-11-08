@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "推荐程序",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state"
+  }
+}

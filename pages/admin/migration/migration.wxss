@@ -1,0 +1,51 @@
+.migration-search {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #84988C;
+  border-radius: 8px;
+  padding: 0 12px;
+}
+
+.migration-section-title {
+  margin-bottom: 8px;
+}
+
+.migration-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.migration-row {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  text-align: left;
+  background: #FFFFFF;
+  border: 1px solid #D7E2DA;
+  border-radius: 8px;
+}
+
+.migration-row--selected {
+  border-color: #2D6A55;
+  background: #DFEBE4;
+}
+
+.migration-row__title {
+  color: #203129;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.migration-row__meta {
+  margin-top: 4px;
+  color: #5D7066;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.migration-bind {
+  margin-top: 10px;
+}

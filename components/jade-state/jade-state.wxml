@@ -1,0 +1,41 @@
+<!--
+  JADE-02-A03-R3：同一视觉体系中的五态块（目标稿 atlas `states` 页 L2021-2023 / T2 同页）。
+    · empty / error / forbidden = 青瓷图标块 + 标题 + 说明 + 动作（可选）；
+    · loading = 骨架条×3 + 文案（无图标）；
+    · debt = 红色警示块 + “已填写的内容仍保留”（本包只交付能力，不接用户申报页）。
+    · 图标由 X 按图标库同源入库（30px 显示）；**要换图标 = 页面传 `icon` 属性**。
+      （原 `slot name="icon"` 包装已删：R3-R1 实图 25/27/28 证明本运行时下命名 slot 的兜底内容不渲染，
+       图标块只剩空白青瓷底；全仓唯一的可用 slot 是 `tap-feedback` 的匿名 slot。）
+-->
+<view class="jade-state {{view.stateClass}} {{a04NightClass}}" data-part="jade-state">
+  <block wx:if="{{view.state === 'loading'}}">
+    <view class="jade-state__skeleton {{a04NightClass}}" aria-label="加载占位">
+      <view class="jade-state__skeleton-bar {{a04NightClass}}"></view>
+      <view class="jade-state__skeleton-bar jade-state__skeleton-bar--mid {{a04NightClass}}"></view>
+      <view class="jade-state__skeleton-bar jade-state__skeleton-bar--tall {{a04NightClass}}"></view>
+    </view>
+    <view class="jade-state__message {{a04NightClass}}">{{view.message}}</view>
+  </block>
+
+  <block wx:elif="{{view.state === 'debt'}}">
+    <view class="jade-state__debt {{a04NightClass}}">
+      <view class="jade-state__debt-title {{a04NightClass}}">{{view.title}}</view>
+      <view class="jade-state__debt-text {{a04NightClass}}" wx:if="{{view.message}}">{{view.message}}</view>
+    </view>
+    <view class="jade-state__note {{a04NightClass}}" wx:if="{{view.note}}">{{view.note}}</view>
+  </block>
+
+  <block wx:else>
+    <view class="jade-state__icon {{a04NightClass}}">
+      <image class="jade-state__icon-img" src="{{view.icon}}" mode="aspectFit" aria-hidden="{{true}}" />
+    </view>
+    <view class="jade-state__title {{a04NightClass}}">{{view.title}}</view>
+    <view class="jade-state__message {{a04NightClass}}" wx:if="{{view.message}}">{{view.message}}</view>
+    <view
+      wx:if="{{view.actionText}}"
+      class="jade-state__action {{view.actionKind === 'primary' ? 'jade-state__action--primary' : 'jade-state__action--ghost'}} {{a04NightClass}}"
+      data-part="jade-state-action"
+      bindtap="onAction"
+    >{{view.actionText}}</view>
+  </block>
+</view>

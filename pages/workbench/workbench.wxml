@@ -1,0 +1,25 @@
+<!--
+  适老化：正文 ≥ 32rpx，按钮 ≥ 44rpx，一屏只放 1~3 个大按钮。
+  字号全部来自 app.wxss 的"适老字号刻度"与本页 .wxss（A-13 已收口，这里不再写 style）。
+-->
+<view class="page">
+  <view class="card">
+    <view class="fs-40 fw-600">{{title}}</view>
+    <view class="muted fs-32">点一下就能进去。</view>
+  </view>
+
+  <view wx:for="{{menus}}" wx:key="url">
+    <button
+      class="btn btn--hero {{item.primary ? '' : 'btn--ghost'}}"
+      data-url="{{item.url}}"
+      bindtap="onTap"
+    >{{item.label}}</button>
+    <view class="muted fs-32 text-center">{{item.desc}}</view>
+  </view>
+
+  <view class="card" wx:if="{{errorMessage}}">
+    <view class="fs-40 fw-600">进入失败</view>
+    <view class="muted fs-32">{{errorMessage}}</view>
+    <button class="btn btn--lg" bindtap="onRetry">重试</button>
+  </view>
+</view>

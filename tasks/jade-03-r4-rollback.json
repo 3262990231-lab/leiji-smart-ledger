@@ -1,0 +1,363 @@
+{
+  "schema": "jade.rollback.v1",
+  "date": "2026-10-08",
+  "role": "X",
+  "before": "fae0add52b9372ad20c1830c55ce0f552d3af127",
+  "target": "437aae5e7da532b272118b61cd2b3f816643f722",
+  "authorization": "2026-10-08 user selected rollback to A05-R2 437aae5",
+  "entries": [
+    {
+      "path": "components/customer-trend/customer-trend.js",
+      "beforeBytes": 16350,
+      "beforeSha256": "6acfc22bf5a170d616aa728e3f2a5a151448572f4ec767e4a62c1d2c3a787789",
+      "targetBytes": 13251,
+      "targetSha256": "dacc6d22368010108d7e774e8797d64648a51c8fe7cca3c00588e66ea34c677c"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxml",
+      "beforeBytes": 3123,
+      "beforeSha256": "3c5e4d16dd32900c8d9b1b18a1dba4a04043a74a4ed3dc16c2e9fbe9fc49ca68",
+      "targetBytes": 2748,
+      "targetSha256": "f80cd6e850905caf0f0dae54d119bb1db0bc0578c08a4f87ada72729214ff8b7"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxss",
+      "beforeBytes": 3077,
+      "beforeSha256": "1a3f431653e07f3799d8db739ee64f1369082490862a5911d0f8a4503157e155",
+      "targetBytes": 2482,
+      "targetSha256": "07710390840e24a9ac05adb0cbe910180af70c1397face1a7a257e65ed40bfd2"
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxml",
+      "beforeBytes": 9476,
+      "beforeSha256": "12abc13aa67d3f654e038f53c573848affe51ccde998f363d7ae53c8f62e3767",
+      "targetBytes": 9578,
+      "targetSha256": "e6b436d1eda943be4022ea3f973c6465dcd71fe5fc525082c4fe73b3412df1c0"
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxss",
+      "beforeBytes": 2562,
+      "beforeSha256": "e76e754c08ce5ed127d03d392461b46b4f7d03683389f6af21677494cc37cc9e",
+      "targetBytes": 2559,
+      "targetSha256": "4380b0ecf83c670a2d62387ffe39b67c26ae4c922e678d0a859a9e11a9659870"
+    },
+    {
+      "path": "pages/admin/users/users.js",
+      "beforeBytes": 14697,
+      "beforeSha256": "3a60b67acfbb1d4cc5966838edec80de21367e1aadf4645578e36b6767d99879",
+      "targetBytes": 11338,
+      "targetSha256": "9df23808bef39822b9aac26434ef00720fdacde6852c5dfad2e74c2625e0b74e"
+    },
+    {
+      "path": "pages/admin/users/users.wxml",
+      "beforeBytes": 8162,
+      "beforeSha256": "9c8a2b23f0ef3742ee555cf3af62fb4be336dc27d7d37470866e74fe12bfa2d5",
+      "targetBytes": 7491,
+      "targetSha256": "b951404e473d54323a63272e933aaee2800c40c0cbb3f851c1ed6601a3b2ab03"
+    },
+    {
+      "path": "pages/admin/users/users.wxss",
+      "beforeBytes": 3600,
+      "beforeSha256": "8de33f7753c2ac00c5d27f8f658845a648f1f83ac92c838535fbab1cd280e862",
+      "targetBytes": 2706,
+      "targetSha256": "f7bbf34ce9253c82caee4831f86d0e09fd34a11b259cece3f120bc7dcbee03fb"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.js",
+      "beforeBytes": 28898,
+      "beforeSha256": "7fd0d8069d51521b16a33e1b8920664f9a1574e1a83b065e434780142b0df200",
+      "targetBytes": 31588,
+      "targetSha256": "9a0cd45b5b4e128de4ab070ac06b5c0281abf86d1834991583de6099e28453e3"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.json",
+      "beforeBytes": 262,
+      "beforeSha256": "33aacd310d14f876c3396046b8465489fd4ec80e6adf3fe2db93309232652587",
+      "targetBytes": 477,
+      "targetSha256": "c936c099a63a63359377c938ea5aee6a369845c2cd83969ac2173a4498f290f1"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxml",
+      "beforeBytes": 9745,
+      "beforeSha256": "6dd92db8ea739dcc0bf49f7f352c16deab2614ceaccdebe0a0553056870337e0",
+      "targetBytes": 14723,
+      "targetSha256": "6dbce13b3fd9e34016456df2537565decdd92e704dd8113e62a1dde52998d0d3"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxss",
+      "beforeBytes": 3992,
+      "beforeSha256": "286b39b105ca7177759d71a1e8aeed9feafb68c0e617e214b83f2935428a2549",
+      "targetBytes": 5289,
+      "targetSha256": "a87f66829dcc6d818ad7e129687e23739827c36ac78bdfd23fcd6232844915d3"
+    },
+    {
+      "path": "pages/finance/summary/summary.wxml",
+      "beforeBytes": 11565,
+      "beforeSha256": "3ec5972c28d3085c7b57790749d06f709c1619897a3cffe1b0758036bf13faaf",
+      "targetBytes": 11651,
+      "targetSha256": "f5be93d3f500c98992da06e52a036e0c6e2377804d6d41be6ca3f5d5641890e4"
+    },
+    {
+      "path": "pages/staff/requests/requests.wxml",
+      "beforeBytes": 7777,
+      "beforeSha256": "31402539692e2262e4852fd5be108298da4e7ebf3f94598c288794608a6a15cc",
+      "targetBytes": 7779,
+      "targetSha256": "51abbe36f97819dcacf7126cf88a16ffc5229c46af14acf325f30974469a70d9"
+    },
+    {
+      "path": "styles/jade.wxss",
+      "beforeBytes": 27831,
+      "beforeSha256": "12cf823e8216281c71ca8a75092010b226cfa5e89f4eef29f621b5c9dc1380f8",
+      "targetBytes": 27434,
+      "targetSha256": "3cdd23cb0eba50b1c05a48e5980f99cffa95803789ca0ff4b8372c71378b8c90"
+    },
+    {
+      "path": "tools/local-test/run-jade-stats.js",
+      "beforeBytes": 39355,
+      "beforeSha256": "64aa76b020dd6fde09869d84940999d4d7a4979b63705aa78aced1a99e467985",
+      "targetBytes": 29045,
+      "targetSha256": "60a00364de59171176bfaf388d22ec32911b0c3f90ffe8b4412904edcb7767ff"
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "beforeBytes": 201745,
+      "beforeSha256": "484cadd9e239fb4555fd20ecce1bbbbd03f1bfe087667ebad3f351a7233c0282",
+      "targetBytes": 201469,
+      "targetSha256": "d1dd85e9b0365fa5a48e928c6e2bd2b8f92d60452fde2857cfe636bdc6eb7882"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "beforeBytes": 453893,
+      "beforeSha256": "f1ceeb91cf94338603d4466c69dcb4c3a804bf253d0901aebf4904dd62895d04",
+      "targetBytes": 460393,
+      "targetSha256": "9b9affd105fea6675b63feccc8768d171b9cbd58f81c5ec04a4bacfbb11f1f3d"
+    },
+    {
+      "path": "tools/selfcheck.ps1",
+      "beforeBytes": 19959,
+      "beforeSha256": "90876f1ab8b5582bae941e3906c970e4468f4a48090992e7fc61e9e105f1bcbc",
+      "targetBytes": 18855,
+      "targetSha256": "0f71fd6772ef7ef8d08429957547dd5fe0f4edc3fbcf9b98725c4263aad892a7"
+    }
+  ],
+  "rollbackCommit": "a95204b951d6ea8c999ccc75c3c2e10b4677e451",
+  "strategy": "Forward restore commit; no reset, no history rewrite; docs and prior evidence preserved",
+  "result": {
+    "files": 19,
+    "matched": 19,
+    "productionTreeComparedToTarget": "No difference in pages/components/styles/utils/tools/local-test/tools/selfcheck.ps1"
+  },
+  "checks": {
+    "selfcheckPS51": "EXIT=0 FAIL=0 WARN=1",
+    "selfcheckPS7": "EXIT=0 FAIL=0 WARN=1",
+    "pages": "190/0",
+    "jadeStats": "21/0",
+    "jadeUser": "107/0",
+    "oldR3Lock": "EXIT=1 FAIL=18; historical R3 gaps, not R4 acceptance"
+  },
+  "evidence": [
+    {
+      "path": "tmp/jade-a05-r4-rollback/selfcheck-ps51.log",
+      "bytes": 2386,
+      "sha256": "2861ddbcd90456715a03dac5bed9eb3ccd5619ab30ebbe422aee6b8667a2db3d"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/selfcheck-ps7.log",
+      "bytes": 2386,
+      "sha256": "2861ddbcd90456715a03dac5bed9eb3ccd5619ab30ebbe422aee6b8667a2db3d"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/jade-stats.log",
+      "bytes": 4232,
+      "sha256": "80e3e080d051db466848dde5d081b5785331e2f5853cffe0f78bfaf77b292aad"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/jade-user.log",
+      "bytes": 14014,
+      "sha256": "bf36a0f4ba3667ec02a1d099a048f9d9bda08b86f04aacf0797f8b48b3f95dc0"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/old-lock-gap.log",
+      "bytes": 1545,
+      "sha256": "ccc6493d7d6844629dd5f43007ad246b924e772abd0b1da6ce602ba3cba74625"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/mode-state-probe.json",
+      "bytes": 773,
+      "sha256": "c7a1b9a6a0ce0dab2ab09c85374a0805903f90dbed9f275b93a55cca3d348f83"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/verification.json",
+      "bytes": 1734,
+      "sha256": "71a1283cab66ebca34b0e68aa182224ae548ad00385e3e04517c7bde942e7dfe"
+    }
+  ],
+  "retained": [
+    "R2/R3/R3-R1 commits and original delivery reports",
+    "docs/design-preview/",
+    "output/",
+    "tmp/",
+    "B01 deployed backend (not changed or revalidated this turn)"
+  ],
+  "notPerformed": [
+    "R4 frontend implementation",
+    "WeChat build or new preview",
+    "deployment or live cloud test",
+    "independent C review",
+    "physical device acceptance"
+  ],
+  "aR4ExistingWhitelistBaseline": [
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.js",
+      "bytes": 31588,
+      "sha256": "9a0cd45b5b4e128de4ab070ac06b5c0281abf86d1834991583de6099e28453e3"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxml",
+      "bytes": 14723,
+      "sha256": "6dbce13b3fd9e34016456df2537565decdd92e704dd8113e62a1dde52998d0d3"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.wxss",
+      "bytes": 5289,
+      "sha256": "a87f66829dcc6d818ad7e129687e23739827c36ac78bdfd23fcd6232844915d3"
+    },
+    {
+      "path": "pages/finance/ledger-stats/ledger-stats.json",
+      "bytes": 477,
+      "sha256": "c936c099a63a63359377c938ea5aee6a369845c2cd83969ac2173a4498f290f1"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.js",
+      "bytes": 13251,
+      "sha256": "dacc6d22368010108d7e774e8797d64648a51c8fe7cca3c00588e66ea34c677c"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxml",
+      "bytes": 2748,
+      "sha256": "f80cd6e850905caf0f0dae54d119bb1db0bc0578c08a4f87ada72729214ff8b7"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.wxss",
+      "bytes": 2482,
+      "sha256": "07710390840e24a9ac05adb0cbe910180af70c1397face1a7a257e65ed40bfd2"
+    },
+    {
+      "path": "components/customer-trend/customer-trend.json",
+      "bytes": 106,
+      "sha256": "19a6f2a5c6f83abd68de4f0330358114912964a5d3f5803ca15daac45c4c6cd8"
+    },
+    {
+      "path": "pages/finance/summary/summary.wxml",
+      "bytes": 11651,
+      "sha256": "f5be93d3f500c98992da06e52a036e0c6e2377804d6d41be6ca3f5d5641890e4"
+    },
+    {
+      "path": "pages/finance/summary/summary.wxss",
+      "bytes": 16459,
+      "sha256": "b1ed4d4cf2605b4d8051e866a4e18ccd89fd43b86fb1cbeeff873b08b0686724"
+    },
+    {
+      "path": "pages/finance/summary/summary.js",
+      "bytes": 70219,
+      "sha256": "def8425f8e55f01bedae7465fcab0f65ce416522242ed11a9fc07ddd739521c5"
+    },
+    {
+      "path": "pages/staff/requests/requests.wxml",
+      "bytes": 7779,
+      "sha256": "51abbe36f97819dcacf7126cf88a16ffc5229c46af14acf325f30974469a70d9"
+    },
+    {
+      "path": "pages/staff/requests/requests.wxss",
+      "bytes": 6946,
+      "sha256": "abf9c2dd4cb4e2a021ed8d5002b552b93b75bb8f9e6ba2904188fd5b2c7b2b1d"
+    },
+    {
+      "path": "pages/staff/requests/requests.js",
+      "bytes": 51589,
+      "sha256": "853ea01c65ab3c231d1b3885495314cf11e97fd66f98b7b9e04c72d4bbae559f"
+    },
+    {
+      "path": "styles/jade.wxss",
+      "bytes": 27434,
+      "sha256": "3cdd23cb0eba50b1c05a48e5980f99cffa95803789ca0ff4b8372c71378b8c90"
+    },
+    {
+      "path": "pages/admin/users/users.js",
+      "bytes": 11338,
+      "sha256": "9df23808bef39822b9aac26434ef00720fdacde6852c5dfad2e74c2625e0b74e"
+    },
+    {
+      "path": "pages/admin/users/users.wxml",
+      "bytes": 7491,
+      "sha256": "b951404e473d54323a63272e933aaee2800c40c0cbb3f851c1ed6601a3b2ab03"
+    },
+    {
+      "path": "pages/admin/users/users.wxss",
+      "bytes": 2706,
+      "sha256": "f7bbf34ce9253c82caee4831f86d0e09fd34a11b259cece3f120bc7dcbee03fb"
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxml",
+      "bytes": 9578,
+      "sha256": "e6b436d1eda943be4022ea3f973c6465dcd71fe5fc525082c4fe73b3412df1c0"
+    },
+    {
+      "path": "pages/admin/user-detail/user-detail.wxss",
+      "bytes": 2559,
+      "sha256": "4380b0ecf83c670a2d62387ffe39b67c26ae4c922e678d0a859a9e11a9659870"
+    },
+    {
+      "path": "utils/statistics.js",
+      "bytes": 19059,
+      "sha256": "b53e47651831340c171877e2e1d78e8c42ef59d499bd14b6a4269f49749f2303"
+    },
+    {
+      "path": "tools/local-test/run-pages.js",
+      "bytes": 460393,
+      "sha256": "9b9affd105fea6675b63feccc8768d171b9cbd58f81c5ec04a4bacfbb11f1f3d"
+    },
+    {
+      "path": "tools/local-test/run-jade-stats.js",
+      "bytes": 29045,
+      "sha256": "60a00364de59171176bfaf388d22ec32911b0c3f90ffe8b4412904edcb7767ff"
+    },
+    {
+      "path": "tools/local-test/run-jade-user.js",
+      "bytes": 201469,
+      "sha256": "d1dd85e9b0365fa5a48e928c6e2bd2b8f92d60452fde2857cfe636bdc6eb7882"
+    }
+  ],
+  "finalEvidence": [
+    {
+      "path": "tmp/jade-a05-r4-rollback/final-selfcheck-ps51.log",
+      "bytes": 2386,
+      "sha256": "3d35d3beabdf7ce786e8776a47526926c5f5d75dc3f1e5dc7d2818bab3473595"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/final-selfcheck-ps7.log",
+      "bytes": 2386,
+      "sha256": "3d35d3beabdf7ce786e8776a47526926c5f5d75dc3f1e5dc7d2818bab3473595"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/final-old-lock-gap.log",
+      "bytes": 1732,
+      "sha256": "84d1063ea85a20a3b8776d801aa1c1ed74ca157be1276f0c7ed5c9ae1ff8db10"
+    },
+    {
+      "path": "tmp/jade-a05-r4-rollback/spec-verification.json",
+      "bytes": 404,
+      "sha256": "19b34335a39ecdbb018fd129f9ad38ae27b9430dc6da3cca61e3a74325fa1eb1"
+    }
+  ],
+  "finalChecks": {
+    "selfcheckPS51": "EXIT=0 FAIL=0 WARN=1",
+    "selfcheckPS7": "EXIT=0 FAIL=0 WARN=1",
+    "historicalLock": "EXIT=1 FAIL=18 unchanged",
+    "newDocumentLinks": "12 checked, 0 missing",
+    "specCoverage": "49 scenes, 399 controls, 2724 nodes, 78 rules",
+    "aR4Whitelist": "24/24 MATCH",
+    "rollback": "19/19 MATCH",
+    "lockRuleData": "Unchanged; scope description only"
+  }
+}

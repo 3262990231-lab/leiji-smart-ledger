@@ -1,0 +1,104 @@
+/*
+ * JADE-02-A03-R3：toast / loading 的墨玉样式。
+ * 色值取自 ART-02 令牌（墨玉深字 #203129 / 主操作绿 #2D6A55 / 欠款红 #C5221F / 青瓷 #DFEBE4）。
+ * toast 固定在底部条之上；loading 带遮罩，防连点。
+ */
+:host {
+  display: block;
+}
+
+.jade-feedback__toast {
+  position: fixed;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  max-width: 78%;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #203129;
+  color: #FFFFFF;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  z-index: 3000;
+}
+
+.jade-feedback__toast--success {
+  background: #2D6A55;
+}
+
+.jade-feedback__toast--error {
+  background: #C5221F;
+}
+
+.jade-feedback__toast--info {
+  background: #203129;
+}
+
+.jade-feedback__toast-text {
+  display: block;
+}
+
+.jade-feedback__mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(23, 62, 50, 0.28);
+  z-index: 3001;
+}
+
+.jade-feedback__loading {
+  min-width: 132px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.jade-feedback__spinner {
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 10px;
+  border: 3px solid #DFEBE4;
+  border-top-color: #2D6A55;
+  border-radius: 50%;
+  animation: jade-feedback-spin 900ms linear infinite;
+}
+
+@keyframes jade-feedback-spin {
+  to { transform: rotate(360deg); }
+}
+
+.jade-feedback__loading-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #203129;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-feedback__toast,
+.jade-feedback__toast.jade--night { background: #EAF2EC; color: #EAF2EC; }
+.jade--night .jade-feedback__toast--success,
+.jade-feedback__toast--success.jade--night { background: #8EC8A8; }
+.jade--night .jade-feedback__toast--error,
+.jade-feedback__toast--error.jade--night { background: #FFABA3; }
+.jade--night .jade-feedback__toast--info,
+.jade-feedback__toast--info.jade--night { background: #EAF2EC; }
+.jade--night .jade-feedback__loading,
+.jade-feedback__loading.jade--night { background: #1B342A; }
+.jade--night .jade-feedback__spinner,
+.jade-feedback__spinner.jade--night { border-color: #29473A; border-top-color: #8EC8A8; }
+.jade--night .jade-feedback__loading-text,
+.jade-feedback__loading-text.jade--night { color: #EAF2EC; }
+
+/* Semantic filled feedback surfaces; preserve readable foregrounds. */
+.jade-feedback__toast.jade--night { background:#1B342A; color:#EAF2EC; }
+.jade-feedback__toast--success.jade--night { background:#8EC8A8; color:#102A20; }
+.jade-feedback__toast--error.jade--night { background:#4C2B2A; color:#FFABA3; }
+.jade-feedback__toast--info.jade--night { background:#1B342A; color:#EAF2EC; }

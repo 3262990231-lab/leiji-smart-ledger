@@ -1,0 +1,80 @@
+{
+  "migrationRevision": "migration-20261108-v1",
+  "source": {
+    "appId": "wx0844ba8848cfeec9",
+    "environmentId": "cloud1-d0gguty1261ae2317"
+  },
+  "target": {
+    "appId": "wx18411c8100c8cf95",
+    "environmentId": "cloud1-d0g54l5o1508c879f"
+  },
+  "runtimeFunctions": [
+    "activationService",
+    "agentCode",
+    "authAccount",
+    "coupon",
+    "ledgerBook",
+    "ledgerExport",
+    "ledgerList",
+    "login",
+    "oilRecord",
+    "oilRequest",
+    "serviceList",
+    "shiftList",
+    "staffNote",
+    "statistics",
+    "tenantSettings",
+    "userList"
+  ],
+  "temporaryMigrationFunctions": [
+    "migrationAdmin"
+  ],
+  "historicalFunctionsNotDeployed": [
+    "legacyOwnerSync",
+    "tenantMigrate"
+  ],
+  "businessCollections": [
+    "users",
+    "oil_records",
+    "requests",
+    "shifts",
+    "service_items",
+    "stores",
+    "ledger_entries",
+    "ledger_amendments",
+    "ledger_revisions",
+    "ledger_books",
+    "tenant_settings",
+    "agent_codes",
+    "activation_codes",
+    "coupon_batches",
+    "coupons",
+    "coupon_events",
+    "staff_notes",
+    "export_jobs"
+  ],
+  "derivedCollectionsRebuild": [
+    "stat_aggregates",
+    "customer_contributions"
+  ],
+  "authCollectionsExcluded": [
+    "accounts",
+    "account_credentials",
+    "account_sessions",
+    "account_device_grants",
+    "auth_challenges",
+    "auth_throttle",
+    "request_keys",
+    "tenant_memberships",
+    "owner_entitlements"
+  ],
+  "migrationCollections": [
+    "migration_audit",
+    "migration_storage_map"
+  ],
+  "storageReferenceFields": [
+    "paperEvidence.fileIds",
+    "fileRef.fileId",
+    "fileId"
+  ]
+}

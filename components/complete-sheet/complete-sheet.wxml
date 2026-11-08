@@ -1,0 +1,81 @@
+<!--
+  JADE-02-A03-R2（T2 22/29/37）：完成并记账从**半屏抽屉**改成**页面内表单块**，
+  由 `pages/staff/requests/detail?mode=complete` 全页承载（不再有遮罩 / 面板定位 / 内嵌按钮）。
+  组件仍是纯展示：属性 = fields（实际发生三输入）/ payOptions / payValue / payOn / payOff / rows（金额摘要），
+  事件 = input / pick；校验与 `oilRecord.add` 全在页面，失败留在页面里。
+-->
+<view class="complete-sheet {{a04NightClass}}" data-part="complete-sheet">
+  <view class="complete-sheet__card {{a04NightClass}}">
+    <view class="complete-sheet__section-title {{a04NightClass}}">实际发生</view>
+    <view class="field complete-sheet__field {{a04NightClass}}" wx:for="{{fields}}" wx:key="key">
+      <view class="field__label field__label--lg {{a04NightClass}}">{{item.label}}</view>
+      <input
+        class="field__input fs-36 fw-700"
+        type="{{item.type}}"
+        placeholder="{{item.placeholder}}"
+        value="{{item.value}}"
+        disabled="{{submitting}}"
+        data-field="{{item.key}}"
+        data-part="complete-sheet-input"
+        bindinput="onInput"
+      />
+    </view>
+  </view>
+
+  <view class="complete-sheet__card {{a04NightClass}}">
+    <view class="complete-sheet__section-title {{a04NightClass}}">收款方式</view>
+    <view class="complete-sheet__chips {{a04NightClass}}" wx:if="{{hasPayOptions}}">
+      <view
+        class="complete-sheet__chip {{a04NightClass}}"
+        wx:for="{{payOptions}}"
+        wx:key="value"
+        style="{{a04NightClass ? (payValue === item.value ? a04PayOn : a04PayOff) : (payValue === item.value ? payOn : payOff)}}"
+        data-value="{{item.value}}"
+        data-part="complete-sheet-pay"
+        bindtap="onPickPay"
+      >{{item.label}}</view>
+    </view>
+    <view class="complete-sheet__row {{a04NightClass}}" wx:for="{{rows}}" wx:key="label" data-part="complete-sheet-row">
+      <text class="complete-sheet__label fs-32">{{item.label}}</text>
+      <text class="complete-sheet__value fs-32 fw-700" style="{{ellipsisStyle}}">{{item.value}}</text>
+    </view>
+  </view>
+
+  <!-- JADE-V2-A04：代金券（电子=订单预留只读；纸券=面额+照片+备注；完成时不显示已核销） -->
+  <view class="complete-sheet__card complete-sheet__coupon {{a04NightClass}}" data-part="complete-sheet-coupon">
+    <view class="complete-sheet__section-title {{a04NightClass}}">代金券</view>
+    <view class="complete-sheet__row {{a04NightClass}}" wx:if="{{couponKind === 'electronic'}}">
+      <text class="complete-sheet__label fs-32">电子券（已预留）</text>
+      <text class="complete-sheet__value fs-32 fw-700" style="{{ellipsisStyle}}">面额由服务端核定，不可手改</text>
+    </view>
+    <view class="complete-sheet__row {{a04NightClass}}" wx:if="{{couponKind === ''}}">
+      <text class="complete-sheet__label fs-32">本单无预留券</text>
+      <text class="complete-sheet__value fs-32 fw-700" style="{{ellipsisStyle}}">{{allowPaper ? '可核对纸券后按纸券入账' : '按实收/欠款记账'}}</text>
+    </view>
+    <block wx:if="{{couponKind === 'paper'}}">
+      <view class="field complete-sheet__field {{a04NightClass}}">
+        <view class="field__label field__label--lg {{a04NightClass}}">纸券面额（元）</view>
+        <input class="field__input fs-36 fw-700" type="digit" placeholder="必填，最多两位小数" value="{{paper.faceValueText}}" disabled="{{submitting}}" data-field="face" data-part="paper-face" bindinput="onPaperInput" />
+      </view>
+      <view class="field complete-sheet__field {{a04NightClass}}">
+        <view class="field__label field__label--lg {{a04NightClass}}">纸券备注（选填，≤200 字）</view>
+        <input class="field__input fs-36" placeholder="例如：已核对票面并收回" value="{{paper.remark}}" disabled="{{submitting}}" data-field="remark" data-part="paper-remark" bindinput="onPaperInput" />
+      </view>
+      <view class="complete-sheet__paper-files {{a04NightClass}}">
+        <view class="complete-sheet__paper-file {{a04NightClass}}" wx:for="{{paper.files}}" wx:key="fileId">
+          <image class="complete-sheet__paper-thumb" src="{{item.fileId}}" mode="aspectFill" aria-label="纸券照片" />
+          <view class="complete-sheet__chip {{a04NightClass}}" data-fileid="{{item.fileId}}" bindtap="onPaperRemovePhoto">删除</view>
+        </view>
+        <view class="complete-sheet__chip {{a04NightClass}}" wx:if="{{paper.canAdd}}" bindtap="onPaperAddPhoto" data-part="paper-photo-add">{{paper.uploading ? '上传中…' : '添加照片'}}</view>
+      </view>
+      <view class="complete-sheet__row {{a04NightClass}}">
+        <text class="complete-sheet__label fs-32">照片</text>
+        <text class="complete-sheet__value fs-32 fw-700">{{paper.hasFiles ? '已上传' : '未上传，必填'}}</text>
+      </view>
+    </block>
+    <view class="complete-sheet__chips {{a04NightClass}}" wx:if="{{allowPaper && couponKind !== 'electronic'}}">
+      <view class="complete-sheet__chip {{a04NightClass}}" style="{{a04NightClass ? (couponKind === '' ? a04PayOn : a04PayOff) : (couponKind === '' ? payOn : payOff)}}" data-value="none" data-part="coupon-kind-none" bindtap="onPickKind">无券</view>
+      <view class="complete-sheet__chip {{a04NightClass}}" style="{{a04NightClass ? (couponKind === 'paper' ? a04PayOn : a04PayOff) : (couponKind === 'paper' ? payOn : payOff)}}" data-value="paper" data-part="coupon-kind-paper" bindtap="onPickKind">纸券</view>
+    </view>
+  </view>
+</view>

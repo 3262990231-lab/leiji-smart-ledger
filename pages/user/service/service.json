@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "了解我们",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "bottom-nav": "/components/bottom-nav/bottom-nav"
+  }
+}

@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">我的排班</view>
+    <view class="muted">如需调整班次，请联系管理员。员工端仅可查看。</view>
+  </view>
+
+  <view class="card">
+    <view class="empty" wx:if="{{!loading && shifts.length === 0}}">暂时没有排班</view>
+    <view class="row" wx:for="{{shifts}}" wx:key="_id">
+      <view>
+        <view>{{item.work_date}}</view>
+        <view class="muted">{{item.timeText}}</view>
+      </view>
+      <view class="row__value">{{item.area || '未分配区域'}}</view>
+    </view>
+  </view>
+
+  <!-- 受理入口：工作人员的主要工作台 -->
+  <view class="card">
+    <view class="card__title">申报单</view>
+    <view class="muted">客户报上来的补油需求在这里受理。</view>
+    <button class="btn btn--ghost" bindtap="onOpenRequests">去受理</button>
+  </view>
+</view>

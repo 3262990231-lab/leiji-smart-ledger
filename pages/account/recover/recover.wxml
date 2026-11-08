@@ -1,0 +1,24 @@
+<view class="jade jade--user jade--layer {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="设置 / 找回密码" />
+  <view class="page jade-page">
+    <view class="jade-account-backbar">
+      <button class="jade-main-link jade-account-back" bindtap="onBack" disabled="{{sending || submitting}}">‹ 返回上一页</button>
+    </view>
+    <view class="jade-main-hero jade-header"><view class="jade-main-note jade-main-eyebrow">账号</view><view class="jade-main-gold"></view><view class="jade-main-title">设置 / 找回密码</view><view class="jade-main-note">通过登录手机号的新验证码设置密码</view></view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel">
+        <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view><view class="jade-main-note" wx:if="{{notice}}">{{notice}}</view>
+        <view class="jade-main-field"><label for="recoverPhone" class="jade-main-field-label">用于登录的手机号</label><input id="recoverPhone" class="jade-input jade-main-input {{errorMessage ? 'jade-input--error' : ''}}" type="number" maxlength="11" value="{{phone}}" bindinput="onInput" data-field="phone" disabled="{{sending || submitting}}" /></view>
+        <button class="jade-main-link" bindtap="onSendCode" disabled="{{sending || submitting || retrySeconds > 0}}">{{sending ? '发送中…' : (retrySeconds > 0 ? retrySeconds + '秒后可重新获取' : '获取找回验证码')}}</button>
+        <view class="jade-main-note" wx:if="{{retrySeconds > 0}}">请在倒计时结束后手动获取新验证码；不会自动补发。</view>
+        <block wx:for="{{inputEpochs}}" wx:key="*this">
+          <view class="jade-main-field"><label for="recoverCode" class="jade-main-field-label">6位找回验证码</label><input id="recoverCode" class="jade-input jade-main-input {{errorMessage ? 'jade-input--error' : ''}}" type="number" maxlength="6" bindinput="onInput" data-field="code" disabled="{{sending || submitting}}" /></view>
+          <view class="jade-main-field"><label for="newPassword" class="jade-main-field-label">新密码（6—64个字符）</label><input id="newPassword" class="jade-input jade-main-input {{errorMessage ? 'jade-input--error' : ''}}" password="{{true}}" maxlength="128" bindinput="onInput" data-field="newPassword" disabled="{{sending || submitting}}" /></view>
+          <view class="jade-main-field"><label for="repeatPassword" class="jade-main-field-label">再次输入新密码</label><input id="repeatPassword" class="jade-input jade-main-input {{errorMessage ? 'jade-input--error' : ''}}" password="{{true}}" maxlength="128" bindinput="onInput" data-field="repeat" disabled="{{sending || submitting}}" /></view>
+        </block>
+        <button class="jade-button jade-main-primary" bindtap="onSubmit" disabled="{{sending || submitting || !challengeReady}}">{{submitting ? '提交中…' : '确认新密码'}}</button>
+        <view class="jade-main-note">联系手机不会自动作为用于登录的手机号；这里不复用登录或绑定验证码。成功后请重新认证。</view>
+      </view><view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

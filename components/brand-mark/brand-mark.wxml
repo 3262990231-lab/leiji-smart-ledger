@@ -1,0 +1,3 @@
+<view class="brand-mark {{a04NightClass}}" style="{{textStyle}}" role="text" aria-label="{{readingName}}">
+  <text aria-hidden="{{true}}">{{name}}</text>
+</view>

@@ -1,0 +1,31 @@
+<view class="jade jade--manage {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="代理码" show-back="{{true}}" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow">{{agentName}}</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{role === 'sales' ? '专属推广' : '代理码'}}</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-error" wx:if="{{errorText}}">{{errorText}}</view>
+      <view class="jade-main-panel" data-part="referral-page" wx:if="{{role === 'sales' && referral}}">
+        <view class="jade-detail-value">{{referral.publicCode}}</view>
+        <image wx:if="{{referralImage}}" class="agent-code-image" src="{{referralImage}}" mode="aspectFit" aria-label="真实推广二维码" />
+        <view class="jade-main-note" wx:if="{{referralNote}}">{{referralNote}}</view>
+        <button class="jade-main-link" bindtap="onCopyReferral">复制推广码</button>
+        <button class="jade-button jade-main-primary" wx:if="{{referral.hasToken}}" open-type="share">分享专属推广</button>
+      </view>
+      <view class="jade-main-panel" data-part="agent-code-page" wx:if="{{role !== 'sales' && agentCode}}">
+        <view class="jade-detail-value">{{agentCode.code || '还没有发码'}}</view>
+        <view class="jade-main-note">{{agentCode.expiresText}}</view>
+        <image wx:if="{{agentCodeImage}}" class="agent-code-image" src="{{agentCodeImage}}" mode="aspectFit" aria-label="真实代理码二维码" />
+        <view class="jade-main-note" wx:if="{{agentCodeNote}}">{{agentCodeNote}}</view>
+        <button class="jade-main-link" wx:if="{{agentCode.hasCode}}" bindtap="onCopyCode">复制代理码</button>
+      </view>
+      <view class="jade-main-note" wx:if="{{loading}}">正在读取…</view>
+      <button class="jade-button jade-main-primary" bindtap="onRefresh" disabled="{{loading}}">刷新二维码</button>
+      <view class="jade-main-note">刷新只重新获取二维码，不改变公开代理码。</view>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

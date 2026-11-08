@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "完善首次资料",
+  "navigationStyle": "custom",
+  "usingComponents": { "top-nav": "/components/top-nav/top-nav", "brand-mark": "/components/brand-mark/brand-mark" }
+}

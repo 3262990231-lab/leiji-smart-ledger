@@ -1,0 +1,8 @@
+<view class="resume-notice {{a04NightClass}}" wx:if="{{visible}}" role="status" aria-live="polite">
+  <view class="resume-notice__main {{a04NightClass}}">
+    <text class="resume-notice__text jade-main-note">{{text}}</text>
+    <text class="resume-notice__action jade-main-link" wx:if="{{canRetry && !retrying}}" bindtap="onRetry" role="button" aria-label="重试保持登录">重试</text>
+    <text class="resume-notice__action jade-main-note" wx:if="{{retrying}}">正在重试…</text>
+  </view>
+  <view class="resume-notice__error jade-main-note {{a04NightClass}}" wx:if="{{errorText}}">{{errorText}}</view>
+</view>

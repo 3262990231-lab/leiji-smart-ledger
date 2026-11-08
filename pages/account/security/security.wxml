@@ -1,0 +1,136 @@
+<view class="jade jade--user jade--layer {{theme === 'night' ? 'jade--night' : ''}} ae-security">
+  <top-nav jade="{{true}}" tone="jade" title="账号安全" />
+  <view class="jade-account-backbar">
+    <button class="jade-main-link jade-account-back" bindtap="onBack" disabled="{{loading || sending || submitting}}">‹ 返回上一页</button>
+  </view>
+  <view class="page jade-page ae-security__page">
+    <view class="jade-main-hero jade-header ae-security__hero">
+      <view class="jade-main-note jade-main-eyebrow">账号</view>
+      <view class="jade-main-gold"></view>
+      <view class="jade-main-title">账号安全</view>
+      <view class="jade-main-note">用户名、密码和验证手机号分别显示，互不推导。</view>
+    </view>
+
+    <view class="jade-main-work">
+      <view wx:if="{{errorMessage}}" class="jade-error" role="alert">{{errorMessage}}</view>
+      <view wx:if="{{notice}}" class="jade-main-note" role="status">{{notice}}</view>
+      <button wx:if="{{reauthRequired}}" class="jade-button jade-main-primary" bindtap="onReauthenticate" disabled="{{loading || submitting}}">重新认证后核对</button>
+
+      <block wx:if="{{panel === 'overview'}}">
+        <view class="jade-main-panel ae-security__card">
+          <view class="jade-section-title">本人账号状态</view>
+          <view wx:if="{{loading}}" class="jade-main-note">正在读取本人安全状态…</view>
+          <view class="ae-security__status"><text>用户名</text><text>{{loaded ? (usernameSet ? username : '未设置') : '状态暂不可用'}}</text></view>
+          <view class="ae-security__status"><text>登录密码</text><text>{{loaded ? (passwordSet ? '已设置' : '未设置') : '状态暂不可用'}}</text></view>
+          <view class="ae-security__status"><text>验证手机号</text><text>{{loaded ? (phoneCredentialBound ? credentialDisplay : '未绑定') : '状态暂不可用'}}</text></view>
+          <button class="jade-main-link" bindtap="loadState" disabled="{{loading || sending || submitting}}">重新读取安全状态</button>
+        </view>
+
+        <view wx:if="{{loaded}}" class="jade-main-panel ae-security__card">
+          <view class="jade-section-title">登录凭证</view>
+          <button wx:if="{{!passwordSet}}" class="jade-button jade-main-primary" bindtap="onOpenSetPassword" disabled="{{sending || submitting}}">设置登录密码</button>
+          <button wx:else class="jade-button jade-main-primary" bindtap="onOpenChangePassword" disabled="{{sending || submitting}}">修改登录密码</button>
+          <button class="jade-main-link ae-security__secondary" bindtap="onOpenPhone" disabled="{{sending || submitting}}">{{phoneCredentialBound ? '换绑验证手机号' : '绑定验证手机号'}}</button>
+          <view class="jade-main-note">联系手机不会自动成为登录手机号；账号变更不会合并其他账号。</view>
+        </view>
+      </block>
+
+      <block wx:if="{{panel === 'setPassword'}}">
+        <view class="jade-main-panel ae-security__card">
+          <button class="jade-main-link ae-security__panel-back" bindtap="onOverview" disabled="{{sending || submitting}}">‹ 返回安全概览</button>
+          <view class="jade-section-title">设置登录密码</view>
+          <view class="jade-main-note">首次设置必须重新核验本人身份；设备续登录不能代替。</view>
+          <view class="ae-security__methods" role="radiogroup" aria-label="首次设置密码的核验方式">
+            <button wx:if="{{canUseWechat}}" class="ae-security__method {{setPasswordMethod === 'wechat' ? 'ae-security__method--on' : ''}}" data-method="wechat" bindtap="onSelectSetPasswordMethod" disabled="{{sending || submitting || proofReady}}">已绑定微信</button>
+            <button wx:if="{{canUsePhoneCode}}" class="ae-security__method {{setPasswordMethod === 'phoneCode' ? 'ae-security__method--on' : ''}}" data-method="phoneCode" bindtap="onSelectSetPasswordMethod" disabled="{{sending || submitting || proofReady}}">原验证手机号</button>
+          </view>
+          <view wx:if="{{!canUseWechat && !canUsePhoneCode}}" class="jade-main-note">当前账号暂无可用的本人核验方式，不能首次设置密码。</view>
+
+          <block wx:if="{{setPasswordMethod === 'phoneCode' && !proofReady}}">
+            <button class="jade-main-link ae-security__secondary" bindtap="onSendControlCode" disabled="{{sending || submitting || retrySeconds > 0}}">{{sending ? '发送中…' : (retrySeconds > 0 ? retrySeconds + '秒后可重新获取' : '获取原手机验证码')}}</button>
+            <block wx:for="{{inputEpochs}}" wx:key="*this">
+              <label class="ae-security__label">原手机验证码</label>
+              <input class="jade-input jade-main-input ae-security__input" aria-label="原验证手机6位验证码" type="number" maxlength="6" data-field="setPasswordCode" bindinput="onInput" disabled="{{sending || submitting}}" />
+            </block>
+            <button class="jade-button jade-main-primary" bindtap="onVerifySetPasswordCode" disabled="{{sending || submitting}}">{{submitting ? '核验中…' : '核验本人身份'}}</button>
+          </block>
+          <button wx:if="{{setPasswordMethod === 'wechat' && !proofReady}}" class="jade-button jade-main-primary" bindtap="onUseWechatProof" disabled="{{sending || submitting}}">{{submitting ? '核验中…' : '使用微信核验本人身份'}}</button>
+
+          <block wx:if="{{proofReady}}">
+            <view class="jade-main-note">本人核验已完成；证明只在当前页面内存有效。</view>
+            <block wx:if="{{!usernameSet && !phoneCredentialBound}}">
+              <label class="ae-security__label">登录用户名 · 必填</label>
+              <input class="jade-input jade-main-input ae-security__input" aria-label="登录用户名，必填，2至24位，仅含中文、字母、数字和下划线" data-field="usernameDraft" bindinput="onInput" maxlength="24" placeholder="2—24 位，仅中文、字母、数字和下划线" disabled="{{submitting}}" />
+            </block>
+            <block wx:for="{{inputEpochs}}" wx:key="*this">
+              <label class="ae-security__label">新密码 · 6—64 个字符</label>
+              <input class="jade-input jade-main-input ae-security__input" password="{{true}}" aria-label="新密码，6至64个字符" data-field="newPassword" bindinput="onInput" maxlength="64" disabled="{{submitting}}" />
+              <label class="ae-security__label">再次输入新密码</label>
+              <input class="jade-input jade-main-input ae-security__input" password="{{true}}" aria-label="再次输入新密码" data-field="passwordRepeat" bindinput="onInput" maxlength="64" disabled="{{submitting}}" />
+            </block>
+            <button class="jade-button jade-main-primary" bindtap="submitSetPassword" disabled="{{submitting}}">{{submitting ? '提交中…' : '确认设置密码'}}</button>
+          </block>
+        </view>
+      </block>
+
+      <block wx:if="{{panel === 'changePassword'}}">
+        <view class="jade-main-panel ae-security__card">
+          <button class="jade-main-link ae-security__panel-back" bindtap="onOverview" disabled="{{submitting}}">‹ 返回安全概览</button>
+          <view class="jade-section-title">修改登录密码</view>
+          <view class="jade-main-note">用户名和验证手机号共用同一账号密码；成功后旧登录凭证失效。</view>
+          <block wx:for="{{inputEpochs}}" wx:key="*this">
+            <label class="ae-security__label">当前密码</label>
+            <input class="jade-input jade-main-input ae-security__input" password="{{true}}" aria-label="当前登录密码" data-field="currentPassword" bindinput="onInput" maxlength="64" disabled="{{submitting}}" />
+            <label class="ae-security__label">新密码 · 6—64 个字符</label>
+            <input class="jade-input jade-main-input ae-security__input" password="{{true}}" aria-label="新登录密码，6至64个字符" data-field="newPassword" bindinput="onInput" maxlength="64" disabled="{{submitting}}" />
+            <label class="ae-security__label">再次输入新密码</label>
+            <input class="jade-input jade-main-input ae-security__input" password="{{true}}" aria-label="再次输入新登录密码" data-field="passwordRepeat" bindinput="onInput" maxlength="64" disabled="{{submitting}}" />
+          </block>
+          <button class="jade-button jade-main-primary" bindtap="submitChangePassword" disabled="{{submitting}}">{{submitting ? '提交中…' : '确认修改密码'}}</button>
+        </view>
+      </block>
+
+      <block wx:if="{{panel === 'phone'}}">
+        <view class="jade-main-panel ae-security__card">
+          <button class="jade-main-link ae-security__panel-back" bindtap="onOverview" disabled="{{sending || submitting}}">‹ 返回安全概览</button>
+          <view class="jade-section-title">{{phoneCredentialBound ? '换绑验证手机号' : '绑定验证手机号'}}</view>
+          <label class="ae-security__label">新验证手机号</label>
+          <input class="jade-input jade-main-input ae-security__input" type="number" maxlength="11" data-field="newPhone" value="{{newPhone}}" bindinput="onInput" placeholder="请输入 11 位手机号" disabled="{{sending || submitting || proofReady}}" />
+          <view class="jade-main-note">先核验当前账号控制权，再单独验证新手机号；不会合并账号。</view>
+
+          <block wx:if="{{!proofReady}}">
+            <view class="ae-security__methods" role="radiogroup" aria-label="当前账号核验方式">
+              <button wx:if="{{canUsePassword}}" class="ae-security__method {{controlMethod === 'password' ? 'ae-security__method--on' : ''}}" data-method="password" bindtap="onSelectControlMethod" disabled="{{sending || submitting}}">当前密码</button>
+              <button wx:if="{{canUseWechat}}" class="ae-security__method {{controlMethod === 'wechat' ? 'ae-security__method--on' : ''}}" data-method="wechat" bindtap="onSelectControlMethod" disabled="{{sending || submitting}}">已绑定微信</button>
+              <button wx:if="{{canUsePhoneCode}}" class="ae-security__method {{controlMethod === 'phoneCode' ? 'ae-security__method--on' : ''}}" data-method="phoneCode" bindtap="onSelectControlMethod" disabled="{{sending || submitting}}">原验证手机号</button>
+            </view>
+            <view wx:if="{{!canUsePassword && !canUseWechat && !canUsePhoneCode}}" class="jade-main-note">当前账号暂无可用的控制权核验方式，不能变更验证手机号。</view>
+            <block wx:for="{{inputEpochs}}" wx:key="*this">
+              <block wx:if="{{controlMethod === 'password'}}">
+                <label class="ae-security__label">当前登录密码</label>
+                <input class="jade-input jade-main-input ae-security__input" password="{{true}}" aria-label="当前登录密码" data-field="currentPassword" bindinput="onInput" maxlength="64" disabled="{{sending || submitting}}" />
+              </block>
+              <block wx:if="{{controlMethod === 'phoneCode'}}">
+                <label class="ae-security__label">原验证手机码</label>
+                <input class="jade-input jade-main-input ae-security__input" type="number" maxlength="6" aria-label="原验证手机6位验证码" data-field="controlCode" bindinput="onInput" disabled="{{sending || submitting}}" />
+              </block>
+            </block>
+            <button wx:if="{{controlMethod === 'phoneCode'}}" class="jade-main-link ae-security__secondary" bindtap="onSendControlCode" disabled="{{sending || submitting || retrySeconds > 0}}">{{sending ? '发送中…' : (retrySeconds > 0 ? retrySeconds + '秒后可重新获取' : '获取原手机验证码')}}</button>
+            <button class="jade-button jade-main-primary" bindtap="onVerifyPhoneControl" disabled="{{sending || submitting || !controlMethod}}">{{submitting ? '核验中…' : '核验当前账号控制权'}}</button>
+          </block>
+
+          <block wx:if="{{proofReady}}">
+            <view class="jade-main-note">当前账号控制权已核验；证明只在当前页面内存有效。</view>
+            <button class="jade-main-link ae-security__secondary" bindtap="onSendChangeCode" disabled="{{sending || submitting || retrySeconds > 0}}">{{sending ? '发送中…' : (retrySeconds > 0 ? retrySeconds + '秒后可重新获取' : '获取新手机验证码')}}</button>
+            <block wx:for="{{inputEpochs}}" wx:key="*this">
+              <label class="ae-security__label">新手机验证码</label>
+              <input class="jade-input jade-main-input ae-security__input" type="number" maxlength="6" aria-label="新手机6位验证码" data-field="changePhoneCode" bindinput="onInput" disabled="{{sending || submitting}}" />
+            </block>
+            <button class="jade-button jade-main-primary" bindtap="submitReplacePhone" disabled="{{sending || submitting || !changeCodeReady}}">{{submitting ? '提交中…' : (phoneCredentialBound ? '确认换绑手机号' : '确认绑定手机号')}}</button>
+          </block>
+        </view>
+      </block>
+      <view class="jade-safe-end"></view>
+    </view>
+  </view>
+</view>

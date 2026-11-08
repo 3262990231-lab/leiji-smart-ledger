@@ -1,0 +1,81 @@
+<!--
+  JADE-03-A05 · customer-trend（DEV-02 §2.4 契约）
+  · 输入：periodType / period / mode(people|consumption) / trend[] / selectedBucket / loading / error
+  · 事件：pointselect{bucket} / modechange{mode} / showdata{open}；组件内不发请求、不跨桶累加
+  · 文字数据必须来自服务端返回的同一组 trend（父页只传入、组件只渲染）
+-->
+<view class="customer-trend {{a04NightClass}}">
+  <view class="customer-trend__head {{a04NightClass}}">
+    <view class="customer-trend__switch {{a04NightClass}}" wx:if="{{showModeSwitch}}" role="group">
+      <view
+        class="customer-trend__switch-item {{switchPeopleClass}} {{a04NightClass}}"
+        data-mode="people"
+        bindtap="onModeTap"
+        role="button"
+        aria-label="人数趋势"
+        aria-pressed="{{peopleOn}}"
+      >人数</view>
+      <view
+        class="customer-trend__switch-item {{switchConsumptionClass}} {{a04NightClass}}"
+        data-mode="consumption"
+        bindtap="onModeTap"
+        role="button"
+        aria-label="消费金额趋势"
+        aria-pressed="{{consumptionOn}}"
+      >消费金额</view>
+    </view>
+    <view class="customer-trend__unit {{a04NightClass}}">单位：{{unitText}}</view>
+  </view>
+  <view class="customer-trend__hint {{a04NightClass}}" wx:if="{{hintText}}">{{hintText}}</view>
+
+  <jade-state wx:if="{{loading}}" state="loading" message="正在读取趋势…" />
+  <jade-state
+    wx:elif="{{error}}"
+    state="error"
+    message="{{errorText}}"
+    bind:action="onStateAction"
+  />
+
+  <block wx:else>
+    <view class="customer-trend__legend {{a04NightClass}}">
+      <view class="customer-trend__legend-item {{a04NightClass}}" wx:for="{{legend}}" wx:key="key">
+        <view class="customer-trend__mark {{item.markClass}} {{a04NightClass}}"></view>
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+    <view class="customer-trend__wrap {{a04NightClass}}" style="{{wrapStyle}}">
+      <canvas
+        type="2d"
+        id="trendCanvas"
+        canvas-id="trendCanvas"
+        class="customer-trend__canvas"
+        bindtap="onCanvasTap"
+        bindtouchstart="onCanvasTouchStart"
+        bindtouchmove="onCanvasTouchMove"
+        bindtouchend="onCanvasTouchEnd"
+        aria-label="客户趋势图"
+      ></canvas>
+    </view>
+    <!-- R3-G21 点读区五段式：①标签 ②选择框（只显示桶原文）③平铺读数行 ④查看文字数据 ⑤说明 -->
+    <view class="customer-trend__readout-label {{a04NightClass}}">点选日期读数</view>
+    <picker mode="selector" range="{{bucketKeys}}" value="{{bucketIndex}}" bindchange="onBucketPick">
+      <view class="customer-trend__selector {{a04NightClass}}" role="button" aria-label="点选日期读数">{{bucketKeys[bucketIndex] || '暂无日期'}}</view>
+    </picker>
+    <view class="customer-trend__readout {{a04NightClass}}" wx:if="{{readoutText}}">{{readoutText}}</view>
+    <view class="customer-trend__empty {{a04NightClass}}" wx:if="{{emptyText}}">{{emptyText}}</view>
+
+    <view
+      class="customer-trend__data-toggle {{a04NightClass}}"
+      bindtap="onToggleData"
+      role="button"
+      aria-label="查看文字数据"
+    >{{dataOpen ? '收起文字数据' : '查看文字数据'}}</view>
+    <view class="customer-trend__data {{a04NightClass}}" wx:if="{{dataOpen}}">
+      <view class="customer-trend__data-row {{a04NightClass}}" wx:for="{{textRows}}" wx:key="label">
+        <text class="customer-trend__data-date">{{item.label}}</text>
+        <text class="customer-trend__data-value">{{item.text}}</text>
+      </view>
+    </view>
+    <view class="customer-trend__note {{a04NightClass}}" wx:if="{{noteText}}">{{noteText}}</view>
+  </block>
+</view>

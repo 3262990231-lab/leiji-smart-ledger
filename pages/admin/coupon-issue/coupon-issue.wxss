@@ -1,0 +1,228 @@
+/* P-issue / P-issue-result：本页自带白卡结构；字号/字重仍走全局语义类。 */
+.jade.jade--manage.jade-coupon-issue .jade-main-work {
+  padding: 0 18px 20px;
+  margin-top: -18px;
+}
+
+.jade-coupon-issue .jade-ci-panel {
+  min-width: 0;
+  padding: 18px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.jade-coupon-issue .jade-ci-panel__title {
+  margin-bottom: 12px;
+}
+
+.jade-ci-search {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.jade-ci-search .jade-main-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.jade-ci-scope {
+  margin-bottom: 16rpx;
+}
+
+.jade-ci-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 0 12rpx;
+  border-bottom: 2rpx solid #E5E5E5;
+}
+
+.jade-ci-row--on {
+  background: #F4F7F4;
+}
+
+.jade-ci-row__check {
+  min-width: 96rpx;
+  text-align: right;
+  color: #1F6E4A;
+}
+
+.jade-ci-more {
+  text-align: center;
+  padding: 16rpx 0;
+}
+
+.jade-ci-face {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.jade-ci-face__chip {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.jade-ci-face__chip--on {
+  border-color: #1F6E4A;
+  background: #1F6E4A;
+  color: #FFFFFF;
+}
+
+.jade-ci-date {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jade-ci-date__picker {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.jade-ci-date__box {
+  min-width: 0;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 9px 12px;
+  border: 1px solid #84988C;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.jade-ci-date__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5D7066;
+}
+
+.jade-ci-date__value {
+  display: block;
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #203129;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.jade-ci-date__note {
+  margin-top: 8px;
+}
+
+.jade-ci-summary__row {
+  margin-bottom: 8rpx;
+}
+
+.jade-ci-summary__total {
+  color: #1C2A22;
+  margin-bottom: 12rpx;
+}
+
+.jade-ci-stat {
+  display: flex;
+  gap: 16rpx;
+  margin: 12rpx 0;
+}
+
+.jade-ci-stat__cell {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.jade-ci-error {
+  padding: 8rpx 0;
+  color: #C5221F;
+}
+
+.jade-ci-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.jade-ci-actions .jade-button {
+  flex: 1;
+}
+
+.jade-ci-row__name {
+  flex: 1;
+}
+
+.jade-ci-face__custom {
+  margin-top: 8rpx;
+}
+
+.jade-ci-summary {
+  margin-bottom: 12rpx;
+}
+
+.jade-ci-blocked {
+  margin-bottom: 8px;
+  color: #8A4B00;
+}
+
+.jade-button--disabled {
+  opacity: 0.6;
+}
+
+@media (max-width: 350px) {
+  .jade-ci-date {
+    flex-direction: column;
+  }
+
+  .jade-ci-date__box {
+    width: 100%;
+  }
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-coupon-issue .jade-ci-panel,
+.jade-coupon-issue.jade--night .jade-ci-panel { background: #1B342A; }
+.jade--night .jade-ci-row,
+.jade-ci-row.jade--night { border-bottom-color: #425D4F; }
+.jade--night .jade-ci-row--on,
+.jade-ci-row--on.jade--night { background: #29473A; }
+.jade--night .jade-ci-row__check,
+.jade-ci-row__check.jade--night { color: #8EC8A8; }
+.jade--night .jade-ci-face__chip,
+.jade-ci-face__chip.jade--night { border-color: #425D4F; background: #1B342A; }
+.jade--night .jade-ci-face__chip--on,
+.jade-ci-face__chip--on.jade--night { border-color: #8EC8A8; background: #8EC8A8; color: #102A20; }
+.jade--night .jade-ci-date__box,
+.jade-ci-date__box.jade--night { border-color: #8CA597; background: #1B342A; }
+.jade--night .jade-ci-date__label,
+.jade-ci-date__label.jade--night { color: #B4C6BB; }
+.jade--night .jade-ci-date__value,
+.jade-ci-date__value.jade--night { color: #EAF2EC; }
+.jade--night .jade-ci-summary__total,
+.jade-ci-summary__total.jade--night { color: #EAF2EC; }
+.jade--night .jade-ci-stat__cell,
+.jade-ci-stat__cell.jade--night { border-color: #425D4F; background: #1B342A; }
+.jade--night .jade-ci-error,
+.jade-ci-error.jade--night { color: #FFABA3; }
+.jade--night .jade-ci-blocked,
+.jade-ci-blocked.jade--night { color: #F0C886; }

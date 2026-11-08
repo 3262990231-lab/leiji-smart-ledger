@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "账目详情",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "top-nav": "/components/top-nav/top-nav",
+    "jade-state": "/components/jade-state/jade-state",
+    "jade-dialog": "/components/jade-dialog/jade-dialog",
+    "jade-feedback": "/components/jade-feedback/jade-feedback"
+  }
+}

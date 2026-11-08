@@ -1,0 +1,52 @@
+/*
+ * 页面级样式：**代理码里页**（`pages/admin/agent-code`，第 24 轮 B24-2.3 建 → 线 A24-1 落样式）。
+ *
+ * 本页 js / json / wxml 归线 B；这里只写外观，字号一律沿用 app.wxss 的适老刻度：
+ *   · 大二维码 = `.agent-code-image`（与第 23 轮同口径：280rpx 见方 + 12rpx 内边距、白底浅边、居中）；
+ *   · 码文本 `fs-56`（56rpx）、时效/说明 `muted fs-32`、刷新按钮 ≥88rpx；
+ *   · 底部让出 `env(safe-area-inset-bottom)`；**零动画**（任务书红线）。
+ *
+ * ⚠️ 页面 `.wxss` 里**不许写 font-size / font-weight**（R3-C-03 + P-56：刻度表只认 app.wxss）；
+ *    字号全部由 wxml 上的全局刻度类给。
+ */
+
+.page {
+  padding-bottom: 24rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+/* 大二维码：正方形、居中、白底 + 浅边 + 圆角 */
+.agent-code-image {
+  display: block;
+  box-sizing: content-box;
+  width: 280rpx;
+  height: 280rpx;
+  margin: 20rpx auto 12rpx;
+  padding: 12rpx;
+  background: #ffffff;
+  border: 1rpx solid #e5e7eb;
+  border-radius: 12rpx;
+}
+
+/* ⚠️ 第 25 轮 B25-9：大按钮「刷新」已删，改成**点按页面任意处刷新**（`onPageTap`）——
+   原 `.page .btn { min-height:88rpx }` 已无节点，本轮删除；提示行是 wxml 上的 `.muted fs-32`（32rpx 灰），
+   下面补一条"点按刷新行"的呼吸位（与其它页下拉球区域同一高度感），不做动画。 */
+.page .muted.mt-16 {
+  display: flex;
+  align-items: center;
+  min-height: 64rpx;
+  padding: 8rpx 0;
+}
+
+/* A03：sales 推广码复制按钮（字号走适老刻度类；此处只管布局） */
+.referral-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  margin-top: 24rpx;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .agent-code-image,
+.agent-code-image.jade--night { background: #1B342A; border-color: #425D4F; }

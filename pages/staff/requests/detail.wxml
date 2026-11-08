@@ -1,0 +1,204 @@
+<!--
+  JADE-02-A03-R2（T2 20/21/22、27/28/29、35/36/37）：
+  同一路由三种页面形态 —— view（查看）/ edit（编辑）/ complete（完成并记账，全页）。
+  三态由 navigateTo 各自推独立页栈；返回、筛选保留、权限与云函数链路都不变。
+-->
+<view class="jade jade--manage jade-order-detail {{nightClass}}">
+  <top-nav jade="{{true}}" tone="jade" title="{{navTitle}}" show-back="{{true}}" />
+  <view class="jade-order-detail-page">
+
+  <!-- R3 第 10 项：详情面三态（加载 / 失败 / 无权限）走 jade-state；查不到单据仍用原提示句 -->
+  <view class="jade-order-detail-state" wx:if="{{loading || loadFailed || loadForbidden}}">
+    <jade-state wx:if="{{loading}}" state="loading" message="正在读取订单…" />
+    <jade-state wx:elif="{{loadForbidden}}" state="forbidden" bind:action="onLoadStateAction" />
+    <jade-state wx:else state="error" bind:action="onLoadStateAction" />
+  </view>
+  <view class="jade-orders-note" wx:if="{{!loading && !loadFailed && !loadForbidden && !req}}">没有这张订单</view>
+
+  <block wx:if="{{req}}">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">{{mode === 'edit' ? '编辑订单' : (mode === 'complete' ? '完成并记账' : req.contactName)}}</view>
+      <view class="jade-main-sub jade-header-note fs-32">{{mode === 'view' ? '加油申报' : req.contactName}}{{mode === 'complete' ? ' · 加油' : ''}}</view>
+    </view>
+
+    <view class="jade-main-work">
+
+    <!-- ===== T2 20/27/35：查看态（默认）===== -->
+    <block wx:if="{{mode === 'view'}}">
+      <!-- A02-I07 顺序：客户/状态 → 申报原单位 → 实加升数（有则显示）→ 实收/原始欠款/券/消费 → 备注/证据 → 操作区 -->
+      <view class="jade-main-panel">
+        <view class="jade-status-pill {{req.statusClass}}">{{req.statusText}}</view>
+        <view class="jade-detail-row"><text class="jade-detail-label">申报</text><text class="jade-detail-value">{{req.requestText}}</text></view>
+        <view class="jade-detail-row" wx:if="{{req.hasRecord}}"><text class="jade-detail-label">实加升数</text><text class="jade-detail-value">{{req.actualText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">预约时间</text><text class="jade-detail-value">{{req.expectText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">门店地址</text><text class="jade-detail-value">{{req.shopText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">订单备注</text><text class="jade-detail-value">{{req.remarkText}}</text></view>
+      </view>
+
+      <!-- A02-I07：实收/原始欠款/券/消费（分口径；消费含券，实收=实际收款，未知「—」） -->
+      <view class="jade-main-panel" wx:if="{{req.showMoney}}">
+        <view class="jade-section-title">金额</view>
+        <view class="jade-detail-row"><text class="jade-detail-label">实收</text><text class="jade-detail-value">{{req.recPaidText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">原始欠款</text><text class="jade-detail-value">{{req.recDebtText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">券</text><text class="jade-detail-value">{{req.recCouponText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">消费</text><text class="jade-detail-value">{{req.recConsumptionText}}</text></view>
+      </view>
+
+      <!-- A02-I07：纸券证据（照片/面额/备注；电子券不在此重复展示） -->
+      <view class="jade-main-panel" wx:if="{{req.hasPaper}}">
+        <view class="jade-section-title">纸券证据</view>
+        <view class="jade-detail-row" wx:if="{{req.paperFaceText}}"><text class="jade-detail-label">面额</text><text class="jade-detail-value">{{req.paperFaceText}}</text></view>
+        <view class="jade-detail-photos" wx:if="{{req.paperFiles.length}}">
+          <image class="jade-detail-photo" wx:for="{{req.paperFiles}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPaper" aria-label="纸券照片，第{{index + 1}}张，点击查看完整原图" />
+        </view>
+        <view class="jade-muted-line" wx:if="{{req.paperFiles.length}}">共 {{req.paperFiles.length}} 张；点击缩略图查看完整原图与当前位置。</view>
+        <view class="jade-muted-line" wx:if="{{req.paperRemark}}">纸券备注：{{req.paperRemark}}</view>
+      </view>
+
+      <view class="jade-main-panel">
+        <view class="jade-fold" bindtap="onToggleNotes" aria-expanded="{{notesOpen}}">{{notesOpen ? '▾' : '▸'}} 内部备注与信息项</view>
+        <block wx:if="{{notesOpen}}">
+          <view class="jade-muted-line" wx:if="{{!req.hasNotes}}">还没有内部备注</view>
+          <view class="jade-note-line" wx:for="{{req.remarks}}" wx:key="index" wx:for-item="note">{{note.by_name}}（{{note.atText}}）：{{note.text}}</view>
+          <view class="jade-detail-row" wx:for="{{req.items}}" wx:key="index" wx:for-item="it">
+            <text class="jade-detail-label">{{it.label || '（未命名）'}}</text>
+            <text class="jade-detail-value">{{it.value}}</text>
+          </view>
+          <view class="jade-order-link" wx:if="{{canAddRemark}}" bindtap="onAddRemark">追加备注</view>
+          <view class="jade-order-link" wx:if="{{canCancel}}" bindtap="onCancel">取消订单</view>
+        </block>
+      </view>
+
+      <view class="jade-main-panel">
+        <view class="jade-fold" bindtap="onToggleRecord" aria-expanded="{{recordOpen}}">{{recordOpen ? '▾' : '▸'}} 处理记录</view>
+        <block wx:if="{{recordOpen}}">
+          <view class="jade-muted-line" wx:for="{{req.timeline}}" wx:key="index" wx:for-item="log">{{log.atText}} · {{log.statusText}}{{log.note ? '（' + log.note + '）' : ''}}</view>
+        </block>
+      </view>
+
+      <!-- A02-I07：操作区（放最后；显示项全部由服务端 capabilities 门控） -->
+      <view class="jade-main-panel" wx:if="{{canAccept || canFill || canEditPending || canConfirmRecord || canViewEntry || canCreateAmendment || canConfirmAmendment || showOpsHint}}">
+        <view class="jade-section-title">操作</view>
+        <view class="jade-ops">
+          <view class="jade-ghost-btn" wx:if="{{canAccept || canFill}}" bindtap="onGoEdit">编辑信息</view>
+          <view class="jade-primary-btn" wx:if="{{canAccept}}" bindtap="onAccept">接单</view>
+          <view class="jade-primary-btn" wx:if="{{canFill}}" bindtap="onCompleteFill">完成并记账</view>
+          <view class="jade-ghost-btn" wx:if="{{canEditPending}}" bindtap="onGoRecord">修改（保存后仍待确认）</view>
+          <view class="jade-primary-btn" wx:if="{{canConfirmRecord}}" bindtap="onGoConfirmRecord">核对入账</view>
+          <view class="jade-ghost-btn" wx:if="{{canViewEntry}}" bindtap="onGoRecord">查看账目</view>
+          <view class="jade-primary-btn" wx:if="{{canCreateAmendment}}" bindtap="onGoRecord">更正</view>
+          <view class="jade-primary-btn" wx:if="{{canConfirmAmendment}}" bindtap="onGoRecord">核对更正草稿</view>
+          <view class="jade-muted-line" wx:if="{{showOpsHint}}">账目修改/核对/更正由管理端执行。</view>
+        </view>
+      </view>
+
+      <view class="jade-main-panel" wx:if="{{canTerminate}}">
+        <view class="jade-danger-btn jade-primary-btn--block" bindtap="onTerminate">终止订单</view>
+      </view>
+    </block>
+
+    <!-- ===== T2 21/28/36：编辑订单（独立小页）===== -->
+    <block wx:if="{{mode === 'edit'}}">
+      <view class="jade-main-panel">
+        <view class="jade-section-title">业务信息</view>
+        <view class="jade-field">
+          <view class="jade-main-field-label">预约时间</view>
+          <input class="jade-input jade-main-input" maxlength="50" value="{{form.expect}}" data-field="expect" bindinput="onInput" />
+        </view>
+        <view class="jade-field">
+          <view class="jade-main-field-label">加油量</view>
+          <input class="jade-input jade-main-input" value="{{req.amountText}}" disabled="{{true}}" />
+          <view class="jade-muted-line">本单不可改油量；实际油量请在「完成并记账」里填写。</view>
+        </view>
+        <view class="jade-field">
+          <view class="jade-main-field-label">收款金额</view>
+          <input class="jade-input jade-main-input" type="digit" placeholder="留空=不改" value="{{form.paid}}" data-field="paid" bindinput="onInput" />
+        </view>
+        <view class="jade-field">
+          <view class="jade-main-field-label">欠款金额</view>
+          <input class="jade-input jade-main-input" type="digit" placeholder="留空=不改" value="{{form.debt}}" data-field="debt" bindinput="onInput" />
+        </view>
+      </view>
+
+      <view class="jade-main-panel">
+        <view class="jade-section-title">备注与补充信息</view>
+        <view class="jade-field">
+          <view class="jade-main-field-label">订单备注<text class="jade-main-optional">选填</text></view>
+          <textarea class="jade-input jade-main-input jade-main-textarea" maxlength="100" value="{{form.remark}}" data-field="remark" bindinput="onInput" />
+        </view>
+        <view class="jade-item-row" wx:for="{{form.items}}" wx:key="index" wx:for-item="row" wx:for-index="idx">
+          <view class="jade-field">
+            <view class="jade-main-field-label">信息项名称</view>
+            <input class="jade-input jade-main-input" maxlength="{{itemLabelMax}}" value="{{row.label}}" data-index="{{idx}}" data-field="label" bindinput="onItemInput" />
+          </view>
+          <view class="jade-field">
+            <view class="jade-main-field-label">信息项内容</view>
+            <input class="jade-input jade-main-input" maxlength="{{itemValueMax}}" value="{{row.value}}" data-index="{{idx}}" data-field="value" bindinput="onItemInput" />
+          </view>
+          <view class="jade-order-link" data-index="{{idx}}" bindtap="onRemoveItem">删除这条</view>
+        </view>
+        <view class="jade-order-link" bindtap="onAddItem">＋ 加一条信息项</view>
+      </view>
+
+      <view class="jade-main-panel jade-actions-panel">
+        <view class="jade-primary-btn jade-primary-btn--block" bindtap="onSave">{{saving ? '保存中…' : '保存修改'}}</view>
+        <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onBack">取消</view>
+      </view>
+    </block>
+
+    <!-- ===== T2 22/29/37：完成并记账（全页，不再半屏抽屉）===== -->
+    <block wx:if="{{mode === 'complete'}}">
+      <complete-sheet
+        submitting="{{sheetSubmitting}}"
+        fields="{{sheetFields}}"
+        rows="{{sheetSummary}}"
+        pay-options="{{payOptions}}"
+        pay-value="{{fillPay}}"
+        pay-on="{{chipOn}}"
+        pay-off="{{chipOff}}"
+        coupon-kind="{{couponKind}}"
+        allow-paper="{{allowPaper}}"
+        paper="{{paper}}"
+        bind:input="onSheetInput"
+        bind:pick="onSheetPickPay"
+        bind:kind="onSheetKind"
+        bind:paper-input="onPaperInput"
+        bind:paper-photo-add="onPaperAddPhoto"
+        bind:paper-photo-remove="onPaperRemovePhoto"
+      />
+      <view class="jade-main-panel jade-actions-panel">
+        <view class="jade-primary-btn jade-primary-btn--block" bindtap="onCompleteSheetConfirm">{{sheetSubmitting ? '保存中…' : '确认完成并记账'}}</view>
+        <view class="jade-muted-line">提交后等待管理员确认，暂不计入账面合计。</view>
+      </view>
+    </block>
+
+    </view>
+  </block>
+
+  <!-- R3 第 10 项：jade 提示层 / 确认层（替代系统 wx.showToast / showModal / showLoading） -->
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+  </view>
+</view>

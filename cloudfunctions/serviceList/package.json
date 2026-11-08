@@ -1,0 +1,9 @@
+{
+  "name": "serviceList",
+  "version": "1.0.0",
+  "description": "服务明细（只读）：下发已上架的服务项目清单",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

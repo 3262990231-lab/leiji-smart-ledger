@@ -1,0 +1,51 @@
+/*
+ * 第 25 轮 A25-2：**下拉球**（B25-2）。只占位：圆球 + 状态文案（≥32rpx，字号走 wxml 的 fs-32）。
+ * 高度 ≤120rpx，居中；图案后置（真图案来了换 `.pull-ball__dot` 的 background 即可）。
+ * 状态用属性选择器（根节点带 `data-status`）：idle/pulling 白球、canRefresh 主题绿、refreshing 浅绿、done 浅绿。
+ * 色值只用现网 token：主绿 #7EDA84、浅绿 #E8F3EA、灰字 #9aa1ab。
+ */
+
+.pull-ball {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 116rpx;
+}
+
+.pull-ball__dot {
+  width: 36rpx;
+  height: 36rpx;
+  margin-bottom: 8rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2rpx solid #E8F3EA;
+  box-sizing: border-box;
+}
+
+.pull-ball[data-status="canRefresh"] .pull-ball__dot {
+  background: #7EDA84;
+  border-color: #7EDA84;
+}
+
+.pull-ball[data-status="refreshing"] .pull-ball__dot,
+.pull-ball[data-status="done"] .pull-ball__dot {
+  background: #E8F3EA;
+  border-color: #E8F3EA;
+}
+
+.pull-ball__text {
+  color: #9aa1ab;   /* = app.wxss .muted 灰 */
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .pull-ball__dot,
+.pull-ball__dot.jade--night { background: #1B342A; border-color: #29473A; }
+.jade--night .pull-ball[data-status="canRefresh"] .pull-ball__dot,
+.pull-ball.jade--night[data-status="canRefresh"] .pull-ball__dot { background: #8EC8A8; border-color: #8EC8A8; }
+.jade--night .pull-ball[data-status="refreshing"] .pull-ball__dot,
+.pull-ball.jade--night[data-status="refreshing"] .pull-ball__dot,
+.jade--night .pull-ball[data-status="done"] .pull-ball__dot,
+.pull-ball.jade--night[data-status="done"] .pull-ball__dot { background: #29473A; border-color: #29473A; }
+.jade--night .pull-ball__text,
+.pull-ball__text.jade--night { color: #B4C6BB; }

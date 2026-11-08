@@ -1,0 +1,164 @@
+/*
+ * JADE-02-A03-R3：墨玉确认层样式。
+ * 量值照目标稿（atlas 1595-1596 / 1633-1636 / 1712 一带）：警示块 padding 12px 14px、圆角 12px、
+ * 标题 15px/600、正文 14px；按钮 min-height 48px、圆角 12px、15px/500；ghost=白底描边，
+ * primary=主操作绿实底白字，danger=白底红描边红字。
+ */
+:host {
+  display: block;
+}
+
+.jade-dialog {
+  display: block;
+}
+
+.jade-dialog__mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(23, 62, 50, 0.32);
+  z-index: 3100;
+}
+
+.jade-dialog__card {
+  position: fixed;
+  left: 24px;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: 80%;
+  padding: 18px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  z-index: 3101;
+}
+
+.jade-dialog__block {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #F1F5F2;
+}
+
+.jade-dialog__block--danger {
+  background: #FCEBEA;
+}
+
+.jade-dialog__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #203129;
+}
+
+.jade-dialog__block--danger .jade-dialog__title {
+  color: #C5221F;
+}
+
+.jade-dialog__subject {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #203129;
+}
+
+.jade-dialog__message {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5D7066;
+}
+
+.jade-dialog__block--danger .jade-dialog__message {
+  color: #C5221F;
+}
+
+.jade-dialog__input {
+  margin-top: 14px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #84988C;
+  border-radius: 10px;
+  font-size: 18px;
+  color: #203129;
+  box-sizing: border-box;
+}
+
+.jade-dialog__placeholder {
+  color: #84988C;
+}
+
+.jade-dialog__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.jade-dialog__btn {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid #D7E2DA;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #2D6A55;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.jade-dialog__btn--primary {
+  background: #2D6A55;
+  border-color: #2D6A55;
+  color: #FFFFFF;
+}
+
+.jade-dialog__btn--ghost {
+  background: #FFFFFF;
+  border-color: #D7E2DA;
+  color: #2D6A55;
+}
+
+.jade-dialog__btn--danger {
+  background: #FFFFFF;
+  border-color: #C5221F;
+  color: #C5221F;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .jade-dialog__card,
+.jade-dialog__card.jade--night { background: #1B342A; }
+.jade--night .jade-dialog__block,
+.jade-dialog__block.jade--night { background: #10221B; }
+.jade--night .jade-dialog__block--danger,
+.jade-dialog__block--danger.jade--night { background: #4C2B2A; }
+.jade--night .jade-dialog__title,
+.jade-dialog__title.jade--night { color: #EAF2EC; }
+.jade--night .jade-dialog__block--danger .jade-dialog__title,
+.jade-dialog__block--danger.jade--night .jade-dialog__title { color: #FFABA3; }
+.jade--night .jade-dialog__subject,
+.jade-dialog__subject.jade--night { color: #EAF2EC; }
+.jade--night .jade-dialog__message,
+.jade-dialog__message.jade--night { color: #B4C6BB; }
+.jade--night .jade-dialog__block--danger .jade-dialog__message,
+.jade-dialog__block--danger.jade--night .jade-dialog__message { color: #FFABA3; }
+.jade--night .jade-dialog__input,
+.jade-dialog__input.jade--night { border-color: #8CA597; color: #EAF2EC; }
+.jade--night .jade-dialog__placeholder,
+.jade-dialog__placeholder.jade--night { color: #8CA597; }
+.jade--night .jade-dialog__btn,
+.jade-dialog__btn.jade--night { border-color: #425D4F; background: #1B342A; color: #8EC8A8; }
+.jade--night .jade-dialog__btn--primary,
+.jade-dialog__btn--primary.jade--night { background: #8EC8A8; border-color: #8EC8A8; color: #102A20; }
+.jade--night .jade-dialog__btn--ghost,
+.jade-dialog__btn--ghost.jade--night { background: #1B342A; border-color: #425D4F; color: #8EC8A8; }
+.jade--night .jade-dialog__btn--danger,
+.jade-dialog__btn--danger.jade--night { background: #1B342A; border-color: #FFABA3; color: #FFABA3; }

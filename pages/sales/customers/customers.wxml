@@ -1,0 +1,77 @@
+<view class="jade jade--manage jade-sales-customers {{nightClass}}" data-part="sales-customers-page">
+  <top-nav jade="{{true}}" tone="jade" show-brand="{{true}}" title="客户" />
+  <resume-notice />
+
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
+
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-eyebrow jade-header-note">我的客户</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">客户</view>
+      <view class="jade-main-sub jade-header-note">仅显示当前归属你的客户 · 共 {{total}} 人</view>
+    </view>
+
+    <view class="jade-main-work">
+      <view class="jsc-card">
+        <view class="jsc-search">
+          <input class="jsc-search__input jade-customers-search__input" placeholder="搜索客户名称" value="{{query}}" bindinput="onKeywordInput" bindconfirm="onSearch" confirm-type="search" />
+          <view class="jsc-search__clear fs-36" wx:if="{{query}}" bindtap="onClearSearch" role="button" aria-label="清空搜索">×</view>
+          <view class="jsc-search__btn" bindtap="onSearch" role="button" aria-label="搜索"><view class="jsc-search__icon" aria-hidden="{{true}}"></view></view>
+        </view>
+        <view class="jsc-chips">
+          <view class="jsc-chip fs-36 {{sortSelected.nameAsc ? 'jsc-chip--on' : ''}}" data-sort="nameAsc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.nameAsc}}">姓名 A-Z</view>
+          <view class="jsc-chip fs-36 {{sortSelected.registeredAsc ? 'jsc-chip--on' : ''}}" data-sort="registeredAsc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.registeredAsc}}">注册早→晚</view>
+          <view class="jsc-chip fs-36 {{sortSelected.registeredDesc ? 'jsc-chip--on' : ''}}" data-sort="registeredDesc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.registeredDesc}}">注册晚→早</view>
+        </view>
+        <view class="jsc-chips">
+          <view class="jsc-chip fs-36 {{filterSelected.all ? 'jsc-chip--on' : ''}}" data-filter="all" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.all}}">全部</view>
+          <view class="jsc-chip fs-36 {{filterSelected.debt ? 'jsc-chip--on' : ''}}" data-filter="debt" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.debt}}">有欠款</view>
+          <view class="jsc-chip fs-36 {{filterSelected.new ? 'jsc-chip--on' : ''}}" data-filter="new" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.new}}">新注册</view>
+        </view>
+      </view>
+
+      <view class="jsc-card" data-part="sales-customer-rows">
+        <jade-state wx:if="{{loading && !items.length}}" state="loading" message="正在读取客户…" />
+        <jade-state wx:elif="{{failed}}" state="error" message="{{errorText}}" bind:action="onSearch" />
+        <jade-state wx:elif="{{!items.length}}" state="empty"
+          title="{{query ? '没有匹配的客户' : '暂无客户'}}"
+          message="{{query ? '换个关键词，或清空搜索。' : '分配给你之后，客户会显示在这里。'}}"
+          bind:action="onClearSearch" />
+        <block wx:else>
+          <tap-feedback
+            class="jsc-row {{index === items.length - 1 ? 'jsc-row--last' : ''}}"
+            wx:for="{{items}}"
+            wx:key="customerId"
+            index="{{index}}"
+            item-id="{{item.customerId}}"
+            data-id="{{item.customerId}}"
+            bind:dbltap="onOpenDetail"
+          >
+            <view class="jsc-row__main">
+              <view class="jsc-row__name jade-ledger-row__name">{{item.displayName}}</view>
+              <view class="jsc-row__meta jade-order-row__line">{{item.registeredAtText}}</view>
+            </view>
+            <view class="jsc-row__end">
+              <view class="jsc-row__debt jade-customers-tool__name jade-debt" wx:if="{{item.debtText}}">欠 {{item.debtText}}</view>
+              <view class="jsc-row__arrow jade-customers-row__arrow">›</view>
+            </view>
+          </tap-feedback>
+        </block>
+        <view class="jsc-row__meta jade-order-row__line" wx:if="{{pageErrorText}}">{{pageErrorText}}</view>
+        <view class="jsc-more fs-36" wx:if="{{pageErrorText}}" bindtap="onRetryPage" role="button" aria-label="重试读取失败页">重试读取失败页</view>
+        <view class="jsc-more fs-36" wx:elif="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loading ? '加载中…' : '加载更多'}}</view>
+      </view>
+
+      <view class="jsc-card" data-part="sales-referral-entry" bindtap="onOpenReferral" role="button" aria-label="推广码">
+        <view class="jsc-row__main">
+          <view class="jsc-row__name jade-ledger-row__name">推广码</view>
+          <view class="jsc-row__meta jade-order-row__line">给新客户扫你的专属推广码，首次绑定后归属你</view>
+        </view>
+        <view class="jsc-row__arrow jade-customers-row__arrow">›</view>
+      </view>
+    </view>
+  </block>
+
+  <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+</view>

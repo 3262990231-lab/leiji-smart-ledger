@@ -1,0 +1,9 @@
+{
+  "name": "oilRecord",
+  "version": "1.0.0",
+  "description": "用油记录与补油提醒（用户侧）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,18 @@
+/*
+ * 组件级样式：底部固定条（B-11）。
+ *
+ * 历史模式无样式规则；P3只为jade增加布局/测量钩子，不写尺寸和色值。
+ *
+ * 原因（docs/72 B9 历史口径）：旧模式"零 class、零字面量"，
+ * 图标路径 / 颜色 / 字号 / 高度 / 格数全部由 `utils/config.js` 生成，
+ * WXML 只负责把 JS 拼好的 style 字符串搬到节点上。
+ * 也就是说，改这个组件的样式要去改 `utils/config.js`，改在这里不会生效（也不会被读到）。
+ *
+ * 本文件的存在意义：线 A · A-6 要求每个页面 / 组件都有自己的样式位。
+ * 建立 2026-09-28（线 A · A-6 尾巴）。
+ */
+
+/* P3只增加jade实测/读屏节点的布局；尺寸与色值仍唯一来自config和内联style。 */
+.jade-nav-bar { box-sizing: border-box; }
+.jade-nav-label { line-height: 1.55; }
+.jade-nav-marker { pointer-events: none; }

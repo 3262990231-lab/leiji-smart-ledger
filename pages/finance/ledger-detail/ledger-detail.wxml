@@ -1,0 +1,227 @@
+<!--
+  JADE-02-A03-R2（T2 30/31、39/40）：
+    · mode=add     = UI-21 记一笔（字段表单页：收支分段→金额（元）→用途→发生日期→发生时间→关联门店→备注→保存账目）；
+    · mode=detail  = UI-20 账目详情（金额大字→发生时间/来源/备注→修改内容卡→订单金额从订单修改卡→修改记录折叠）。
+  云函数链路（ledgerList.addManual / updateManual / oilRecord.updateLedgerMeta / confirmManual）与权限一律不变。
+-->
+<view class="jade jade--manage jade-ledger-detail {{nightClass}}">
+<top-nav jade="{{true}}" tone="jade" title="{{navTitle}}" show-back="{{true}}" />
+<view class="jade-ledger-detail-page">
+  <view class="jade-main-hero jade-header">
+    <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
+    <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+    <view class="jade-main-title">{{mode === 'add' ? '记一笔' : (entry.store_name_snapshot || entry.category_text || '账目详情')}}</view>
+    <view class="jade-main-sub jade-header-note fs-32">{{mode === 'add' ? '线下收支登记，不发起支付' : (entry.category_text + ' · ' + entry.sourceText + ' · ' + entry.confirmedText)}}</view>
+  </view>
+
+  <view class="jade-main-work">
+  <!-- R3 第 10 项：账目面 loading / 失败 / 无权限（名词按页替换：订单→账目）；查不到仍用原提示句 -->
+  <jade-state wx:if="{{loading}}" state="loading" message="正在读取账目…" />
+  <jade-state wx:elif="{{loadForbidden}}" state="forbidden" bind:action="onLoadStateAction" />
+  <jade-state wx:elif="{{loadFailed}}" state="error" bind:action="onLoadStateAction" />
+  <view class="jade-orders-note" wx:if="{{!loading && !loadFailed && !loadForbidden && mode === 'detail' && !entry}}">没有这笔账</view>
+
+  <block wx:if="{{mode === 'add' || entry}}">
+    <!-- ===== UI-20：金额 + 字段行 ===== -->
+    <block wx:if="{{mode === 'detail'}}">
+      <view class="jade-main-panel">
+        <view class="jade-ledger-amount {{entry.direction === 'expense' ? 'jade-expense' : 'jade-income'}}">{{entry.direction === 'expense' ? '−' : '+'}}¥{{entry.amountText}}</view>
+        <view class="jade-detail-row"><text class="jade-detail-label">账本</text><text class="jade-detail-value">{{bookName}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">状态</text><text class="jade-detail-value">{{entry.directionText}} · {{entry.confirmedText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">发生时间</text><text class="jade-detail-value">{{entry.occurredText}}</text></view>
+        <view class="jade-detail-row" wx:if="{{entry.hasCoupon}}"><text class="jade-detail-label">本次用券</text><text class="jade-detail-value">¥{{entry.couponText}}</text></view>
+        <view class="jade-detail-row" wx:if="{{entry.hasDebt}}"><text class="jade-detail-label">原始欠款</text><text class="jade-detail-value jade-debt">¥{{entry.debtText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">来源</text><text class="jade-detail-value">{{entry.sourceText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">备注</text><text class="jade-detail-value">{{entry.remark || '无'}}</text></view>
+      </view>
+    </block>
+
+    <!-- ===== UI-21：收支与金额 ===== -->
+    <view class="jade-main-panel" wx:if="{{mode === 'add'}}">
+      <view class="jade-section-title">收支与金额</view>
+      <view class="jade-detail-row"><text class="jade-detail-label">当前账本</text><text class="jade-detail-value">{{bookName}}</text></view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">收支</view>
+        <view class="jade-chips">
+          <view class="jade-chip" style="{{form.direction === 'income' ? chipOn : chipOff}}" data-value="income" bindtap="onDirection">收入</view>
+          <view class="jade-chip" style="{{form.direction === 'expense' ? chipOn : chipOff}}" data-value="expense" bindtap="onDirection">支出</view>
+        </view>
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">金额（元）</view>
+        <input class="jade-input jade-main-input" type="digit" value="{{form.amount}}" data-field="amount" bindinput="onInput" placeholder="必填" />
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">用途</view>
+        <input class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="例如：运输费" />
+      </view>
+    </view>
+
+    <!-- ===== UI-21：补充信息 + 保存账目 ===== -->
+    <view class="jade-main-panel" wx:if="{{mode === 'add'}}">
+      <view class="jade-section-title">补充信息</view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">发生日期</view>
+        <picker mode="date" value="{{form.occurredDate}}" bindchange="onDate">
+          <view class="jade-picker-row">
+            <text>{{form.occurredDate}}</text>
+            <image class="jade-order-link__icon" src="{{chevronIcon}}" mode="aspectFit" aria-hidden="{{true}}" />
+          </view>
+        </picker>
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">发生时间</view>
+        <picker mode="time" value="{{form.occurredTime}}" bindchange="onTime">
+          <view class="jade-picker-row">
+            <text>{{form.occurredTime}}</text>
+            <image class="jade-order-link__icon" src="{{chevronIcon}}" mode="aspectFit" aria-hidden="{{true}}" />
+          </view>
+        </picker>
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">关联门店<text class="jade-main-optional">选填</text></view>
+        <view class="jade-note-line" wx:if="{{form.storeName}}">已选：{{form.storeName}}<text class="jade-order-link" bindtap="onClearStore">清除</text></view>
+        <input class="jade-input jade-main-input" value="{{storeKeyword}}" bindinput="onStoreKeyword" bindconfirm="onSearchStore" placeholder="名称或地址" />
+        <view class="jade-order-link" bindtap="onSearchStore">搜索门店</view>
+        <view class="jade-store-result" wx:for="{{storeResults}}" wx:key="id" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onPickStore">选 · {{item.name}}</view>
+      </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">备注<text class="jade-main-optional">选填</text></view>
+        <textarea class="jade-input jade-main-input jade-main-textarea" maxlength="200" value="{{form.remark}}" data-field="remark" bindinput="onInput" placeholder="补充说明" />
+      </view>
+    </view>
+    <view class="jade-main-panel" wx:if="{{mode === 'add'}}">
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onSave">{{saving ? '保存中…' : '保存账目'}}</view>
+    </view>
+
+    <!-- ===== A02-I05：统一修改/更正/核对（view/edit/review 同一布局；能力驱动） ===== -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && !amendOpen && !reviewDiffs}}">
+      <view class="jade-section-title">修改与更正</view>
+      <view class="jade-note-line" wx:if="{{amendNotice}}">{{amendNotice}}</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canEditPending}}" bindtap="onOpenAmend">修改（保存后仍待确认）</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canCreateAmendment}}" bindtap="onOpenAmend">更正（生成草稿，原账仍生效）</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canConfirmAmendment}}" bindtap="onOpenAmend">查看更正草稿并核对</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.editViaMain}}" bindtap="onOpenAmend">更正关联主单</view>
+      <view class="jade-agent-result" wx:if="{{capabilities && !capabilities.canEditPending && !capabilities.canCreateAmendment && !capabilities.canConfirmAmendment && !capabilities.editViaMain}}">{{capabilities.reason === 'RELATED_DEBT_CONFLICT' ? '关联欠款不满足更正条件；请先核对原单。' : '该账目当前不可修改或更正。'}}</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{entry.request_id}}" bindtap="onOpenOrder">打开关联订单</view>
+    </view>
+
+    <!-- edit：可编辑字段由 allowedFields 控制；更正模式需原因 -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && amendOpen}}">
+      <view class="jade-section-title">{{amendMode === 'pending' ? '修改（保存后仍待确认）' : '更正（草稿，原账仍生效）'}}</view>
+      <block wx:if="{{!isOrder}}">
+        <view class="jade-field">
+          <view class="jade-main-field-label">收支</view>
+          <view class="jade-chip" style="{{form.direction === 'income' ? chipOn : chipOff}}" data-value="income" bindtap="onDirection">收入</view>
+          <view class="jade-chip" style="{{form.direction === 'expense' ? chipOn : chipOff}}" data-value="expense" bindtap="onDirection">支出</view>
+        </view>
+        <view class="jade-field" wx:if="{{allowedFieldsHas.category}}">
+          <view class="jade-main-field-label">用途</view>
+          <input class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="例如：运输费" />
+        </view>
+        <view class="jade-field" wx:if="{{allowedFieldsHas.amountCents}}">
+          <view class="jade-main-field-label">金额（元）</view>
+          <input class="jade-input jade-main-input" type="digit" value="{{form.amount}}" data-field="amount" bindinput="onInput" />
+        </view>
+      </block>
+      <block wx:if="{{isOrder}}">
+        <view class="jade-field" wx:if="{{allowedFieldsHas.paidAmountCents}}">
+          <view class="jade-main-field-label">实收（元）</view>
+          <input class="jade-input jade-main-input" type="digit" value="{{form.paidYuan}}" data-field="paidYuan" bindinput="onInput" />
+        </view>
+        <view class="jade-field" wx:if="{{allowedFieldsHas.debtAmountCents}}">
+          <view class="jade-main-field-label">原始欠款（元）</view>
+          <input class="jade-input jade-main-input" type="digit" value="{{form.debtYuan}}" data-field="debtYuan" bindinput="onInput" />
+        </view>
+        <view class="jade-field" wx:if="{{allowedFieldsHas.actualLitres}}">
+          <view class="jade-main-field-label">实际加油量（升）</view>
+          <input class="jade-input jade-main-input" type="digit" value="{{form.litres}}" data-field="litres" bindinput="onInput" />
+        </view>
+      </block>
+      <view class="jade-field" wx:if="{{allowedFieldsHas.occurredAt}}">
+        <view class="jade-main-field-label">发生时间</view>
+        <view class="jade-field-row">
+          <picker mode="date" value="{{form.occurredDate}}" bindchange="onDate"><view class="jade-input jade-main-input">{{form.occurredDate}}</view></picker>
+          <picker mode="time" value="{{form.occurredTime}}" bindchange="onTime"><view class="jade-input jade-main-input">{{form.occurredTime}}</view></picker>
+        </view>
+      </view>
+      <view class="jade-field" wx:if="{{allowedFieldsHas.remark}}">
+        <view class="jade-main-field-label">备注<text class="jade-main-optional">选填</text></view>
+        <textarea class="jade-input jade-main-input jade-main-textarea" maxlength="200" value="{{form.remark}}" data-field="remark" bindinput="onInput" placeholder="补充说明" />
+      </view>
+      <view class="jade-field" wx:if="{{amendMode === 'amend'}}">
+        <view class="jade-main-field-label">更正原因<text class="jade-main-optional">必填</text></view>
+        <input class="jade-input jade-main-input" maxlength="200" value="{{amendReason}}" bindinput="onAmendReason" placeholder="例如：核对实际收款" />
+      </view>
+      <view class="jade-error" wx:if="{{amendError}}">{{amendError}}</view>
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onSaveAmend" disabled="{{amendBusy}}">{{amendBusy ? '保存中…' : '保存'}}</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onCloseAmend" disabled="{{amendBusy}}">取消</view>
+    </view>
+
+    <!-- review：旧 → 新逐字段；纸券重核；确认 / 撤回 -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && reviewDiffs}}">
+      <view class="jade-section-title">核对更正（旧 → 新）</view>
+      <view class="jade-note-line">草稿 v{{reviewMeta.draftVersion}} · 原因：{{reviewMeta.reason}}</view>
+      <view class="jade-note-line" wx:for="{{reviewDiffs}}" wx:key="field">{{item.fieldText}}：{{item.beforeText}} → {{item.afterText}}</view>
+      <view class="jade-field" wx:if="{{reviewMeta.paperRecheckRequired}}">
+        <view class="jade-chip" style="{{amendPaperChecked ? chipOn : chipOff}}" bindtap="onAmendPaperToggle">{{amendPaperChecked ? '已重核并收回纸券' : '完成纸券重核（勾选）'}}</view>
+      </view>
+      <view class="jade-error" wx:if="{{amendError}}">{{amendError}}</view>
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onConfirmAmend" disabled="{{amendBusy}}">确认生效</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onWithdrawAmend" disabled="{{amendBusy}}">撤回草稿</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onCloseAmend" disabled="{{amendBusy}}">返回</view>
+    </view>
+
+    <!-- UI-20：确认入账（admin，权限由云函数判） -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && allowed.confirm}}">
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onConfirm" disabled="{{saving}}">确认入账</view>
+    </view>
+
+    <!-- A05 BOOK-04：主账 ↔ 券附属互跳（关联 ID 互指；跨账本由服务端拒绝） -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && entry.hasRelated}}">
+      <view class="jade-section-title">关联账目</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" data-source="{{entry.related.source}}" data-id="{{entry.related.id}}" bindtap="onOpenRelated">查看{{entry.related.label}}</view>
+    </view>
+
+    <!-- A05 BOOK-04：用券附属账只读（未定用券作废策略前不提供单改/单删入口） -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && entry.isCoupon}}">
+      <view class="jade-agent-result">用券附属账目不可单独修改或删除；用券作废 / 退款 / 恢复券政策未定前，仅保留关联查看。</view>
+    </view>
+
+    <!-- UI-20：修改记录折叠 -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && entry.hasLogs}}">
+      <view class="jade-fold" bindtap="onToggleLogs" aria-expanded="{{logsOpen}}">{{logsOpen ? '▾' : '▸'}} 修改记录</view>
+      <block wx:if="{{logsOpen}}">
+        <view class="jade-note-line" wx:for="{{entry.logs}}" wx:key="index">
+          {{item.atText}} · {{item.byText || '内部人员'}} · {{item.fieldText}}：{{item.from}} → {{item.to}}
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- R3 第 10 项：jade 提示层 / 确认层（替代系统 wx.showToast / showModal / showLoading） -->
+  <jade-feedback
+    toast-visible="{{jadeToastVisible}}"
+    toast-text="{{jadeToastText}}"
+    toast-kind="{{jadeToastKind}}"
+    loading-visible="{{jadeLoadingVisible}}"
+    loading-text="{{jadeLoadingText}}"
+  />
+  <jade-dialog
+    visible="{{jadeDialog.visible}}"
+    mode="{{jadeDialog.mode}}"
+    danger="{{jadeDialog.danger}}"
+    title="{{jadeDialog.title}}"
+    subject="{{jadeDialog.subject}}"
+    message="{{jadeDialog.message}}"
+    confirm-text="{{jadeDialog.confirmText}}"
+    cancel-text="{{jadeDialog.cancelText}}"
+    value="{{jadeDialog.value}}"
+    placeholder="{{jadeDialog.placeholder}}"
+    maxlength="{{jadeDialog.maxlength}}"
+    bind:confirm="onJadeDialogConfirm"
+    bind:cancel="onJadeDialogCancel"
+  />
+  </view>
+</view>
+</view>

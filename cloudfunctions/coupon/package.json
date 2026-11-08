@@ -1,0 +1,9 @@
+{
+  "name": "coupon",
+  "version": "1.0.0",
+  "description": "电子券：发放批次/选择可用性/预留释放（JADE-V2 B06；核销与账务归 B07）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "version": "JADE-V2.1-R4-20261023",
+  "currentProductionWriteAllowed": false,
+  "currentTestWriteAllowed": false,
+  "activeProductionPackages": [],
+  "activeLock": null,
+  "b01Acceptance": {
+    "status": "LOCAL_ACCEPTED_FROZEN_INTEGRATION_PENDING",
+    "closedLockId": "R4-B01-START-20261023",
+    "report": "output/jade-v2-1/R4/X/B01-receive-20261023/report.md",
+    "candidate": "output/jade-v2-1/R4/X/B01-receive-20261023/candidate.json",
+    "xTests": "9 suites / 224 PASS / 0 FAIL; r3-phone 1 BLOCKED retained",
+    "deploymentAllowed": false,
+    "blockingIntegration": "B02目标资料闸门/草稿衔接本地已接收；真实云/微信/独审未验，不据此部署"
+  },
+  "noAutoDispatch": true,
+  "pendingCompatibilityReview": {
+    "id": "R4-B01-R1",
+    "status": "X_RESOLVED_USER_CANCELLED_ADDITIONAL_C_REVIEW",
+    "additionalReviewPerformed": false,
+    "supersedingOrder": "output/jade-v2-1/R4/X/B01-start-20261023/start.md",
+    "xReceiptReview": "output/jade-v2-1/R4/X/B01-receipt-review-20261023/report.md",
+    "subject": "output/jade-v2-1/R4/X/B01-receipt-review-20261023/compatibility-addendum.md",
+    "bytes": 6822,
+    "sha256": "e42a59594cdba5542f60c6727f9f872252f7a8d3089965c6b67b546069467d08",
+    "reviewTask": "output/jade-v2-1/R4/X/B01-receipt-review-20261023/C-S-R1-handoff.md",
+    "reviewEvidenceRoot": "output/jade-v2-1/R4/C/S-R1/",
+    "productionWriteAllowed": false,
+    "testWriteAllowed": false
+  },
+  "securityReviewAcceptance": {
+    "status": "ACCEPTED_CONDITIONAL_CONTRACT_ONLY",
+    "date": "2026-10-23",
+    "contractPath": "docs/ui-redesign/v2.1/r4/auth-contract.md",
+    "bytes": 18133,
+    "sha256": "4869f7ad3ef57cbce1cd41b5e6e062a9f7f60576581a2d479d63c082ea0969eb",
+    "reviewReport": "output/jade-v2-1/R4/C/S/report.md",
+    "xAcceptance": "output/jade-v2-1/R4/X/C-S-receive-20261023/report.md",
+    "conditions": [
+      "R4-CS-N3双CAS组合交B01及C-I",
+      "SDK/短信/正式条款/云/部署/双平台另授权补证",
+      "R2撤销容量P1及既有未验项不关闭",
+      "C-I核实际源及原始结果，不采作者PASS代审"
+    ],
+    "implementationVerified": false
+  },
+  "packages": {
+    "X01": {
+      "owner": "X",
+      "permission": "AUTHORIZED_SPEC_AND_X_DESIGN_ONLY",
+      "gate": "本轮用户批准计划；仅规范及隔离预览，不授生产权",
+      "files": [
+        "AGENTS.md",
+        "docs/10-tech-design.md",
+        "docs/40-agent-workflow.md",
+        "docs/76-todo.md",
+        "docs/77-handover-x.md",
+        "docs/78-handover-a.md",
+        "docs/79-handover-b.md",
+        "docs/80-verification.md",
+        "docs/ui-redesign/art-direction.md",
+        "docs/ui-redesign/development-plan.md",
+        "docs/ui-redesign/coordination.md",
+        "docs/ui-redesign/v2.1/README.md",
+        ".agents/skills/lc-jade-art/SKILL.md",
+        ".agents/skills/lc-jade-art/agents/openai.yaml",
+        ".agents/skills/lc-jade-delivery/SKILL.md",
+        ".agents/skills/lc-jade-delivery/agents/openai.yaml",
+        "docs/ui-redesign/v2.1/r4/README.md",
+        "docs/ui-redesign/v2.1/r4/patch-spec.md",
+        "docs/ui-redesign/v2.1/r4/auth-contract.md",
+        "docs/ui-redesign/v2.1/r4/numeric-acceptance.md",
+        "tasks/jade-v2-1/r4/README.md",
+        "tasks/jade-v2-1/r4/file-ownership.json",
+        "tasks/jade-v2-1/r4/X01.md",
+        "tasks/jade-v2-1/r4/A00.md",
+        "tasks/jade-v2-1/r4/C-S.md",
+        "tasks/jade-v2-1/r4/B01.md",
+        "tasks/jade-v2-1/r4/B02.md",
+        "tasks/jade-v2-1/r4/A01.md",
+        "tasks/jade-v2-1/r4/A02.md",
+        "tasks/jade-v2-1/r4/C-I.md",
+        "tasks/jade-v2-1/r4/X02.md"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/X/"
+    },
+    "A00": {
+      "owner": "A",
+      "permission": "FORMAL_PREVIEW_RECEIVED_N07_FIXED",
+      "gate": "2026-10-24 X接收r1，39产物/9599保护匹配；作者19/0，X四分支4/0，N07预览缺陷关闭；继承原画面确认，原1498/1与N08/PARTIAL保留，A00/R1停止写入，不授A01/A02",
+      "files": [],
+      "evidenceRoot": "output/jade-v2-1/R4/A/A00/"
+    },
+    "C-S": {
+      "owner": "C",
+      "permission": "COMPLETED_ACCEPTED_CONDITIONAL",
+      "gate": "2026-10-23用户转交，X核5产物/8输入一致；允许实施附条件仅签契约4869f7ad…，不是实现PASS，不自动放行生产",
+      "files": [],
+      "evidenceRoot": "output/jade-v2-1/R4/C/S/"
+    },
+    "B01": {
+      "owner": "B",
+      "permission": "COMPLETED_LOCAL_ACCEPTED_FROZEN",
+      "gate": "2026-10-23 X接收九路径，130产物/9源匹配，复跑224/0；本包锁关闭，冻结candidate；B02目标资料门槛未接入，禁止单包部署，不自动续包",
+      "files": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/onboarding.js",
+        "cloudfunctions/authAccount/lib/entry-auth.js",
+        "cloudfunctions/authAccount/lib/phone-code.js",
+        "cloudfunctions/authAccount/lib/device-grant.js",
+        "cloudfunctions/authAccount/lib/context-refresh.js",
+        "cloudfunctions/authAccount/lib/session.js",
+        "tools/local-test/jade-v2-1/run-r4-entry-auth.js",
+        "tools/local-test/jade-v2-1/run-r4-onboarding.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/B/B01/"
+    },
+    "B02": {
+      "owner": "B",
+      "permission": "COMPLETED_LOCAL_ACCEPTED_FROZEN",
+      "gate": "2026-10-24 X接收八路径，122产物/8源匹配，11套252/0；关闭本包锁，冻结B01+B02十三路径；本地目标资料集成缺口已补齐，真实层/C-I未验，不自动下一包或部署",
+      "files": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/authAccount/lib/onboarding.js",
+        "cloudfunctions/authAccount/lib/entry-auth.js",
+        "cloudfunctions/authAccount/lib/phone-code.js",
+        "cloudfunctions/agentCode/index.js",
+        "cloudfunctions/activationService/index.js",
+        "cloudfunctions/tenantSettings/index.js",
+        "tools/local-test/jade-v2-1/run-r4-profile-backend.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/B/B02/"
+    },
+    "A01": {
+      "owner": "A",
+      "permission": "COMPLETED_LOCAL_ACCEPTED_FROZEN",
+      "gate": "2026-10-24 X接收27路径，三红由X两测试维护及第六链处理；八套470/0，双PS各FAIL0/WARN2；本包锁关闭，真实层未验，不自动A02",
+      "files": [
+        "app.json",
+        "pages/index/index.js",
+        "pages/index/index.json",
+        "pages/index/index.wxml",
+        "pages/index/index.wxss",
+        "pages/account/login/login.js",
+        "pages/account/login/login.wxml",
+        "pages/account/register/register.js",
+        "pages/account/register/register.wxml",
+        "pages/account/identity/identity.js",
+        "pages/account/identity/identity.wxml",
+        "pages/account/onboarding/onboarding.js",
+        "pages/account/onboarding/onboarding.json",
+        "pages/account/onboarding/onboarding.wxml",
+        "pages/account/onboarding/onboarding.wxss",
+        "components/login-sheet/login-sheet.js",
+        "components/login-sheet/login-sheet.json",
+        "components/login-sheet/login-sheet.wxml",
+        "components/login-sheet/login-sheet.wxss",
+        "utils/session-state.js",
+        "utils/cloud.js",
+        "utils/nav.js",
+        "tools/local-test/jade-v2-1/run-r4-entry-pages.js",
+        "tools/local-test/jade-v2-1/run-r3-session-pages.js",
+        "tools/local-test/jade-v2/run-auth-pages.js",
+        "tools/local-test/jade-v2-1/run-r2-pages.js",
+        "utils/config.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/A/A01/"
+    },
+    "A02": {
+      "owner": "A",
+      "permission": "CLOSED_LOCAL_ACCEPTED_FROZEN",
+      "gate": "原十九路径锁关闭，限定收件非整包接收；读取2BLOCKED/旧测试红中止/双PS失败保留；仅新A测试及B读取互斥子锁有效",
+      "files": [
+        "pages/common/profile/profile.js",
+        "pages/common/profile/profile.json",
+        "pages/common/profile/profile.wxml",
+        "pages/common/profile/profile.wxss",
+        "pages/account/security/security.js",
+        "pages/account/security/security.wxml",
+        "pages/account/security/security.wxss",
+        "pages/account/recover/recover.js",
+        "pages/account/recover/recover.wxml",
+        "pages/account/bind/bind.js",
+        "pages/account/bind/bind.wxml",
+        "pages/account/activation/activation.js",
+        "pages/account/activation/activation.wxml",
+        "pages/register/register.js",
+        "utils/session-state.js",
+        "tools/local-test/jade-v2-1/run-r4-profile-pages.js",
+        "utils/cloud.js",
+        "tools/local-test/jade-v2/run-auth-pages.js",
+        "tools/local-test/jade-v2-1/run-account-management-pages.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/A/A02/"
+    },
+    "C-I": {
+      "owner": "C",
+      "permission": "PLANNED_NOT_AUTHORIZED",
+      "gate": "A/B交回，X冻结联合源码SHA；用户转交；只写C/I",
+      "files": [],
+      "evidenceRoot": "output/jade-v2-1/R4/C/I/"
+    },
+    "X02": {
+      "owner": "X",
+      "permission": "AUTHORIZED_PDF_ONLY",
+      "gate": "2026-10-23用户确认R4-X01组合SHA 553e8772…，仅PDF及治理状态；生产/云/设备未授权",
+      "files": [
+        "docs/76-todo.md",
+        "docs/77-handover-x.md",
+        "docs/80-verification.md",
+        "docs/ui-redesign/v2.1/r4/README.md",
+        "tasks/jade-v2-1/r4/README.md",
+        "tasks/jade-v2-1/r4/X02.md",
+        "tasks/jade-v2-1/r4/file-ownership.json"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/X/X02/"
+    },
+    "B02-R2": {
+      "owner": "B",
+      "permission": "CLOSED_LOCAL_ACCEPTED_FROZEN",
+      "files": [
+        "cloudfunctions/authAccount/index.js",
+        "cloudfunctions/tenantSettings/index.js",
+        "tools/local-test/jade-v2-1/run-r4-security-state.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/B/B02/read-state/implementation/",
+      "gate": "X74/0及两实际本地读取集成通过，三路径冻结，真实层未验"
+    },
+    "A02-F1": {
+      "owner": "A",
+      "permission": "CLOSED_ACCEPTED_WITH_F2_SUPERSESSION",
+      "files": [
+        "tools/local-test/run-pages.js",
+        "tools/local-test/jade-v2-1/run-account-management-pages.js",
+        "tools/local-test/mock-wx.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/A/A02/fixtures-r1/",
+      "gate": "原199/2日志保留，F2补齐；本锁关闭无续写权"
+    },
+    "A02-F2": {
+      "owner": "A",
+      "permission": "CLOSED_LOCAL_ACCEPTED_FROZEN",
+      "files": [
+        "pages/account/bind/bind.js",
+        "tools/local-test/run-pages.js"
+      ],
+      "evidenceRoot": "output/jade-v2-1/R4/A/A02/final-fix/",
+      "gate": "X636/0及双PS EXIT0 FAIL0 WARN2，P134/P144本地关闭，真实层未验"
+    }
+  },
+  "serialization": [
+    "B01 → B02 (authAccount共用)",
+    "A01 → A02 (session-state共用)"
+  ],
+  "frozen": [
+    "docs/ui-redesign/v2.1/r3/auth-contract.md",
+    "docs/ui-redesign/v2.1/r3/auth-clock-contract.md",
+    "docs/ui-redesign/v2.1/r2/auth-contract.md",
+    "docs/ui-redesign/v2.1/r2/revocation-contract.md"
+  ],
+  "notes": [
+    "X01自己的设计预览不替代A00正式交付，不写A/C输出目录。",
+    "PDF只在用户确认具体预览SHA后导出。",
+    "全部生产候选均待C-S/用户确认/X锁，当前不启用任何A/B旧写权。"
+  ],
+  "b02JointAcceptance": {
+    "status": "LOCAL_JOINT_ACCEPTED_FROZEN",
+    "closedLockId": "R4-B02-START-20261024",
+    "report": "output/jade-v2-1/R4/X/B02-receive-20261024/report.md",
+    "candidate": "output/jade-v2-1/R4/X/B02-receive-20261024/candidate.json",
+    "sourceCount": 13,
+    "xTests": "11 suites / 252 PASS / 0 FAIL; phone 1 BLOCKED retained",
+    "deploymentAllowed": false,
+    "independentImplementationReview": "NOT_RUN"
+  },
+  "previewRepairAuthorization": {
+    "id": "R4-A00-R1-N07-20261024",
+    "owner": "A",
+    "permission": "CLOSED_ACCEPTED",
+    "task": "output/jade-v2-1/R4/X/A00-receive-20261024/A00-R1.md",
+    "writeRoot": "output/jade-v2-1/R4/A/A00/r1/",
+    "originalPreviewImmutable": true,
+    "productionWriteAllowed": false,
+    "testSourceWriteAllowed": false,
+    "noNewReview": true
+  },
+  "a00Acceptance": {
+    "status": "RECEIVED_WITH_N07_PREVIEW_FIX",
+    "date": "2026-10-24",
+    "report": "output/jade-v2-1/R4/X/A00-R1-receive-20261024/report.md",
+    "previewRoot": "output/jade-v2-1/R4/A/A00/r1/",
+    "jsSha256": "df20abc058da25565f67816055dae21194961bc1dbf728e624ac8199158734cb",
+    "inheritedVisualConfirmation": "553e8772668136e4fe138655c39e0aeedde854de9630dc5ed4c2592e9dee55f4",
+    "productionWriteAllowed": false,
+    "remainingGaps": "原N08/PARTIAL/非P层与云微信独审真机缺证保留"
+  },
+  "a01Acceptance": {
+    "status": "LOCAL_ACCEPTED_FROZEN",
+    "report": "output/jade-v2-1/R4/X/A01-receive-20261024/report.md",
+    "candidate": "output/jade-v2-1/R4/X/A01-receive-20261024/candidate.json",
+    "xFixturePatches": [
+      "tools/local-test/run-jade-foundation.js",
+      "tools/local-test/run-pages.js"
+    ],
+    "amendment": "output/jade-v2-delivery/X00/baseline-appjson-amendment-06.json",
+    "deploymentAllowed": false
+  },
+  "pendingBackendReadPatch": {
+    "id": "R4-B02-R2-READ-STATE",
+    "status": "CLOSED_LOCAL_ACCEPTED_TWO_INTEGRATIONS_PASS",
+    "task": "output/jade-v2-1/R4/X/A02-receive-20261024/B-read-state-start.md",
+    "files": [
+      "cloudfunctions/authAccount/index.js",
+      "cloudfunctions/tenantSettings/index.js",
+      "tools/local-test/jade-v2-1/run-r4-security-state.js"
+    ],
+    "independentReview": "NO_NEW_REVIEW_ROUND",
+    "deploymentAllowed": false,
+    "acceptance": "output/jade-v2-1/R4/X/A02-joint-receive-20261024/report.md"
+  },
+  "activeLocks": [],
+  "activeTestPackages": [],
+  "a02JointAcceptance": {
+    "status": "LOCAL_ACCEPTED_FROZEN",
+    "report": "output/jade-v2-1/R4/X/A02-final-receive-20261025/report.md",
+    "candidate": "output/jade-v2-1/R4/X/A02-final-receive-20261025/candidate.json",
+    "closedLocks": [
+      "R4-B02-R2-READ-STATE-20261024",
+      "R4-A02-F1-TESTS-20261024",
+      "R4-A02-F2-EXPIRED-WIRING-20261024"
+    ],
+    "xTests": "11 suites / 636 PASS / 0 FAIL; prior unchanged backend 10 suites147/0 not rerun",
+    "selfcheck": "PS5.1 and PS7 EXIT0 FAIL0 WARN2",
+    "closedLocalDefects": [
+      "P-134",
+      "P-144"
+    ],
+    "deploymentAllowed": false,
+    "independentImplementationReview": "NOT_RUN"
+  },
+  "currentDeploymentAuthorization": {
+    "status": "COMPLETED_FOUR_FUNCTIONS_22_OF_22_READBACK_MATCH",
+    "environment": "cloud1-d0gguty1261ae2317",
+    "appId": "wx0844ba8848cfeec9",
+    "functions": [
+      "authAccount",
+      "agentCode",
+      "activationService",
+      "tenantSettings"
+    ],
+    "scope": "DEPLOY_CURRENT_FROZEN_PACKAGES_AND_DOWNLOAD_READBACK",
+    "basis": "2026-10-25用户还没部署那先部署，随后明确授权上传微信预览",
+    "sourceWriteAllowed": false,
+    "cloudBusinessWriteAllowed": false,
+    "realSmsAllowed": false,
+    "formalReleaseAllowed": false,
+    "evidenceRoot": "output/jade-v2-1/R4/X/cloud-deploy-20261025/",
+    "comparison": "output/jade-v2-1/R4/X/cloud-deploy-20261025/comparison.json",
+    "report": "output/jade-v2-1/R4/X/cloud-deploy-20261025/report.md",
+    "preview": "output/jade-v2-1/R4/X/native-preview-20261025/preview.jpg",
+    "noFurtherDeploymentAuthorized": true
+  },
+  "latestCloudDeployment": {
+    "date": "2026-10-25",
+    "functions": [
+      "authAccount",
+      "agentCode",
+      "activationService",
+      "tenantSettings"
+    ],
+    "environment": "cloud1-d0gguty1261ae2317",
+    "sourceMatch": "22/22",
+    "sdkVersion": "2.6.3",
+    "report": "output/jade-v2-1/R4/X/cloud-deploy-20261025/report.md",
+    "realAuthentication": "NOT_RUN",
+    "registrationTermsConfig": "UNVERIFIED",
+    "sms": "NOT_RUN",
+    "deviceAcceptance": "NOT_RUN",
+    "independentCI": "NOT_RUN"
+  }
+}

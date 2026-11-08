@@ -1,0 +1,3 @@
+/* 页面视觉由受作用域限制的styles/jade.wxss统一提供；本页不新增字号与色值。 */
+/* R4：沿既有全局字号/色号，只允许长资料及差异文本自然换行。 */
+.profile-remote { white-space: pre-wrap; overflow-wrap: anywhere; }

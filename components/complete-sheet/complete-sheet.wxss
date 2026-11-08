@@ -1,0 +1,127 @@
+/*
+ * JADE-02-A03-R2：完成并记账的**页面内表单块**（全页由 detail?mode=complete 承载）。
+ * 只保留两张白卡 + 输入行 + 收款方式 chips + 金额摘要行的排版；
+ * 颜色/字号走 ART-02 令牌值与全局刻度类（组件 addGlobalClass=true）。
+ */
+.complete-sheet {
+  display: block;
+}
+
+.complete-sheet__card {
+  padding: 16px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.complete-sheet__section-title {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #203129;
+}
+
+.complete-sheet__field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.complete-sheet__field:last-child {
+  margin-bottom: 0;
+}
+
+.complete-sheet__field .field__input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #84988C;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.complete-sheet__chips {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.complete-sheet__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  margin: 0 10px 10px 0;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.complete-sheet__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #D7E2DA;
+}
+
+.complete-sheet__row:last-child {
+  border-bottom: 0;
+}
+
+.complete-sheet__label {
+  flex: 0 0 auto;
+  color: #5D7066;
+}
+
+.complete-sheet__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  color: #203129;
+}
+.complete-sheet__coupon .complete-sheet__row {
+  align-items: flex-start;
+}
+
+.complete-sheet__paper-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12rpx;
+  margin: 12rpx 0;
+}
+
+.complete-sheet__paper-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.complete-sheet__paper-thumb {
+  width: 160rpx;
+  height: 160rpx;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 8px;
+}
+
+/* AF-A04: scoped night colors; original day rules and geometry preserved. */
+.jade--night .complete-sheet__card,
+.complete-sheet__card.jade--night { background: #1B342A; }
+.jade--night .complete-sheet__section-title,
+.complete-sheet__section-title.jade--night { color: #EAF2EC; }
+.jade--night .complete-sheet__field .field__input,
+.complete-sheet__field.jade--night .field__input { border-color: #8CA597; background: #1B342A; }
+.jade--night .complete-sheet__row,
+.complete-sheet__row.jade--night { border-bottom-color: #425D4F; }
+.jade--night .complete-sheet__label,
+.complete-sheet__label.jade--night { color: #B4C6BB; }
+.jade--night .complete-sheet__value,
+.complete-sheet__value.jade--night { color: #EAF2EC; }
+.jade--night .complete-sheet__paper-thumb,
+.complete-sheet__paper-thumb.jade--night { border-color: #425D4F; }

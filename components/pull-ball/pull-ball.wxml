@@ -1,0 +1,8 @@
+<!--
+  第 25 轮 B25-2：**下拉球**（只渲染球本身，放在 scroll-view 的 slot="refresher" 里）。
+  文案跟 status 走（图案 / 动画占位，外观归 pull-ball.wxss）。
+-->
+<view class="pull-ball {{a04NightClass}}" data-status="{{status}}">
+  <view class="pull-ball__dot {{a04NightClass}}"></view>
+  <text class="pull-ball__text fs-32">{{text}}</text>
+</view>

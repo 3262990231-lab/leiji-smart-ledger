@@ -1,0 +1,9 @@
+{
+  "fixtureId": "F-EMP-57",
+  "mapped": { "staff": 24, "sales": 20, "finance": 10 },
+  "inactivePerRole": 1,
+  "legacyUnmapped": 3,
+  "excluded": { "user": 4, "ownerOnly": 2, "otherTenant": 1 },
+  "large": { "fixtureId": "F-EMP-1001", "staff": 500, "sales": 500, "finance": 1 },
+  "loginCapable": false
+}
