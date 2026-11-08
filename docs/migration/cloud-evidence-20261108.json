@@ -41,8 +41,18 @@
     "smsRegistrationAvailable": false,
     "businessWriteBlockedByReadOnlyGate": true
   },
+  "sourceSnapshot": {
+    "businessRows": 107,
+    "collectionsExported": 16,
+    "collectionsMissing": [
+      "service_items",
+      "activation_codes"
+    ],
+    "countDrift": 0,
+    "dateTypesMarked": true,
+    "cloudFileReferences": 0
+  },
   "notRun": [
-    "old environment data export",
     "database data import",
     "cloud storage copy",
     "collection-by-collection reconciliation",
