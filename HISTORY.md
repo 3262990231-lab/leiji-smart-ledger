@@ -4,6 +4,32 @@
 >
 > **当前唯一目标项目：`C:\Users\180423\WeChatProjects\miniprogram-9`。** `miniprogram-7` 只保留为历史与迁移来源。
 
+## 维护规则
+
+- 大任务索引：[docs/history/README.md](docs/history/README.md)；补丁索引：[patches/README.md](patches/README.md)。
+- 每次大任务完成，必须在本文件追加一条时间线，并在历史索引登记任务书、补丁/候选、Git 提交和验证入口。
+- Git 提交是最终合并补丁的准绳；需要独立审阅的超大补丁，另存为 `patches/*.patch` 并在索引登记。
+- `output/` 中的运行产物默认不进入 Git；可复现命令、结论和不受忽略规则影响的说明必须写入 `docs/` 或 `tasks/`。
+- “已实现 / 已本地验证 / 已提交 / 已上传 / 已部署 / 真机通过”必须分别记录，不能互相替代。
+
+## 2026-11-29 · 公开展示仓库与历史归档体系
+
+- GitHub 仓库更名为`leiji-smart-ledger`，简介定为“磊记｜五岗位经营台账微信小程序：订单、账单、客户、券、油量提醒与权限隔离。”。
+- README 重写为公开项目展示页，补充项目定位、五岗位、核心能力、R8 状态、技术栈、本地开发、验证命令和交付边界。
+- 建立统一的[大任务完成索引](docs/history/README.md)、[历史条目模板](docs/history/template.md)和[补丁索引](patches/README.md)。
+- 交付约定固定为：每次用户请求的改动完成并通过相应门槛后，默认提交并推送到`origin`；推送后核验本地 HEAD 与远端分支一致。
+
+## 2026-11-28 · R8 订单账务完整性与提醒批处理
+
+- 任务书：[tasks/r8-order-ledger-reminder-integrity-20261128.md](tasks/r8-order-ledger-reminder-integrity-20261128.md)；完成索引：[docs/history/README.md](docs/history/README.md)；验证：[docs/80-verification.md](docs/80-verification.md)。
+- 大补丁提交：`f70f6cb`（R8 与任务前全量脏工作树快照）；仓库展示提交：`55b916c`。
+- `oilRequest`：V2 必须携带`expectedVersion`；禁止`accepted→done`；所有`done→terminated`返回`CORRECTION_REQUIRED`；状态事务内复核订单版本、状态与`request_keys`。
+- `oilRecord`：`completeV2`先复核幂等键并阻止预留电子券悬挂；新增`voidCompletedV2`，在同一事务内软删主账和券附属账、恢复电子券、写券事件/审计版本/统计失效与幂等结果。
+- `oilReminder`：改为每人先领取后发送的 at-most-once；25秒租约、100条keyset分页、15秒软截止，09:00—09:50每10分钟续跑；`oilReminder/config.json`与`cloudbaserc.json`同步定时配置。
+- A01：详情和列表对完成单调用`detailV2`读取订单/账目双版本后走`voidCompletedV2`；取消、接单、终止和客户撤销均带读面版本与稳定`clientRequestId`，双击只产生一次业务写。
+- 本地结果：R8四套专项`37/0`；12×12正常流`180/180`；R7`12/0`；旧请求`67/0`、旧记录`41/0`、页面`203/0`；双PowerShell均`FAIL=0/WARN=2`。
+- 未验证：真实CloudBase MVCC/事务重试、云部署与回读MATCH、真实定时器重叠、订阅消息实发、微信编译、Android/iPhone、独立C。
+
 ## 2026-11-28 · R7 历史功能退役、12组回归与会员虚拟支付
 
 - 历史功能采用可回滚软退役：`workbench`、`staff/schedule`移出活动路由但保留源码；`serviceList`、`shiftList`固定返回`FEATURE_RETIRED`；旧更正草稿五动作退役且零写入，`updatePendingV2`与已确认账`correctRecord`继续服务。
