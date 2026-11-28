@@ -10,9 +10,10 @@
 - 敏感扫描：公开证据未发现密钥键值、真实手机号、邮箱、私钥文本或客户资料；环境ID`cloud1-d0g54l5o1508c879f`为运行标识而非密钥。
 - 文档入口：[README](../README.md)收敛为294行十页级展示与上手入口；新增[docs/README.md](README.md)按角色/目标组织约60,000行历史文档，并新增[tasks/README.md](../tasks/README.md)任务书总目录。原有技术、任务、验证与历史正文不删除。
 - 断链基线：使用Git公开树口径扫描364份Markdown、2,809个相对链接，修复前1,725个断链，占61.4%；主要来源是未公开`output/`、本机绝对路径和历史任务证据。
-- 断链修复：新增[check-markdown-links.cjs](../tools/check-markdown-links.cjs)与[normalize-unpublished-links.cjs](../tools/normalize-unpublished-links.cjs)。失效链接只改写成“本地未公开证据 + 代码路径”，保留标签和路径文本；可公开的R7核心证据改为真实链接。修复后366份Markdown、1,182个相对链接、断链0、断链率0.0%，输出`MARKDOWN_LINKS_OK`。
+- 断链修复：新增[check-markdown-links.cjs](../tools/check-markdown-links.cjs)与[normalize-unpublished-links.cjs](../tools/normalize-unpublished-links.cjs)。失效链接只改写成“本地未公开证据 + 代码路径”，保留标签和路径文本；可公开的R7核心证据改为真实链接。当次验收为366份Markdown、1,182个相对链接、断链0、断链率0.0%，输出`MARKDOWN_LINKS_OK`。
 - 工具与格式：两份Node工具`node --check`通过；R7公开JSON全部可解析；`git diff --check`退出0，仅有既有LF→CRLF提示。
 - 项目自检：PowerShell 5.1与PowerShell 7分别运行`tools/selfcheck.ps1`，均完成12项，`FAIL=0/WARN=2`。WARN仍是既有动态WXML类静态规则缺失和后端实现未被页面直接调用。
+- Git上传：实现提交`913325ff09b613f4f4dc00a6747cc7725a363a16`已推送到`origin/main`，本地HEAD与远端分支一致；本条历史随后以独立文档提交登记。
 - 边界：本轮不改业务源码、不部署云函数、不发短信、不写真实验证数据、不宣称真机或支付通过；GitHub上传不等于部署或发布。
 
 ## 2026-11-28 R8 产品修复本地落地与回归

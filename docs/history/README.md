@@ -18,7 +18,7 @@
 
 | 日期 | 大任务/大补丁 | 任务书与规范 | 补丁/提交 | 完成证据 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-29 | 公开仓库收口、R7公开证据与文档导航 | [README](../../README.md)、[文档深度目录](../README.md)、[R7证据包](../../output/public-showcase/r7-membership-payment-20261128/README.md)、[LICENSE](../../LICENSE) | `55b916c` 起；本轮Git提交待登记 | [验证记录](../80-verification.md)、[HISTORY](../../HISTORY.md) | `LOCAL_DONE / PENDING_COMMIT` |
+| 2026-11-29 | 公开仓库收口、R7公开证据与文档导航 | [README](../../README.md)、[文档深度目录](../README.md)、[R7证据包](../../output/public-showcase/r7-membership-payment-20261128/README.md)、[LICENSE](../../LICENSE) | `913325f` | [验证记录](../80-verification.md)、[HISTORY](../../HISTORY.md) | `LOCAL_DONE / COMMITTED / UPLOADED` |
 | 2026-11-28 | R8 订单账务完整性与提醒批处理 | [R8 任务书](../../tasks/r8-order-ledger-reminder-integrity-20261128.md)、[API-R8](../ui-redesign/v2.1/api-contracts.md) | `f70f6cb` | [验证记录](../80-verification.md)、[HISTORY](../../HISTORY.md) | `LOCAL_DONE / COMMITTED / UPLOADED / PARTIAL` |
 | 2026-11-28 | R7 历史功能退役与会员虚拟支付 | [R7 任务书](../../tasks/r7-history-retirement-membership-payment-20261128.md) | `f70f6cb` 工作树快照 | [验证记录](../80-verification.md)、[HISTORY](../../HISTORY.md) | `LOCAL_DONE / DEPLOYED_MATCH / PARTIAL` |
 | 2026-11-27 | R6 日期区间导出、图片与统计图 | [R6 导出任务](../../tasks/r6-export-range-chart-20261127.md) | `f70f6cb` 工作树快照 | [验证记录](../80-verification.md)、[HISTORY](../../HISTORY.md) | `LOCAL_DONE / DEPLOYED_MATCH` |

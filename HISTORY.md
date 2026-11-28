@@ -21,8 +21,9 @@
 - 新增[文档深度目录](docs/README.md)，将约60,000行历史文档按目标和角色组织；历史正文不删除。
 - 精选R7[公开证据包](output/public-showcase/r7-membership-payment-20261128/README.md)：部署回读`19/19 MATCH`、13套`410 PASS / 0 FAIL`、预览二维码和SHA256清单。
 - `output/`继续默认忽略，只白名单公开`output/public-showcase/`；原始本地证据不搬移、不删除。
-- 新增Markdown公开树链接审计与归一化工具。修复前364份Markdown、2,809个相对链接中有1,725个断链（61.4%）；修复后366份、1,182个相对链接、断链0（0.0%），输出`MARKDOWN_LINKS_OK`。未公开证据保留为代码路径文本，不再产生GitHub 404。
+- 新增Markdown公开树链接审计与归一化工具。修复前364份Markdown、2,809个相对链接中有1,725个断链（61.4%）；当次验收为366份、1,182个相对链接、断链0（0.0%），输出`MARKDOWN_LINKS_OK`。未公开证据保留为代码路径文本，不再产生GitHub 404。
 - 本地核验：两份Node工具语法通过，R7公开JSON可解析，`git diff --check`退出0，公开证据敏感值扫描通过；PowerShell 5.1与7均`FAIL=0/WARN=2`。
+- Git：实现与公开证据提交`913325ff09b613f4f4dc00a6747cc7725a363a16`已推送到`main`，推送后本地与远端HEAD一致。
 - 本轮不改业务源码、不部署云函数、不声称真机/支付/发布通过；GitHub上传与部署、回读、真机状态分别记录。
 - 建立统一的[大任务完成索引](docs/history/README.md)、[历史条目模板](docs/history/template.md)和[补丁索引](patches/README.md)。
 - 交付约定固定为：每次用户请求的改动完成并通过相应门槛后，默认提交并推送到`origin`；推送后核验本地 HEAD 与远端分支一致。
