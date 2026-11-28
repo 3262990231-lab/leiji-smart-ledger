@@ -134,6 +134,12 @@ Component({
       this.triggerEvent('paper-photo-add');
     },
 
+    /** A04 补充：点击已上传的纸券缩略图，交给页面打开原生预览。 */
+    onPaperPreviewPhoto(e) {
+      const index = Math.max(0, Number((e && e.currentTarget && e.currentTarget.dataset || {}).index) || 0);
+      this.triggerEvent('paper-photo-preview', { index: index });
+    },
+
     /** A04：移除某张纸券照片 */
     onPaperRemovePhoto(e) {
       const fileId = (e && e.currentTarget && e.currentTarget.dataset)

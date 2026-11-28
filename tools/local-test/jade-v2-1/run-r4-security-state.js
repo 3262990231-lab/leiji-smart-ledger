@@ -40,7 +40,7 @@ const security = (a, fields = {}) => readonly(() => call('getSecurityState', { s
 function state(r, bound, password) {
   check(r.code === 0, 'SECURITY_NOT_OK:' + r.code);
   check(JSON.stringify(Object.keys(r.data).sort()) === JSON.stringify(['contractRevision', 'maskedCredentialPhone', 'passwordSet', 'phoneCredentialBound'].sort()), 'EXACT_SECURITY_KEYS');
-  check(r.data.contractRevision === '2.1-r4' && r.data.phoneCredentialBound === bound && r.data.passwordSet === password, 'WRONG_BOOLEAN_STATE');
+  check(['2.1-r4', '2.1-r5'].includes(r.data.contractRevision) && r.data.phoneCredentialBound === bound && r.data.passwordSet === password, 'WRONG_BOOLEAN_STATE');
   check(r.data.maskedCredentialPhone === (bound ? '+86138****0000' : null), 'WRONG_MASK');
 }
 async function selected(identity = 'user', complete = false, method = 'wechat') {

@@ -132,12 +132,20 @@ async function publicAgentCode(loaded) {
 async function updateAgentProfile(event) {
   if (!contextV2.validRequestId(event.clientRequestId) || !Number.isSafeInteger(event.expectedVersion) || event.expectedVersion < 1 ||
       typeof event.tenantDisplayName !== 'string' || !event.tenantDisplayName.trim() || Array.from(event.tenantDisplayName.trim()).length > 50) throw contextV2.error('INVALID_PARAM');
+  const contactInput = event.agentContactText === undefined || event.agentContactText === null
+    ? undefined : String(event.agentContactText).trim();
+  if (contactInput !== undefined && Array.from(contactInput).length > 100) throw contextV2.error('INVALID_PARAM');
   const loaded = await loadContext(event.contextToken);
   if (loaded.error) throw contextV2.error(loaded.error);
   if (loaded.verdict.identity !== 'owner' || !loaded.entitlement) throw contextV2.error('FORBIDDEN');
   const name = event.tenantDisplayName.trim(), tenantId = loaded.verdict.tenantId, accountId = loaded.account._id;
+  const currentCode = await publicAgentCode(loaded);
+  if (currentCode && name.toUpperCase() === String(currentCode).toUpperCase()) throw contextV2.error('INVALID_PARAM');
   const key = contextV2.requestKey(accountId, 'updateAgentProfile:' + tenantId, event.clientRequestId);
-  const requestHash = contextV2.hashToken(contextV2.stable({ name, expectedVersion: event.expectedVersion }));
+  const requestHash = contextV2.hashToken(contextV2.stable({
+    name, hasContact: contactInput !== undefined, contact: contactInput === undefined ? null : contactInput,
+    expectedVersion: event.expectedVersion,
+  }));
   return db.runTransaction(async tx => {
     const now = Date.now(), account = await contextV2.readDoc(tx, 'accounts', accountId), record = await contextV2.readDoc(tx, 'account_sessions', loaded.record._id);
     const entitlement = await contextV2.readDoc(tx, 'owner_entitlements', loaded.entitlement._id);
@@ -150,11 +158,46 @@ async function updateAgentProfile(event) {
     if (old) { if (old.requestHash !== requestHash) throw contextV2.error('IDEMPOTENCY_CONFLICT'); return old.resultData; }
     const version = contextV2.version(row.agentProfileVersion);
     if (version !== event.expectedVersion) throw contextV2.error('VERSION_CONFLICT');
-    const unchanged = row.tenantDisplayName === name;
-    const resultData = { tenantDisplayName: name, agentProfileVersion: version + (unchanged ? 0 : 1), unchanged };
-    if (!unchanged) await tx.collection('tenant_settings').doc(tenantId).update({ data: { tenantDisplayName: name, agentProfileVersion: version + 1, updatedAt: now } });
+    const nextContact = contactInput === undefined
+      ? (typeof row.agentContactText === 'string' ? row.agentContactText : '') : contactInput;
+    const unchanged = contextV2.tenantDisplayName(row, tenantId) === name && (row.agentContactText || '') === nextContact;
+    const resultData = {
+      tenantDisplayName: name,
+      agentContactText: nextContact,
+      agentProfileVersion: version + (unchanged ? 0 : 1),
+      unchanged,
+    };
+    if (!unchanged) {
+      await tx.collection('tenant_settings').doc(tenantId).update({
+        data: {
+          tenantDisplayName: name,
+          agentContactText: nextContact,
+          agentProfileVersion: version + 1,
+          updatedAt: now,
+        },
+      });
+    }
+    const onboarding = account.onboarding;
+    const personalReady = account.personalProfile && String(account.personalProfile.displayName || '').trim();
+    if (onboarding && onboarding.selectedIdentity === 'owner' && personalReady && name) {
+      const current = onboarding.owner || {};
+      if (!(Number.isSafeInteger(current.profileCompletedAt) && current.profileCompletedAt > 0)) {
+        const next = { ...onboarding, version: contextV2.version(onboarding.version) + 1,
+          owner: { ...current, profileCompletedAt: now, profileDeferredAt: null,
+            agentDraft: { ...(current.agentDraft || {}), tenantDisplayName: name } } };
+        await tx.collection('accounts').doc(accountId).update({ data: { onboarding: next, updatedAt: now } });
+      } else if (current.agentDraft && current.agentDraft.tenantDisplayName !== name) {
+        const next = { ...onboarding, owner: { ...current, agentDraft: { ...current.agentDraft, tenantDisplayName: name } } };
+        await tx.collection('accounts').doc(accountId).update({ data: { onboarding: next, updatedAt: now } });
+      }
+      resultData.profileReady = true; resultData.profileDeferred = false; resultData.missingFields = [];
+    }
     await tx.collection('request_keys').doc(key).set({ data: { action: 'tenantSettings.updateAgentProfile', accountId, tenantId, requestHash, resultData, createdAt: now,
-      audit: unchanged ? null : { beforeName: contextV2.tenantDisplayName(row, tenantId), afterName: name, agentProfileVersion: version + 1, actorAccountId: accountId, at: now } } });
+      audit: unchanged ? null : {
+        beforeName: contextV2.tenantDisplayName(row, tenantId), afterName: name,
+        beforeContact: typeof row.agentContactText === 'string' ? row.agentContactText : '',
+        afterContact: nextContact, agentProfileVersion: version + 1, actorAccountId: accountId, at: now,
+      } } });
     return resultData;
   });
 }
@@ -171,7 +214,7 @@ exports.main = async function (event) {
     }
     const action = event.action;
     if (action === 'updateAgentProfile') {
-      if (contextV2.invalidFields(event, ['contextToken', 'tenantDisplayName', 'expectedVersion', 'clientRequestId']).length) return fail('INVALID_PARAM', requestId, false);
+      if (contextV2.invalidFields(event, ['contextToken', 'tenantDisplayName', 'agentContactText', 'expectedVersion', 'clientRequestId']).length) return fail('INVALID_PARAM', requestId, false);
       return ok(await updateAgentProfile(event));
     }
     if (action === 'publicInfo') {
@@ -185,14 +228,18 @@ exports.main = async function (event) {
       const loaded = await loadContext(event.contextToken);
       if (loaded.error) return fail(loaded.error, requestId, false);
       const row = await getDoc(C.V2_COLLECTIONS.tenantSettings, loaded.verdict.tenantId);
+      const code = await publicAgentCode(loaded);
+      const displayName = contextV2.tenantDisplayName(row, loaded.verdict.tenantId);
       return ok({
         defaultRequestUnit: row ? row.defaultRequestUnit : null,
         version: row ? Number(row.version) || 1 : 0,
         tenant: { tenantId: loaded.verdict.tenantId },
-        contractRevision: '2.1', tenantDisplayName: contextV2.tenantDisplayName(row, loaded.verdict.tenantId),
+        contractRevision: '2.1',
+        tenantDisplayName: code && String(displayName || '').toUpperCase() === String(code).toUpperCase() ? '' : displayName,
+        agentContactText: row && typeof row.agentContactText === 'string' ? row.agentContactText : '',
         agentProfileVersion: loaded.verdict.identity === 'owner' ? contextV2.version(row && row.agentProfileVersion) : null,
         canEditAgentProfile: loaded.verdict.identity === 'owner' && !!row && !row.deleted,
-        publicAgentCode: await publicAgentCode(loaded),
+        publicAgentCode: code,
       });
     }
 

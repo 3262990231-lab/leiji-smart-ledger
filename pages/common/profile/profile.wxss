@@ -1,3 +1,30 @@
 /* 页面视觉由受作用域限制的styles/jade.wxss统一提供；本页不新增字号与色值。 */
 /* R4：沿既有全局字号/色号，只允许长资料及差异文本自然换行。 */
 .profile-remote { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.profile-summary {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.profile-section-head {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-section-body {
+  margin-top: 8px;
+}
+
+.profile-subsection-title {
+  margin-bottom: 8px;
+}
+
+.profile-separator {
+  height: 1px;
+  margin: 16px 0;
+  background: #D7E2DA;
+}

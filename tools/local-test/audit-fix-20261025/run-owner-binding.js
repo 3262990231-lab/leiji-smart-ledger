@@ -83,7 +83,7 @@ test('OB-05', '切老板被服务端拒绝不能按本地昵称或角色进入',
   assert.strictEqual(s.nav.length, 0); assert.strictEqual(p.data.draftReady, false);
   assert(p.data.errorMessage.includes('老板身份核实未完成'));
 });
-for (const [identity, step, url] of [['user', 'ready', '/pages/user/request/request'], ['owner', 'activateOwner', '/pages/account/activation/activation']]) {
+for (const [identity, step, url] of [['user', 'ready', '/pages/user/request/request'], ['owner', 'activateOwner', '/pages/account/activation/activation?setup=1']]) {
   test('OB-06-' + identity, '已有归属或待开通按原身份导航 ' + identity, async () => {
     const s = fixture(identity, step), p = await opened(s);
     assert.strictEqual(s.nav.at(-1)?.url, url); assert.strictEqual(p.data.draftReady, false);
@@ -171,6 +171,26 @@ test('OB-16', '绑定成功而身份切换失败，保留已绑定事实不再�
   s.handler = s.base; await p.onContinueBound(); assert.strictEqual(s.count('bindV2'), 1);
   assert.strictEqual(s.nav.at(-1)?.url, '/pages/user/request/request');
 });
+test('OB-16a', '页面打开后合法轮换context必须先重核再绑定', async () => {
+  const s = fixture(), p = await opened(s); await codeReady(p);
+  const stale = s.session.authState().contextToken;
+  s.session.authState().contextToken = 'rotated-stale-token';
+  let refreshes = 0;
+  s.handler = d => {
+    if (d.action === 'refreshContext') {
+      refreshes += 1;
+      return s.ok(s.contextView());
+    }
+    return s.base(d);
+  };
+  await p.onConfirm();
+  assert.strictEqual(refreshes, 1);
+  assert.strictEqual(s.count('bindV2'), 1);
+  const sent = s.calls.find(c => c.data.action === 'bindV2').data;
+  assert(sent.contextToken && sent.contextToken !== stale && sent.contextToken !== 'rotated-stale-token');
+  assert.strictEqual(p.data.bound, true);
+  assert.strictEqual(s.nav.at(-1)?.url, '/pages/user/request/request');
+});
 const errorCases = [
   ['CONTEXT_EXPIRED', '身份已失效'], ['UNAUTHORIZED', '登录状态已失效'], ['FORBIDDEN', '客户资料'],
   ['ONBOARDING_REQUIRED', '完善资料'], ['BINDING_REQUIRED', '已有归属'], ['MEMBERSHIP_SYNC_REQUIRED', '尚未同步'],
@@ -216,15 +236,15 @@ test('OB-21', '老板恢复失败留在入口提示，手动重试成功才进�
   s.handler = d => d.action === 'refreshContext' ? s.ok(s.context('admin')) : s.fail('SERVICE_UNAVAILABLE');
   await p.routeByRole(true); assert.strictEqual(s.nav.at(-1)?.url, OWNER);
 });
-for (const selected of ['owner', 'user']) test('OB-22-' + selected, '真实本地后端旧老板资格链 ' + selected, async () => {
+for (const selected of ['owner', 'user']) test('OB-22-' + selected, '真实本地后端手机号旧老板资格链 ' + selected, async () => {
   const native = Date.now;
   try {
     const b = require('../jade-v2-1/run-r4-entry-auth');
     const account = b.h.account('offline-legacy-owner', { initialIdentity: 'owner', lastIdentity: selected });
     const entitlement = { _id: 'offline-owner', accountId: account._id, tenantId: 'offline-tenant', state: 'active', version: 1 };
-    const credentialId = 'cred_wechat_' + b.rules.hashToken(b.WX.OPENID).slice(0, 32);
-    b.reset({ accounts: [account], account_credentials: [{ _id: credentialId, accountId: account._id, kind: 'wechat', wechatOpenId: b.WX.OPENID }], owner_entitlements: [entitlement] });
-    const login = await b.wechat(); assert.strictEqual(login.code, 0);
+    const credentialId = 'cred_phone_' + b.rules.hashToken(b.phone).slice(0, 32);
+    b.reset({ accounts: [account], account_credentials: [{ _id: credentialId, accountId: account._id, kind: 'phone', phoneE164: b.phone }], owner_entitlements: [entitlement] });
+    const login = await b.entry(await b.challenge()); assert.strictEqual(login.code, 0);
     const s = world(); s.handler = async (d, name) => {
       assert.strictEqual(name, 'authAccount', '老板分流不应调用代理绑定');
       return { result: await b.auth.main(d) };
@@ -242,7 +262,9 @@ for (const selected of ['owner', 'user']) test('OB-22-' + selected, '真实本�
     } else assert.strictEqual(s.count('switchIdentity'), 0);
     assert.strictEqual(s.nav.at(-1)?.url, OWNER);
     assert.deepStrictEqual(b.rows('owner_entitlements'), [entitlement]);
-    assert.strictEqual(b.rows('tenant_memberships').length + b.rows('users').length, 0);
+    assert.strictEqual(b.rows('tenant_memberships').length, 0);
+    assert(b.rows('users').every(row => row.accountId === account._id && String(row._id).indexOf('bridge_') === 0),
+      'only the account compatibility bridge is allowed');
     assert(!b.rows('accounts')[0].onboardingRevision, '不迁移旧账号');
   } finally { Date.now = native; }
 });

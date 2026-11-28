@@ -4,6 +4,9 @@
   "enablePullDownRefresh": true,
   "usingComponents": {
     "top-nav": "/components/top-nav/top-nav",
-    "bottom-nav": "/components/bottom-nav/bottom-nav"
+    "bottom-nav": "/components/bottom-nav/bottom-nav",
+    "debt-reminder": "/components/debt-reminder/debt-reminder",
+    "jade-feedback": "/components/jade-feedback/jade-feedback",
+    "jade-dialog": "/components/jade-dialog/jade-dialog"
   }
 }

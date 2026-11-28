@@ -5,6 +5,8 @@
   "usingComponents": {
     "top-nav": "/components/top-nav/top-nav",
     "bottom-nav": "/components/bottom-nav/bottom-nav",
+    "resume-notice": "/components/resume-notice/resume-notice",
+    "jade-state": "/components/jade-state/jade-state",
     "tap-feedback": "/components/tap-feedback/tap-feedback"
   }
 }

@@ -10,7 +10,7 @@
       <view class="jade-main-note jade-main-eyebrow">代金券</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
       <view class="jade-main-title">{{mode === 'choose' ? '选一张券' : '我的代金券'}}</view>
-      <view class="jade-main-note jade-main-sub">{{mode === 'choose' ? '整张抵扣、不找零；不选也能继续申报' : '发放来源：公司/门店发放，不能充值'}}</view>
+      <view class="jade-main-note jade-main-sub" wx:if="{{mode === 'choose'}}">整张抵扣、不找零；不选也能继续申报</view>
     </view>
     <view class="jade-main-work">
       <view class="jade-main-panel jade-error" wx:if="{{!identityReady}}">
@@ -30,7 +30,7 @@
             <view class="jade-body">{{errorMessage}}</view>
             <view class="jade-main-link" bindtap="onRetry" role="button" aria-label="重试">重试</view>
           </view>
-          <view class="jade-main-note" wx:elif="{{showEmpty}}">{{mode === 'choose' ? '没有可用券，可以选择不使用' : '暂无代金券'}}</view>
+          <view class="jade-main-note" wx:elif="{{showEmpty}}">{{mode === 'choose' ? '可用券：无' : '无'}}</view>
           <block wx:else>
             <view
               class="jade-coupon-card {{item.stateClass}} {{selectedId === item.couponId ? 'jade-coupon-card--picked' : ''}}"

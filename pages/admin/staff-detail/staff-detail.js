@@ -3,8 +3,13 @@ const { call } = require('../../../utils/cloud');
 const session = require('../../../utils/session-state');
 const feedback = require('../../../components/jade-feedback/feedback-mixin');
 const dialog = require('../../../components/jade-feedback/dialog-mixin');
-const OPTIONS = [{ value: 'staff', label: '员工' }, { value: 'sales', label: '业务员' }, { value: 'finance', label: '财务' }];
-const LABELS = { staff: '员工', sales: '业务员', finance: '财务' };
+const OPTIONS = [
+  { value: 'user', label: '客户' },
+  { value: 'staff', label: '技术人员' },
+  { value: 'sales', label: '业务员' },
+  { value: 'finance', label: '财务' },
+];
+const LABELS = { user: '客户', staff: '技术人员', sales: '业务员', finance: '财务' };
 
 const a04Theme = require('../../../utils/jade-theme');
 const a04Session = require('../../../utils/session-state');
@@ -24,6 +29,13 @@ Page(feedback.mix(dialog.mix({
     catch (e) { try { ref = JSON.parse(decodeURIComponent(options.employeeRef)); } catch (ignored) {} }
     if (!ref || !['member', 'legacy'].includes(ref.kind) || typeof ref.id !== 'string' || !ref.id || Object.keys(ref).some(k => !['kind', 'id'].includes(k))) { this.setData({ loading: false, notFound: true }); return; }
     this.setData({ employeeRef: ref }); return this.loadAll();
+  },
+  onSessionReady() {
+    const current = session.currentIdentity(), role = current && current.role;
+    const isManagerRole = role === 'admin' || role === 'finance';
+    this.setData({ isAdmin: role === 'admin', isManagerRole, forbidden: !isManagerRole, loading: isManagerRole });
+    if (!isManagerRole || !this.data.employeeRef) return Promise.resolve(false);
+    return this.loadAll();
   },
   onUnload() { this._unloaded = true; if (this._unwatch) this._unwatch(); },
   onBackToCustomers() { wx.navigateBack({ delta: 1 }); },
@@ -64,19 +76,33 @@ Page(feedback.mix(dialog.mix({
     if (this._operation && this._operation.signature !== signature) { this.jadeToast('请先核对上次操作结果', 'error'); return; }
     this._operation = this._operation || { signature, key: session.requestId() };
     this.setData({ operating: true });
+    this.jadeLoading(action === 'setEmployeeRoleV2' ? '保存中' : '处理中');
     try {
-      await call('userList', Object.assign({ action, schemaVersion: 2, contextToken: session.authState().contextToken,
+      const result = await call('userList', Object.assign({ action, schemaVersion: 2, contextToken: session.authState().contextToken,
         targetMemberId: member.memberId, expectedVersion: member.version, clientRequestId: this._operation.key }, patch));
       if (!session.alive(this, ticket)) return;
       this._operation = null; getApp().globalData.employeeScopeDirty = true;
-      this.setData({ roleSheetShow: false }); this.jadeToast('已保存', 'success'); await this.loadAll();
+      this.setData({ roleSheetShow: false });
+      if (action === 'setEmployeeRoleV2' && patch.newRole === 'user') {
+        this.jadeToast('已改为客户', 'success');
+        wx.redirectTo({ url: '/pages/admin/customer-list/customer-list' });
+        return result;
+      }
+      this.jadeToast('已保存', 'success');
+      await this.loadAll();
+      return result;
     } catch (e) {
       if (session.alive(this, ticket)) {
         if (e.code && !['NETWORK_ERROR', 'RETRYABLE'].includes(e.code)) this._operation = null;
         this.setData({ errorText: e.code === 'VERSION_CONFLICT' ? '成员信息已有变化，请重新读取后核对；本次选择已保留' : e.message || '保存失败，请重试' });
         this.jadeToast(e.code === 'MEMBERSHIP_SYNC_REQUIRED' ? '待同步，请联系管理员处理' : this.data.errorText, 'error');
       }
-    } finally { if (session.alive(this, ticket)) this.setData({ operating: false }); }
+    } finally {
+      if (session.alive(this, ticket)) {
+        this.jadeLoadingHide();
+        this.setData({ operating: false });
+      }
+    }
   },
   onRoleSave() {
     if (!this.data.canChangeRole || !OPTIONS.some(x => x.value === this.data.roleSheetPick)) return;

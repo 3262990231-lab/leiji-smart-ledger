@@ -1,0 +1,42 @@
+.agent-plan .jade-main-work {
+  padding-bottom: 28px;
+}
+
+.agent-plan__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agent-plan__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.agent-plan__name {
+  color: #203129;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.agent-plan__limit {
+  color: #2D6A55;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.agent-plan__price {
+  color: #896142;
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.jade--night .agent-plan__name {
+  color: #F4F8F5;
+}
+
+.jade--night .agent-plan__limit {
+  color: #9FE0B4;
+}

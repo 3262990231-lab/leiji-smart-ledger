@@ -38,7 +38,7 @@ Page({
       this.setData({
         loading: false,
         list: list,
-        tenantText: (data.tenantName || '') + (list.length ? '' : '（暂无可选门店）'),
+        tenantText: (session.usableAgentName(data.tenantName) || '代理名称未设置') + (list.length ? '' : '（暂无可选门店）'),
       });
       if (!list.length) {
         wx.showToast({ title: '本租户还没有可选门店', icon: 'none' });

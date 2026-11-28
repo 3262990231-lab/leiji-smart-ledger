@@ -7,6 +7,7 @@
 
 const { call } = require('../../../utils/cloud');
 const session = require('../../../utils/session-state');
+const tenantDisplay = require('../../../utils/tenant-display');
 
 const STATE_TEXT = { available: '可用', reserved: '已预留', redeemed: '已核销', expired: '已过期' };
 
@@ -62,7 +63,19 @@ Page({
       tabOn: { usable: true, reserved: false, all: false },
       agentName: session.agentName(),
     });
+    this._unwatch = session.watchPage(this, () => {
+      this._seq = (this._seq || 0) + 1;
+      this.setData({ identityReady: false, errorMessage: '', status: 'usable', list: [], selectedId: '',
+        showEmpty: false, loading: true, failed: false, hasMore: false, nextCursor: null,
+        tabOn: { usable: true, reserved: false, all: false }, loadingMore: false });
+    });
     this.refreshIdentity();
+    return this.load(true);
+  },
+
+  onSessionReady() {
+    if (!this.refreshIdentity()) return Promise.resolve(false);
+    this.refreshAgentDisplay();
     return this.load(true);
   },
 
@@ -72,7 +85,14 @@ Page({
     return ready;
   },
 
-  onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });  this.refreshIdentity(); },
+  onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });  this.refreshIdentity(); this.refreshAgentDisplay(); },
+  async refreshAgentDisplay() {
+    const ticket = session.capture();
+    const name = await tenantDisplay.resolve(session.agentName()).catch(function () { return session.agentName(); });
+    if (session.alive(this, ticket)) this.setData({ agentName: name || session.agentName() });
+  },
+
+  onUnload() { this._unloaded = true; if (this._unwatch) this._unwatch(); },
 
   beforeLeave() { return Promise.resolve(true); },
 
@@ -109,6 +129,8 @@ Page({
     try {
       const data = await call('coupon', {
         action: 'listMine',
+        schemaVersion: 2,
+        contextToken: session.authState().contextToken,
         status: this.data.status,
         limit: 20,
         cursor: cursor,

@@ -110,7 +110,7 @@ async function caseColdStartIsSurvived() {
   record(
     'R-01',
     'cold start (first 3 calls never answer) with retry -> all 5 collections resolve to OK',
-    report.pass === true && report.results.length === 5 && report.results.every((r) => r.verdict === 'OK'),
+    report.pass === true && report.results.length === 6 && report.results.every((r) => r.verdict === 'OK'),
     'pass=' + report.pass + ' warmup.cold=' + report.warmup.cold + ' | ' + verdicts(report)
   );
 }

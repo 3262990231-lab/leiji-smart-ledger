@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "jade-dialog": "/components/jade-dialog/jade-dialog"
+  }
+}

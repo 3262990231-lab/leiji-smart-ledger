@@ -15,9 +15,22 @@ const crypto = require('crypto');
 const PUBLIC_CODE_RE = /^[A-Z0-9]{6}$/;
 const ACTIVATION_CODE_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const WORK_BOOK_NAME = '工作账本';
+const PUBLIC_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const AGENT_PLANS = Object.freeze({
+  free: Object.freeze({ planCode: 'free', planName: '免费版', priceCents: 0, durationDays: null, memberLimit: 10 }),
+  premium: Object.freeze({ planCode: 'premium', planName: '尊贵会员', priceCents: 5000, durationDays: 30, memberLimit: 100 }),
+  supreme: Object.freeze({ planCode: 'supreme', planName: '至尊会员', priceCents: 10000, durationDays: 30, memberLimit: 1000 }),
+});
 
 function normalizePublicCode(raw) {
   return String(raw || '').trim().toUpperCase();
+}
+
+function generatePublicCode() {
+  const bytes = crypto.randomBytes(6);
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 1) out += PUBLIC_CODE_ALPHABET[bytes[i] % PUBLIC_CODE_ALPHABET.length];
+  return out;
 }
 
 function isValidPublicCode(raw) {
@@ -90,7 +103,34 @@ function buildAgentCodeRow(tenantId, publicCode, createdAt) {
     expires_at: null,
     created_at: createdAt,
     created_by: 'activation',
+    generatedAt: createdAt,
+    generationSource: 'bootstrap',
     disabled_at: null,
+  };
+}
+
+function planFor(planCode) {
+  return AGENT_PLANS[planCode] || null;
+}
+
+function buildSubscriptionRow(tenantId, planCode, createdAt) {
+  const plan = planFor(planCode || 'free');
+  if (!plan) throw new Error('unknown-agent-plan');
+  return {
+    tenantId: String(tenantId || ''),
+    planCode: plan.planCode,
+    planName: plan.planName,
+    priceCents: plan.priceCents,
+    durationDays: plan.durationDays,
+    memberLimit: plan.memberLimit,
+    activeMemberCount: 0,
+    usageVersion: 1,
+    status: 'active',
+    periodStartAt: plan.planCode === 'free' ? null : createdAt,
+    periodEndAt: plan.planCode === 'free' ? null : createdAt + plan.durationDays * 86400000,
+    version: 1,
+    createdAt: createdAt,
+    updatedAt: createdAt,
   };
 }
 
@@ -110,7 +150,10 @@ module.exports = {
   PUBLIC_CODE_RE: PUBLIC_CODE_RE,
   ACTIVATION_CODE_RE: ACTIVATION_CODE_RE,
   WORK_BOOK_NAME: WORK_BOOK_NAME,
+  PUBLIC_CODE_ALPHABET: PUBLIC_CODE_ALPHABET,
+  AGENT_PLANS: AGENT_PLANS,
   normalizePublicCode: normalizePublicCode,
+  generatePublicCode: generatePublicCode,
   isValidPublicCode: isValidPublicCode,
   isValidActivationCode: isValidActivationCode,
   activationCodeHash: activationCodeHash,
@@ -120,6 +163,8 @@ module.exports = {
   buildTenantSettingsRow: buildTenantSettingsRow,
   buildEntitlementRow: buildEntitlementRow,
   buildAgentCodeRow: buildAgentCodeRow,
+  planFor: planFor,
+  buildSubscriptionRow: buildSubscriptionRow,
   buildTenantId: buildTenantId,
   existingTenantBootstrap: existingTenantBootstrap,
 };

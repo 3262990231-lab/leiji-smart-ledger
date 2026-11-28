@@ -4,6 +4,7 @@ const rules = require('./context-v2');
 const session = require('./session');
 const device = require('./device-grant');
 const onboarding = require('./onboarding');
+const legacyBridge = require('./legacy-bridge');
 const scopeKeys = ['selectedIdentity', 'routeState', 'tenantId', 'memberId', 'membershipDocId', 'membershipVersion', 'entitlementId', 'entitlementVersion', 'bindingVersion'];
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const nonempty = s => typeof s === 'string' && !!s.trim();
@@ -20,10 +21,16 @@ function normalize(scope) {
   return s;
 }
 const equal = (a, b) => rules.stable(normalize(a)) === rules.stable(normalize(b));
-async function checkedScope(tx, input, account, now = Date.now()) {
-  onboarding.assertContext(account, input && input.selectedIdentity);
+async function checkedScope(tx, input, account, now = Date.now(), options) {
   const scope = normalize(input);
   if (scope.bindingVersion !== rules.version(account.bindingVersion)) throw rules.error('CONTEXT_EXPIRED');
+  if (options && options.allowProfilePending && scope.routeState !== 'ready') {
+    if (onboarding.isR4(account) && onboarding.selectedIdentity(account) !== scope.selectedIdentity) {
+      throw rules.error('SESSION_CHANGED');
+    }
+    return { scope, member: null, entitlement: null, selectedIdentity: scope.selectedIdentity, routeState: scope.routeState };
+  }
+  onboarding.assertContext(account, input && input.selectedIdentity);
   const member = scope.membershipDocId ? await rules.readDoc(tx, 'tenant_memberships', scope.membershipDocId) : null;
   const entitlement = scope.entitlementId ? await rules.readDoc(tx, 'owner_entitlements', scope.entitlementId) : null;
   const identity = scope.routeState === 'ready' ? scope.selectedIdentity : 'account';
@@ -48,7 +55,7 @@ async function grantScope(tx, grant, account, now = Date.now()) {
       scope.membershipDocId !== (grant.membershipDocId || grant.selectedMemberId || null) ||
       scope.membershipVersion !== (grant.membershipVersion == null ? null : grant.membershipVersion) ||
       scope.entitlementId !== (grant.entitlementId || null) || scope.entitlementVersion !== (grant.entitlementVersion == null ? null : grant.entitlementVersion)) throw rules.error('CONTEXT_EXPIRED');
-  return checkedScope(tx, scope, account, now);
+  return checkedScope(tx, scope, account, now, { allowProfilePending: true });
 }
 async function legacyInputs(db, initial) {
   if (initial.identityScope) return null;
@@ -94,6 +101,7 @@ function sessionKey(id) { return 'ctxr2_' + rules.hashToken('context-refresh-ses
 async function refresh(db, event, wxContext) {
   const wx = device.trusted(wxContext, true);
   const initial = await device.tokenRecord(db, event.sessionToken, 'session');
+  await legacyBridge.assertNoConflict(db, rules, initial.accountId, wx.transportOpenId);
   const discovered = await legacyInputs(db, initial);
   const result = await db.runTransaction(async tx => {
     const now = Date.now();
@@ -127,6 +135,15 @@ async function refresh(db, event, wxContext) {
     }
     const selected = await checkedScope(tx, scope, account, now);
     if (grant && !equal(scope, (await grantScope(tx, grant, account, now)).scope)) throw rules.error('CONTEXT_EXPIRED');
+    await legacyBridge.sync(tx, rules, legacyBridge.targetFor(account, {
+      selectedIdentity: selected.selectedIdentity,
+      routeState: selected.routeState,
+      member: selected.member,
+      entitlement: selected.entitlement,
+      openid: wx.transportOpenId,
+      profileVersion: rules.version(account.personalProfileVersion),
+      now: now,
+    }));
     const key = rules.requestKey(account._id, 'refreshContext', event.clientRequestId);
     const requestHash = rules.hashToken(rules.stable({ action: 'refreshContext', schemaVersion: 2, sourceSessionId: record._id }));
     const previous = await rules.readDoc(tx, 'request_keys', key);

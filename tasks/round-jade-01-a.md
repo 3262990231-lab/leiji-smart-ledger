@@ -94,7 +94,7 @@ A负责完整前端。A01→X核对组件/适配器→待B00过闸→A02；同�
 8. 新增两份行为测试并适配旧测试的受影响断言；按UI/角色/状态收微信证据，未获环境就明确未验证。
 
 ## 6. 契约与正反例
-计划§4是本包完整接口，不另造字段。brand：agentName=''→绿创；='莆田'→绿创 · 莆田，tone只改字色。
+计划§4是本包完整接口，不另造字段。brand：agentName=''→磊记；='莆田'→磊记 · 莆田，tone只改字色。
 cloud：旧ok:true返回data；新code:0返回data；code:'0'/FORBIDDEN/空对象失败；旧ok:false不能被另一个code:0救成成功。
 listMine请求section=current或history、pageSize20、cursor=null/前次nextCursor；ok成功返回schemaVersion/section/list/hasMore/nextCursor。旧create返回data.request._id，旧detail请求list+requestId，取消pending走updateStatus+cancelled。错误码按计划§4.3就近处理。
 旧钱是元，amount是升；不接新统计Cents。正确：后页失败保已加载数据并重试原游标；错误：截断20条后显示“全部加载完”。

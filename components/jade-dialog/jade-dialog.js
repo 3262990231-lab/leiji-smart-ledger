@@ -27,6 +27,7 @@ Component({
     message: { type: String, value: '' },
     confirmText: { type: String, value: '确认' },
     cancelText: { type: String, value: '取消' },
+    hideCancel: { type: Boolean, value: false },
     value: { type: String, value: '' },
     placeholder: { type: String, value: '' },
     maxlength: { type: Number, value: -1 },

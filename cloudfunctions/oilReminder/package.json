@@ -1,0 +1,9 @@
+{
+  "name": "oilReminder",
+  "version": "1.0.0",
+  "description": "定时计算客户最近五次订单余量并发送微信订阅提醒",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

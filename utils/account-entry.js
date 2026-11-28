@@ -3,7 +3,8 @@
 const { call } = require('./cloud');
 const session = require('./session-state');
 
-const REVISION = 'ae-20261029-v1';
+const REVISION = 'ae-20261108-v1';
+const LEGACY_REVISION = 'ae-20261029-v1';
 const USERNAME_PATTERN_SOURCE = '^[0-9A-Za-z_\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]{2,24}$';
 const USERNAME_PATTERN = new RegExp(USERNAME_PATTERN_SOURCE);
 const PASSWORD_MIN = 6;
@@ -31,20 +32,18 @@ function consentOf(options) {
       typeof terms.privacyText !== 'string' || !terms.privacyText.trim()) {
     throw Object.assign(new Error('正式服务条款或隐私政策暂不可用'), { code: 'REGISTRATION_UNAVAILABLE' });
   }
-  if (!options.methods || !options.methods.username || options.methods.username.available !== true) {
-    throw Object.assign(new Error('用户名注册暂不可用'), { code: 'REGISTRATION_UNAVAILABLE' });
+  const methods = options && options.methods;
+  if (!methods || !['wechatPhone', 'phoneCode'].some(key => methods[key] && methods[key].available === true)) {
+    throw Object.assign(new Error('新账号注册方式暂不可用'), { code: 'REGISTRATION_UNAVAILABLE' });
   }
   return { termsVersion: terms.termsVersion, privacyVersion: terms.privacyVersion };
 }
 
 function validateRegistrationOptions(value) {
-  if (!value || value.contractRevision !== REVISION || !value.username || !value.password || !value.terms || !value.methods ||
-      !Number.isSafeInteger(value.username.min) || !Number.isSafeInteger(value.username.max) ||
-      !Number.isSafeInteger(value.password.min) || !Number.isSafeInteger(value.password.max) ||
-      value.username.min !== 2 || value.username.max !== 24 ||
-      value.username.pattern !== USERNAME_PATTERN_SOURCE || value.username.caseSensitive !== false ||
-      value.password.min !== PASSWORD_MIN || value.password.max !== PASSWORD_MAX ||
-      typeof value.terms.available !== 'boolean' || !value.methods.username || !value.methods.phoneCode || !value.methods.wechat) {
+  if (!value || value.contractRevision !== REVISION || !value.terms || !value.methods ||
+      typeof value.terms.available !== 'boolean' || !value.methods.wechatPhone || !value.methods.phoneCode || !value.methods.wechat ||
+      typeof value.methods.wechatPhone.available !== 'boolean' || typeof value.methods.phoneCode.available !== 'boolean' ||
+      typeof value.methods.wechat.available !== 'boolean') {
     throw contractError('注册配置响应不完整');
   }
   return value;
@@ -108,7 +107,7 @@ async function completeRegistration(input, options) {
 }
 
 function validateSecurityState(value) {
-  if (!value || value.contractRevision !== REVISION || typeof value.usernameSet !== 'boolean' ||
+  if (!value || ![REVISION, LEGACY_REVISION].includes(value.contractRevision) || typeof value.usernameSet !== 'boolean' ||
       typeof value.passwordSet !== 'boolean' || typeof value.phoneCredentialBound !== 'boolean' ||
       !Number.isSafeInteger(value.securityVersion) || value.securityVersion < 1 ||
       !Array.isArray(value.allowedProofMethods) ||
@@ -137,7 +136,7 @@ async function verifyAccountControl(fields) {
       !['password', 'wechat', 'phoneCode'].includes(fields.method)) throw contractError('身份核验请求不正确');
   const value = await call('authAccount', Object.assign({ schemaVersion: 2, action: 'verifyAccountControl', sessionToken: token,
     clientRequestId: session.requestId() }, fields));
-  if (!value || value.contractRevision !== REVISION || typeof value.proofId !== 'string' || !value.proofId ||
+  if (!value || ![REVISION, LEGACY_REVISION].includes(value.contractRevision) || typeof value.proofId !== 'string' || !value.proofId ||
       typeof value.proofToken !== 'string' || !value.proofToken || !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= 0) {
     throw contractError('身份核验结果不完整');
   }
@@ -145,7 +144,7 @@ async function verifyAccountControl(fields) {
 }
 
 function validateSecurityWrite(value, allowUnchanged) {
-  if (!value || value.contractRevision !== REVISION || typeof value.changed !== 'boolean' ||
+  if (!value || ![REVISION, LEGACY_REVISION].includes(value.contractRevision) || typeof value.changed !== 'boolean' ||
       typeof value.requiresReauthentication !== 'boolean' || !Number.isSafeInteger(value.securityVersion) || value.securityVersion < 1 ||
       allowUnchanged && value.changed === false && value.unchanged !== true) throw contractError('安全写结果不完整');
   return value;
@@ -173,6 +172,19 @@ async function replaceLoginPhone(fields) {
   const value = await call('authAccount', Object.assign({ schemaVersion: 2, action: 'replaceLoginPhone', sessionToken: token,
     clientRequestId: session.requestId() }, fields));
   return validateSecurityWrite(value, true);
+}
+
+async function changeLoginPhone(phoneToken) {
+  const token = session.authState().sessionToken;
+  session.assertSecuritySession(token);
+  if (typeof phoneToken !== 'string' || phoneToken.length < 8) throw contractError('手机号授权凭证不完整');
+  const value = await call('authAccount', { schemaVersion: 2, action: 'changeLoginPhone', sessionToken: token,
+    phoneToken: phoneToken, clientRequestId: session.requestId() });
+  if (!value || value.contractRevision !== REVISION || typeof value.changed !== 'boolean' ||
+      typeof value.requiresReauthentication !== 'boolean' || !Number.isSafeInteger(value.securityVersion) || value.securityVersion < 1 ||
+      typeof value.maskedCredentialPhone !== 'string' || value.maskedCredentialPhone.indexOf('*') === -1 ||
+      value.changed === false && value.unchanged !== true) throw contractError('手机号更换结果不完整');
+  return value;
 }
 
 async function sendSecurityCode(fields) {
@@ -205,6 +217,10 @@ function errorText(error, fallback) {
     CONSENT_REQUIRED: '请先阅读并同意正式服务条款与隐私政策',
     REGISTRATION_UNAVAILABLE: '正式服务条款或注册配置暂不可用',
     PHONE_ALREADY_BOUND: '该手机号无法用于当前账号，不会合并账号',
+    ACCOUNT_LINK_CONFLICT: '手机号和当前微信已分别属于不同账号，系统不会自动合并；请使用原登录方式或联系管理员',
+    PROFILE_REQUIRED: '请先完善个人称呼和门店资料',
+    PAYMENT_NOT_ENABLED: '微信支付尚未配置；未发起扣款',
+    PAYMENT_MISMATCH: '支付金额或付款微信与订单不一致，未确认成功',
     AUTH_RESULT_UNKNOWN: '操作结果尚未确认，请重新认证后读取账号状态；本次不会自动重发',
     VERSION_CONFLICT: '资料版本已变化，请重新读取后再提交',
     SERVICE_UNAVAILABLE: '所需服务暂不可用，请稍后重试',
@@ -212,6 +228,7 @@ function errorText(error, fallback) {
     NETWORK_ERROR: '网络结果未确认，请重新认证后读取状态；本次不会自动重发',
     UNAUTHORIZED: '登录状态已失效，请重新验证',
     AUTH_FAILED: '身份核验未通过，请核对本次输入',
+    SERVICE_UNAVAILABLE: '当前入口已停用，请在个人资料页验证手机号',
   };
   return messages[code] || fallback || (error && error.message) || '操作失败，请稍后重试';
 }
@@ -229,6 +246,7 @@ module.exports = {
   setAccountPassword,
   changeAccountPassword,
   replaceLoginPhone,
+  changeLoginPhone,
   sendSecurityCode,
   errorText,
 };

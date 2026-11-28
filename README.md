@@ -1,12 +1,16 @@
-# 绿创磊城新能源 · 微信小程序
+# 磊记磊城新能源 · 微信小程序
 
-> 状态：**规划与骨架阶段**（尚未开发业务功能）。最后更新：2026-09-27。
+> **2026-11-28 当前状态**：唯一目标为`C:\Users\180423\WeChatProjects\miniprogram-9`，AppID`wx18411c8100c8cf95`，云环境`cloud1-d0g54l5o1508c879f`。R7已完成历史功能软退役、12组跨功能回归与会员虚拟支付正式接口代码；五个云函数部署回读`19/19 MATCH`，官方预览`1,213,625B`。真实会员扣款仍待OfferID、AppKey、AppSecret、道具ID、iOS IAP和发货推送配置，当前失败关闭为`PAYMENT_NOT_ENABLED`。以[AGENTS.md](AGENTS.md)和[docs/76-todo.md](docs/76-todo.md)为当前准绳；下文本地骨架说明只作历史参考。
+
+> 历史状态：本文下方结构说明最初写于 2026-09-27 的骨架阶段，不代表当前功能范围；当前已于 2026-11-28 进入企业环境部署阶段。
+>
+> **当前项目：`C:\Users\180423\WeChatProjects\miniprogram-9`。** 后续开发、预览、部署和验收都在项目 9；`miniprogram-7` 仅作历史与迁移来源。
 
 ---
 
 ## 这是什么
 
-面向"绿创磊城新能源"公司内部与客户的轻量小程序，三类角色：
+面向"磊记磊城新能源"公司内部与客户的轻量小程序，三类角色：
 
 | 角色 | 用的人 | 主要用途 |
 | --- | --- | --- |
@@ -22,7 +26,7 @@
 ## 怎么打开这个项目
 
 1. 安装**微信开发者工具**（唯一官方运行 / 预览 / 上传环境）。
-2. 导入本目录：`C:\Users\180423\WeChatProjects\miniprogram-7`
+2. 导入本目录：`C:\Users\180423\WeChatProjects\miniprogram-9`
 3. 工具会读取根目录的 `project.config.json`。
 
 > 迁移后的目标 AppID 为 `wx18411c8100c8cf95`，云环境为
@@ -35,7 +39,7 @@
 ## 目录结构（现状）
 
 ```
-miniprogram-7/
+miniprogram-9/
   ├─ app.js / app.json / app.wxss   入口：云开发初始化、路由表、全局样式
   ├─ utils/
   │    ├─ config.js                 全局配置（换公司只改这里）

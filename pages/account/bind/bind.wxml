@@ -10,12 +10,15 @@
     </view>
     <view class="jade-main-work">
       <view class="jade-main-panel">
-        <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+        <view class="jade-error" wx:if="{{errorMessage && !limitReached}}">{{errorMessage}}</view>
+        <view class="bind-limit-warning" wx:if="{{limitReached}}">{{errorMessage}}</view>
         <view class="jade-main-note" wx:if="{{notice}}">{{notice}}</view>
         <view class="jade-main-note" wx:if="{{draftLoading}}">正在核对当前身份和已保存资料…</view>
         <button class="jade-main-link" wx:if="{{stateAction && !pending && !bound}}" bindtap="onRepairState" disabled="{{draftLoading || resolving || binding}}">{{stateAction === 'profile' ? '完善当前身份资料' : stateAction === 'login' ? '重新验证身份' : '重新核对身份和资料'}}</button>
         <button class="jade-main-link" wx:if="{{canSwitchOwner && !bound}}" bindtap="onSwitchOwner" disabled="{{draftLoading || resolving || binding || pending}}">切换老板身份</button>
         <block wx:if="{{draftReady || bound || pending}}">
+        <view class="jade-main-note" wx:if="{{profilePending && !bound}}">资料暂未填写完整。可以先完成代理绑定，但提交用油申请、记录油量等业务前必须补齐个人称呼和门店资料。</view>
+        <button class="jade-main-link" wx:if="{{profilePending && !bound}}" bindtap="onOpenProfile" disabled="{{resolving || binding || pending}}">现在去补资料</button>
         <view class="jade-main-note" wx:if="{{savedShopName}}">已保存客户：{{savedShopName}}；地址：{{savedAddress || '未填写'}}；服务联系手机：{{savedContactPhone || '未填写'}}。确认绑定会沿用，不需重复填写。</view>
         <view class="jade-main-field">
           <text class="jade-main-field-label">公开代理码</text>

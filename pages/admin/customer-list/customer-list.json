@@ -6,6 +6,8 @@
     "top-nav": "/components/top-nav/top-nav",
     "bottom-nav": "/components/bottom-nav/bottom-nav",
     "jade-state": "/components/jade-state/jade-state",
+    "jade-feedback": "/components/jade-feedback/jade-feedback",
+    "jade-dialog": "/components/jade-dialog/jade-dialog",
     "tap-feedback": "/components/tap-feedback/tap-feedback"
   }
 }

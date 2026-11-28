@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const rules = require('./context-v2');
 const session = require('./session');
 const onboarding = require('./onboarding');
+const legacyBridge = require('./legacy-bridge');
 const DAY = 86400000, WINDOW = 900000;
 const secretPattern = /^[a-f0-9]{64}$/;
 function digest(kind, secret) { return rules.hashToken('device-' + kind + ':v1\0' + secret); }
@@ -62,10 +63,19 @@ async function eligible(tx, grant, accountId) {
   }
   return true;
 }
-async function choice(db, account, identity, memberId, discoveryOnly = false) {
+async function eligibilitySource(db, account) {
   if (!account) throw rules.error('UNAUTHORIZED');
-  const memberships = await rules.scan(db, 'tenant_memberships', { accountId: account._id });
-  const entitlements = await rules.scan(db, 'owner_entitlements', { accountId: account._id });
+  const [memberships, entitlements] = await Promise.all([
+    rules.scan(db, 'tenant_memberships', { accountId: account._id }),
+    rules.scan(db, 'owner_entitlements', { accountId: account._id }),
+  ]);
+  return { memberships, entitlements };
+}
+async function choice(db, account, identity, memberId, discoveryOnly = false, source) {
+  if (!account) throw rules.error('UNAUTHORIZED');
+  const loaded = source || await eligibilitySource(db, account);
+  const memberships = loaded.memberships;
+  const entitlements = loaded.entitlements;
   const members = memberships.filter((m) => m.isActive !== false && !m.deleted && ['user', 'staff', 'sales', 'finance'].includes(m.role));
   const owners = entitlements.filter((e) => e.state === 'active' && !e.deleted);
   if (!discoveryOnly && onboarding.isR4(account) && onboarding.selectedIdentity(account) === null) return { selectedIdentity: null, routeState: null, member: null, entitlement: null };
@@ -152,6 +162,7 @@ async function resume(db, event, wxContext) {
   const wx = trusted(wxContext, true);
   const initial = await rules.readDoc(db, 'account_device_grants', event.grantId);
   const account = initial && await rules.readDoc(db, 'accounts', initial.accountId);
+  if (initial) await legacyBridge.assertNoConflict(db, rules, initial.accountId, wx.transportOpenId);
   const result = await db.runTransaction(async (tx) => {
     const now = Date.now();
     const limited = await sourceLimit(tx, wx, now);
@@ -186,8 +197,20 @@ async function resume(db, event, wxContext) {
     let selected;
     try { selected = await require('./context-refresh').grantScope(tx, grant, a, now); }
     catch (e) { if (['CONTEXT_SCOPE_MISSING', 'CONTEXT_EXPIRED'].includes(e.code)) return { error: { code: 'DEVICE_GRANT_REVOKED' } }; throw e; }
+    const profilePending = onboarding.isR4(a) &&
+      !onboarding.completed(a, selected.selectedIdentity, selected.member || selected.entitlement) &&
+      !onboarding.deferred(a, selected.selectedIdentity);
     const successes = (grant.successes || []).filter((at) => now - at < 60000);
     if (successes.length >= 10) return { error: { code: 'RATE_LIMITED', retryAfterSeconds: Math.ceil((successes[0] + 60000 - now) / 1000) } };
+    await legacyBridge.sync(tx, rules, legacyBridge.targetFor(a, {
+      selectedIdentity: selected.selectedIdentity,
+      routeState: selected.routeState,
+      member: selected.member,
+      entitlement: selected.entitlement,
+      openid: wx.transportOpenId,
+      profileVersion: rules.version(a.personalProfileVersion),
+      now: now,
+    }));
     const key = rules.requestKey(a._id, 'resumeDevice', event.clientRequestId);
     const requestHash = rules.hashToken(rules.stable({ grantId: grant._id, tokenHash: digest('resume', event.deviceToken) }));
     const previous = await rules.readDoc(tx, 'request_keys', key);
@@ -198,13 +221,37 @@ async function resume(db, event, wxContext) {
     built.record.fullAuthenticatedAt = null;
     built.record.restoredFromGrant = true;
     built.record.sourceSessionId = grant.sourceSessionId;
+    if (profilePending) built.record.r4ProfileRequired = true;
     const id = newId('sess_');
     await uniqueSet(tx, 'account_sessions', id, built.record);
     await tx.collection('account_device_grants').doc(grant._id).update({ data: { firstUsedAt: grant.firstUsedAt == null ? now : grant.firstUsedAt, lastUsedAt: now, successes: [...successes, now], sessionIds: [...(grant.sessionIds || []), id] } });
     await tx.collection('auth_throttle').doc(failureId).set({ data: { events: [], lockedUntil: 0 } });
     await barrier(tx, a);
     await tx.collection('request_keys').doc(key).set({ data: { action: 'resumeDevice', accountId: a._id, grantId: grant._id, requestHash, sessionIssued: true, createdAt: now } });
-    return { ...routeResult(a, selected), sessionToken: built.token, expiresAt: built.record.expiresAt, sessionExpiresAt: built.record.expiresAt, contextExpiresAt: null };
+    const route = routeResult(a, selected);
+    if (profilePending) {
+      return {
+        ...route,
+        contractRevision: onboarding.REVISION,
+        selectedIdentity: selected.selectedIdentity,
+        nextStep: selected.selectedIdentity === 'user' ? 'customerProfile' : 'ownerProfile',
+        onboardingVersion: rules.version(a.onboarding && a.onboarding.version),
+        personalProfileVersion: rules.version(a.personalProfileVersion),
+        sessionToken: built.token,
+        serverNowMs: now,
+        expiresAt: built.record.expiresAt,
+        sessionExpiresAt: built.record.expiresAt,
+        contextExpiresAt: null,
+        contextToken: null,
+        tenant: null,
+        r4ProfileRequired: true,
+        profileReady: false,
+        profileDeferred: onboarding.deferred(a, selected.selectedIdentity),
+        missingFields: onboarding.missingFields(a, selected.selectedIdentity),
+        persistentEnabled: false,
+      };
+    }
+    return { ...route, sessionToken: built.token, expiresAt: built.record.expiresAt, sessionExpiresAt: built.record.expiresAt, contextExpiresAt: null };
   });
   if (result.error) { const e = rules.error(result.error.code); e.retryAfterSeconds = result.error.retryAfterSeconds; throw e; }
   return result;
@@ -259,6 +306,7 @@ async function logout(db, event, wxContext) {
 async function switchIdentity(db, event, wxContext) {
   const wx = trusted(wxContext, true);
   const initial = await tokenRecord(db, event.sessionToken, 'session');
+  await legacyBridge.assertNoConflict(db, rules, initial.accountId, wx.transportOpenId);
   return db.runTransaction(async (tx) => {
     const { record, account } = await source(tx, initial._id, wx);
     session.assertRegistrationComplete(account);
@@ -280,11 +328,20 @@ async function switchIdentity(db, event, wxContext) {
     const previousOnboarding = account.onboarding || (r4Flow ? onboarding.freshOnboarding() : null);
     const nextOnboarding = previousOnboarding ? { ...previousOnboarding, selectedIdentity: event.identity, version: rules.version(previousOnboarding.version) + 1 } : null;
     const refreshed = { ...account, authVersion: nextVersion, lastIdentity: event.identity, ...(nextOnboarding ? { onboarding: nextOnboarding } : {}) };
-    const profilePending = r4Flow && !onboarding.completed(account, event.identity, member || entitlement);
-    if (profilePending && grant) await revokeGrant(tx, grant, 'identity_profile_pending');
-    const activeGrantId = profilePending ? null : record.grantId;
+    const profilePending = r4Flow && !onboarding.completed(account, event.identity, member || entitlement) &&
+      !onboarding.deferred(account, event.identity);
+    await legacyBridge.sync(tx, rules, legacyBridge.targetFor(account, {
+      selectedIdentity: event.identity,
+      routeState: selected.routeState,
+      member: member,
+      entitlement: entitlement,
+      openid: record.transportOpenId,
+      profileVersion: rules.version(account.personalProfileVersion),
+      now: now,
+    }));
+    const activeGrantId = record.grantId;
     const identityResume = profilePending
-      ? { state: 'profilePending', grantId: null, selectedIdentity: event.identity }
+      ? { state: 'profilePending', grantId: grant ? grant._id : null, selectedIdentity: event.identity }
       : grant
         ? { state: 'synchronized', grantId: grant._id, selectedIdentity: event.identity }
         : { state: 'reissueRequired', grantId: null, selectedIdentity: event.identity };
@@ -308,13 +365,16 @@ async function switchIdentity(db, event, wxContext) {
     if (!profilePending) await uniqueSet(tx, 'account_sessions', contextId, context.record);
     await tx.collection('account_sessions').doc(record._id).update({ data: { revokedAt: now } });
     await tx.collection('accounts').doc(account._id).update({ data: { authVersion: nextVersion, lastIdentity: event.identity, ...(nextOnboarding ? { onboarding: nextOnboarding } : {}), deviceRevision: rules.version(account.deviceRevision) + 1 } });
-    if (grant && !profilePending) await tx.collection('account_device_grants').doc(grant._id).update({ data: { identityScope: built.record.identityScope, selectedIdentity: event.identity, selectedMemberId: member ? String(member.memberId || member._id) : null,
+    if (grant) await tx.collection('account_device_grants').doc(grant._id).update({ data: { identityScope: built.record.identityScope, selectedIdentity: event.identity, selectedMemberId: member ? String(member.memberId || member._id) : null,
       membershipVersion: member ? rules.version(member.version) : null, membershipDocId: member ? member._id : null, entitlementId: entitlement ? entitlement._id : null, entitlementVersion: entitlement ? rules.version(entitlement.version) : null,
-      sessionIds: [...(grant.sessionIds || []), sessionId, contextId] } });
+      sessionIds: [...(grant.sessionIds || []), sessionId, ...(profilePending ? [] : [contextId])] } });
     const settings = context && context.record.tenantId && await rules.readDoc(tx, 'tenant_settings', context.record.tenantId);
     if (profilePending) return { ...routeResult(refreshed, selected), contractRevision: onboarding.REVISION, selectedIdentity: event.identity, nextStep: event.identity === 'user' ? 'customerProfile' : 'ownerProfile',
-      onboardingVersion: nextOnboarding.version, sessionToken: built.token, serverNowMs: now, expiresAt: built.record.expiresAt, sessionExpiresAt: built.record.expiresAt,
-      contextExpiresAt: null, tenant: null, tenantDisplayName: null, persistentEnabled: false, identityResume };
+      onboardingVersion: nextOnboarding.version, personalProfileVersion: rules.version(account.personalProfileVersion), sessionToken: built.token, serverNowMs: now,
+      expiresAt: built.record.expiresAt, sessionExpiresAt: built.record.expiresAt, contextExpiresAt: null, contextToken: null,
+      tenant: null, tenantDisplayName: null, r4ProfileRequired: true, profileReady: false,
+      profileDeferred: onboarding.deferred(account, event.identity),
+      missingFields: onboarding.missingFields(account, event.identity), persistentEnabled: false, identityResume };
     const r4State = r4Flow ? { contractRevision: onboarding.REVISION, selectedIdentity: event.identity, onboardingVersion: nextOnboarding.version,
       nextStep: selected.routeState === 'ready' ? 'ready' : event.identity === 'user' ? 'bindAgent' : 'activateOwner', serverNowMs: now } : {};
     return { ...routeResult(refreshed, selected), ...r4State, sessionToken: built.token, expiresAt: built.record.expiresAt, sessionExpiresAt: built.record.expiresAt, contextExpiresAt: context.record.expiresAt, contextToken: context.token,
@@ -323,4 +383,4 @@ async function switchIdentity(db, event, wxContext) {
       needsBinding: selected.routeState === 'needsBinding', needsActivation: selected.routeState === 'needsActivation', identityResume };
   });
 }
-module.exports = { digest, matches, trusted, tokenRecord, source, sourceLimit, activeGrant, revokeGrant, barrier, uniqueSet, choice, recheckChoice, routeResult, enable, resume, logout, switchIdentity };
+module.exports = { digest, matches, trusted, tokenRecord, source, sourceLimit, activeGrant, revokeGrant, barrier, uniqueSet, eligibilitySource, choice, recheckChoice, routeResult, enable, resume, logout, switchIdentity };

@@ -32,8 +32,8 @@ SCALE = .75  # 96 CSS px = 72 PDF points, fixed across every UI view.
 JADE, INK, MUTED, LINE, SOFT = map(HexColor, ['#173E32','#203129','#5D7066','#D7E2DA','#DFEBE4'])
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 c = canvas.Canvas(str(OUTPUT), pagesize=(W, MIN_H), pageCompression=1)
-c.setTitle('绿创墨玉绿 - 视觉验收稿 - JADE-1.0-T2')
-c.setAuthor('绿创项目')
+c.setTitle('磊记墨玉绿 - 视觉验收稿 - JADE-1.0-T2')
+c.setAuthor('磊记项目')
 c.setSubject('原纯文字品牌恢复，保持原字体13px；49个场景；设计样张，不代表产品或真机验收')
 
 
@@ -80,7 +80,7 @@ def footer(number, height, label='视觉验收样张 · 示例数据 · 未签�
 
 
 def checks_for(p):
-    result = ['纯文字“绿创 · 代理名”，原字体13px/500；无底形或独立图标。'] if p['section'] == '主界面' or p['id'] == 'enter' else ['返回栏与原有小页结构一致。']
+    result = ['纯文字“磊记 · 代理名”，原字体13px/500；无底形或独立图标。'] if p['section'] == '主界面' or p['id'] == 'enter' else ['返回栏与原有小页结构一致。']
     hints = {
         'fuel':['用户端大字与主提交动作不变。','加油是申请，不含在线支付。'],
         'progress':['当前申请和历史分开。','状态有文字，不只靠颜色。'],
@@ -109,12 +109,12 @@ c.bookmarkPage('cover')
 c.addOutlineEntry('封面与验收边界', 'cover', 0)
 c.setFillColor(JADE)
 c.rect(0, MIN_H-13, W, 13, fill=1, stroke=0)
-text(36, MIN_H-65, '绿创 / 墨玉绿', 14, JADE)
+text(36, MIN_H-65, '磊记 / 墨玉绿', 14, JADE)
 text(36, MIN_H-121, '界面视觉验收稿', 30, JADE)
 text(36, MIN_H-155, 'JADE-1.0-T2  |  2026-10-04', 11, MUTED)
 rule(MIN_H-180)
 y = MIN_H-216
-y = para(36, y, '本次恢复原来的纯文字品牌“绿创 · 代理名”，不拆字、不包底、不加图标。原字体13px/500、其他文字层级及交互不变。', W-72, 12, 22)
+y = para(36, y, '本次恢复原来的纯文字品牌“磊记 · 代理名”，不拆字、不包底、不加图标。原字体13px/500、其他文字层级及交互不变。', W-72, 12, 22)
 y -= 22
 for heading, body in [
     ('收录范围', '九个主模板、十二个角色主页面组合，配套小页共四十四个角色场景；另列五个客户折线状态。共49张界面、52页PDF。'),

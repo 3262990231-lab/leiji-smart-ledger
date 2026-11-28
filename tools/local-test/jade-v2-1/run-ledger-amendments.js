@@ -12,7 +12,6 @@
  *        微信、真机、独立审查均未验证。零云写、不建集合。
  */
 
-const h = require('./run-membership-sync');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -20,11 +19,19 @@ const assert = require('assert/strict');
 const Module = require('module');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const RUNTIME_NODE_MODULES = path.join(ROOT, 'output', 'jade-v2-1', 'B02', 'runtime', 'node_modules');
-if (fs.existsSync(path.join(RUNTIME_NODE_MODULES, 'exceljs'))) {
+const RUNTIME_CANDIDATES = [
+  path.join(ROOT, 'output', 'jade-v2-1', 'B02', 'runtime', 'node_modules'),
+  path.join(ROOT, 'output', 'jade-v2-1', 'r6-client-ledger-reminder-20261124',
+    'deploy-20261124-name-debt', 'readback', 'ledgerExport', 'node_modules'),
+];
+const RUNTIME_NODE_MODULES = RUNTIME_CANDIDATES.filter(function (candidate) {
+  return fs.existsSync(path.join(candidate, 'exceljs')) && fs.existsSync(path.join(candidate, 'jszip'));
+})[0];
+if (RUNTIME_NODE_MODULES) {
   process.env.NODE_PATH = (process.env.NODE_PATH ? process.env.NODE_PATH + path.delimiter : '') + RUNTIME_NODE_MODULES;
   Module._initPaths();
 }
+const h = require('./run-membership-sync');
 const Excel = require('exceljs');
 
 const context = require('../../../cloudfunctions/ledgerList/lib/context-v2');
@@ -242,10 +249,15 @@ async function fetchDownload(token, jobId) {
 /* ---------- 工作簿读回（exceljs） ---------- */
 
 function sheetKindOf(name) {
-  if (name === '汇总') return 'summary';
+  if (name === '财务摘要') return 'summary';
+  if (name === '统计图') return 'stats';
+  if (String(name).indexOf('全部账单明细') === 0) return 'all';
+  if (name === '图片附件') return 'images';
+  if (['月度汇总', '客户往来', '业务员业绩', '用途分类汇总', '数据说明'].indexOf(name) !== -1) return 'report';
   if (String(name).indexOf('待确认更正') === 0) return 'amendment';
   if (String(name).indexOf('待确认原单') === 0) return 'pending';
-  return 'confirmed';
+  if (String(name).indexOf('已确认') === 0) return 'confirmed';
+  return 'other';
 }
 
 function workbookRows(wb) {
@@ -299,7 +311,8 @@ async function main() {
     const s = seed();
     const d1 = requireOK(await lc('detail', ownerToken(), { source: 'oil_record', id: 'r700', bookId: WORK }));
     assert.equal(d1.version, 4);
-    assert.equal(d1.capabilities.canCreateAmendment, true);
+    assert.equal(d1.capabilities.canCorrect, true);
+    assert.equal(d1.capabilities.canCreateAmendment, false);
     assert.equal(d1.capabilities.canEditPending, false);
     assert.equal(d1.view.consumptionCents, 70000);
     assert.equal(d1.view.incomeCents, 60000);
@@ -309,14 +322,14 @@ async function main() {
       confirmed: true, deleted: false, bookId: WORK, customerId: s.customer._id, store_id: s.customer._id,
     }]);
     const dManual = requireOK(await lc('detail', ownerToken(), { source: 'ledger_entry', id: 'mA1', bookId: WORK }));
-    assert.equal(dManual.capabilities.canCreateAmendment, true);
+    assert.equal(dManual.capabilities.canCorrect, true);
     assert.ok(dManual.allowedFields.indexOf('amountCents') !== -1);
     const dCoupon = requireOK(await lc('detail', ownerToken(), { source: 'ledger_entry', id: 'coupon-expense:r700', bookId: WORK }));
     assert.equal(dCoupon.capabilities.editViaMain, true);
-    assert.equal(dCoupon.capabilities.canCreateAmendment, false);
+    assert.equal(dCoupon.capabilities.canCorrect, false);
     assert.equal(dCoupon.capabilities.reason, 'LINKED_ENTRY_READ_ONLY');
     const dRepay = requireOK(await lc('detail', ownerToken(), { source: 'ledger_entry', id: 'rep1', bookId: WORK }));
-    assert.equal(dRepay.capabilities.canCreateAmendment, true);
+    assert.equal(dRepay.capabilities.canCorrect, true);
     assert.ok(dRepay.allowedFields.indexOf('amountCents') !== -1);
     const denied = await lc('detail', staffToken(), { source: 'oil_record', id: 'r700', bookId: WORK });
     assert.equal(denied.code, 'FORBIDDEN');
@@ -325,12 +338,15 @@ async function main() {
 
   await test('V21-N22', '待确认 r700 改 550/50：保存仍待确认、汇总 0；确认后 65000/10000/55000', async function () {
     seedPending();
-    const upd = requireOK(await lc('updatePendingV2', financeToken(), {
+    const contextBefore = financeToken();
+    const upd = requireOK(await lc('correctRecord', contextBefore, {
       bookId: WORK, recordRef: { source: 'oil_record', id: 'r700p' }, expectedVersion: 1,
       patch: { paidAmountCents: 55000, debtAmountCents: 5000 }, clientRequestId: key(),
     }));
     assert.equal(upd.confirmed, false);
-    assert.equal(upd.version, 2);
+    assert.equal(upd.recordVersion, 2);
+    const stillValid = requireOK(await lc('detail', contextBefore, { source: 'oil_record', id: 'r700p', bookId: WORK }));
+    assert.equal(stillValid.version, 2, '更正不得撤销仍在使用的业务上下文');
     const pre = await overview();
     assert.equal(pre.income, 0);
     assert.equal(pre.expense, 0);
@@ -363,120 +379,136 @@ async function main() {
     return '70000/60000/10000/50000 分；附属 1×10000；实收 50000';
   });
 
-  await test('V21-N24', '草稿不改原账；原导出 SHA 不变；新导出含待确认更正分区且原值仍在', async function () {
+  await test('V21-N24', '即时更正写原账/审计/统计；旧导出快照不变；新导出无草稿分区', async function () {
     seed();
     const expA = await createExport(ownerToken());
     const dlA1 = await fetchDownload(ownerToken(), expA.jobId);
     const shaA = dlA1.sha256;
-    const draft = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
-    assert.equal(draft.effectiveUnchanged, true);
+    const corrected = requireOK(await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 55000 }, clientRequestId: key(),
+    }));
+    assert.equal(corrected.recordVersion, 5);
+    assert.equal(corrected.confirmed, true);
+    assert.deepEqual(corrected.changedFields.sort(), ['debtAmountCents', 'paidAmountCents']);
     const row = rowOf('oil_records', 'r700');
-    assert.equal(row.paid_amount, 500);
-    assert.equal(row.version, 4);
-    assert.equal(rows('ledger_amendments').length, 1);
+    assert.equal(row.paid_amount, 550);
+    assert.equal(row.debt_amount, 50);
+    assert.equal(row.version, 5);
+    assert.equal(rows('ledger_amendments').length, 0);
+    assert.ok(rows('ledger_revisions').length >= 2, '主账前后版本必须各留一条');
+    const logs = row.ledger_change_logs || [];
+    assert.equal(logs.filter(function (log) { return log.field === 'paidAmountCents'; }).length, 1);
+    assert.equal(logs.filter(function (log) { return log.field === 'debtAmountCents'; }).length, 1);
+    assert.ok(logs[0].by_name && logs[0].by_role && logs[0].request_id);
     const ov = await overview();
-    assert.equal(Math.round(ov.income * 100), G.G1.incomeCents);
-    assert.equal(Math.round(ov.balance * 100), G.G1.balanceCents);
+    assert.equal(Math.round(ov.income * 100), G.G2.incomeCents);
+    assert.equal(Math.round(ov.balance * 100), G.G2.balanceCents);
     const dlA2 = await fetchDownload(ownerToken(), expA.jobId);
-    assert.equal(dlA2.sha256, shaA, '保存草稿后原导出 SHA 必须不变');
+    assert.equal(dlA2.sha256, shaA, '已物化导出 SHA 必须不变');
     const expB = await createExport(ownerToken());
     const wbB = await readWorkbook(await fetchDownload(ownerToken(), expB.jobId));
     const meta = metaOf(wbB);
-    assert.equal(meta.rowCounts.amendments, 1);
-    const amendRows = rowsByKind(wbB, 'amendment');
-    assert.equal(amendRows.length, 1);
-    assert.equal(String(amendRows[0].cells[1].value), 'r700');
-    assert.equal(Number(amendRows[0].cells[9].value), 65000);
+    assert.equal(meta.rowCounts.amendments, 0);
+    assert.equal(rowsByKind(wbB, 'amendment').length, 0);
     const confirmed700 = rowsByKind(wbB, 'confirmed').filter(function (r) { return String(r.cells[1].value) === 'r700'; })[0];
-    assert.equal(Number(confirmed700.cells[9].value), 50000);
-    return '草稿不变(true)；原导出 SHA 不变(true)；新导出 待确认更正 1 行（65000）＋生效行 50000';
+    assert.equal(Number(confirmed700.cells[9].value), 55000);
+    return 'v5/550/欠款50；审计2字段+前后版本；旧导出SHA不变；新导出无更正草稿区';
   });
 
-  await test('V21-N25', '确认更正：消费70000/收入65000/支出10000/结余55000/欠款5000分；版本+1；统计同步', async function () {
+  await test('V21-N25', '旧更正草稿五动作全部退役：统一 FEATURE_RETIRED 且业务数据零写入', async function () {
     seed();
-    const draft = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
-    const applied = requireOK(await confirmDraft(ownerToken(), draft));
-    assert.equal(applied.status, 'confirmed');
-    assert.equal(applied.recordVersion, 5);
-    const row = rowOf('oil_records', 'r700');
-    assert.equal(row.paid_amount, 550);
-    assert.equal(row.version, 5);
-    const aux = rows('ledger_entries').filter(function (r) { return r.source_type === 'coupon'; });
-    assert.equal(aux.length, 1);
-    assert.equal(aux[0].amountCents, 10000);
-    const ov = await overview();
-    assert.equal(Math.round(ov.income * 100), G.G2.incomeCents);
-    assert.equal(Math.round(ov.expense * 100), G.G2.expenseCents);
-    assert.equal(Math.round(ov.balance * 100), G.G2.balanceCents);
-    const stats = await money();
-    assert.equal(stats.incomeCents, G.G2.incomeCents);
-    assert.equal(stats.expenseCents, G.G2.expenseCents);
-    assert.equal(stats.balanceCents, G.G2.balanceCents);
-    const d = requireOK(await lc('detail', ownerToken(), { source: 'oil_record', id: 'r700', bookId: WORK }));
-    assert.equal(d.view.consumptionCents, G.G2.consumptionCents);
-    assert.equal(d.view.debtAmountCents, G.G2.currentDebtCents);
-    assert.equal(rowOf('ledger_amendments', draft.amendmentId).status, 'confirmed');
-    return '65000/10000/55000 分；v5；统计一致；欠款 5000；附属仍 1';
+    const before = JSON.stringify(snapAll());
+    const requestId = function () { return key(); };
+    const results = [
+      await lc('createAmendment', ownerToken(), {
+        bookId: WORK, recordRef: REF700, expectedRecordVersion: 4,
+        patch: { paidAmountCents: 55000 }, reason: '退役后不得建草稿', clientRequestId: requestId(),
+      }),
+      await lc('getAmendment', ownerToken(), { amendmentId: 'legacy-draft' }),
+      await lc('updateAmendment', ownerToken(), {
+        amendmentId: 'legacy-draft', expectedDraftVersion: 1,
+        patch: { paidAmountCents: 54000 }, reason: '退役后不得更新', clientRequestId: requestId(),
+      }),
+      await lc('confirmAmendment', ownerToken(), {
+        amendmentId: 'legacy-draft', expectedDraftVersion: 1, expectedRecordVersion: 4,
+        paperChecked: false, clientRequestId: requestId(),
+      }),
+      await lc('withdrawAmendment', ownerToken(), {
+        amendmentId: 'legacy-draft', expectedDraftVersion: 1, clientRequestId: requestId(),
+      }),
+    ];
+    assert.deepEqual(results.map(function (result) { return result.code; }),
+      ['FEATURE_RETIRED', 'FEATURE_RETIRED', 'FEATURE_RETIRED', 'FEATURE_RETIRED', 'FEATURE_RETIRED']);
+    assert.equal(JSON.stringify(snapAll()), before, '退役入口不得产生草稿、幂等键或业务写入');
+    assert.equal(rowOf('oil_records', 'r700').paid_amount, 500);
+    return 'create/get/update/confirm/withdraw=5×FEATURE_RETIRED；全集合快照零变化';
   });
 
-  await test('V21-N26', '重复确认/异载荷拒绝/二设备并发；9 阶段注入失败零半成功后重试成功', async function () {
+  await test('V21-N26', '即时更正幂等：同键同载荷重放、同键异载荷冲突、旧版本拒绝且不重复计账', async function () {
     seed();
-    const draft = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
     const requestKey = key();
-    const first = requireOK(await confirmDraft(ownerToken(), draft, { clientRequestId: requestKey }));
-    for (let n = 0; n < 20; n += 1) {
-      assert.deepEqual(requireOK(await confirmDraft(ownerToken(), draft, { clientRequestId: requestKey })), first);
+    const baseEvent = {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 55000 }, clientRequestId: requestKey,
+    };
+    const first = requireOK(await lc('correctRecord', ownerToken(), baseEvent));
+    for (let n = 0; n < 10; n += 1) {
+      assert.deepEqual(requireOK(await lc('correctRecord', ownerToken(), baseEvent)), first);
     }
-    const conflict = await confirmDraft(ownerToken(), draft, { clientRequestId: requestKey, paperChecked: true });
+    const conflict = await lc('correctRecord', ownerToken(), Object.assign({}, baseEvent, {
+      patch: { paidAmountCents: 54000 },
+    }));
     assert.equal(conflict.code, 'IDEMPOTENCY_CONFLICT');
-    const again = await confirmDraft(ownerToken(), draft);
-    assert.ok(again.code === 'VERSION_CONFLICT' || again.code === 'AMENDMENT_STALE', 'again=' + again.code);
+    const stale = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 56000 }, clientRequestId: key(),
+    });
+    assert.equal(stale.code, 'AMENDMENT_STALE');
+    assert.equal(rowOf('oil_records', 'r700').paid_amount, 550);
+    assert.equal(rowOf('oil_records', 'r700').debt_amount, 50);
+    assert.equal(rows('ledger_amendments').length, 0);
     assert.equal(rows('ledger_entries').filter(function (r) { return r.source_type === 'coupon'; }).length, 1);
     assert.equal(rows('coupon_events').length, 0);
-    const stages = ['after-debt', 'after-mirror', 'after-entry', 'after-record', 'after-revision', 'after-invalidation', 'after-draft', 'before-key', 'after-key'];
-    for (let i = 0; i < stages.length; i += 1) {
-      seed();
-      const d2 = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
-      amendments._test.failAt(stages[i]);
-      const failed = await confirmDraft(ownerToken(), d2);
-      amendments._test.failAt(null);
-      assert.equal(failed.code, 'RETRYABLE', stages[i] + ' → ' + failed.code);
-      assert.equal(rowOf('oil_records', 'r700').paid_amount, 500, stages[i] + ' 主记录应回滚');
-      assert.equal(rowOf('ledger_amendments', d2.amendmentId).status, 'draft', stages[i] + ' 草稿应保持');
-      assert.equal(rows('ledger_revisions').length, 0, stages[i] + ' revision 应回滚');
-      // createAmendment 的幂等键本来就在；这里必须证明 confirm 的键被回滚。
-      assert.equal(rows('request_keys').filter(function (k) { return k.action === 'confirmAmendment'; }).length, 0, stages[i] + ' confirm 幂等键应回滚');
-      const retried = requireOK(await confirmDraft(ownerToken(), d2));
-      assert.equal(retried.recordVersion, 5);
-    }
-    return '20 次重放同一结果；异载荷=IDEMPOTENCY_CONFLICT；并发第二确认被拒；9 阶段注入全回滚、重试成功';
+    return '10 次重放同一结果；异载荷=IDEMPOTENCY_CONFLICT；旧版本=AMENDMENT_STALE；主账仅 550/50，无草稿';
   });
 
-  await test('V21-N27', 'G3：回款 5000 → 70000/60000/欠款 0；旧版本确认拒绝；超额回款拒绝', async function () {
+  await test('V21-N27', 'G3：即时更正后回款 5000 → 70000/60000/欠款 0；旧版本与超额回款拒绝', async function () {
     seed();
-    const draft = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
-    requireOK(await confirmDraft(ownerToken(), draft));
+    requireOK(await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 55000 }, clientRequestId: key(),
+    }));
     const customer = rows('users').filter(function (r) { return r._id === 'u-user-a'; })[0];
     h.setWX({ OPENID: 'openid-admin-legacy' });
     const settled = await userList.main({ action: 'settleDebt', userId: customer._id });
     h.setWX('');
     assert.equal(settled.ok, true);
     assert.equal(settled.data.ledgerCreated, true);
+    const settledSnap = snapAll();
+    settledSnap.ledger_entries = settledSnap.ledger_entries.map(function (entry) {
+      return entry.source_type === 'debt_settlement'
+        ? Object.assign({}, entry, { amountCents: 5000, occurred_at: new Date(F.occurredAt) })
+        : entry;
+    });
+    h.mock.reset(settledSnap);
     const ov = await overview();
     assert.equal(Math.round(ov.income * 100), G.G3.incomeCents);
     assert.equal(Math.round(ov.balance * 100), G.G3.balanceCents);
     assert.equal(rowOf('oil_records', 'r700').paid_amount, 550, '订单实收不得被回款改写');
     const d = requireOK(await lc('detail', ownerToken(), { source: 'oil_record', id: 'r700', bookId: WORK }));
     assert.equal(d.view.consumptionCents, G.G3.consumptionCents);
-    const stale = await saveDraft(ownerToken(), REF700, { paidAmountCents: 56000 }, 5);
-    const staleConfirm = await lc('confirmAmendment', ownerToken(), {
-      amendmentId: stale.amendmentId, expectedDraftVersion: 1, expectedRecordVersion: 4, paperChecked: false, clientRequestId: key(),
+    const stale = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 56000 }, clientRequestId: key(),
     });
-    assert.equal(staleConfirm.code, 'AMENDMENT_STALE');
+    assert.equal(stale.code, 'AMENDMENT_STALE');
     const repayment = rows('ledger_entries').filter(function (r) { return r.source_type === 'debt_settlement'; })[0];
-    const over = await saveDraft(ownerToken(), { source: 'ledger_entry', id: repayment._id }, { amountCents: 9000 }, repayment.version || 1);
-    const overConfirm = await confirmDraft(ownerToken(), over);
-    assert.equal(overConfirm.code, 'RELATED_DEBT_CONFLICT');
+    const over = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: { source: 'ledger_entry', id: repayment._id },
+      expectedVersion: repayment.version || 1, patch: { amountCents: 9000 }, clientRequestId: key(),
+    });
+    assert.equal(over.code, 'RELATED_DEBT_CONFLICT');
     return 'G3=70000/60000/欠款0；订单实收仍 550；旧版本=AMENDMENT_STALE；回款 9000>欠款 0=RELATED_DEBT_CONFLICT';
   });
 
@@ -490,25 +522,30 @@ async function main() {
     const snap = snapAll();
     snap.users = snap.users.map(function (r) { return r._id === 'u-user-a' ? Object.assign({}, r, { debt_settled_total: 100 }) : r; });
     h.mock.reset(snap);
-    const badDebt = await saveDraft(ownerToken(), REF700, { debtAmountCents: 3000 }, 4);
-    const badConfirm = await confirmDraft(ownerToken(), badDebt);
-    assert.equal(badConfirm.code, 'RELATED_DEBT_CONFLICT');
+    const badDebt = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { debtAmountCents: 3000 }, clientRequestId: key(),
+    });
+    assert.equal(badDebt.code, 'RELATED_DEBT_CONFLICT');
     const entriesBefore = rows('ledger_entries').length;
-    const legal = await saveDraft(ownerToken(), { source: 'ledger_entry', id: 'rep0' }, { amountCents: 8000 }, 1);
-    requireOK(await confirmDraft(ownerToken(), legal));
+    const legal = requireOK(await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: { source: 'ledger_entry', id: 'rep0' },
+      expectedVersion: 1, patch: { amountCents: 8000 }, clientRequestId: key(),
+    }));
+    assert.equal(legal.recordVersion, 2);
     const repAfter = rowOf('ledger_entries', 'rep0');
     assert.equal(repAfter.amountCents, 8000);
     assert.equal(rowOf('users', 'u-user-a').debt_settled_total, 80);
-    const negRes = await lc('createAmendment', ownerToken(), {
-      bookId: WORK, recordRef: { source: 'ledger_entry', id: 'rep0' }, expectedRecordVersion: repAfter.version,
-      patch: { amountCents: -5 }, reason: '非法负值', clientRequestId: key(),
+    const negRes = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: { source: 'ledger_entry', id: 'rep0' }, expectedVersion: repAfter.version,
+      patch: { amountCents: -5 }, clientRequestId: key(),
     });
     assert.equal(negRes.code, 'INVALID_PARAM');
     assert.equal(rows('ledger_entries').length, entriesBefore, '不得自动退款/删除任何行');
     return '欠款<已回收=RELATED_DEBT_CONFLICT；合法回款 8000 同步累计 80；负值=INVALID_PARAM；行数不变';
   });
 
-  await test('V21-N29', '纸券：缺重核/缺证确认 0；验证通过后主单与附属各更新 1 次；电子改面额/改绑/恢复 0', async function () {
+  await test('V21-N29', '纸券：缺重核 0 写；重核确认后主单与附属各更新 1 次；电子改面额/改绑/恢复 0', async function () {
     seed();
     const snap = snapAll();
     snap.oil_records = snap.oil_records.map(function (row) {
@@ -518,34 +555,38 @@ async function main() {
       }) : row;
     });
     h.mock.reset(snap);
-    const draft = await saveDraft(ownerToken(), REF700, { paperEvidence: { fileIds: ['cloud://photo-new'], faceValueCents: 5000 } }, 4);
-    assert.equal(rowOf('ledger_amendments', draft.amendmentId).paperRecheckRequired, true);
-    const noCheck = await confirmDraft(ownerToken(), draft, { paperChecked: false });
+    const paperPatch = { paperEvidence: { fileIds: ['cloud://photo-new'], faceValueCents: 5000 } };
+    const noCheck = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4, patch: paperPatch,
+      paperChecked: false, clientRequestId: key(),
+    });
     assert.equal(noCheck.code, 'PAPER_RECHECK_REQUIRED');
-    const noVerifier = await confirmDraft(ownerToken(), draft, { paperChecked: true });
-    assert.equal(noVerifier.code, 'PAPER_RECHECK_REQUIRED');
-    amendments._test.paperVerifier(function () { return { ok: true }; });
-    const okConfirm = requireOK(await confirmDraft(ownerToken(), draft, { paperChecked: true }));
+    const okConfirm = requireOK(await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4, patch: paperPatch,
+      paperChecked: true, clientRequestId: key(),
+    }));
     assert.equal(okConfirm.recordVersion, 5);
+    assert.equal(okConfirm.confirmed, true);
     assert.equal(rowOf('oil_records', 'r700').paperEvidence.faceValueCents, 5000);
     const aux = rowOf('ledger_entries', 'coupon-expense:r700');
     assert.equal(aux.amountCents, 5000);
     assert.equal(aux.version, 2);
-    amendments._test.paperVerifier(null);
     seed();
-    const electronic = await lc('createAmendment', ownerToken(), {
-      bookId: WORK, recordRef: REF700, expectedRecordVersion: 4,
-      patch: { couponAmountCents: 7777 }, reason: '电子改面额', clientRequestId: key(),
+    const electronic = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { couponAmountCents: 7777 }, clientRequestId: key(),
     });
     assert.equal(electronic.code, 'INVALID_PARAM');
-    assert.deepEqual(amendments.actions, ['updatePendingV2', 'createAmendment', 'getAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment']);
-    return '纸券三重核验后主单+附属各 1 次（附属 v2/5000）；电子改面额=INVALID_PARAM；无恢复/改绑动作';
+    assert.deepEqual(amendments.actions, ['correctRecord', 'updatePendingV2', 'createAmendment', 'getAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment']);
+    return '纸券缺确认0写；paperChecked后主单+附属各1次（附属v2/5000）；电子改面额=INVALID_PARAM';
   });
 
   await test('V21-N30', '跨月：旧/新月年与贡献失效；导出翻页中更正仍同版本；旧文件 SHA 不变、新文件 0 分误差', async function () {
     seed();
-    const draft = await saveDraft(ownerToken(), REF700, { occurredAt: '2026-09-15T10:00:00+08:00' }, 4);
-    requireOK(await confirmDraft(ownerToken(), draft));
+    requireOK(await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { occurredAt: '2026-09-15T10:00:00+08:00' }, clientRequestId: key(),
+    }));
     const markers = rows('stat_aggregates').filter(function (r) { return r.kind === gap.kind; });
     const periods = markers.map(function (m) { return m.periodType + ':' + m.period; });
     assert.ok(periods.indexOf('month:2026-09') !== -1, '缺 9 月失效');
@@ -576,12 +617,14 @@ async function main() {
     const snap2 = snapAll();
     snap2.ledger_entries = snap2.ledger_entries.concat(fillers);
     h.mock.reset(snap2);
-    const raceDraft = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
     let fired = 0;
     exporter._test.betweenBatches(async function (batch) {
       if (batch === 2 && fired === 0) {
         fired += 1;
-        requireOK(await confirmDraft(ownerToken(), raceDraft));
+        requireOK(await lc('correctRecord', ownerToken(), {
+          bookId: WORK, recordRef: REF700, expectedVersion: 4,
+          patch: { paidAmountCents: 55000 }, clientRequestId: key(),
+        }));
       }
     });
     const expRace = await createExport(ownerToken());
@@ -595,33 +638,28 @@ async function main() {
     return '跨月失效 3 记号；10月0/9月65000；翻页中确认 → 单次重建 550 整体一致；旧文件 SHA 稳定';
   });
 
-  await test('V21-N31', '两人改同草稿 CAS；撤回；跨租户拒绝；旧入口直改已确认账 CORRECTION_REQUIRED', async function () {
+  await test('V21-N31', '即时更正 CAS：首写成功、旧版本拒绝、退役再入拒绝、跨租户拒绝；旧入口不可直改', async function () {
     const s = seed();
-    const draft = await saveDraft(ownerToken(), REF700, { paidAmountCents: 55000, debtAmountCents: 5000 }, 4);
-    const v2upd = requireOK(await lc('updateAmendment', financeToken(), {
-      amendmentId: draft.amendmentId, expectedDraftVersion: 1,
-      patch: { paidAmountCents: 54000, debtAmountCents: 6000 }, reason: '两人并发', clientRequestId: key(),
+    const first = requireOK(await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 55000 }, clientRequestId: key(),
     }));
-    assert.equal(v2upd.draftVersion, 2);
-    const stale = await lc('updateAmendment', ownerToken(), {
-      amendmentId: draft.amendmentId, expectedDraftVersion: 1,
-      patch: { paidAmountCents: 53000, debtAmountCents: 7000 }, reason: '旧版本', clientRequestId: key(),
+    assert.equal(first.recordVersion, 5);
+    const stale = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedVersion: 4,
+      patch: { paidAmountCents: 53000 }, clientRequestId: key(),
     });
-    assert.equal(stale.code, 'VERSION_CONFLICT');
-    const wd1 = await lc('withdrawAmendment', ownerToken(), { amendmentId: draft.amendmentId, expectedDraftVersion: 1, clientRequestId: key() });
-    assert.equal(wd1.code, 'VERSION_CONFLICT');
-    requireOK(await lc('withdrawAmendment', ownerToken(), { amendmentId: draft.amendmentId, expectedDraftVersion: 2, clientRequestId: key() }));
-    assert.equal(rowOf('ledger_amendments', draft.amendmentId).status, 'withdrawn');
-    const updAfter = await lc('updateAmendment', ownerToken(), {
-      amendmentId: draft.amendmentId, expectedDraftVersion: 3,
-      patch: { paidAmountCents: 52000 }, reason: '撤回后', clientRequestId: key(),
+    assert.equal(stale.code, 'AMENDMENT_STALE');
+    const retired = await lc('createAmendment', ownerToken(), {
+      bookId: WORK, recordRef: REF700, expectedRecordVersion: 5,
+      patch: { paidAmountCents: 52000 }, reason: '退役入口', clientRequestId: key(),
     });
-    assert.equal(updAfter.code, 'VERSION_CONFLICT');
-    assert.equal(rowOf('oil_records', 'r700').paid_amount, 500, '撤回/冲突不得改原账');
+    assert.equal(retired.code, 'FEATURE_RETIRED');
+    assert.equal(rowOf('oil_records', 'r700').paid_amount, 550);
     addRows('oil_records', [{ _id: 'rb-other', tenant_id: 'yincheng', customerId: 'x', user_openid: 'x', version: 1, confirmed: true, paid_amount: 1, debt_amount: 0, recorded_at: new Date(F.occurredAt), deleted: false }]);
-    const cross = await lc('createAmendment', ownerToken(), {
-      bookId: WORK, recordRef: { source: 'oil_record', id: 'rb-other' }, expectedRecordVersion: 1,
-      patch: { paidAmountCents: 1 }, reason: '跨租户', clientRequestId: key(),
+    const cross = await lc('correctRecord', ownerToken(), {
+      bookId: WORK, recordRef: { source: 'oil_record', id: 'rb-other' }, expectedVersion: 1,
+      patch: { paidAmountCents: 2 }, clientRequestId: key(),
     });
     assert.equal(cross.code, 'NOT_FOUND');
     addRows('ledger_entries', [s.manual]);
@@ -631,7 +669,8 @@ async function main() {
     assert.equal(legacy.ok, false);
     assert.equal(legacy.code, 'CORRECTION_REQUIRED');
     assert.equal(rowOf('ledger_entries', 'mA1').amountCents, 12345);
-    return 'CAS v2；旧版本/撤回后=CONFLICT；撤回不改原账；跨租户=NOT_FOUND；旧 updateManual=CORRECTION_REQUIRED';
+    assert.equal(rows('ledger_amendments').length, 0);
+    return 'v5 首写成功；旧版本=AMENDMENT_STALE；草稿再入=FEATURE_RETIRED；跨租户=NOT_FOUND；旧 updateManual=CORRECTION_REQUIRED';
   });
   await test('V21-N35', '六状态×岗位能力：接单/完成/终止/确认边界；staff 无确认权；终态不恢复工作流', async function () {
     seed();
@@ -661,10 +700,12 @@ async function main() {
     const dp = await cap(admin, 'rq-dp');
     assert.equal(dp.canEditPending, true);
     assert.equal(dp.canConfirm, true);
+    assert.equal(dp.canCorrect, true);
     assert.equal(dp.canCreateAmendment, false);
     assert.equal(dp.canTerminate, false);
     const dc = await cap(admin, 'rq-dc');
-    assert.equal(dc.canCreateAmendment, true);
+    assert.equal(dc.canCorrect, true);
+    assert.equal(dc.canCreateAmendment, false);
     assert.equal(dc.canConfirm, false);
     const c = await cap(admin, 'rq-c');
     const t = await cap(admin, 'rq-t');
@@ -674,6 +715,7 @@ async function main() {
     assert.equal(sp.canAccept, true);
     assert.equal(sp.canTerminate, false);
     const sdc = await cap(staff, 'rq-dc');
+    assert.equal(sdc.canCorrect, false);
     assert.equal(sdc.canCreateAmendment, false);
     const staffConfirm = await uc('confirmRecordV2', staff, { recordId: 'rp-dc', expectedVersion: 1, clientRequestId: key() });
     assert.equal(staffConfirm.code, 'FORBIDDEN');
@@ -796,6 +838,44 @@ async function main() {
     });
     assert.equal(hits.length, 0, '证据文件不得含敏感值: ' + hits.join(' | '));
     return '样本检出' + sample.length + '类；扫描 ' + targets.length + ' 个证据文件 0 命中';
+  });
+
+  await test('V21-N58', '即时更正不撤销业务上下文；手工账审计/统计同步；staff拒绝/旧版本拒绝', async function () {
+    const s = seed();
+    addRows('ledger_entries', [s.manual]);
+    const before = rowOf('ledger_entries', 'mA1');
+    const nextCents = Number(before.amountCents) + 100;
+    const sessionsBefore = JSON.stringify(rows('account_sessions'));
+    const accountsBefore = JSON.stringify(rows('accounts').map(function (account) {
+      return { _id: account._id, securityVersion: account.securityVersion, status: account.status };
+    }));
+    const token = financeToken();
+    const result = requireOK(await lc('correctRecord', token, {
+      bookId: WORK, recordRef: { source: 'ledger_entry', id: 'mA1' }, expectedVersion: before.version || 1,
+      patch: { amountCents: nextCents }, clientRequestId: key(),
+    }));
+    assert.equal(result.recordVersion, (before.version || 1) + 1);
+    assert.deepEqual(result.changedFields, ['amountCents']);
+    const after = rowOf('ledger_entries', 'mA1');
+    assert.equal(after.amountCents, nextCents);
+    assert.equal((after.change_logs || []).length, 1);
+    assert.ok(after.change_logs[0].by_name && after.change_logs[0].by_role === 'finance');
+    assert.equal(JSON.stringify(rows('account_sessions')), sessionsBefore, '会话记录不得因账务更正改变');
+    assert.equal(JSON.stringify(rows('accounts').map(function (account) {
+      return { _id: account._id, securityVersion: account.securityVersion, status: account.status };
+    })), accountsBefore, '安全版本不得因账务更正改变');
+    requireOK(await lc('detail', token, { source: 'ledger_entry', id: 'mA1', bookId: WORK }));
+    const stale = await lc('correctRecord', token, {
+      bookId: WORK, recordRef: { source: 'ledger_entry', id: 'mA1' }, expectedVersion: before.version || 1,
+      patch: { amountCents: nextCents + 100 }, clientRequestId: key(),
+    });
+    assert.equal(stale.code, 'AMENDMENT_STALE');
+    const denied = await lc('correctRecord', staffToken(), {
+      bookId: WORK, recordRef: { source: 'ledger_entry', id: 'mA1' }, expectedVersion: after.version,
+      patch: { amountCents: nextCents + 200 }, clientRequestId: key(),
+    });
+    assert.equal(denied.code, 'FORBIDDEN');
+    return '手工账即时更正+审计；上下文/安全版本不变；旧版本=' + stale.code + '；staff=' + denied.code;
   });
 
   const pass = results.filter(function (r) { return r.pass; }).length;

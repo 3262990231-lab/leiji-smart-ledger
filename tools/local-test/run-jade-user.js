@@ -66,7 +66,7 @@ function r4Short(identity = 'user', account = 'fixture-r4') {
 async function r4Foundation(identity = 'user') {
   state.app = { globalData: {} }; session.beginRuntime(state.app);
   state.handler = (name, data) => data.action === 'loginOrRegister' ? r4ok(r4Short(identity)) : r4ok(r4View(identity));
-  await session.authenticate('loginOrRegister', { method: 'wechat', clientRequestId: session.requestId() });
+  await session.authenticate('loginOrRegister', { method: 'wechatPhone', phoneToken: 'fixture-phone-token', clientRequestId: session.requestId() });
   state.cloudCalls.length = 0;
   state.handler = (name, data) => data.action === 'getOnboarding' ? r4ok(r4View(identity)) : r4fail('SERVICE_UNAVAILABLE');
 }
@@ -109,9 +109,9 @@ function r4NoAuthority(data) {
 }
 function r4AssertNamedInputs(wxml) {
   const tags = wxml.match(/<(?:input|textarea)\b[^>]*>/g) || [];
-  assert.strictEqual(tags.length, 5, 'AF-A07-P01: enumerate all five current onboarding inputs');
+  assert.strictEqual(tags.length, 4, 'AF-A07-P01: enumerate all four current onboarding inputs');
   assert.deepStrictEqual(tags.map(tag => (tag.match(/data-field="([^"]+)"/) || [])[1]).sort(),
-    ['displayName','contactPhone','shopName','shopAddress','tenantDisplayName'].sort(), 'five distinct current input fields');
+    ['displayName','shopName','shopAddress','tenantDisplayName'].sort(), 'four distinct current input fields');
   const missing = [];
   for (const tag of tags) {
     const field = (tag.match(/data-field="([^"]+)"/) || [])[1]; assert(field, 'input field exists');
@@ -145,7 +145,7 @@ function r4AssertTypography(markup = text('pages/account/onboarding/onboarding.w
     const nodes = scale.createResolver(css).scanWxml(markup,{width});
     const title = nodes.find(n=>n.classes.includes('r4-profile__title')); assert(title, 'current onboarding title exists');
     assert.strictEqual(title.sizePx,27); assert.strictEqual(title.weight,700);
-    const inputs=nodes.filter(n=>n.tag==='input'||n.tag==='textarea'); assert.strictEqual(inputs.length,5,'five current inputs exist');
+    const inputs=nodes.filter(n=>n.tag==='input'||n.tag==='textarea'); assert.strictEqual(inputs.length,4,'four current inputs exist');
     for (const n of inputs) { assert.strictEqual(n.sizePx,18); assert(r4Height(css,n,width)>=52,'input touch target >=52'); }
     for (const [cls,height] of [['r4-profile__save',54],['r4-profile__back',48]]) {
       const targets=nodes.filter(n=>n.classes.includes(cls)); assert(targets.length>0,cls+' exists');
@@ -188,23 +188,27 @@ test('JU-01', '四用户路由四件套与jade组件同步存在，无统计死�
   }
 });
 // R2：入口只有重试与“登录 / 注册”，注册按钮在账号页；实际调用模板绑定的处理器。
-test('JU-02', 'R4无材料零云写、注册配置只读、按钮单飞、两旧入口不授外参权限', async () => {
+test('JU-02', 'R4无材料零云写、注册配置只读、按钮单飞、旧跳板不授外参权限', async () => {
   state.cloudCalls.length=0;state.navCalls.length=0;state.app={globalData:{}};session.beginRuntime(state.app);
   const p=page('index'),c=r4Sheet();p.selectComponent=id=>id==='#login-sheet'?c:null;
   let visible=0;c.triggerEvent=(name,data)=>{if(name==='visibility'){if(data.visible)visible++;p.onSheetVisibility({detail:data});}};
   await p.onLoad();assert.strictEqual(state.cloudCalls.length,0,'index load must not call cloud without materials');
   const wxml=text('pages/index/index.wxml');assert(/<button\b[^>]*bindtap="onLogin"[^>]*>登录 \/ 注册<\/button>/.test(wxml));
   assert(wxml.includes('<login-sheet id="login-sheet"'));assert(!wxml.includes('bindtap="onRegister"'));
-  state.handler=(name,data)=>data.action==='getRegistrationOptions'?r4ok({contractRevision:'ae-20261029-v1',username:{min:2,max:24,pattern:'^[0-9A-Za-z_\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]{2,24}$',caseSensitive:false},password:{min:6,max:64},terms:{available:false,termsVersion:null,termsText:null,privacyVersion:null,privacyText:null},methods:{username:{available:false,reason:'CONFIG_MISSING'},phoneCode:{available:false,reason:'CONFIG_MISSING'},wechat:{available:false,reason:'CONFIG_MISSING'}}}):r4fail('SERVICE_UNAVAILABLE');
+  state.handler=(name,data)=>data.action==='getRegistrationOptions'?r4ok({contractRevision:'ae-20261108-v1',terms:{available:false,termsVersion:null,termsText:null,privacyVersion:null,privacyText:null},methods:{phoneCode:{available:false,reason:'CONFIG_MISSING'},wechatPhone:{available:false,reason:'CONFIG_MISSING'},wechat:{available:false,reason:'RETIRED'},username:{available:false,reason:'RETIRED'}}}):r4fail('SERVICE_UNAVAILABLE');
   await Promise.all(Array.from({length:10},()=>p.onLogin()));await new Promise(r=>setImmediate(r));assert.strictEqual(visible,1);assert(c.data.visible);assert.deepStrictEqual(state.cloudCalls.map(x=>x.data),[{schemaVersion:2,action:'getRegistrationOptions'}],'opening sheet may only read registration options');c.close();
   const legacyBridge=r4Page('pages/register/register.js'),legacyPrior=state.cloudCalls.length;await legacyBridge.onLoad({role:'admin',tenantId:'forged',owner:true});
   assert.strictEqual(state.cloudCalls.length,legacyPrior,'legacy bridge never authenticates/writes');assert(!session.contextReady());
   assert.strictEqual((session.currentIdentity()||{}).role,undefined);assert(state.navCalls.at(-1).url==='/pages/index/index');
   assert(!/<(?:input|textarea)\b/.test(text('pages/register/register.wxml')),'legacy bridge cannot restore form');
-  state.handler=(name,data)=>data.action==='getRegistrationOptions'?r4ok({contractRevision:'ae-20261029-v1',username:{min:2,max:24,pattern:'^[0-9A-Za-z_\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]{2,24}$',caseSensitive:false},password:{min:6,max:64},terms:{available:false,termsVersion:null,termsText:null,privacyVersion:null,privacyText:null},methods:{username:{available:false,reason:'CONFIG_MISSING'},phoneCode:{available:false,reason:'CONFIG_MISSING'},wechat:{available:false,reason:'CONFIG_MISSING'}}}):r4fail('SERVICE_UNAVAILABLE');
+  state.handler=()=>r4fail('SERVICE_UNAVAILABLE');
   const register=r4Page('pages/account/register/register.js'),beforeRegister=state.cloudCalls.length;await register.onLoad({role:'admin',tenantId:'forged',owner:true});
-  assert.deepStrictEqual(state.cloudCalls.slice(beforeRegister).map(c=>c.data.action),['getRegistrationOptions'],'register is a real form with read-only config only');
-  assert(!session.contextReady());assert.strictEqual((session.currentIdentity()||{}).role,undefined);assert(register.data.optionsReady===false);
+  assert.strictEqual(state.cloudCalls.length,beforeRegister,'account register bridge never reads or writes cloud');
+  assert(!session.contextReady());assert.strictEqual((session.currentIdentity()||{}).role,undefined);
+  assert(state.navCalls.at(-1).url==='/pages/index/index','account register bridge returns to the phone entry');
+  const registerWxml=text('pages/account/register/register.wxml');
+  assert(!/<(?:input|textarea)\b/.test(registerWxml),'account register has no retired username/password form');
+  assert(registerWxml.includes('手机号是唯一登录凭证')&&registerWxml.includes('不再设置用户名和密码'),'phone-only registration copy');
 });
 
 test('JU-03', '完整R2短会话双触发单飞1；失败缓存可见且不重发，仅显式onRetry新发1落地', async () => {
@@ -456,40 +460,54 @@ test('JU-38', '五种状态有文字和边条，缺确认兼容，未知状态�
     assert.strictEqual(p.data.detail.canCancel, status === 'pending');
   }
 });
-test('JU-39', '我的提醒和个人记录先于资料，无伪造收入录入', async () => {
-  const p = page('home'); state.handler = () => response({ list: [{ _id: 'r', amount: 10, remain: 2, recorded_at: 1, paid_amount: 0, debt_amount: 0 }], remainPercent: 20, shouldRemind: true, warnPercent: 30, totalDebt: 12 });
-  await p.onLoad(); assert.strictEqual(p.data.remainPercent, 20); assert.strictEqual(p.data.list[0].moneyText, '');
-  const xml = text('pages/user/home/home.wxml'); assert(xml.indexOf('记录一次加油') < xml.indexOf('我的资料与代理'));
-  assert(!xml.includes('data-field="paid_amount"')); assert.strictEqual(p.data.debtText, '12');
+test('JU-39', 'R6用油提醒先显示五次订单估算，欠款只认mySummary不认旧totalDebt', async () => {
+  const p = page('home');
+  state.handler = (_name, data) => data.action === 'mySummary'
+    ? response({ contractRevision: '2.2', outstandingCents: 1200, reviewLimitCents: 100000, hardLimitCents: 200000 })
+    : response({
+      list: [{ _id: 'r', amount: 10, remain: null, recorded_at: 1, paid_amount: 0, debt_amount: 0 }],
+      oilEstimate: { eligible: true, sampleSize: 5, requiredSampleSize: 5, remainPercent: 20, avgDailyLitres: 3, shouldRemind: true, warnPercent: 20, latestOrderId: 'r5' },
+      oilReminder: { promptReached: false, templateConfigured: false, enabled: false },
+      shouldRemind: true, warnPercent: 20, totalDebt: 9999,
+    });
+  await p.onLoad();
+  assert.strictEqual(p.data.remainPercent, 20);
+  assert.strictEqual(p.data.avgDailyText, '3');
+  assert.strictEqual(p.data.list[0].moneyText, '');
+  const xml = text('pages/user/home/home.wxml');
+  assert(!xml.includes('记录一次加油'));
+  assert(!xml.includes('data-field="paid_amount"'));
+  await p.refreshDebt();
+  assert.strictEqual(p.data.debtText, '12');
 });
-test('JU-40', '记录remain空传null，仅oilRecord.add，不创建订单', async () => {
-  const p = page('home'); p.setData({ showForm: true, form: { amount: '10', remain: '', remark: '自记' } });
-  state.handler = (name, data) => response(data.action === 'add' ? {} : { list: [], remainPercent: null });
-  await p.onSubmitRecord(); assert.deepStrictEqual(state.cloudCalls[0].data, { action: 'add', amount: 10, remain: null, remark: '自记' });
-  assert(state.cloudCalls.every(c => c.name === 'oilRecord')); assert(!p.data.showForm && !p.data.form.amount);
+test('JU-40', '五次订单字段完整映射，旧remain/capacity不再参与百分比', async () => {
+  const p = page('home');
+  state.handler = () => response({
+    list: [], shouldRemind: false, totalDebt: 0,
+    oilEstimate: { eligible: true, sampleSize: 5, requiredSampleSize: 5, remainPercent: 50, avgDailyLitres: 12.5, shouldRemind: false, warnPercent: 20, latestOrderId: 'o5' },
+    oilReminder: { promptReached: true, promptDue: false, templateConfigured: false, enabled: false },
+  });
+  await p.loadRecords();
+  assert.strictEqual(p.data.remainPercent, 50);
+  assert.strictEqual(p.data.avgDailyText, '12.5');
+  assert.strictEqual(p.data.oilEstimate.sampleSize, 5);
+  assert(!state.cloudCalls.some(c => c.data.action === 'add'));
 });
-test('JU-41', '个人记录失败保表单；空/负/非有限数量与负余量拒绝', async () => {
-  const p = page('home'); p.setData({ showForm: true, form: { amount: '10', remain: '2', remark: '保留' } });
-  state.handler = () => failure('NETWORK_ERROR'); await p.onSubmitRecord(); assert(p.data.showForm); assert.strictEqual(p.data.form.remark, '保留');
+test('JU-41', 'R6移除个人记录表单与写入口，只保留订单估算和提醒设置', () => {
+  const js = text('pages/user/home/home.js');
+  const xml = text('pages/user/home/home.wxml');
+  assert(!js.includes('onSubmitRecord()'));
+  assert(!js.includes("action: 'add'"));
+  assert(!xml.includes('recordAmount') && !xml.includes('onSubmitRecord'));
+  assert(xml.includes('avgDailyText') && xml.includes('onOilReminderToggle'));
+});
+test('JU-42', '提醒未满14天或模板未配置时开关拒绝且零云端写', async () => {
+  const p = page('home');
+  p.setData({ oilReminder: { enabled: false, promptReached: false, templateConfigured: false } });
   const before = state.cloudCalls.length;
-  for (const amount of ['', '0', '-1', 'Infinity']) { p.data.form.amount = amount; await p.onSubmitRecord(); }
-  p.setData({ 'form.amount': '1', 'form.remain': '-1' }); await p.onSubmitRecord(); assert.strictEqual(state.cloudCalls.length, before);
-});
-test('JU-42', '记录中防双点，失败后恢复可保存', async () => {
-  const p = page('home'); p.data.form.amount = '1'; const d = deferred(); state.handler = () => d.promise;
-  const work = p.onSubmitRecord(); let retry;
-  try {
-    await waitForSend(1); await p.onSubmitRecord(); p.onInput({ currentTarget: { dataset: { field: 'amount' } }, detail: { value: '9' } });
-    assert.strictEqual(state.cloudCalls.length, 1); assert.strictEqual(p.data.form.amount, '1');
-    assert.deepStrictEqual(state.cloudCalls.map(c => c.name + ':' + c.data.action), ['oilRecord:add']);
-    d.resolve(failure('INTERNAL')); await work; assert(!p.data.submitting); assert.strictEqual(p.data.form.amount, '1');
-    assert.strictEqual(state.cloudCalls.length, 1);
-    state.handler = (name, data) => { assert.strictEqual(name, 'oilRecord'); assert(['add', 'list'].includes(data.action)); return data.action === 'list' ? response({ list: [] }) : response({ recordId: 'r42' }); };
-    retry = p.onSubmitRecord(); await retry;
-    assert.deepStrictEqual(state.cloudCalls.map(c => c.name + ':' + c.data.action), ['oilRecord:add', 'oilRecord:add', 'oilRecord:list']);
-    assert.strictEqual(p.data.submitting, false); assert.strictEqual(p.data.form.amount, '');
-    console.log('TRACE JU-42 actions=add(failure),add(explicit-retry),list double-click-extra=0');
-  } finally { d.resolve(failure('INTERNAL', 'test cleanup')); await Promise.allSettled([work, retry]); if (!p._unloaded) p.onUnload(); }
+  await p.onOilReminderToggle({ detail: { value: true } });
+  assert.strictEqual(state.cloudCalls.length, before);
+  assert.strictEqual(p.data.oilReminder.enabled, false);
 });
 test('JU-43', '旧记录请求不覆盖新请求，失败保已显示记录', async () => {
   const p = page('home'); const d = deferred(); state.handler = () => d.promise; const work = p.loadRecords();
@@ -498,9 +516,9 @@ test('JU-43', '旧记录请求不覆盖新请求，失败保已显示记录', as
   state.handler = () => failure('NETWORK_ERROR'); await p.loadRecords(); assert.strictEqual(p.data.list[0]._id, 'new'); assert(p.data.recordError);
 });
 test('JU-44', '归属换租户后旧记录/草稿清掉，新租户重拉', async () => {
-  const p = page('home'); await p.onLoad(); p.setData({ form: { amount: '20', remain: '', remark: '' }, 'changeForm.code': 'AAAAAA', list: [{ _id: 'private' }] });
-  state.handler = (name, data) => name === 'login' ? response(Object.assign({}, base, { isRegistered: true, attribution: { tenantId: 'new', tenantName: '新代理' } })) : response({ list: [{ _id: 'new-record', amount: 2 }] });
-  await p.refreshAttribution(); assert.strictEqual(p.data.form.amount, ''); assert.strictEqual(p.data.changeForm.code, '');
+  const p = page('home'); await p.onLoad(); p.setData({ 'changeForm.code': 'AAAAAA', list: [{ _id: 'private' }] });
+  state.handler = (name, data) => name === 'login' ? response(Object.assign({}, base, { isRegistered: true, attribution: { tenantId: 'new', tenantName: '新代理' } })) : response({ list: [{ _id: 'new-record', amount: 2 }], oilEstimate: { eligible: false, reason: 'NEED_FIVE_ORDERS' }, oilReminder: {} });
+  await p.refreshAttribution(); assert.strictEqual(p.data.changeForm.code, ''); assert.strictEqual(p.data.oilEstimate, null);
   assert.strictEqual(p.data.tenantText, '新代理'); assert.strictEqual(p.data.list[0]._id, 'new-record');
 });
 test('JU-45', '资料展开和滚动可恢复，表单不进入缓存/视图状态', async () => {
@@ -531,12 +549,12 @@ test('JU-46', 'R4双身份Unicode边界/可选手机、非法零写、合法双C
 });
 
 test('JU-47', 'R4资料失败保非秘密输入/双CAS；认证秘密关闭清零且迟到不导航', async () => {
-  const p=await r4Onboarding();p.setData({displayName:'本地称呼',shopName:'本地门店',shopAddress:'本地地址',contactPhone:''});state.handler=()=>r4fail('NETWORK_ERROR');
+  const p=await r4Onboarding();p.setData({displayName:'本地称呼',shopName:'本地门店',shopAddress:'本地地址'});state.handler=()=>r4fail('NETWORK_ERROR');
   await p.onSave();assert.strictEqual(p.data.shopName,'本地门店');assert.strictEqual(p.data.shopAddress,'本地地址');assert(!p.data.saving);r4NoAuthority(r4Calls('completeIdentityProfile')[0].data);
-  const c=r4Sheet();c.open();c.setMode('password');c.onPhoneInput({detail:{value:'13800138000'}});c.onLoginIdInput({detail:{value:'13800138000'}});c.onPasswordInput({detail:{value:'123456789012'}});
-  const d=deferred();state.handler=()=>d.promise;const work=c.onSubmit();await tick();c.close();
-  assert.strictEqual(c._secrets.password,'');assert.strictEqual(c._secrets.code,'');const navCount=state.navCalls.length;
-  d.resolve(r4ok(r4Short(null)));await work;assert.strictEqual(state.navCalls.length,navCount);assert(!c.data.visible);assert.strictEqual(c._secrets.password,'');assert.strictEqual(c._secrets.code,'');
+  const c=r4Sheet();c.open();c.setData({quickPhoneAvailable:true,termsAvailable:true,consentAccepted:true});
+  const d=deferred();state.handler=()=>d.promise;const work=c.onQuickPhone({detail:{code:'fixture-phone-token'}});await tick();c.close();
+  assert.strictEqual(c._secrets.code,'');assert.strictEqual(c._quickPhoneToken,'');const navCount=state.navCalls.length;
+  d.resolve(r4ok(r4Short(null)));await work;assert.strictEqual(state.navCalls.length,navCount);assert(!c.data.visible);assert.strictEqual(c._secrets.code,'');assert.strictEqual(c._quickPhoneToken,'');
 });
 
 test('JU-48', 'R4基础账号不能直入经营；扫码只resolve，用户确认才bindV2', async () => {
@@ -607,7 +625,8 @@ test('JU-52', 'R4实际返回入口先销毁私有页，再认证新账号；旧
     const entry=r4Page('pages/index/index.js');runtime.mount(entry);const sheet=r4Sheet();entry.selectComponent=()=>sheet;await entry.onLoad();
     // The current entry continues an unexpired foundation; it only reopens authentication after expiry.
     Date.now=()=>originalNow()+3*3600000;
-    await entry.onLogin();assert(sheet.data.visible,'expired foundation opens actual authentication sheet');state.handler=(name,data)=>data.action==='loginOrRegister'?r4ok(r4Short(null,'new-r4-account')):r4fail('SERVICE_UNAVAILABLE');await sheet.onWechatLogin();
+    state.handler=(name,data)=>data.action==='getRegistrationOptions'?r4ok({contractRevision:'ae-20261108-v1',terms:{available:true,termsVersion:'terms-r5',privacyVersion:'privacy-r5',termsText:'条款',privacyText:'隐私'},methods:{wechatPhone:{available:true},phoneCode:{available:false},wechat:{available:false},username:{available:false}}}):data.action==='loginOrRegister'?r4ok(r4Short(null,'new-r4-account')):r4fail('SERVICE_UNAVAILABLE');
+    await entry.onLogin();await tick();assert(sheet.data.visible,'expired foundation opens actual authentication sheet');sheet.setData({quickPhoneAvailable:true,termsAvailable:true,consentAccepted:true});await sheet.onQuickPhone({detail:{code:'fixture-quick-phone-token'}});
     assert.strictEqual(session.authState().accountId,'new-r4-account');assert.strictEqual(session.entryDraft(),null);
     const before=state.navCalls.length;d.resolve(r4ok(r4View('user',{personalProfile:{displayName:'迟到私有称呼',contactPhone:''}})));await read;
     assert(!runtime.stack.includes(p));assert.strictEqual(state.navCalls.length,before);assert(!runtime.stack.some(active=>active.data.displayName==='旧scope私有称呼'));
@@ -616,7 +635,8 @@ test('JU-52', 'R4实际返回入口先销毁私有页，再认证新账号；旧
 });
 
 test('JU-53', '原申请/记录及R4资料/绑定草稿守卫：取消/弹窗异常不丢稿，在途禁退', async () => {
-  for(const name of ['request','home']){const p=page(name);p.data.form.amount='draft';state.modalConfirm=false;assert.strictEqual(await p.beforeLeave(),false);assert.strictEqual(p.data.form.amount,'draft');state.modalConfirm='throw';assert.strictEqual(await p.beforeLeave(),false);state.modalConfirm=true;assert.strictEqual(await p.beforeLeave(),true);}
+  const req=page('request');req.data.form.amount='draft';state.modalConfirm=false;assert.strictEqual(await req.beforeLeave(),false);assert.strictEqual(req.data.form.amount,'draft');state.modalConfirm='throw';assert.strictEqual(await req.beforeLeave(),false);state.modalConfirm=true;assert.strictEqual(await req.beforeLeave(),true);
+  const home=page('home');home.setData({'changeForm.code':'AAAAAA'});state.modalConfirm=false;assert.strictEqual(await home.beforeLeave(),false);assert.strictEqual(home.data.changeForm.code,'AAAAAA');state.modalConfirm='throw';assert.strictEqual(await home.beforeLeave(),false);state.modalConfirm=true;assert.strictEqual(await home.beforeLeave(),true);
   const onboarding=await r4Onboarding();onboarding.setData({displayName:'未保存称呼',shopName:'未保存门店'});
   for(const answer of [false,'throw']){state.modalConfirm=answer;const before=state.navCalls.length;assert.strictEqual(await onboarding.beforeLeave(),false);await onboarding.onBack();assert.strictEqual(state.navCalls.length,before);assert.strictEqual(onboarding.data.shopName,'未保存门店');}
   onboarding.setData({saving:true});state.modalConfirm=true;assert.strictEqual(await onboarding.beforeLeave(),false);onboarding.setData({saving:false});assert.strictEqual(await onboarding.beforeLeave(),true);
@@ -639,11 +659,11 @@ test('JU-55', '离开确认并发只弹一次，换身份后确认不跳转', as
     assert.strictEqual(await a, false); assert.strictEqual(await b, false); assert.strictEqual(count, 1);
   } finally { wx.showModal = original; }
 });
-test('JU-56', '保存中禁止退出，关闭记录草稿取消后弹层仍在', async () => {
-  const p = page('home'); p.setData({ showForm: true, 'form.amount': '1', submitting: true });
-  assert.strictEqual(await p.beforeLeave(), false); await p.onToggleForm(); assert(p.data.showForm);
-  p.data.submitting = false; state.modalConfirm = false; await p.onToggleForm(); assert(p.data.showForm && p.data.form.amount === '1');
-  state.modalConfirm = true; await p.onToggleForm(); assert(!p.data.showForm && !p.data.form.amount);
+test('JU-56', '保存中禁止退出，关闭代理归属草稿取消后弹层仍在', async () => {
+  const p = page('home'); p.setData({ 'changeForm.show': true, 'changeForm.code': 'AAAAAA', changeSubmitting: true });
+  assert.strictEqual(await p.beforeLeave(), false); await p.onToggleChangeForm(); assert(p.data.changeForm.show);
+  p.data.changeSubmitting = false; state.modalConfirm = false; await p.onToggleChangeForm(); assert(p.data.changeForm.show && p.data.changeForm.code === 'AAAAAA');
+  state.modalConfirm = true; await p.onToggleChangeForm(); assert(!p.data.changeForm.show && !p.data.changeForm.code);
 });
 test('JU-57', '四格横滑相邻序，不循环、不在弹层内误滑', async () => {
   for (const [name, target] of [['request', 'progress'], ['progress', 'about'], ['service', 'home'], ['home', null]]) {
@@ -653,7 +673,7 @@ test('JU-57', '四格横滑相邻序，不循环、不在弹层内误滑', async
     assert.strictEqual(state.redirects.length, before + (target ? 1 : 0));
     if (target) assert.strictEqual(state.redirects.at(-1), CONFIG.NAV.items[target].url);
   }
-  const p = page('home'); p.data.showForm = true; const before = state.redirects.length;
+  const p = page('home'); p.setData({ 'changeForm.show': true }); const before = state.redirects.length;
   p.onTouchStart({ touches: [{ clientX: 200, clientY: 20 }], timeStamp: 1000 });
   await p.onTouchEnd({ changedTouches: [{ clientX: 300, clientY: 20 }], timeStamp: 1100 }); assert.strictEqual(state.redirects.length, before);
 });
@@ -683,7 +703,7 @@ test('JU-60', '新jade字体篡改负例仍会掉字号，不仅检查类名', (
   const input = scale.createResolver(poisoned).scanWxml(text('pages/user/request/request.wxml')).find(n => n.attrs.includes('id="requestAmount"'));
   assert.strictEqual(input.sizePx, 10); assert(input.sizePx < scale.jadeSemanticFloor(input, 'body'));
 });
-test('JU-61', '现行五输入显式辅助名称/disabled，原安全区与键盘接线保留', () => {
+test('JU-61', '现行四输入显式辅助名称/disabled，原安全区与键盘接线保留', () => {
   for(const rel of ['pages/user/request/request.wxml','pages/user/home/home.wxml']){const inputs=text(rel).match(/<(?:input|textarea)\b[^>]*>/g)||[];assert(inputs.length>0);assert(inputs.every(tag=>tag.includes('aria-label=')&&tag.includes('disabled=')));}
   assert(text('styles/jade.wxss').includes('env(safe-area-inset-bottom)'));const p=page('home');p.onKeyboardHeight({detail:{height:280}});assert.strictEqual(p.data.keyboardHeight,280);assert(text('pages/user/home/home.wxml').includes('bindkeyboardheightchange="onKeyboardHeight"'));
   r4AssertNamedInputs(text('pages/account/onboarding/onboarding.wxml'));
@@ -1035,10 +1055,13 @@ test('JU-93', 'P4视觉场景静态守卫：invalidCursor支持、toast包装透
 test('JU-94', '现行R4入口/资料与桥；原介绍/详情/记录六面文案保持', () => {
   const index=text('pages/index/index.wxml');assert(index.includes('title="进入"')&&!index.includes('show-brand'));assert(index.includes('登录或注册，进入自己的服务。')&&index.includes('正在恢复登录…')&&index.includes('重试恢复'));
   assert(!index.includes('微信身份进入')&&!index.includes('这里不让用户自行选择管理身份。'));assert(index.includes('brand-mark')&&index.includes('<login-sheet'));
-  const onboarding=text('pages/account/onboarding/onboarding.wxml');for(const s of ['首次资料','完善老板资料','完善客户资料','个人称呼','联系手机','门店 / 姓名','门店地址','代理名称','联系手机不改变登录凭证','保存并继续'])assert(onboarding.includes(s),'current profile missing '+s);
+  const onboarding=text('pages/account/onboarding/onboarding.wxml');for(const s of ['首次资料','完善老板资料','完善客户资料','个人称呼','登录手机号已在注册时验证，不在此处填写。','登录手机号：','如需更换，请在个人资料页重新验证。','门店 / 姓名','门店地址','代理名称','保存并继续'])assert(onboarding.includes(s),'current profile missing '+s);
+  assert(!onboarding.includes('data-field="contactPhone"'),'onboarding must not expose an unverified phone input');
+  assert(!onboarding.includes('联系手机不改变登录凭证'),'retired optional contact-phone copy must not remain');
   const legacyRegister=text('pages/register/register.wxml');assert(!/<(?:input|textarea)\b/.test(legacyRegister)&&!legacyRegister.includes('确认注册并绑定'));
-  const accountRegister=text('pages/account/register/register.wxml');for(const field of ['username','password','passwordRepeat','displayName','contactPhone','shopName','tenantDisplayName'])assert(accountRegister.includes('data-field="'+field+'"'),'account register missing '+field);
-  assert(accountRegister.includes('data-identity="user"')&&accountRegister.includes('data-identity="owner"')&&accountRegister.includes('checkbox value="accepted"'));
+  const accountRegister=text('pages/account/register/register.wxml');
+  assert(!/<(?:input|textarea)\b/.test(accountRegister),'account register is now a phone-only bridge');
+  assert(accountRegister.includes('账号由手机号验证后创建')&&accountRegister.includes('手机号是唯一登录凭证'),'phone-only registration copy');
   const service=text('pages/user/service/service.wxml');assert(service.includes('aria-label="了解我们内容暂留空"')&&!service.includes('>内容暂留空<'));assert(service.includes('用油服务')&&service.includes('jade-main-title'));
   const progress=text('pages/user/progress/progress.wxml');assert(progress.includes('jade-sheet-kicker')&&progress.includes('当前申报{{profileName'));for(const label of ['申请油量','预约时间','备注','服务代理','处理进度'])assert(progress.includes(label));
   const home=text('pages/user/home/home.wxml');for(const label of ['记录一次加油','用于自己的用油提醒','本次加油量','剩余量与备注','当前剩余','保存用油记录','服务归属','核对代理后再确认','6 位代理码','核对结果','变更代理须目标管理员接受，历史数据不迁移。'])assert(home.includes(label));assert(home.includes('jade-sheet-title-27')&&home.includes('jade-main-quantity-input'));
@@ -1085,17 +1108,27 @@ test('JU-97', 'P5换代理核对：满6位才核对，未核对不发requestChan
   assert.deepStrictEqual(state.cloudCalls.map(c => c.data.action), ['resolve', 'requestChange']);
   assert.strictEqual(p.data.changeState, 'pending');
 });
-test('JU-98', 'P5记录加油：折叠切换只影响呈现，保存仍只走oilRecord.add不产单', async () => {
+test('JU-98', 'R6微信提醒：用户授权后才写updateOilReminder，不产生个人加油记录', async () => {
   const p = page('home');
-  assert.strictEqual(p.data.recordMoreOpen, true);
-  p.onToggleRecordMore(); assert.strictEqual(p.data.recordMoreOpen, false);
-  p.onToggleRecordMore(); assert.strictEqual(p.data.recordMoreOpen, true);
-  p.setData({ showForm: true, form: { amount: '12', remain: '', remark: '自记' } });
-  state.handler = () => response({ saved: true });
-  await p.onSubmitRecord();
-  assert.deepStrictEqual(state.cloudCalls.filter(c => c.data.action !== 'list').map(c => c.name + ':' + c.data.action), ['oilRecord:add']);
-  assert(!state.cloudCalls.some(c => c.name === 'oilRequest'), '记录产生商家订单调用');
-  assert.strictEqual(p.data.showForm, false); assert.strictEqual(p.data.form.amount, '');
+  p.setData({ oilReminder: { enabled: false, promptReached: true, templateConfigured: true, templateId: 'tmpl-r6' } });
+  state.handler = () => response({
+    oilEstimate: { eligible: true, remainPercent: 20, avgDailyLitres: 2, shouldRemind: true },
+    oilReminder: { enabled: true, promptReached: true, templateConfigured: true, templateId: 'tmpl-r6', authorizationState: 'accepted' },
+  });
+  const original = wx.requestSubscribeMessage;
+  wx.requestSubscribeMessage = async () => ({ 'tmpl-r6': 'accept' });
+  try {
+    await p.onOilReminderToggle({ detail: { value: true } });
+  } finally {
+    wx.requestSubscribeMessage = original;
+  }
+  const sent = state.cloudCalls.filter(c => c.data.action === 'updateOilReminder');
+  assert.strictEqual(sent.length, 1);
+  assert.strictEqual(sent[0].name, 'oilRecord');
+  assert.strictEqual(sent[0].data.enabled, true);
+  assert.strictEqual(sent[0].data.authorizationState, 'accepted');
+  assert(!state.cloudCalls.some(c => c.data.action === 'add'));
+  assert.strictEqual(p.data.oilReminder.enabled, true);
 });
 test('JU-99', 'P5申报详情数据：门店副题与状态框，取消仅pending可用', async () => {
   getApp().globalData.profile = { nick_name: '测试门店', tenant_id: 'leicheng' };
@@ -1241,7 +1274,7 @@ test('JU-106', 'R3静态守卫④：重叠 -17.5px / 订单硬角 0 / chips 44-1
   const t = CONFIG.THEME;
   assert.strictEqual(t.jade.action, '#2D6A55');
   assert.strictEqual(t.ledgerIncomeText, '#203129');
-  assert.strictEqual(t.ledgerExpenseText, '#896142');
+  assert.strictEqual(t.ledgerExpenseText, '#426B80');
   assert.strictEqual(t.jade.debt, '#C5221F');
 });
 
@@ -1326,7 +1359,7 @@ test('JU-110','R4-X04 四统计action合法年/月可构造桶；缺失/非法�
   const t=offlineR4Fixture();
   for(const action of ['moneyOverview','customerOverview','customerRanking','customerDetail']) for(const periodType of ['month','year']) {
     const period=periodType==='month'?'2026-10':'2026';const r=await t.fn({name:'statistics',data:{action,periodType,period,userId:'fixture-client-one'}});
-    assert(r.result.code===0&&r.result.data.trend.length===(periodType==='month'?31:12));
+    assert(r.result.code===0&&Array.isArray(r.result.data.series)&&r.result.data.series.length===(periodType==='month'?31:12));
   }
   for(const data of [{action:'moneyOverview'},{action:'customerOverview',periodType:'month',period:'2026-13'},
     {action:'customerDetail',periodType:'unknown',period:'2026'}]) {
@@ -2793,23 +2826,29 @@ function r4ReadonlyFixture(options) {
   const periodValid=typeof d.period==='string'&&
     (d.periodType==='year'?/^\d{4}$/.test(d.period):d.periodType==='month'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(d.period));
   if(!periodValid) return reply({result:{code:'FIXTURE_INVALID_ARGUMENT',message:'只读夹具期间无效'}});
-  const count=d.periodType==='year'?12:new Date(Date.UTC(Number(d.period.slice(0,4)),Number(d.period.slice(5)),0)).getUTCDate();
-  const trend=Array.from({length:count},function(_,i){
+  const year=Number(d.period.slice(0,4));
+  const month=d.periodType==='month'?Number(d.period.slice(5)):0;
+  const count=d.periodType==='year'?12:new Date(Date.UTC(year,month,0)).getUTCDate();
+  const startMs=d.periodType==='year'?Date.UTC(year,0,1)-8*3600e3:Date.UTC(year,month-1,1)-8*3600e3;
+  const endMs=d.periodType==='year'?Date.UTC(year+1,0,1)-8*3600e3:Date.UTC(year,month,1)-8*3600e3;
+  const series=Array.from({length:count},function(_,i){
     const bucket=d.period+'-'+String(i+1).padStart(2,'0'),occurred=i<5;
     return {bucket,occurred,partial:i===4,incomeCents:occurred?(i===1?1100200:2500):null,
-      expenseCents:occurred?(i===1?40000:5000):null,
+      expenseCents:occurred?(i===1?40000:5000):null,balanceCents:occurred?(i===1?1060200:-2500):null,
       consumingCustomerCount:occurred?(i===1?3:1):null,newRegisteredCustomerCount:occurred?(i===2?2:0):null,
       consumptionCents:occurred?(i===1?1102700:0):null};
   });
-  const base={schemaVersion:1,complete:true,timeZone:'Asia/Shanghai',periodType:d.periodType,period:d.period,
-    startAt:1,endAt:2,asOf:Date.now(),trend};
+  const base={schemaVersion:2,currency:'CNY',timezone:'Asia/Shanghai',complete:true,periodType:d.periodType,period:d.period,
+    start:new Date(startMs).toISOString(),endExclusive:new Date(endMs).toISOString(),asOf:new Date().toISOString(),
+    aggregationVersion:1,series};
   let data;
   if(action==='statistics.moneyOverview')data=Object.assign(base,{incomeCents:1110200,expenseCents:60000,balanceCents:1050200,pendingCount:3,
-    incomeComposition:[{key:'orderReceipt',label:'订单实收',amountCents:1110199},{key:'debtRecovery',label:'欠款回收',amountCents:1},
-      {key:'otherIncome',label:'其他收入',amountCents:0}],expenseComposition:[{key:'fuel',label:'加油',amountCents:60000}]});
+    actualReceiptsCents:1110200,couponIncomeCents:0,couponExpenseCents:0,
+    composition:[{key:'orderReceipt',label:'订单实收',direction:'income',amountCents:1110200},
+      {key:'fuel',label:'加油',direction:'expense',amountCents:60000}]});
   else if(action==='statistics.customerOverview')data=Object.assign(base,{registeredCustomerCount:48,newRegisteredCustomerCount:2,
     consumingCustomerCount:7,consumptionCents:1102700,orderCount:4,orderVolumeLitres:120});
-  else if(action==='statistics.customerRanking')data=Object.assign(base,{items:[{rank:1,userId:'fixture-client-one',
+  else if(action==='statistics.customerRanking')data=Object.assign(base,{items:[{rank:1,customerId:'fixture-client-one',
     displayName:'同源夹具客户',detailAvailable:true,consumptionCents:1102700,orderCount:4,orderVolumeLitres:120}],
     totalCustomers:1,hasMore:false,nextCursor:null,snapshotVersion:'r4-fixture-v1'});
   else data=Object.assign(base,{userId:d.userId,displayName:'同源夹具客户',
@@ -2830,8 +2869,12 @@ async function runR4Runtime() {
   async function pause(){await new Promise(resolve=>setTimeout(resolve,180));}
   async function waitForState(check,what,tries){
     const max=tries||16;
-    for(let i=0;i<max;i+=1){if(await check())return true;await pause();}
-    throw new Error('R4-R2 等待状态超时：'+what);
+    let lastError=null;
+    for(let i=0;i<max;i+=1){
+      try{if(await check())return true;}catch(error){lastError=error;}
+      await pause();
+    }
+    throw new Error('R4-R2 等待状态超时：'+what+(lastError?'；最后错误：'+errorText(lastError):''));
   }
   /** R4-R2：金额/客户与人数/消费一律按准确的 data-mode 目标取元素，不用未经核对的 nth-child。 */
   async function pickByDataMode(elements,wanted,what){
@@ -2922,6 +2965,8 @@ async function runR4Runtime() {
     // 金额↔客户：按准确 data-mode 目标点击。
     await (await pickByDataMode(modeButtons,'customer','页面金额/客户分段')).tap();await pause();
     await waitForState(async()=>String(await page.data('mode'))==='customer','切到客户统计');
+    await waitForState(async()=>{const state=await page.data('customers');return !!(state&&state.data);},'客户统计 V2 数据');
+    await waitForState(async()=>!!(await page.$('components\\/customer-trend\\/customer-trend')),'客户趋势组件');
     step('02-customer-people',{api:'Element.tap',selector:'.jade-stats-seg__item[data-mode=customer]',action:'tap',mode:'people'});
     let s=await snapshot('02-customer-people',page,{mode:'people'});
     // R4-R4 C01：组件内小切换同样按 data-mode 目标；父页 customerMetric 单源、子 mode 受控。
@@ -3000,11 +3045,19 @@ async function runR4Runtime() {
     await waitForState(async()=>String(await page.data('periodType'))==='month','切回按月');
     s=await snapshot('09-month-consumption',page,{mode:'consumption'});
     assert(s.state.periodType==='month'&&s.state.parent==='consumption');
-    const ranks=await page.$$('.jade-stats-rank');assert(ranks.length>0);await ranks[0].tap();await pause();
+    const ranks=await page.$$('.jade-stats-rank');assert(ranks.length>0);
+    result.rankProbe={
+      customerId:await ranks[0].attribute('data-customer-id'),
+      canOpen:await ranks[0].attribute('data-can-open'),
+      first:((await page.data('rankVisible'))||[])[0]||null,
+    };
+    await ranks[0].tap();await pause();
     await waitForState(async()=>String((await mini.currentPage()).path)==='pages/admin/user-detail/user-detail','排行进详情');
     assert.strictEqual((await mini.currentPage()).path,'pages/admin/user-detail/user-detail');
     lastRoute='pages/admin/user-detail/user-detail';
-    await mini.navigateBack();await pause();page=await mini.currentPage();lastRoute=page.path;
+    await mini.evaluate(()=>wx.navigateBack({delta:1}));await pause();
+    await waitForState(async()=>String((await mini.currentPage()).path)==='pages/finance/ledger-stats/ledger-stats','返回统计页');
+    page=await mini.currentPage();lastRoute=page.path;
     await waitForState(async()=>String(await page.data('customerMetric'))==='consumption','返回保持消费');
     s=await snapshot('10-return-consumption',page,{mode:'consumption'});
     assert(s.state.parent==='consumption'&&s.state.child.unit==='元','返回丢失指标');

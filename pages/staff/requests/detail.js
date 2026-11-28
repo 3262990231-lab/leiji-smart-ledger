@@ -46,6 +46,7 @@ const {
 const CONFIG = require('../../../utils/config');
 const { roleOf, landingUrl } = require('../../../utils/nav');
 const cache = require('../../../utils/cache');
+const imagePreview = require('../../../utils/image-preview');
 const feedback = require('../../../components/jade-feedback/feedback-mixin');
 const dialog = require('../../../components/jade-feedback/dialog-mixin');
 
@@ -83,12 +84,40 @@ function groupMoney(value) {
   return (neg ? '−' : '') + parts.join('.');
 }
 
+function referencePriceText(fenPerLitre) {
+  const fen = Number(fenPerLitre);
+  if (!Number.isInteger(fen) || fen <= 0) return '未设置';
+  return '¥' + groupMoney(fen / 100) + '/升';
+}
+
+function autoReceivableText(litresText, referenceFenPerLitre) {
+  const litres = parseLitresInput(litresText);
+  const fen = Number(referenceFenPerLitre);
+  if (litres === null || !Number.isInteger(fen) || fen <= 0) return '';
+  const cents = Math.round(litres * fen);
+  if (!Number.isSafeInteger(cents) || cents < 0 || cents > ORDER.moneyMax * 100) return '';
+  return groupMoney(cents / 100);
+}
+
 // ===== JADE-V2-A04：完成并记账（completeV2）的本地校验与请求 ID =====
 
-function newReqId() {
+function newReqId(prefix) {
   let rand = '';
   for (let i = 0; i < 4; i += 1) rand += Math.random().toString(36).slice(2);
-  return ('cp' + Date.now().toString(36) + rand).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  return ((prefix || 'cp') + Date.now().toString(36) + rand).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+}
+
+function stableActionId(page, slot, signature, prefix) {
+  page._r8ActionIds = page._r8ActionIds || {};
+  const previous = page._r8ActionIds[slot];
+  if (!previous || previous.signature !== signature) {
+    page._r8ActionIds[slot] = { signature: signature, id: newReqId(prefix) };
+  }
+  return page._r8ActionIds[slot].id;
+}
+
+function clearActionId(page, slot) {
+  if (page._r8ActionIds) delete page._r8ActionIds[slot];
 }
 
 function countCodePoints(text) {
@@ -144,8 +173,14 @@ function detailOf(raw) {
     ? Number(raw.debtAmountCents) : (debt !== null ? Math.round(debt * 100) : null);
   const couponCents = raw.couponAmountCents !== null && raw.couponAmountCents !== undefined
     ? Number(raw.couponAmountCents) : null;
+  const receivableCents = raw.receivableAmountCents !== null && raw.receivableAmountCents !== undefined
+    ? Number(raw.receivableAmountCents)
+    : (paidCents !== null && debtCents !== null
+      ? paidCents + debtCents + (couponCents || 0) : null);
   const consumptionCents = raw.consumptionCents !== null && raw.consumptionCents !== undefined
-    ? Number(raw.consumptionCents) : null;
+    ? Number(raw.consumptionCents) : receivableCents;
+  const referenceOilPriceFenPerLitre = Number.isInteger(Number(raw.referenceOilPriceFenPerLitre))
+    && Number(raw.referenceOilPriceFenPerLitre) >= 0 ? Number(raw.referenceOilPriceFenPerLitre) : null;
   const yuanText = function (cents) {
     return cents === null || cents === undefined || !isFinite(Number(cents)) ? '—' : '¥' + groupMoney(Number(cents) / 100);
   };
@@ -218,15 +253,21 @@ function detailOf(raw) {
       : (requestedLitres === null ? '—' : formatNumber(requestedLitres) + ' 升'),
     hasRecord: hasRecord,
     actualText: actualLitres === null ? '—' : formatNumber(actualLitres) + ' 升',
-    showMoney: hasRecord || paidCents !== null || debtCents !== null,
+    showMoney: hasRecord || paidCents !== null || debtCents !== null || receivableCents !== null,
+    recReceivableText: yuanText(receivableCents),
     recPaidText: yuanText(paidCents),
     recDebtText: yuanText(debtCents),
     recCouponText: couponCents !== null && couponCents > 0 ? yuanText(couponCents) : '—',
     recConsumptionText: yuanText(consumptionCents),
+    recReceivableText: yuanText(receivableCents),
+    receivableCents: receivableCents,
     hasPaper: !!paper && (paperFiles.length > 0 || Number(paper.faceValueCents || 0) > 0),
     paperFiles: paperFiles,
     paperFaceText: paper && Number(paper.faceValueCents || 0) > 0 ? yuanText(Number(paper.faceValueCents)) : '',
     paperRemark: paper && paper.remark ? String(paper.remark) : '',
+    receivableAmountCents: receivableCents,
+    referenceOilPriceFenPerLitre: referenceOilPriceFenPerLitre,
+    referenceOilPriceText: referencePriceText(referenceOilPriceFenPerLitre),
   };
 }
 
@@ -267,19 +308,21 @@ Page(feedback.mix(dialog.mix({
     // 位置与列表页同一条口径：待接 / 已接 / 已完成都能作废，已取消 / 已终止不再给
     isAdmin: false,
     canTerminate: false,
+    canVoidCompleted: false,
     // ===== A02-I07：账目关联与统一修改/更正/核对入口（门控全部来自服务端 capabilities） =====
     canEditPending: false,
     canConfirmRecord: false,
-    canCreateAmendment: false,
-    canConfirmAmendment: false,
+    canCorrectRecord: false,
+    correctRecordLabel: '',
     canViewEntry: false,
+    canOpenCustomer: false,
     showOpsHint: false,
     hasRecord: false,
     recordRef: null,
     recordVersion: 0,
     // 第 21 轮 B21-1：这些值现在是**浮层里**的填写区（页内填写卡已删，只有一个填写入口）。
     // 值由页面持有；`completeSheetView` 生成浮层三块视图数据（字段带值 / 客户用途 / 金额摘要）。
-    fill: { amount: '', paid: '', debt: '', remark: '' },
+    fill: { amount: '', receivable: '', paid: '', remark: '' },
     fillPay: '',
     payOptions: [
       { value: CONFIG.PAY_METHOD.CASH, label: '现金' },
@@ -327,17 +370,26 @@ Page(feedback.mix(dialog.mix({
   onPreviewPaper(e) {
     const files = this.data.req && Array.isArray(this.data.req.paperFiles) ? this.data.req.paperFiles : [];
     const index = Math.max(0, Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.index) || 0);
-    const failed = () => {
-      if (typeof this.jadeToast === 'function') this.jadeToast('照片暂时无法完整预览，请稍后重试', 'error');
-    };
-    if (!files.length || index >= files.length || typeof wx.previewImage !== 'function') {
-      failed();
-      return;
-    }
-    wx.previewImage({
-      current: files[index],
-      urls: files.slice(),
-      fail: failed,
+    const page = this;
+    imagePreview.previewImages(files, index, function () {
+      if (typeof page.jadeToast === 'function') page.jadeToast('照片暂时无法完整预览，请稍后重试', 'error');
+    });
+  },
+
+  onPreviewUploadedPaper(e) {
+    const files = ((this.data.paper && this.data.paper.files) || []).map(function (item) { return item.fileId; });
+    const index = Math.max(0, Number(e && e.detail && e.detail.index) || 0);
+    const page = this;
+    imagePreview.previewImages(files, index, function () {
+      if (typeof page.jadeToast === 'function') page.jadeToast('照片暂时无法完整预览，请稍后重试', 'error');
+    });
+  },
+
+  onOpenCustomer() {
+    const ref = this._customerRef;
+    if (!this.data.canOpenCustomer || !ref || !ref.id) return;
+    wx.navigateTo({
+      url: '/pages/admin/user-detail/user-detail?id=' + encodeURIComponent(ref.id),
     });
   },
 
@@ -355,7 +407,6 @@ Page(feedback.mix(dialog.mix({
       const internal = roleOf('staff') !== CONFIG.ROLE.USER;
       const isAdmin = roleOf('staff') === CONFIG.ROLE.ADMIN;
       const paid = mirrorOf(raw.paid_amount);
-      const debt = mirrorOf(raw.debt_amount);
       const caps = raw.capabilities || {};
       const status = raw.status || '';
       const recordRef = raw.recordRef && raw.recordRef.id
@@ -364,23 +415,51 @@ Page(feedback.mix(dialog.mix({
       const recordVersion = recordRef
         ? (Number.isInteger(Number(raw.recordVersion)) && Number(raw.recordVersion) >= 1 ? Number(raw.recordVersion) : 1)
         : 0;
-      const canConfirmAmendment = caps.canConfirmAmendment === true;
+      const orderVersion = raw.version !== null && raw.version !== undefined && Number.isInteger(Number(raw.version))
+        ? Number(raw.version) : 1;
+      if (this._completeVersion !== undefined && this._completeVersion !== orderVersion) this._completeReqId = '';
+      this._completeVersion = orderVersion;
+      const canCorrectRecord = caps.canCorrect === true;
+      const unitPriceYuan = Number(raw.customerUnitPriceYuan) > 0 ? Number(raw.customerUnitPriceYuan) : 0;
+      const initialLitres = raw.actualLitres !== undefined && raw.actualLitres !== null
+        ? Number(raw.actualLitres) : (raw.amount !== undefined && raw.amount !== null ? Number(raw.amount) : null);
+      const paidCents = raw.paidAmountCents !== undefined && raw.paidAmountCents !== null
+        ? Number(raw.paidAmountCents)
+        : (paid !== null ? Math.round(paid * 100) : null);
+      const debtCents = raw.debtAmountCents !== undefined && raw.debtAmountCents !== null
+        ? Number(raw.debtAmountCents)
+        : (mirrorOf(raw.debt_amount) !== null ? Math.round(mirrorOf(raw.debt_amount) * 100) : null);
+      const couponCents = raw.couponAmountCents !== undefined && raw.couponAmountCents !== null
+        ? Number(raw.couponAmountCents) : 0;
+      const splitReceivable = Number.isSafeInteger(paidCents) && Number.isSafeInteger(debtCents)
+        ? paidCents + debtCents + (Number.isSafeInteger(couponCents) ? couponCents : 0) : null;
+      const paidYuan = Number.isSafeInteger(paidCents) ? paidCents / 100 : paid;
+      const referenceFenPerLitre = Number(raw.referenceOilPriceFenPerLitre);
+      const initialReceivable = raw.receivableAmountCents !== undefined && raw.receivableAmountCents !== null
+        ? String(Number(raw.receivableAmountCents) / 100)
+        : (raw.requestUnit === 'yuan' && raw.requestedAmountCents
+          ? String(Number(raw.requestedAmountCents) / 100)
+          : (Number.isInteger(referenceFenPerLitre) && referenceFenPerLitre > 0 && Number.isFinite(initialLitres)
+            ? String(Math.round(initialLitres * referenceFenPerLitre) / 100)
+            : (unitPriceYuan > 0 && Number.isFinite(initialLitres)
+              ? String(Math.round(initialLitres * unitPriceYuan * 100) / 100)
+              : (splitReceivable !== null && splitReceivable > 0 ? String(splitReceivable / 100) : ''))));
       this.setData({
         loading: false,
         // A04：把读面 version 合入视图（completeV2 的 expectedVersion 依据；旧行 null）。
         req: Object.assign({}, view, {
-          version: raw.version !== null && raw.version !== undefined && Number.isInteger(Number(raw.version))
-            ? Number(raw.version) : null,
+          version: orderVersion,
         }),
         isAdmin: isAdmin,
         // A02-I07：接单/完成/终止 + 修改/核对入账/更正 全部由服务端能力门控。
         canAccept: caps.canAccept === true,
         canFill: caps.canComplete === true,
-        canTerminate: caps.canTerminate === true,
+        canTerminate: caps.canTerminate === true || caps.canVoidCompleted === true,
+        canVoidCompleted: caps.canVoidCompleted === true,
         canEditPending: caps.canEditPending === true,
         canConfirmRecord: caps.canConfirm === true,
-        canCreateAmendment: caps.canCreateAmendment === true,
-        canConfirmAmendment: canConfirmAmendment,
+        canCorrectRecord: canCorrectRecord,
+        correctRecordLabel: raw.confirmed === true ? '更正账目' : '修改账目',
         // 查看账目 = 已确认且有账目关联（读面同租户可读）；更正/修改/核对入账仍按能力门控。
         canViewEntry: !!recordRef && raw.confirmed === true,
         showOpsHint: !!recordRef && raw.confirmed !== true &&
@@ -398,17 +477,23 @@ Page(feedback.mix(dialog.mix({
         allowPaper: !(raw.couponId && raw.couponState === 'reserved'),
         paper: { faceValueText: '', remark: '', files: [], hasFiles: false, canAdd: true, uploading: false },
         fill: {
-          amount: raw.amount !== undefined && raw.amount !== null ? String(raw.amount) : '',
-          paid: paid === null ? '' : String(paid),
-          debt: debt === null ? '' : String(debt),
+          amount: Number.isFinite(initialLitres) ? String(initialLitres) : '',
+          receivable: initialReceivable,
+          paid: paidYuan === null ? '' : String(paidYuan),
           remark: raw.remark || '',
         },
       });
+      this._unitPriceYuan = unitPriceYuan;
+      this._receivableTouched = !!(raw.receivableAmountCents || (raw.requestUnit === 'yuan' && raw.requestedAmountCents));
+      this._electronicCouponCents = Number(raw.couponAmountCents) > 0 ? Number(raw.couponAmountCents) : 0;
+      this._customerRef = raw.customerRef && raw.customerRef.id
+        ? { source: String(raw.customerRef.source || 'customer'), id: String(raw.customerRef.id) } : null;
+      this.setData({ canOpenCustomer: caps.canOpenCustomer === true && !!this._customerRef });
       // 第 21 轮 B21-1：浮层每次打开都从这份"订单镜像种子"重来（取消 = 丢弃本次输入）
       this.fillSeed = {
-        amount: raw.amount !== undefined && raw.amount !== null ? String(raw.amount) : '',
-        paid: paid === null ? '' : String(paid),
-        debt: debt === null ? '' : String(debt),
+        amount: Number.isFinite(initialLitres) ? String(initialLitres) : '',
+        receivable: initialReceivable,
+        paid: paidYuan === null ? '' : String(paidYuan),
         remark: raw.remark || '',
       };
       this.fillForm(raw);
@@ -453,24 +538,30 @@ Page(feedback.mix(dialog.mix({
    * 走现有 `oilRequest.updateStatus`；成功回读刷新，并给列表页置脏（回列表会重拉）。
    */
   async onAccept() {
-    if (this.data.saving || !this.data.canAccept) return;
+    if (this.data.saving || !this.data.canAccept || this._r8ActionLock) return;
+    this._r8ActionLock = true;
     const res = await this.openDialog({
       title: '接单',
       message: '确认接下这一单吗？接单后状态变成「已接」。',
       confirmText: '确认接单',
-    });
-    if (!res.confirm) return;
+    }).catch(function () { return null; });
+    if (!res || !res.confirm) { this._r8ActionLock = false; return; }
 
     this.setData({ saving: true });
     try {
       const self = this;
+      const version = Number(this.data.req && this.data.req.version) || 1;
+      const requestKey = stableActionId(this, 'accept', [this.data.id, 'accepted', version].join('|'), 'ak');
       await this.withJadeLoading('', function () {
         return call('oilRequest', {
           action: 'updateStatus',
           requestId: self.data.id,
           status: CONFIG.REQUEST_STATUS.ACCEPTED,
+          expectedVersion: version,
+          clientRequestId: requestKey,
         });
       });
+      clearActionId(this, 'accept');
       const app = getApp();
       if (app && app.globalData) app.globalData.ordersDirty = true;
       this.jadeToast('已接单', 'success');
@@ -478,29 +569,36 @@ Page(feedback.mix(dialog.mix({
     } catch (err) {
       this.jadeToast((err && err.message) || '操作失败，请稍后重试', 'error');
     } finally {
+      this._r8ActionLock = false;
       this.setData({ saving: false });
     }
   },
 
   /** 列表第 13 轮只留主操作；取消迁入详情，权限与状态机仍由 oilRequest 守住。 */
   async onCancel() {
-    if (this.data.saving || !this.data.canCancel) return;
+    if (this.data.saving || !this.data.canCancel || this._r8ActionLock) return;
+    this._r8ActionLock = true;
     const res = await this.openDialog({
       title: '取消订单',
       message: '确认取消这条申报单吗？取消后不能恢复。',
       confirmText: '确认取消',
-    });
-    if (!res.confirm) return;
+    }).catch(function () { return null; });
+    if (!res || !res.confirm) { this._r8ActionLock = false; return; }
     this.setData({ saving: true });
     try {
       const self = this;
+      const version = Number(this.data.req && this.data.req.version) || 1;
+      const requestKey = stableActionId(this, 'cancel', [this.data.id, 'cancelled', version].join('|'), 'ak');
       await this.withJadeLoading('', function () {
         return call('oilRequest', {
           action: 'updateStatus',
           requestId: self.data.id,
           status: CONFIG.REQUEST_STATUS.CANCELLED,
+          expectedVersion: version,
+          clientRequestId: requestKey,
         });
       });
+      clearActionId(this, 'cancel');
       const app = getApp();
       if (app && app.globalData) app.globalData.ordersDirty = true;
       cache.markDirty('orders');
@@ -509,6 +607,7 @@ Page(feedback.mix(dialog.mix({
     } catch (err) {
       this.jadeToast((err && err.message) || '操作失败，请稍后重试', 'error');
     } finally {
+      this._r8ActionLock = false;
       this.setData({ saving: false });
     }
   },
@@ -599,24 +698,64 @@ Page(feedback.mix(dialog.mix({
    * 作废**不写记账、不动欠款**，成功后给列表页置脏（回列表会重拉）。
    */
   async onTerminate() {
-    if (this.data.saving || !this.data.canTerminate) return;
+    if (this.data.saving || !this.data.canTerminate || this._r8ActionLock) return;
+    this._r8ActionLock = true;
     const req = this.data.req || {};
-    const res = await this.openDialog(this.dangerPreset('terminate', {
+    const voidCompleted = this.data.canVoidCompleted === true && req.status === CONFIG.REQUEST_STATUS.DONE;
+    const confirmOptions = this.dangerPreset('terminate', {
       subject: (req.contactName || '未填名称') + ' · ' + (req.statusText || '未知状态'),
-    }));
-    if (!res.confirm) return;
+    });
+    if (voidCompleted) {
+      confirmOptions.title = '确认作废完成单并冲账？';
+      confirmOptions.message = '会撤销本单消费、实收、欠款和券抵扣；未过期电子券退回；真实现金/微信退款不自动执行。';
+      confirmOptions.confirmText = '确认冲账作废';
+    }
+    const res = await this.openDialog(confirmOptions).catch(function () { return null; });
+    if (!res || !res.confirm) { this._r8ActionLock = false; return; }
 
     this.setData({ saving: true });
     try {
       const self = this;
-      await this.withJadeLoading('', function () {
-        return call('oilRequest', {
-          action: 'updateStatus',
-          requestId: self.data.id,
-          status: CONFIG.REQUEST_STATUS.TERMINATED,
+      const orderVersion = Number(req.version) || 1;
+      if (voidCompleted) {
+        const recordVersion = Number(this.data.recordVersion);
+        const requestKey = stableActionId(
+          this,
+          'void',
+          [this.data.id, 'voidCompletedV2', orderVersion, recordVersion].join('|'),
+          'vd'
+        );
+        const payload = {
+          action: 'voidCompletedV2',
+          orderId: this.data.id,
+          expectedOrderVersion: orderVersion,
           note: '管理端终止（作废）',
+          clientRequestId: requestKey,
+        };
+        if (Number.isInteger(recordVersion) && recordVersion >= 1) payload.expectedRecordVersion = recordVersion;
+        await this.withJadeLoading('', function () {
+          return call('oilRecord', payload);
         });
-      });
+        clearActionId(this, 'void');
+      } else {
+        const requestKey = stableActionId(
+          this,
+          'terminate',
+          [this.data.id, 'terminated', orderVersion].join('|'),
+          'tm'
+        );
+        await this.withJadeLoading('', function () {
+          return call('oilRequest', {
+            action: 'updateStatus',
+            requestId: self.data.id,
+            status: CONFIG.REQUEST_STATUS.TERMINATED,
+            note: '管理端终止（作废）',
+            expectedVersion: orderVersion,
+            clientRequestId: requestKey,
+          });
+        });
+        clearActionId(this, 'terminate');
+      }
       const app = getApp();
       if (app && app.globalData) app.globalData.ordersDirty = true;
       this.jadeToast('已终止', 'success');
@@ -624,6 +763,7 @@ Page(feedback.mix(dialog.mix({
     } catch (err) {
       this.jadeToast((err && err.message) || '操作失败，请稍后重试', 'error');
     } finally {
+      this._r8ActionLock = false;
       this.setData({ saving: false });
     }
   },
@@ -643,7 +783,7 @@ Page(feedback.mix(dialog.mix({
   },
 
   /**
-   * A02-I07：统一「修改 / 更正 / 查看账目 / 核对更正草稿」入口 —— 跳账目详情（source+id 直取）。
+   * 统一「修改 / 更正 / 查看账目」入口 —— 跳账目详情（source+id 直取）。
    * 具体能改什么由 ledger-detail 按服务端 allowedFields/capabilities 再判（前端不补规则）。
    */
   onGoRecord() {
@@ -676,19 +816,36 @@ Page(feedback.mix(dialog.mix({
     const form = this.data.fill || {};
     const blank = function (value) { return value === '' || value === null || value === undefined; };
     const paid = blank(form.paid) ? null : Number(form.paid);
-    const debt = blank(form.debt) ? null : Number(form.debt);
-    const total = (paid || 0) + (debt || 0);
+    const reference = Number(this.data.req && this.data.req.referenceOilPriceFenPerLitre);
+    const referencePlaceholder = Number.isInteger(reference) && reference > 0
+      ? '参考价 ' + referencePriceText(reference) + '，按实际油量自动计算' : '可手填';
+    const receivable = blank(form.receivable) ? null : Number(form.receivable);
+    const paidCents = paid === null ? null : emptyToZeroCents(form.paid);
+    let receivableCents = receivable === null ? null : emptyToZeroCents(form.receivable);
+    let couponCents = 0;
+    if (this.data.couponKind === 'electronic') couponCents = Number(this._electronicCouponCents) || 0;
+    if (this.data.couponKind === 'paper') couponCents = parseFaceCents(this.data.paper.faceValueText) || 0;
+    if (receivableCents === null && !blank(form.debt)) {
+      const legacyDebtCents = emptyToZeroCents(form.debt);
+      if (legacyDebtCents !== null && paidCents !== null) {
+        receivableCents = paidCents + legacyDebtCents + couponCents;
+      }
+    }
+    const debtCents = receivableCents !== null && paidCents !== null
+      ? receivableCents - paidCents - couponCents : null;
     this.setData({
       sheetProfile: [],
       sheetFields: [
         { key: 'amount', label: '实际油量', placeholder: '必填', type: 'digit', value: blank(form.amount) ? '' : String(form.amount) },
+        { key: 'receivable', label: '本单应收', placeholder: referencePlaceholder, type: 'digit', value: blank(form.receivable) ? '' : String(form.receivable) },
         { key: 'paid', label: '实际收款', placeholder: '不填按 0', type: 'digit', value: blank(form.paid) ? '' : String(form.paid) },
-        { key: 'debt', label: '本次欠款', placeholder: '不填按 0', type: 'digit', value: blank(form.debt) ? '' : String(form.debt) },
+        { key: 'remark', label: '备注', placeholder: '选填', type: 'text', value: blank(form.remark) ? '' : String(form.remark) },
       ],
       sheetSummary: [
-        { label: '实际收款', value: blank(form.paid) ? '—' : '¥' + groupMoney(paid) },
-        { label: '本次欠款', value: blank(form.debt) ? '—' : '¥' + groupMoney(debt) },
-        { label: '合计', value: (blank(form.paid) && blank(form.debt)) ? '—' : '¥' + groupMoney(total) },
+        { label: '应收', value: receivableCents === null ? '—' : '¥' + groupMoney(receivableCents / 100) },
+        { label: '实收', value: paidCents === null ? '—' : '¥' + groupMoney(paidCents / 100) },
+        { label: '券', value: this.data.couponKind === 'electronic' && !couponCents ? '—' : '¥' + groupMoney(couponCents / 100) },
+        { label: '本单欠款', value: debtCents === null || debtCents < 0 ? '—' : '¥' + groupMoney(debtCents / 100) },
       ],
     });
   },
@@ -697,7 +854,14 @@ Page(feedback.mix(dialog.mix({
   onSheetInput(e) {
     const detail = (e && e.detail) || {};
     if (!detail.field) return;
-    this.setData({ ['fill.' + detail.field]: detail.value });
+    const patch = { ['fill.' + detail.field]: detail.value };
+    if (detail.field === 'receivable') this._receivableTouched = true;
+    if (detail.field === 'amount' && !this._receivableTouched) {
+      const reference = Number(this.data.req && this.data.req.referenceOilPriceFenPerLitre);
+      const auto = autoReceivableText(detail.value, reference);
+      if (auto || (Number.isInteger(reference) && reference > 0)) patch['fill.receivable'] = auto;
+    }
+    this.setData(patch);
     this.refreshCompleteSheet();
   },
 
@@ -717,6 +881,7 @@ Page(feedback.mix(dialog.mix({
       couponKind: value,
       paper: { faceValueText: '', remark: '', files: [], hasFiles: false, canAdd: true, uploading: false },
     });
+    this.refreshCompleteSheet();
   },
 
   /** A04：纸券面额 / 备注输入（保留原文；校验在提交那一步） */
@@ -725,6 +890,7 @@ Page(feedback.mix(dialog.mix({
     if (detail.field !== 'face' && detail.field !== 'remark') return;
     const key = detail.field === 'face' ? 'paper.faceValueText' : 'paper.remark';
     this.setData({ [key]: detail.value });
+    if (detail.field === 'face') this.refreshCompleteSheet();
   },
 
   /**
@@ -791,18 +957,30 @@ Page(feedback.mix(dialog.mix({
     const form = this.data.fill || {};
     const litres = parseLitresInput(form.amount);
     if (litres === null) { this.jadeToast('请填写加油量', 'info'); return; }
+    const rawReceivable = String(form.receivable == null ? '' : form.receivable).trim();
     const rawPaid = String(form.paid == null ? '' : form.paid).trim();
-    const rawDebt = String(form.debt == null ? '' : form.debt).trim();
-    if (/^-/.test(rawPaid) || /^-/.test(rawDebt)) { this.jadeToast('收款与欠款不能是负数', 'info'); return; }
-    const paidCents = emptyToZeroCents(form.paid);
-    const debtCents = emptyToZeroCents(form.debt);
-    if (paidCents === null || debtCents === null) { this.jadeToast('金额最多两位小数', 'info'); return; }
-    if (paidCents > 0 && !this.data.fillPay) { this.jadeToast('请选择收款方式', 'info'); return; }
+    if (/^-/.test(rawReceivable) || /^-/.test(rawPaid)) { this.jadeToast('应收和实收不能是负数', 'info'); return; }
     const kind = this.data.couponKind;
+    const knownCouponCents = kind === 'electronic' ? (Number(this._electronicCouponCents) || 0) : 0;
+    let receivableCents = emptyToZeroCents(form.receivable);
+    const paidCents = emptyToZeroCents(form.paid);
+    if (receivableCents === null || receivableCents <= 0) {
+      if (form.debt !== undefined && form.debt !== null && String(form.debt).trim() !== '') {
+        const legacyDebtCents = emptyToZeroCents(form.debt);
+        if (legacyDebtCents !== null && paidCents !== null) {
+          receivableCents = paidCents + legacyDebtCents + knownCouponCents;
+        }
+      }
+    }
+    if (receivableCents === null || receivableCents <= 0) { this.jadeToast('请填写本单应收', 'info'); return; }
+    if (paidCents === null) { this.jadeToast('金额最多两位小数', 'info'); return; }
+    if (paidCents > 0 && !this.data.fillPay) { this.jadeToast('请选择收款方式', 'info'); return; }
     let paperEvidence = null;
+    let couponCents = 0;
     if (kind === 'paper') {
       const faceCents = parseFaceCents(this.data.paper.faceValueText);
       if (faceCents === null) { this.jadeToast('请填写纸券面额（元，最多两位小数）', 'info'); return; }
+      couponCents = faceCents;
       const files = this.data.paper.files || [];
       if (!files.length) { this.jadeToast('请上传纸券照片', 'info'); return; }
       if (files.some(function (f) { return !/^cloud:\/\//.test(String(f.fileId || '')); })) {
@@ -816,8 +994,9 @@ Page(feedback.mix(dialog.mix({
         remark: String(this.data.paper.remark || ''),
       };
     }
-    if (!(paidCents > 0 || debtCents > 0 || kind === 'electronic' || kind === 'paper')) {
-      this.jadeToast('实收与欠款不能同时为 0', 'info');
+    if (kind === 'electronic') couponCents = Number(this._electronicCouponCents) || 0;
+    if (paidCents + couponCents > receivableCents) {
+      this.jadeToast('实收与券合计不能超过本单应收', 'info');
       return;
     }
     if (!this._completeReqId) this._completeReqId = newReqId();
@@ -831,12 +1010,13 @@ Page(feedback.mix(dialog.mix({
         contextToken: auth.contextToken,
         orderId: this.data.id,
         expectedVersion: Number.isInteger(expectedVersion) && expectedVersion >= 1 ? expectedVersion : 1,
+        receivableAmountCents: receivableCents,
         paidAmountCents: paidCents,
-        debtAmountCents: debtCents,
         actualLitres: litres,
         actualPaymentMethods: this.data.fillPay ? [this.data.fillPay] : [],
         clientRequestId: this._completeReqId,
       };
+      if (rawReceivable !== '') payload.receivableAmountCents = receivableCents;
       if (kind === 'electronic') payload.couponType = 'electronic';
       if (kind === 'paper') {
         payload.couponType = 'paper';
@@ -848,7 +1028,10 @@ Page(feedback.mix(dialog.mix({
         return call('oilRecord', payload);
       });
       const app = getApp();
-      if (app && app.globalData) app.globalData.ordersDirty = true;
+      if (app && app.globalData) {
+        app.globalData.ordersDirty = true;
+        app.globalData.ledgerDirty = true;
+      }
       cache.markDirty('summary'); // 记账会动账面
       cache.markDirty('ledger');
       cache.markDirty('orders');
@@ -857,8 +1040,12 @@ Page(feedback.mix(dialog.mix({
       this._completeReqId = '';
       this.setData({ sheetSubmitting: false, saving: false, fillPay: '' });
       const page = this;
+      const viewUrl = '/pages/staff/requests/detail?id=' + encodeURIComponent(this.data.id);
       setTimeout(function () {
-        wx.navigateBack({ delta: 1, fail: function () { page.loadDetail(); } });
+        wx.redirectTo({
+          url: viewUrl,
+          fail: function () { page.loadDetail(); },
+        });
       }, 300);
     } catch (err) {
       // 失败保留输入与本会话请求 key：可直接再点一次重试（同 key 幂等）。
@@ -868,20 +1055,20 @@ Page(feedback.mix(dialog.mix({
     }
   },
 
-  /** 填写区的公共校验：加油量 > 0、收款/欠款 ≥ 0（负数与空值口径同列表页） */
+  /** 填写区的公共校验：加油量 > 0、应收 > 0、实收 ≥ 0。 */
   checkFill() {
     const amount = Number(this.data.fill.amount);
     if (!(amount > 0)) {
       this.jadeToast('请填写加油量', 'info');
       return null;
     }
+    const receivable = this.data.fill.receivable === '' ? 0 : Number(this.data.fill.receivable);
     const paid = this.data.fill.paid === '' ? 0 : Number(this.data.fill.paid);
-    const debt = this.data.fill.debt === '' ? 0 : Number(this.data.fill.debt);
-    if (!(paid >= 0) || !(debt >= 0)) {
-      this.jadeToast('收款与欠款不能是负数', 'info');
+    if (!(receivable > 0) || !(paid >= 0) || paid > receivable) {
+      this.jadeToast('应收需大于 0，且实收不能超过应收', 'info');
       return null;
     }
-    return { amount: amount, paid: paid, debt: debt };
+    return { amount: amount, receivable: receivable, paid: paid };
   },
 
   onRefresh() {

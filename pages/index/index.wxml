@@ -4,7 +4,7 @@
     <view class="jade-main-hero jade-header">
       <view class="jade-main-note jade-main-eyebrow">用油服务</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
-      <view class="jade-main-title">绿创</view>
+      <view class="jade-main-title">磊记</view>
       <view class="jade-main-note jade-main-sub">服务与记录，清楚有序</view>
     </view>
     <view class="jade-main-work">

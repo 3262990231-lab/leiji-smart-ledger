@@ -46,9 +46,15 @@ const C = {
   DIRECTION: { INCOME: 'income', EXPENSE: 'expense' },
   SOURCE: { MANUAL: 'manual', DEBT_SETTLEMENT: 'debt_settlement' },
   CATEGORY: {
+    transport: '运输',
+    purchase: '进货',
     fuel: '加油',
-    stove: '灶具',
+    loss: '损耗',
     reimbursement: '报销',
+    travel: '差旅',
+    stove: '灶具',
+    deposit: '押金',
+    oil_barrel: '油桶',
     other: '其他',
     debt_settlement: '欠款回收',
   },
@@ -276,6 +282,7 @@ function toOilEntry(record, user) {
     store_id: (user && user._id) || '',
     store_name_snapshot: storeText(user),
     remark: record.remark || '',
+    remarkFileIds: Array.isArray(record.remarkFileIds) ? record.remarkFileIds.map(String).slice(0, 5) : [],
     confirmed: record.confirmed !== false,
     confirmed_at: record.confirmed_at || null,
     confirmed_by_name: record.confirmed_by_name || '',
@@ -299,6 +306,7 @@ function toManualEntry(entry) {
     store_id: entry.store_id || '',
     store_name_snapshot: entry.store_name_snapshot || '未关联门店',
     remark: entry.remark || '',
+    remarkFileIds: Array.isArray(entry.remarkFileIds) ? entry.remarkFileIds.map(String).slice(0, 5) : [],
     confirmed: entry.confirmed === true,
     confirmed_at: entry.confirmed_at || null,
     confirmed_by_name: entry.confirmed_by_name || '',
@@ -328,6 +336,14 @@ function readAmount(value) {
 
 function cleanRemark(value) {
   return String(value || '').trim().slice(0, C.REMARK_MAX);
+}
+
+function cleanRemarkFileIds(value) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > 5) return null;
+  const ids = value.map(function (item) { return String(item || '').trim(); });
+  if (ids.some(function (id) { return !/^cloud:\/\//.test(id); })) return null;
+  return Array.from(new Set(ids.filter(Boolean)));
 }
 
 /**
@@ -522,16 +538,20 @@ async function v2LoadContext(token) {
     record: record, account: account, membership: membership, entitlement: entitlement, now: Date.now(),
   });
   if (!verdict.ok) return { error: verdict.code };
-  return { record: record, verdict: verdict };
+  return { record: record, verdict: verdict, account: account };
 }
 
 function v2ManagerOf(loaded) {
   const verdict = loaded.verdict;
+  const profile = loaded.account && loaded.account.personalProfile;
+  const actorName = profile && profile.displayName ? String(profile.displayName) : (verdict.role === 'admin' ? '老板' : '财务');
   if (verdict.identity === 'owner') {
-    return { tenantId: String(verdict.tenantId), accountId: String(loaded.record.accountId), memberId: '', role: 'admin' };
+    return { tenantId: String(verdict.tenantId), accountId: String(loaded.record.accountId), memberId: '',
+      role: 'admin', actorName: actorName };
   }
   if (verdict.identity === 'user' && verdict.role === 'finance') {
-    return { tenantId: String(verdict.tenantId), accountId: String(loaded.record.accountId), memberId: String(verdict.memberId || ''), role: 'finance' };
+    return { tenantId: String(verdict.tenantId), accountId: String(loaded.record.accountId),
+      memberId: String(verdict.memberId || ''), role: 'finance', actorName: actorName };
   }
   return null;
 }
@@ -763,12 +783,14 @@ function v2YuanMirror(cents) {
 }
 
 async function v2AddManual(event, ctx, requestId) {
-  const extra = v2ExtraParams(event, ['bookId', 'direction', 'categoryKey', 'categoryText', 'amountCents', 'occurredAt', 'storeId', 'remark', 'clientRequestId']);
+  const extra = v2ExtraParams(event, ['bookId', 'direction', 'categoryKey', 'categoryText', 'amountCents', 'occurredAt', 'storeId', 'remark', 'remarkFileIds', 'clientRequestId']);
   if (extra.length) return v2fail('INVALID_PARAM', requestId, false);
   if (!(typeof event.clientRequestId === 'string' && V2.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
     return v2fail('INVALID_PARAM', requestId, false);
   }
-  const book = await v2ResolveBook(ctx.tenantId, event.bookId, true);
+  // “记一笔”在工作账本默认路径不带 bookId；缺省必须落到本租户 work，
+  // 只有显式手工账本才要求命中 ledger_books。
+  const book = await v2ResolveBook(ctx.tenantId, event.bookId, false);
   if (!book.ok) return v2fail(book.code, requestId, false);
   const requestHash = v2Hash('ledgerList.addManual|' + JSON.stringify({
     bookId: book.bookId, direction: event.direction === undefined ? null : String(event.direction),
@@ -778,6 +800,7 @@ async function v2AddManual(event, ctx, requestId) {
     occurredAt: event.occurredAt === undefined ? null : String(event.occurredAt),
     storeId: event.storeId === undefined ? null : String(event.storeId),
     remark: event.remark === undefined ? null : String(event.remark),
+    remarkFileIds: event.remarkFileIds === undefined ? null : event.remarkFileIds,
   }));
   const keyId = v2RequestKeyId('addManual', ctx.tenantId, ctx.accountId, event.clientRequestId);
   const keyState = await v2ReadKey(keyId, requestHash);
@@ -788,11 +811,13 @@ async function v2AddManual(event, ctx, requestId) {
   const cents = v2ReadAmountCents(event.amountCents);
   const occurredAt = occurredAtOf(event.occurredAt);
   const store = await resolveStore(event.storeId, { tenantId: ctx.tenantId, platformAdmin: false });
+  const remarkFileIds = cleanRemarkFileIds(event.remarkFileIds);
   if (!validDirection(direction)) return v2fail('INVALID_PARAM', requestId, false);
   if (!category) return v2fail('INVALID_PARAM', requestId, false);
   if (cents === null) return v2fail('INVALID_PARAM', requestId, false);
   if (!occurredAt) return v2fail('INVALID_PARAM', requestId, false);
   if (!store) return v2fail('NOT_FOUND', requestId, false);
+  if (remarkFileIds === null) return v2fail('INVALID_PARAM', requestId, false);
   const now = db.serverDate();
   const doc = {
     tenant_id: ctx.tenantId,
@@ -807,6 +832,7 @@ async function v2AddManual(event, ctx, requestId) {
     store_id: store.id,
     store_name_snapshot: store.name,
     remark: cleanRemark(event.remark),
+    remarkFileIds: remarkFileIds,
     source_type: C.SOURCE.MANUAL,
     settlement_key: manualSettlementKey(),
     version: 1,
@@ -830,7 +856,7 @@ async function v2AddManual(event, ctx, requestId) {
 }
 
 async function v2UpdateManual(event, ctx, requestId) {
-  const extra = v2ExtraParams(event, ['id', 'bookId', 'direction', 'categoryKey', 'categoryText', 'amountCents', 'occurredAt', 'storeId', 'remark', 'clientRequestId']);
+  const extra = v2ExtraParams(event, ['id', 'bookId', 'direction', 'categoryKey', 'categoryText', 'amountCents', 'occurredAt', 'storeId', 'remark', 'remarkFileIds', 'clientRequestId']);
   if (extra.length) return v2fail('INVALID_PARAM', requestId, false);
   const id = String(event.id || '');
   if (!id) return v2fail('INVALID_PARAM', requestId, false);
@@ -846,6 +872,7 @@ async function v2UpdateManual(event, ctx, requestId) {
     occurredAt: event.occurredAt === undefined ? null : String(event.occurredAt),
     storeId: event.storeId === undefined ? null : String(event.storeId),
     remark: event.remark === undefined ? null : String(event.remark),
+    remarkFileIds: event.remarkFileIds === undefined ? null : event.remarkFileIds,
   }));
   const keyId = v2RequestKeyId('updateManual', ctx.tenantId, ctx.accountId, event.clientRequestId);
   const keyState = await v2ReadKey(keyId, requestHash);
@@ -901,6 +928,12 @@ async function v2UpdateManual(event, ctx, requestId) {
     const remark = cleanRemark(event.remark);
     if (changed(row.remark, remark)) pushLog('remark', row.remark, remark);
     patch.remark = remark;
+  }
+  if (event.remarkFileIds !== undefined) {
+    const fileIds = cleanRemarkFileIds(event.remarkFileIds);
+    if (fileIds === null) return v2fail('INVALID_PARAM', requestId, false);
+    if (JSON.stringify(row.remarkFileIds || []) !== JSON.stringify(fileIds)) pushLog('remarkFileIds', row.remarkFileIds || [], fileIds);
+    patch.remarkFileIds = fileIds;
   }
   if (!logs.length) {
     const noop = { id: id, bookId: v2EntryBookId(row, ctx.tenantId), changed: 0, confirmed: row.confirmed === true };
@@ -1217,11 +1250,13 @@ exports.main = async function (event) {
       const amount = readAmount(event.amount);
       const occurredAt = occurredAtOf(event.occurredAt);
       const store = await resolveStore(event.storeId, scope);
+      const remarkFileIds = cleanRemarkFileIds(event.remarkFileIds);
       if (!validDirection(direction)) return fail(C.CODE.INVALID_PARAM, '请选择收入或支出');
       if (!category) return fail(C.CODE.INVALID_PARAM, '用途不正确；选其他时请填写用途');
       if (amount === null) return fail(C.CODE.INVALID_PARAM, '金额需大于 0 且不超过 ' + C.MONEY_MAX + ' 元');
       if (!occurredAt) return fail(C.CODE.INVALID_PARAM, '发生时间不正确');
       if (!store) return fail(C.CODE.NOT_FOUND, '所选门店不存在');
+      if (remarkFileIds === null) return fail(C.CODE.INVALID_PARAM, '备注图片格式不正确');
       const autoConfirmed = isAdmin;
       const now = db.serverDate();
       const doc = {
@@ -1234,6 +1269,7 @@ exports.main = async function (event) {
         store_id: store.id,
         store_name_snapshot: store.name,
         remark: cleanRemark(event.remark),
+        remarkFileIds: remarkFileIds,
         source_type: C.SOURCE.MANUAL,
         settlement_key: manualSettlementKey(),
         confirmed: autoConfirmed,
@@ -1290,6 +1326,11 @@ exports.main = async function (event) {
         patch.store_name_snapshot = store.name;
       }
       if (event.remark !== undefined) patch.remark = cleanRemark(event.remark);
+      if (event.remarkFileIds !== undefined) {
+        const fileIds = cleanRemarkFileIds(event.remarkFileIds);
+        if (fileIds === null) return fail(C.CODE.INVALID_PARAM, '备注图片格式不正确');
+        patch.remarkFileIds = fileIds;
+      }
 
       const fieldMap = {
         direction: 'direction',
@@ -1300,6 +1341,7 @@ exports.main = async function (event) {
         store_id: 'store',
         store_name_snapshot: 'store',
         remark: 'remark',
+        remarkFileIds: 'remarkFileIds',
       };
       const logByField = {};
       Object.keys(patch).forEach(function (field) {

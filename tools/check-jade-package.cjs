@@ -82,7 +82,7 @@ for (const [prefix, count] of [['S',12], ['N',8], ['P',5], ['F',12], ['V',12]]) 
 }
 for (const token of ['#173E32','#103027','#2D6A55','#F1F5F2','#FFFFFF','#DFEBE4','#203129','#5D7066','#D7E2DA','#84988C','#B79A63','#80612F','#F4ECDD','#936321','#426B80','#896142','#C5221F']) ok(art.includes(token),'color '+token);
 for (const contract of ['moneyOverview','customerOverview','customerRanking','customerDetail','staffNote','staff_notes','expectedVersion','clientRequestId','Asia/Shanghai','PLATFORM_ADMINS','platform_admin']) ok(dev.includes(contract),'contract '+contract);
-ok(art.includes('纯文字抬头') && art.includes('绿创 · 磊城') && dev.includes('回收200元，消费仍700元'), 'locked plain branding and consumption');
+ok(art.includes('纯文字抬头') && art.includes('磊记 · 磊城') && dev.includes('回收200元，消费仍700元'), 'locked plain branding and consumption');
 for (const current of [art,dev,coord,texts['.agents/skills/lc-jade-art/SKILL.md']]) ok(!/【绿】|色块[“"「]?绿|浅 Logo 色块/.test(current), 'no active segmented-brand requirement');
 for (const role of ['X','A','B','C']) ok(coord.includes(`### ${role}启动`),'copy prompt '+role);
 for (const name of ['lc-jade-art','lc-jade-delivery']) {

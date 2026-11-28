@@ -1060,12 +1060,12 @@ pending.push(async function r4r3ExpenseRing() {
   page.applyExpenseHitCenter(0);
   const toggledOff = page.data.expensePieTip === null;
   const wxml = read('pages/finance/ledger-stats/ledger-stats.wxml');
-  check('JS-42', 'R3-04 支出构成环：环 98/70＋明细行 15/600＋中心联动点选；0 支出不画环；支出色 #896142 非收入色',
+  check('JS-42', 'R3-04 支出构成环：环 98/70＋明细行 15/600＋中心联动点选；0 支出不画环；支出色 #426B80 非收入色',
     rows.length === 1 && rows[0].key === 'fuel' && legend0.length === 1 &&
-      legend0[0].dotStyle.indexOf('#896142') !== -1 && page.data.hasExpenseRows === true &&
+      legend0[0].dotStyle.indexOf('#426B80') !== -1 && page.data.hasExpenseRows === true &&
       Math.abs((geom.innerRadius || 0) - (geom.radius || 0) * 70 / 98) < 0.001 &&
       arcs.length === 2 && Math.abs(arcs[1].r - 49 * 70 / 98) < 0.001 && arcs[1].cw === true &&
-      arcs[1].color === '#896142' && selected === true && toggledOff === true &&
+      arcs[1].color === '#426B80' && selected === true && toggledOff === true &&
       wxml.indexOf('id="expensePieCanvas"') !== -1 && wxml.indexOf('bindtap="onExpensePieTap"') !== -1 &&
       wxml.indexOf('bindtap="onExpenseLegendTap"') !== -1 && wxml.indexOf('{{expenseCenterShare}}') !== -1 &&
       wxml.indexOf('wx:if="{{hasExpenseRows}}"') !== -1 && wxml.indexOf('本期间暂无支出') !== -1 &&
@@ -1082,11 +1082,11 @@ pending.push(async function r4r3ExpenseRing() {
   const amount = rule('jade-stats-legend__amount');
   const rank = rule('jade-stats-rank__amount');
   const share = rule('jade-stats-donut-share');
-  check('JS-43', 'R3-05 卡内文字归位：趋势图例 12/400；构成金额 15/400；排行金额 16/500；环心 22/400',
+  check('JS-43', 'R3-05 卡内文字归位：趋势图例 12/400；构成金额 15/400；排行金额 16/500；环心 17/400',
     legend.indexOf('font-size: 12px') !== -1 && legend.indexOf('font-weight: 400') !== -1 &&
       amount.indexOf('font-size: 15px') !== -1 && amount.indexOf('font-weight: 400') !== -1 &&
       rank.indexOf('font-size: 16px') !== -1 && rank.indexOf('font-weight: 500') !== -1 &&
-      share.indexOf('font-size: 22px') !== -1 && share.indexOf('font-weight: 400') !== -1,
+      share.indexOf('font-size: 17px') !== -1 && share.indexOf('font-weight: 400') !== -1,
     'legend=' + legend + ' amount=' + amount + ' rank=' + rank + ' share=' + share);
 })();
 

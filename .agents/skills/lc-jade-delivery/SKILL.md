@@ -1,9 +1,15 @@
 ---
 name: lc-jade-delivery
-description: "用于绿创 miniprogram-7 JADE-V2.1 R4登录浮窗、自动注册与分身份资料的X/A/B/C统筹、契约冻结及分阶段验收；新认证先独立C审新SHA，保护旧成果和生产授权边界。"
+description: "用于磊记当前项目 miniprogram-9 的 JADE X/A/B/C统筹、契约冻结及分阶段验收；miniprogram-7 仅为历史与迁移来源，保护生产授权边界。"
 ---
 
-# 绿创墨玉交付统筹
+# 磊记墨玉交付统筹
+
+## 当前项目
+
+- 当前唯一目标：`C:\Users\180423\WeChatProjects\miniprogram-9`。
+- 开发者工具项目：`leicheng-ledger-migration`；AppID：`wx18411c8100c8cf95`；云环境：`cloud1-d0g54l5o1508c879f`。
+- 旧 Markdown、任务书或本 Skill 下文若出现 `miniprogram-7`，只按历史/迁移来源理解；不得据旧路径开发、预览或部署。实际状态只以本项目 `docs/76-todo.md` 为准。
 
 ## 入口
 

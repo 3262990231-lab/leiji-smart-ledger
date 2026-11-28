@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "绿创",
+  "navigationBarTitleText": "磊记",
   "navigationStyle": "custom",
   "usingComponents": {
     "top-nav": "/components/top-nav/top-nav",

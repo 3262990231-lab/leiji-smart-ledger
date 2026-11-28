@@ -84,7 +84,7 @@
         <jade-state wx:if="{{employeesLoading && !hasEmployees}}" state="loading" message="正在读取员工…" />
         <jade-state wx:elif="{{employeesFailed}}" state="error" message="{{errorText}}" bind:action="onRetryEmployees" />
         <jade-state wx:elif="{{isEmpty}}" state="empty" title="暂无员工"
-          message="员工的岗位由老板在员工详情里设置。" />
+          message="员工的职位由老板在员工详情里设置。" />
         <block wx:if="{{hasEmployees && !employeesFailed}}">
           <tap-feedback
             row-class="jade-customers-row {{index === employees.length - 1 ? 'jade-customers-row--last' : ''}}"

@@ -7,6 +7,7 @@ Module._resolveFilename = function (name, ...args) { return name === 'wx-server-
 const cloud = require(mockPath), mock = cloud.__mock, db = cloud.database();
 const rules = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/context-v2'));
 const session = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/session'));
+const legacyBridge = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/legacy-bridge'));
 const nativeTx = db.runTransaction.bind(db);
 let queue = Promise.resolve(), failCollection = null, beforeTx = null;
 // Test-local restriction, never modifies shared mock-cloud: real transactions
@@ -25,7 +26,7 @@ db.runTransaction = (callback) => {
   queue = task.catch(() => {}); return task;
 };
 function check(condition, label) { if (!condition) throw new Error(label || 'ASSERTION_FAILED'); }
-function snapshot(names = ['users', 'accounts', 'tenant_memberships', 'owner_entitlements', 'account_sessions', 'account_device_grants', 'tenant_settings', 'request_keys']) { return JSON.stringify(names.map((n) => mock.snapshot(n))); }
+function snapshot(names = ['users', 'accounts', 'tenant_memberships', 'owner_entitlements', 'account_sessions', 'account_device_grants', 'tenant_settings', 'tenant_subscriptions', 'request_keys']) { return JSON.stringify(names.map((n) => mock.snapshot(n))); }
 let now = Date.parse('2026-10-13T12:00:00+08:00');
 Date.now = () => now;
 let wx = { OPENID: '', APPID: 'v21test:app', ENV: 'offline-only' };
@@ -48,7 +49,12 @@ function seedEmployees(large = false) {
   for (const [role, n] of Object.entries(counts)) for (let i = 0; i < n; i++) {
     const alias = role + '-' + String(i).padStart(4, '0'), a = 'v21test:a:' + alias, m = 'v21test:m:' + alias;
     s.accounts.push(account(a, { personalProfile: { displayName: '姓名-' + alias, contactPhone: '' } }));
-    s.users.push({ _id: 'v21test:u:' + alias, accountId: a, tenant_id: s.tenant_settings[0]._id, role, is_active: large || i !== 0, version: 1, nick_name: '旧名-' + alias });
+    s.users.push({
+      _id: legacyBridge.bridgeId(a), legacyBridge: true, bridgeVersion: 1, accountId: a, activeIdentity: 'user',
+      tenant_id: s.tenant_settings[0]._id, role, active: large || i !== 0, is_active: large || i !== 0,
+      deleted: false, nick_name: '旧名-' + alias, phone: '', shop_address: '', profile_status: 'active',
+      profile_version: 1, version: 1, created_at: 1, updated_at: 1, source: 'v21test',
+    });
     s.tenant_memberships.push({ _id: m, memberId: m, accountId: a, tenantId: s.tenant_settings[0]._id, role, isActive: large || i !== 0, version: 1 });
   }
   if (!large) {
@@ -59,6 +65,21 @@ function seedEmployees(large = false) {
   }
   s.accounts.push(account('v21test:operator'));
   s.owner_entitlements.push({ _id: 'v21test:operator-ent', accountId: 'v21test:operator', tenantId: s.tenant_settings[0]._id, state: 'active', version: 1 });
+  s.tenant_subscriptions = [{
+    _id: s.tenant_settings[0]._id,
+    tenantId: s.tenant_settings[0]._id,
+    planCode: 'supreme',
+    planName: '至尊会员',
+    memberLimit: 1000,
+    activeMemberCount: s.tenant_memberships.filter((m) => m.tenantId === s.tenant_settings[0]._id && m.isActive !== false).length,
+    usageVersion: 1,
+    status: 'active',
+    periodStartAt: now,
+    periodEndAt: now + 30 * 86400000,
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
+  }];
   const token = context(s, 'v21test:operator', 'owner', null, s.owner_entitlements[s.owner_entitlements.length - 1]);
   return { seed: s, token };
 }
@@ -198,6 +219,21 @@ async function main() {
     check((await call(finToken, 'setEmployeeRoleV2', { targetMemberId: m.memberId, newRole: 'sales', expectedVersion: 1, clientRequestId: key('finance') })).code === 'FORBIDDEN', 'FINANCE_ROLE');
     check((await call(finToken, 'setEmployeeActiveV2', { targetMemberId: fin.memberId, isActive: false, expectedVersion: 1, clientRequestId: key('self') })).code === 'FORBIDDEN', 'FINANCE_SELF');
     check((await call(token, 'setEmployeeRoleV2', { targetMemberId: 'v21test:foreign', newRole: 'staff', expectedVersion: 1, clientRequestId: key('foreign') })).code === 'NOT_FOUND', 'CROSS_TENANT');
+  });
+  await test('N04-DOWNGRADE-CUSTOMER', async () => {
+    const { seed, token } = seedEmployees(); mock.reset(seed);
+    const m = seed.tenant_memberships[1];
+    const beforeCount = seed.tenant_subscriptions[0].activeMemberCount;
+    const r = await call(token, 'setEmployeeRoleV2', {
+      targetMemberId: m.memberId, newRole: 'user', expectedVersion: 1, clientRequestId: key('downgrade'),
+    });
+    const member = mock.snapshot('tenant_memberships').find((row) => row._id === m.memberId);
+    const user = mock.snapshot('users').find((row) => row.accountId === m.accountId);
+    const subscription = mock.snapshot('tenant_subscriptions').find((row) => row._id === m.tenantId);
+    check(r.code === 0 && r.data.memberId === m.memberId && r.data.role === 'user', 'WRITE');
+    check(member.role === 'user' && user.role === 'user', 'TWO_TABLES');
+    check(subscription.activeMemberCount === beforeCount - 1, 'MEMBER_COUNT');
+    check((await call(token, 'employeeDetailV2', { employeeRef: { kind: 'member', id: m.memberId } })).code === 'NOT_FOUND', 'LEAVES_EMPLOYEE_LIST');
   });
   await test('N04-GRANT-CONTEXT-REVOKE-OWNER-INDEPENDENT', async () => {
     const auth = require(path.join(ROOT, 'cloudfunctions/authAccount'));

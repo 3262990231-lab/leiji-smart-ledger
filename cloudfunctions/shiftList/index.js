@@ -105,6 +105,7 @@ function isOverlap(startA, endA, startB, endB) {
 }
 
 exports.main = async (event = {}) => {
+  return { ok: false, code: 'FEATURE_RETIRED', message: '排班功能已退役，工作人员入口使用私有记录' };
   const gate = migrationGate.guard('shiftList', event);
   if (gate) return gate;
   const { OPENID } = cloud.getWXContext();

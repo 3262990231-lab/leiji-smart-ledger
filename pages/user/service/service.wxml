@@ -5,12 +5,38 @@
       <view class="jade-main-note jade-main-eyebrow">用油服务</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
       <view class="jade-main-title">了解我们</view>
-      <view class="jade-main-note jade-main-sub">{{agentName ? '绿创 · ' + agentName : '绿创'}}</view>
+      <view class="jade-main-note jade-main-sub">{{agentName ? '磊记 · ' + agentName : '磊记'}}</view>
     </view>
     <view class="jade-main-work">
-      <view class="jade-main-panel jade-blank" wx:if="{{identityReady || browseMode}}" aria-label="了解我们内容暂留空"></view>
+      <block wx:if="{{identityReady || browseMode}}">
+        <view class="about-capsules" aria-live="polite">
+          <view class="jade-kpi about-capsule">
+            <view class="about-capsule__label fs-36">当前代理</view>
+            <view class="about-capsule__value fs-36">{{identityReady ? (agentName || '代理名称未设置') : '尚未绑定代理'}}</view>
+          </view>
+          <view class="jade-kpi about-capsule">
+            <view class="about-capsule__label fs-36">代理联系方式</view>
+            <view class="about-capsule__value fs-36">{{agentContactText}}</view>
+          </view>
+          <view class="jade-kpi about-capsule about-capsule--summary">
+            <view class="about-capsule__label fs-36">总消费</view>
+            <view class="about-capsule__value fs-36">{{summaryLoading ? '读取中…' : totalConsumptionText}}</view>
+            <view class="about-capsule__row fs-36"><text>已支付（含券）</text><text>{{paidIncludingCouponText}}</text></view>
+            <view class="about-capsule__row fs-36"><text>待缴清</text><text class="jade-debt">{{outstandingText}}</text></view>
+          </view>
+        </view>
+        <view class="jade-main-panel" wx:if="{{summaryFailed}}">
+          <view class="jade-error">{{summaryError}}</view>
+          <button class="jade-main-link" bindtap="onRetrySummary" disabled="{{summaryLoading}}">重新读取累计账务</button>
+        </view>
+        <view class="jade-main-panel" wx:if="{{!identityReady && browseMode}}">
+          <view class="jade-body">绑定代理后，这里会显示当前代理、联系方式和你的累计消费。</view>
+          <button class="jade-main-link" bindtap="onEnter">填写代理码</button>
+        </view>
+      </block>
       <view class="jade-error" wx:else><view class="jade-body">{{errorMessage}}</view><button class="jade-button jade-main-primary" bindtap="onEnter">重新进入</button></view>
     </view>
     <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+    <debt-reminder id="debt-reminder" />
   </view>
 </view>

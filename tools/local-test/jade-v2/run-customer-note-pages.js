@@ -266,7 +266,7 @@ function assertBrandPreserved(overrides) {
     'pages/admin/customer-assign/customer-assign', 'pages/sales/customers/customers', 'pages/staff/note-edit/note-edit'];
   for (const route of routes) {
     const page = o.pages && Object.prototype.hasOwnProperty.call(o.pages, route) ? o.pages[route] : read(route + '.wxml');
-    assert(!/绿创\s*[·，]|<image\b/i.test(page), route + ' no second brand/image');
+    assert(!/磊记\s*[·，]|<image\b/i.test(page), route + ' no second brand/image');
     for (const width of [320, 375, 390, 430]) for (const night of [false, true]) {
       const parent = (page.match(/<view\b[^>]*class="([^"]+)"/) || [])[1];
       assert(parent, route + ' root exists');
@@ -292,10 +292,10 @@ function assertBrandPreserved(overrides) {
   const theme = session.themeOf();
   try {
     session.setTheme('light'); def.lifetimes.attached.call(c);
-    assertEq(c.data.name, '绿创', 'default brand text'); assertEq(c.data.readingName, '绿创', 'default reading');
+    assertEq(c.data.name, '磊记', 'default brand text'); assertEq(c.data.readingName, '磊记', 'default reading');
     assertEq(c.data.textStyle, 'color:' + CONFIG.THEME.jade.brand + ';', 'light brand color');
     c.data.agentName = '  测试代理  '; def.observers['agentName, tone'].call(c);
-    assertEq(c.data.name, '绿创 · 测试代理', 'agent brand text'); assertEq(c.data.readingName, '绿创，测试代理', 'agent reading');
+    assertEq(c.data.name, '磊记 · 测试代理', 'agent brand text'); assertEq(c.data.readingName, '磊记，测试代理', 'agent reading');
     session.setTheme('night'); def.pageLifetimes.show.call(c);
     assertEq(c.data.a04NightClass, 'jade--night', 'show refreshes night class');
     assertEq(c.data.textStyle, 'color:' + require(path.join(ROOT,'utils/jade-theme')).getTokens('night').text + ';', 'night brand color');

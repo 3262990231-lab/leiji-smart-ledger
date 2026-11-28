@@ -19,15 +19,18 @@ const _ = db.command;
 const crypto = require('crypto');
 const contextV2 = require('./lib/context-v2');
 const migrationGate = require('./lib/migration-gate');
+const legacyBridge = require('./lib/legacy-bridge');
 
 const COLLECTION_USERS = 'users';
 const COLLECTION_CODES = 'agent_codes';
 
-const TENANT_NAMES = { leicheng: '莆田' };
+const TENANT_NAMES = { leicheng: '莆田', yincheng: '银城' };
 const DEFAULT_TENANT = 'leicheng';
 const DEFAULT_DAYS = 30;
 const CODE_RE = /^[A-Z0-9]{6}$/;
 const LOG_MAX = 20;
+const PLAN_LIMITS = Object.freeze({ free: 10, premium: 100, supreme: 1000 });
+const PLAN_NAMES = Object.freeze({ free: '免费版', premium: '尊贵会员', supreme: '至尊会员' });
 
 /* ===================== B03：推广签名（receipt-B03-start-addendum 裁定4） =====================
  * REFERRAL_TOKEN_SECRET（环境变量；不入库、不下发、不进日志/错误/响应）。
@@ -37,7 +40,9 @@ const LOG_MAX = 20;
  * TTL 为工程默认，随部署授权冻结（离线断言只要求含 expired 负例）。
  */
 const REFERRAL_DOMAIN = 'b03.referral|';
+const REFERRAL_SCENE_DOMAIN = 'b03.referral.scene|';
 const REFERRAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const REFERRAL_SCENE_RE = /^v1[A-Za-z0-9_-]{16}$/;
 
 let referralSecret = process.env.REFERRAL_TOKEN_SECRET || '';
 
@@ -58,6 +63,33 @@ function refSign(payloadText) {
 function buildReferralToken(payload) {
   const text = JSON.stringify(payload);
   return 'ref_' + refB64url(text) + '.' + refSign(text);
+}
+
+function buildReferralSceneRef(tenantId, salesMemberId) {
+  const digest = crypto.createHmac('sha256', Buffer.from(String(referralSecret), 'utf8'))
+    .update(REFERRAL_SCENE_DOMAIN + String(tenantId) + '\0' + String(salesMemberId), 'utf8')
+    .digest().slice(0, 12);
+  return 'v1' + refB64url(digest);
+}
+
+function sameSceneRef(left, right) {
+  const a = Buffer.from(String(left || ''), 'utf8');
+  const b = Buffer.from(String(right || ''), 'utf8');
+  return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
+}
+
+async function verifyReferralSceneRef(sceneRef, tenantId) {
+  if (!referralSecret) return { ok: false, code: 'INTERNAL', message: '服务暂未配置完成，请稍后重试' };
+  if (typeof sceneRef !== 'string' || !REFERRAL_SCENE_RE.test(sceneRef)) {
+    return { ok: false, code: 'INVALID_PARAM', message: '推广二维码无效' };
+  }
+  const rows = await contextV2.scan(db, 'tenant_memberships', { tenantId: String(tenantId), role: 'sales' });
+  const member = rows.filter(function (row) {
+    return row && row.deleted !== true && row.isActive !== false &&
+      sameSceneRef(buildReferralSceneRef(tenantId, row.memberId), sceneRef);
+  })[0] || null;
+  if (!member) return { ok: false, code: 'INVALID_PARAM', message: '推广业务员不可用' };
+  return { ok: true, member: member };
 }
 
 /** 校验 token：签名/版本/过期/租户一致；成员有效性由调用方再查（async 版见 verifyReferralToken）。 */
@@ -157,17 +189,86 @@ async function handleReferralCode(event) {
       issuedAt: new Date(now).toISOString(),
       expiresAt: new Date(now + REFERRAL_TTL_MS).toISOString(),
     };
+    const salesRef = buildReferralSceneRef(verdict.tenantId, verdict.memberId);
+    let qrFileId = null;
+    try {
+      const image = await cloud.openapi.wxacode.getUnlimited({
+        scene: 'c=' + String(view.code) + '&s=' + salesRef,
+        page: 'pages/index/index',
+        checkPath: false,
+        envVersion: 'trial',
+        width: 430,
+      });
+      if (image && image.buffer) qrFileId = 'data:image/png;base64,' + image.buffer.toString('base64');
+    } catch (_) {
+      qrFileId = null;
+    }
     return {
       code: 0,
       data: {
         publicCode: String(view.code),
         referralToken: buildReferralToken(payload),
-        qrFileId: null,
+        qrFileId: qrFileId,
       },
     };
   } catch (err) {
     console.error('[agentCode] referralCode 执行失败', { code: 'READ_FAILED', requestId: requestId });
     return failV2('RETRYABLE', true, '服务暂时不可用，请稍后重试');
+  }
+}
+
+function effectiveSubscription(row, now) {
+  if (!row || !PLAN_LIMITS[row.planCode]) return null;
+  const expired = row.planCode !== 'free' && Number(row.periodEndAt) > 0 && Number(row.periodEndAt) <= now;
+  const planCode = expired ? 'free' : row.planCode;
+  const memberLimit = PLAN_LIMITS[planCode];
+  const activeMemberCount = Number.isSafeInteger(row.activeMemberCount) && row.activeMemberCount >= 0 ? row.activeMemberCount : 0;
+  return {
+    planCode: planCode,
+    planName: PLAN_NAMES[planCode],
+    memberLimit: memberLimit,
+    activeMemberCount: activeMemberCount,
+    remaining: Math.max(0, memberLimit - activeMemberCount),
+    expiredPaidPlan: expired ? row.planCode : null,
+    periodStartAt: row.periodStartAt || null,
+    periodEndAt: row.periodEndAt || null,
+    status: expired ? 'expired' : row.status || 'active',
+    upgradeAvailable: false,
+    version: contextV2.version(row.version),
+  };
+}
+
+async function handlePlanStatus(event) {
+  const requestId = 'plan-' + crypto.randomBytes(8).toString('hex');
+  const failV2 = function (code, message) {
+    return { code: code, message: message || code, requestId: requestId, retryable: false };
+  };
+  try {
+    if (!event || event.schemaVersion !== 2 || contextV2.invalidFields(event, ['contextToken']).length ||
+        typeof event.contextToken !== 'string' || !contextV2.isValidTokenFormat(event.contextToken)) return failV2('INVALID_PARAM');
+    const record = await refGetFirst('account_sessions', { kind: 'context', tokenHash: contextV2.hashToken(event.contextToken) });
+    const account = record && await refGetDoc('accounts', record.accountId);
+    const membership = record && record.identity === contextV2.constants.IDENTITY_USER
+      ? await refGetFirst('tenant_memberships', { memberId: record.memberId }) : null;
+    const entitlement = record && record.identity === contextV2.constants.IDENTITY_OWNER
+      ? await refGetFirst('owner_entitlements', { accountId: record.accountId, tenantId: record.tenantId }) : null;
+    const verdict = contextV2.verifyContextRecord({ record, account, membership, entitlement, now: Date.now() });
+    if (!verdict.ok) return failV2('CONTEXT_EXPIRED');
+    if (verdict.identity !== 'owner' || verdict.role !== 'admin') return failV2('FORBIDDEN');
+    const tenantId = verdict.tenantId;
+    const code = await currentCodeOf(tenantId);
+    const subscription = await refGetDoc('tenant_subscriptions', tenantId);
+    return {
+      code: 0,
+      data: {
+        tenantId: tenantId,
+        code: code || null,
+        plan: effectiveSubscription(subscription, Date.now()),
+        subscriptionRequired: !subscription,
+      },
+    };
+  } catch (_) {
+    return failV2('RETRYABLE', '服务暂时不可用，请稍后重试');
   }
 }
 
@@ -179,7 +280,7 @@ const ok = (data) => ({ ok: true, data });
 const fail = (code, message) => ({ ok: false, code, message });
 
 function tenantName(tenantId) {
-  return TENANT_NAMES[tenantId] || tenantId || ''; // legacy response only; canonical tenantDisplayName is separate
+  return TENANT_NAMES[tenantId] || ''; // never expose an internal tenant id as a display name
 }
 
 function normalizeCode(raw) {
@@ -264,26 +365,32 @@ function bindingDraft(account, context) {
     !!(context && context.identityScope && context.identityScope.selectedIdentity === 'owner');
   if (!required) return null; // unmarked pre-R4 original identity flow
   const user = account.onboarding && account.onboarding.user, draft = user && user.serviceDraft;
-  if (!user || !Number.isSafeInteger(user.profileCompletedAt) || user.profileCompletedAt <= 0 || !draft ||
+  const completed = !!user && Number.isSafeInteger(user.profileCompletedAt) && user.profileCompletedAt > 0;
+  const deferred = !!user && Number.isSafeInteger(user.profileDeferredAt) && user.profileDeferredAt > 0;
+  if (deferred && !completed) return { draft: draft || { shopName: '', shopAddress: '', contactPhone: '' }, profilePending: true };
+  if (!user || !completed || !draft ||
       typeof draft.shopName !== 'string' || !draft.shopName.trim() || Array.from(draft.shopName.trim()).length > 30 ||
       typeof draft.shopAddress !== 'string' || Array.from(draft.shopAddress).length > 60 || typeof draft.contactPhone !== 'string' ||
       draft.contactPhone && !/^\d{11}$/.test(draft.contactPhone)) throw contextV2.error('FORBIDDEN');
-  return draft;
+  return { draft, profilePending: false };
 }
 async function bindV2(event) {
   const requestId = 'bind-' + crypto.randomBytes(8).toString('hex');
   const rejected = (code) => ({ code, message: code, requestId, retryable: code === 'RETRYABLE' });
   try {
-    if (event.schemaVersion !== 2 || contextV2.invalidFields(event, ['contextToken', 'publicCode', 'referralToken', 'expectedBindingVersion', 'clientRequestId']).length ||
+    if (event.schemaVersion !== 2 || contextV2.invalidFields(event, ['contextToken', 'publicCode', 'referralToken', 'salesRef', 'expectedBindingVersion', 'clientRequestId']).length ||
         !contextV2.validRequestId(event.clientRequestId) || !Number.isSafeInteger(event.expectedBindingVersion) || event.expectedBindingVersion < 1 ||
         typeof event.publicCode !== 'string' || !contextV2.isValidTokenFormat(event.contextToken)) return rejected('INVALID_PARAM');
+    if (event.salesRef !== undefined && event.salesRef !== null &&
+        (typeof event.salesRef !== 'string' || !REFERRAL_SCENE_RE.test(event.salesRef))) return rejected('INVALID_PARAM');
+    if (event.salesRef && event.referralToken) return rejected('INVALID_PARAM');
     const record = await refGetFirst('account_sessions', { kind: 'context', tokenHash: contextV2.hashToken(event.contextToken) });
     const account = record && await contextV2.readDoc(db, 'accounts', record.accountId);
     if (account) bindingDraft(account, record);
     if (record && account && record.revokeReason === 'binding_completed') {
       const oldKey = contextV2.requestKey(account._id, 'bindV2', event.clientRequestId);
       const old = await contextV2.readDoc(db, 'request_keys', oldKey);
-      const hash = contextV2.hashToken(contextV2.stable({ publicCode: normalizeCode(event.publicCode), referralTokenHash: event.referralToken ? contextV2.hashToken(event.referralToken) : null, expectedBindingVersion: event.expectedBindingVersion }));
+      const hash = contextV2.hashToken(contextV2.stable({ publicCode: normalizeCode(event.publicCode), referralTokenHash: event.referralToken ? contextV2.hashToken(event.referralToken) : null, salesRefHash: event.salesRef ? contextV2.hashToken(event.salesRef) : null, expectedBindingVersion: event.expectedBindingVersion }));
       const grant = record.grantId && await contextV2.readDoc(db, 'account_device_grants', record.grantId);
       if (old && old.sourceContextId === record._id && record.expiresAt > Date.now() && account.status === 'active' && !account.deleted &&
           account.authVersion === record.authVersion && contextV2.version(account.securityVersion) === contextV2.version(record.securityVersion) &&
@@ -297,29 +404,33 @@ async function bindV2(event) {
     const settings = await contextV2.readDoc(db, 'tenant_settings', tenantId);
     if (!settings || settings.deleted) return rejected('NOT_FOUND');
     const key = contextV2.requestKey(account._id, 'bindV2', event.clientRequestId);
-    const requestHash = contextV2.hashToken(contextV2.stable({ publicCode: normalizeCode(event.publicCode), referralTokenHash: event.referralToken ? contextV2.hashToken(event.referralToken) : null, expectedBindingVersion: event.expectedBindingVersion }));
-    const [bridges, members, wxCredentials] = await Promise.all([
-      contextV2.scan(db, 'users', { accountId: account._id }), contextV2.scan(db, 'tenant_memberships', { accountId: account._id }), contextV2.scan(db, 'account_credentials', { accountId: account._id, kind: 'wechat' })
+    const requestHash = contextV2.hashToken(contextV2.stable({ publicCode: normalizeCode(event.publicCode), referralTokenHash: event.referralToken ? contextV2.hashToken(event.referralToken) : null, salesRefHash: event.salesRef ? contextV2.hashToken(event.salesRef) : null, expectedBindingVersion: event.expectedBindingVersion }));
+    const [members, wxCredentials] = await Promise.all([
+      contextV2.scan(db, 'tenant_memberships', { accountId: account._id }), contextV2.scan(db, 'account_credentials', { accountId: account._id, kind: 'wechat' })
     ]);
     const prior = await contextV2.readDoc(db, 'request_keys', key);
-    if (!prior && (bridges.length || members.length)) return rejected(bridges.length !== 1 || members.length !== 1 ? 'MEMBERSHIP_SYNC_REQUIRED' : 'BINDING_REQUIRED');
+    if (!prior && members.length) return rejected(members.length !== 1 ? 'MEMBERSHIP_SYNC_REQUIRED' : 'BINDING_REQUIRED');
     if (wxCredentials.length > 1) return rejected('MEMBERSHIP_SYNC_REQUIRED');
     const openid = wxCredentials.length ? wxCredentials[0].wechatOpenId : null;
-    if (!prior && openid && (await contextV2.scan(db, 'users', { _openid: openid })).length) return rejected('MEMBERSHIP_SYNC_REQUIRED');
+    await legacyBridge.assertNoConflict(db, contextV2, account._id, openid);
     let referralMember = null;
-    if (event.referralToken != null && event.referralToken !== '') {
+    if (event.salesRef) {
+      const checked = await verifyReferralSceneRef(event.salesRef, tenantId);
+      if (!checked.ok) return rejected(checked.code);
+      referralMember = checked.member;
+    } else if (event.referralToken != null && event.referralToken !== '') {
       if (typeof event.referralToken !== 'string') return rejected('INVALID_PARAM');
       const checked = await verifyReferralToken(event.referralToken, tenantId);
       if (!checked.ok) return rejected(checked.code);
       referralMember = await refGetFirst('tenant_memberships', { memberId: checked.payload.salesMemberId });
     }
     const memberId = 'member_' + contextV2.hashToken(account._id + '\0' + tenantId).slice(0, 40);
-    const customerId = 'customer_' + contextV2.hashToken(account._id).slice(0, 40);
+    const customerId = legacyBridge.bridgeId(account._id);
     const result = await db.runTransaction(async (tx) => {
       const a = await contextV2.readDoc(tx, 'accounts', account._id);
       const c = await contextV2.readDoc(tx, 'account_sessions', record._id);
       if (!contextV2.verifyContextRecord({ record: c, account: a, now: Date.now() }).ok || c.identity !== 'account') throw contextV2.error('CONTEXT_EXPIRED');
-      const draft = bindingDraft(a, c); // before replay and every business write
+      const draftInfo = bindingDraft(a, c); // before replay and every business write
       const old = await contextV2.readDoc(tx, 'request_keys', key);
       if (old) { if (old.requestHash !== requestHash) throw contextV2.error('IDEMPOTENCY_CONFLICT'); return old.resultData; }
       if (contextV2.version(a.bindingVersion) !== event.expectedBindingVersion) throw contextV2.error('VERSION_CONFLICT');
@@ -327,28 +438,47 @@ async function bindV2(event) {
       const code = await contextV2.readDoc(tx, 'agent_codes', found.row._id);
       const ts = await contextV2.readDoc(tx, 'tenant_settings', tenantId);
       if (!code || code.active === false || code.tenant_id !== tenantId || normalizeCode(code.code) !== normalizeCode(event.publicCode) || code.expires_at && new Date(code.expires_at).getTime() <= Date.now() || !ts || ts.deleted) throw contextV2.error('NOT_FOUND');
-      if (await contextV2.readDoc(tx, 'users', customerId) || await contextV2.readDoc(tx, 'tenant_memberships', memberId)) throw contextV2.error('MEMBERSHIP_SYNC_REQUIRED');
+      const subscription = await contextV2.readDoc(tx, 'tenant_subscriptions', tenantId);
+      const plan = effectiveSubscription(subscription, Date.now());
+      if (!plan) throw contextV2.error('AGENT_SUBSCRIPTION_REQUIRED');
+      if (plan.activeMemberCount >= plan.memberLimit) throw contextV2.error('AGENT_MEMBER_LIMIT_REACHED');
+      if (await contextV2.readDoc(tx, 'tenant_memberships', memberId)) throw contextV2.error('MEMBERSHIP_SYNC_REQUIRED');
       if (referralMember) {
         const sales = await contextV2.readDoc(tx, 'tenant_memberships', referralMember._id);
         if (!sales || sales.deleted || sales.isActive === false || sales.role !== 'sales' || sales.tenantId !== tenantId || sales.version !== referralMember.version) throw contextV2.error('FORBIDDEN');
       }
       const now = Date.now();
-      const user = { accountId: a._id, tenant_id: tenantId, role: 'user', is_active: true, deleted: false, version: 1, profile_version: 1, nick_name: '', phone: '', shop_address: '', created_at: now };
-      if (draft) Object.assign(user, { nick_name: draft.shopName, phone: draft.contactPhone, shop_address: draft.shopAddress });
-      if (openid) user._openid = openid; // no manufactured login identity for password-only accounts
-      if (referralMember) { user.assignedSalesId = String(referralMember.memberId || referralMember._id); user.assignedAt = now; }
-      await tx.collection('users').doc(customerId).set({ data: user });
-      await tx.collection('tenant_memberships').doc(memberId).set({ data: { memberId, accountId: a._id, tenantId, role: 'user', isActive: true, version: 1, customerId, createdAt: now } });
+      const membership = { memberId, accountId: a._id, tenantId, role: 'user', isActive: true, version: 1, customerId, createdAt: now };
+      await tx.collection('tenant_memberships').doc(memberId).set({ data: membership });
+      await legacyBridge.sync(tx, contextV2, Object.assign(legacyBridge.targetFor(a, {
+        selectedIdentity: 'user',
+        routeState: 'ready',
+        member: membership,
+        entitlement: null,
+        openid: openid,
+        profileVersion: contextV2.version(a.personalProfileVersion),
+        profileStatus: draftInfo && draftInfo.profilePending ? 'pending' : 'active',
+        now: now,
+      }), referralMember ? {
+        assignedSalesId: String(referralMember.memberId || referralMember._id),
+        assignedAt: now,
+        assignedVia: 'referral',
+      } : {}));
       await tx.collection('accounts').doc(a._id).update({ data: { bindingVersion: event.expectedBindingVersion + 1, permissionRevision: contextV2.version(a.permissionRevision) + 1, userBinding: { tenantId, memberId, customerId }, userMemberId: memberId } });
       await tx.collection('account_sessions').doc(c._id).update({ data: { revokedAt: now, revokeReason: 'binding_completed' } });
       await tx.collection('tenant_settings').doc(tenantId).update({ data: { employeeScopeVersion: contextV2.version(ts.employeeScopeVersion) + 1 } });
+      await tx.collection('tenant_subscriptions').doc(tenantId).update({ data: {
+        activeMemberCount: plan.activeMemberCount + 1,
+        usageVersion: contextV2.version(subscription.usageVersion) + 1,
+        updatedAt: now,
+      } });
       const data = { contractRevision: '2.1', memberId, customerId, tenantDisplayName: contextV2.tenantDisplayName(ts, tenantId), bindingVersion: event.expectedBindingVersion + 1, requiresContextRefresh: true };
       await tx.collection('request_keys').doc(key).set({ data: { action: 'bindV2', accountId: a._id, sourceContextId: c._id, requestHash, resultData: data, createdAt: now } });
       return data;
     });
     return { code: 0, data: result };
   } catch (e) {
-    return rejected(['INVALID_PARAM', 'CONTEXT_EXPIRED', 'FORBIDDEN', 'NOT_FOUND', 'BINDING_REQUIRED', 'MEMBERSHIP_SYNC_REQUIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT'].includes(e.code) ? e.code : 'RETRYABLE');
+    return rejected(['INVALID_PARAM', 'CONTEXT_EXPIRED', 'FORBIDDEN', 'NOT_FOUND', 'BINDING_REQUIRED', 'MEMBERSHIP_SYNC_REQUIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'AGENT_SUBSCRIPTION_REQUIRED', 'AGENT_MEMBER_LIMIT_REACHED'].includes(e.code) ? e.code : 'RETRYABLE');
   }
 }
 
@@ -358,6 +488,7 @@ exports.main = async (event = {}) => {
   const action = String(event.action || '');
   // B03：V2 新动作走独立分支（V2 信封＋contextToken）；旧动作路径原样保留。
   if (action === 'referralCode') return handleReferralCode(event);
+  if (action === 'planStatus') return handlePlanStatus(event);
   if (action === 'bindV2') return bindV2(event);
   try {
     // ---------- 只读：校验一个码（扫码/输入后先看它属于谁，不写库） ----------
@@ -644,6 +775,9 @@ exports._test = {
   },
   buildReferralToken: function (payload) {
     return buildReferralToken(payload);
+  },
+  buildReferralSceneRef: function (tenantId, salesMemberId) {
+    return buildReferralSceneRef(tenantId, salesMemberId);
   },
   constants: { referralTtlMs: REFERRAL_TTL_MS, v2Actions: ['referralCode'] },
 };

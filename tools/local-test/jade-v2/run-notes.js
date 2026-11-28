@@ -270,7 +270,7 @@ async function main() {
   });
 
   // ---------- NOTE-05 搜索置顶删除 ----------
-  await scenario('NOTE-05', '60 条：字面搜索特殊字符、置顶稳定、第 3 页命中、软删 deleted=true 非物理', withNotes(F.notes05, {
+  await scenario('NOTE-05', '60 条：字面搜索、置顶稳定且可双向切换、第 3 页命中、软删 deleted=true 非物理', withNotes(F.notes05, {
     account_sessions: [staffACtx().record],
   }), async function () {
     const staffA = staffACtx().token;
@@ -283,6 +283,9 @@ async function main() {
     const paren = await callN(v2('list', staffA, { query: '(', limit: 20 }));
     const noMatch = await callN(v2('list', staffA, { query: '\\d', limit: 20 }));
     const normal = await callN(v2('list', staffA, { query: '记录内容', limit: 100 }));
+    const pinOn = await callN(v2('pin', staffA, { noteId: 'm59', isPinned: true, expectedVersion: 1, clientRequestId: idem('n05c') }));
+    const pinOff = await callN(v2('pin', staffA, { noteId: 'm59', isPinned: false, expectedVersion: 2, clientRequestId: idem('n05d') }));
+    const m59 = mock.snapshot('staff_notes').filter(function (r) { return r._id === 'm59'; })[0];
     const removed = await callN(v2('remove', staffA, { noteId: 'm50', expectedVersion: 1, clientRequestId: idem('n05a') }));
     const listAfter = await callN(v2('list', staffA, { limit: 100 }));
     const detailAfter = await callN(v2('detail', staffA, { noteId: 'm50' }));
@@ -296,6 +299,7 @@ async function main() {
         paren.code === 0 && paren.data.total === 1 && paren.data.items[0].noteId === 'm45' &&
         noMatch.code === 0 && noMatch.data.total === 0 &&
         normal.code === 0 && normal.data.total === 59 &&
+        pinOn.code === 0 && pinOff.code === 0 && m59.isPinned === false && m59.version === 3 &&
         removed.code === 0 && removed.data.deleted === true &&
         listAfter.data.total === 59 && detailAfter.code === 'NOT_FOUND' &&
         raw.deleted === true && raw.body === '记录内容m50' &&
@@ -303,6 +307,7 @@ async function main() {
       note: '总/唯一=' + pages.total + '/' + unique.length + ' m45位置(0基)=' + m45Index + ' 置顶首位=' + first +
         ' 特殊搜索(.*+)= ' + special.data.total + ' (字面()= ' + paren.data.total + ' (\\d)= ' + noMatch.data.total +
         ' 常规搜索=' + normal.data.total +
+        ' 置顶开/关=' + pinOn.code + '/' + pinOff.code + ' 终点置顶/版本=' + m59.isPinned + '/' + m59.version +
         ' 软删=' + removed.data.deleted + ' 列表=' + listAfter.data.total + ' 详情=' + detailAfter.code +
         ' 原行仍在=' + (!!raw) + ' 二次删=' + secondRemove.code,
     };
@@ -537,8 +542,8 @@ const NUM_META = {
     expected: { 仅1条: true, 失败不提示成功: true, 超时不盲目用新key: 'A线客户端' },
   },
   'NOTE-05': {
-    source: 'staffNote', fixture: { 笔记: 60, 特殊字符: '.*+', 置顶: 'm60', 第3页: 'm45' },
-    expected: { 字面搜索完整: true, 置顶稳定: true, 软删除deletedtrue: true, 详情不可读: true, 非物理删除: true },
+    source: 'staffNote', fixture: { 笔记: 60, 特殊字符: '.*+', 置顶: 'm60', 双向: 'm59开→关', 第3页: 'm45' },
+    expected: { 字面搜索完整: true, 置顶稳定: true, 置顶开: 'code0', 取消置顶: 'code0', 软删除deletedtrue: true, 详情不可读: true, 非物理删除: true },
   },
   'NOTE-06': {
     source: 'staffNote', fixture: { 变岗: 'staff→finance', 转租户: true },

@@ -56,7 +56,7 @@ async function run() {
     check((await call('logout', { sessionToken: token, clientRequestId: key() })).code === 0, 'BASIC_LOGOUT_IDEMPOTENT');
   });
   await test('R1-04-SELECT-CAS-IDEM-STALE-SESSION-NO-TTL-EXTENSION', async () => {
-    reset(); const a = await newAccount(), second = await t.wechat(), s = rows('account_sessions')[0], k = key();
+    reset(); const a = await newAccount('phoneCode'), second = await t.entry(await t.challenge()), s = rows('account_sessions')[0], k = key();
     setTime(NOW + 1000); const r = await select(a.sessionToken, 'user', 1, k); check(r.code === 0 && r.data.nextStep === 'customerProfile' && r.data.onboardingVersion === 2, 'SELECT');
     const after = rows('account_sessions').find(x => x._id === s._id); check(after.expiresAt === s.expiresAt && after.slidingMaxAt === s.slidingMaxAt && after.identityScope.selectedIdentity === 'user', 'SCOPE_AND_TTL');
     const before = snapshot(); check((await select(a.sessionToken, 'user', 1, k)).code === 0 && snapshot() === before, 'SELECT_IDEM_NO_WRITE');
@@ -69,6 +69,32 @@ async function run() {
     reset(); const c = await newAccount(); const competing = await Promise.all([select(c.sessionToken, 'user'), select(c.sessionToken, 'owner')]);
     check(competing.filter(r => r.code === 0).length === 1 && rows('accounts')[0].onboarding.version === 2, 'DIFFERENT_IDENTITIES_ONE_WINNER');
   });
+  await test('R5-SESSION-SCOPE-WRITE-REPLACES-WITH-SET', async () => {
+    reset(); const a = await newAccount(), original = db.runTransaction;
+    const writes = [];
+    db.runTransaction = callback => original.call(db, tx => callback({
+      collection(name) {
+        const collection = tx.collection(name);
+        if (name !== 'account_sessions') return collection;
+        return {
+          doc(id) {
+            const ref = collection.doc(id);
+            return {
+              get: options => ref.get(options),
+              set: options => { writes.push(options.data); return ref.set(options); },
+              update: () => Promise.reject(Object.assign(new Error('SYNTHETIC_SESSION_UPDATE_REJECTED'), { errCode: -999999 })),
+            };
+          },
+        };
+      },
+    }));
+    try {
+      const r = await select(a.sessionToken);
+      check(r.code === 0 && r.data.nextStep === 'customerProfile', 'SET_PATH_SELECT');
+      check(writes.length === 1 && writes[0].identityScope.selectedIdentity === 'user', 'SET_PATH_SCOPE');
+      check(!Object.prototype.hasOwnProperty.call(writes[0], '_id') && !Object.prototype.hasOwnProperty.call(writes[0], '_openid'), 'SET_PATH_SYSTEM_FIELDS');
+    } finally { db.runTransaction = original; }
+  });
   await test('R1-05-N18-N19-N27-PROFILE-GATE-CONTACT-INDEPENDENCE', async () => {
     for (const identity of ['user', 'owner']) {
       reset(); const a = await chosen(identity);
@@ -78,9 +104,9 @@ async function run() {
       check(c.data.personalProfile.displayName === personal.displayName.trim() && rows('users').length === 0 && rows('tenant_memberships').length === 0 && rows('owner_entitlements').length === 0, 'PROFILE_NOT_QUALIFICATION');
       const refresh = await call('refreshContext', { sessionToken: a.sessionToken, clientRequestId: key() }); check(refresh.code === 0 && refresh.data.identity === 'account' && refresh.data.role === null, 'BASE_ONLY_AFTER_PROFILE');
       const credBefore = JSON.stringify(rows('account_credentials'));
-      check((await call('updatePersonalProfile', { sessionToken: a.sessionToken, displayName: '新共用名', contactPhone: '13700000000', expectedVersion: 2, clientRequestId: key() })).code === 0, 'PERSONAL_EDIT');
+      check((await call('updatePersonalProfile', { sessionToken: a.sessionToken, displayName: '新共用名', expectedVersion: 2, clientRequestId: key() })).code === 0, 'PERSONAL_EDIT');
       check(JSON.stringify(rows('account_credentials')) === credBefore, 'CONTACT_NOT_CREDENTIAL');
-      if (identity === 'user') check(rows('accounts')[0].onboarding.user.serviceDraft.contactPhone === personal.contactPhone, 'COPY_CONTACT_ONCE');
+      if (identity === 'user') check(rows('accounts')[0].onboarding.user.serviceDraft.contactPhone === personal.contactPhone, 'DRAFT_CONTACT_UNCHANGED');
     }
   });
   await test('N30-DUAL-CAS-MATRIX-IDEM-ROLLBACK-CONCURRENCY', async () => {
@@ -117,9 +143,11 @@ async function run() {
       const member = { _id: 'member-' + role, memberId: 'member-' + role, accountId: a._id, tenantId: 'offline-tenant', role, isActive: true, version: 1 };
       const owner = { _id: 'owner-' + role, accountId: a._id, tenantId: 'offline-tenant', state: 'active', version: 1 };
       const credId = 'cred_wechat_' + rules.hashToken(WX.OPENID).slice(0, 32);
-      reset({ accounts: [a], account_credentials: [{ _id: credId, accountId: a._id, kind: 'wechat', wechatOpenId: WX.OPENID }],
+      const phoneCred = 'cred_phone_' + rules.hashToken(t.phone).slice(0, 32);
+      reset({ accounts: [a], account_credentials: [{ _id: credId, accountId: a._id, kind: 'wechat', wechatOpenId: WX.OPENID },
+          { _id: phoneCred, accountId: a._id, kind: 'phone', phoneE164: t.phone }],
         tenant_memberships: role === 'admin' ? [] : [member], owner_entitlements: role === 'admin' ? [owner] : [] });
-      const r = await t.wechat(); check(r.code === 0 && r.data.nextStep === 'ready', 'LEGACY_READY:' + role);
+      const r = await t.entry(await t.challenge()); check(r.code === 0 && r.data.nextStep === 'ready', 'LEGACY_READY:' + role);
       const before = snapshot(); const view = await call('getOnboarding', { sessionToken: r.data.sessionToken }); check(view.code === 0 && view.data.nextStep === 'ready' && before === snapshot(), 'LEGACY_NO_READ_MIGRATION');
       const c = await call('refreshContext', { sessionToken: r.data.sessionToken, clientRequestId: key() }); check(c.code === 0 && c.data.role === role, 'ROLE_NOT_COERCED:' + role);
       check(!rows('accounts')[0].onboardingRevision && !rows('accounts')[0].onboarding, 'NO_LEGACY_BACKFILL');
@@ -128,9 +156,21 @@ async function run() {
   await test('N23-SWITCH-TARGET-PENDING-REVOKES-OLD-CONTEXT', async () => {
     reset(); const a = await chosen(); check((await complete(a.sessionToken)).code === 0, 'COMPLETE_FIRST');
     const old = await call('refreshContext', { sessionToken: a.sessionToken, clientRequestId: key() }); check(old.code === 0, 'OLD_CONTEXT');
+    const issued = await call('enableDeviceResume', { sessionToken: a.sessionToken, clientRequestId: key() });
+    check(issued.code === 0 && issued.data.grantId, 'PENDING_RESUME_GRANT');
     const r = await call('switchIdentity', { sessionToken: a.sessionToken, identity: 'owner', clientRequestId: key() });
-    check(r.code === 0 && r.data.nextStep === 'ownerProfile' && !r.data.contextToken && r.data.contextExpiresAt === null && r.data.persistentEnabled === false, 'PENDING_NO_CONTEXT');
+    check(r.code === 0 && r.data.nextStep === 'ownerProfile' && !r.data.contextToken && r.data.contextExpiresAt === null &&
+      r.data.persistentEnabled === false && r.data.r4ProfileRequired === true &&
+      Number.isSafeInteger(r.data.personalProfileVersion) && r.data.identityResume.state === 'profilePending' &&
+      r.data.identityResume.grantId === issued.data.grantId, 'PENDING_NO_CONTEXT');
     check((await call('getContext', { contextToken: old.data.contextToken })).code === 'CONTEXT_EXPIRED', 'OLD_CONTEXT_INVALID');
+    const grantRow = rows('account_device_grants').find((row) => row.grantId === issued.data.grantId);
+    check(grantRow && grantRow.status === 'active' && grantRow.selectedIdentity === 'owner' &&
+      grantRow.identityScope.routeState === 'needsActivation', 'PENDING_GRANT_ACTIVE');
+    const resumed = await call('resumeDevice', { grantId: issued.data.grantId, deviceToken: issued.data.deviceToken, clientRequestId: key() });
+    check(resumed.code === 0 && resumed.data.nextIdentity === 'owner' && resumed.data.nextStep === 'ownerProfile' &&
+      resumed.data.r4ProfileRequired === true && resumed.data.contextToken === null &&
+      resumed.data.contextExpiresAt === null && Number.isSafeInteger(resumed.data.personalProfileVersion), 'PENDING_RESUME_PROFILE:' + resumed.code);
     check((await call('refreshContext', { sessionToken: r.data.sessionToken, clientRequestId: key() })).code === 'FORBIDDEN', 'SWITCH_CANNOT_BYPASS');
     const back = await call('switchIdentity', { sessionToken: r.data.sessionToken, identity: 'user', clientRequestId: key() }); check(back.code === 0 && !!back.data.contextToken, 'SWITCH_BACK_SERVER_ONLY');
   });

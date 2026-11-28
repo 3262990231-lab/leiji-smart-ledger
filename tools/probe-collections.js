@@ -37,7 +37,7 @@ const MODULE_DIR = path.join(process.env.TEMP || '/tmp', 'mp-automator', 'node_m
 const ENDPOINT = process.env.AUTO_ENDPOINT || 'ws://127.0.0.1:9420';
 
 /** 期望全部为"存在且权限最严"的集合 */
-const TARGETS = ['users', 'shifts', 'oil_records', 'requests', 'ledger_entries'];
+const TARGETS = ['users', 'shifts', 'oil_records', 'requests', 'ledger_entries', 'tenant_subscriptions'];
 
 /**
  * 预热用的哨兵集合名：**故意取一个不存在的名字**，所以它必然回 ResourceNotFound。

@@ -16,12 +16,14 @@
           <button class="jade-main-link" bindtap="onOpenProfile">个人资料 ›</button>
           <view class="jade-detail-row jade-mine-night" data-part="night-mode">
             <text class="jade-main-field-label">夜间模式</text>
-            <switch checked="{{night}}" disabled="{{saveBusy || !themeReadable}}" bindchange="onNightChange" color="#2D6A55" aria-label="夜间模式" />
+            <switch checked="{{night}}"
+                    disabled="{{saveBusy || !themeReadable}}"
+                    bindchange="onNightChange"
+                    color="#2D6A55"
+                    aria-label="夜间模式" />
           </view>
           <view class="jade-error" wx:if="{{saveError}}">{{saveError}}</view>
           <button class="jade-main-link" wx:if="{{!themeReadable}}" bindtap="onRetryPreferences" disabled="{{saveBusy}}">重新读取云端偏好</button>
-          <button class="jade-main-link" bindtap="onOpenSecurity">账号安全 ›</button>
-          <button class="jade-main-link" wx:if="{{isOwner}}" bindtap="onOpenMigration">迁移账号映射 ›</button>
         </view>
         <view class="jade-main-panel" data-part="personal-secondary">
           <button class="jade-main-link" bindtap="onOpenContact">联系我们 ›</button>

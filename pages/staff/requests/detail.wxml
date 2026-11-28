@@ -19,7 +19,14 @@
     <view class="jade-main-hero jade-header">
       <view class="jade-main-eyebrow jade-header-note fs-32">{{workAreaText}}</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
-      <view class="jade-main-title">{{mode === 'edit' ? '编辑订单' : (mode === 'complete' ? '完成并记账' : req.contactName)}}</view>
+      <view
+        class="jade-main-title"
+        wx:if="{{mode === 'view' && canOpenCustomer}}"
+        bindtap="onOpenCustomer"
+        role="link"
+        aria-label="查看该客户详情"
+      >{{req.contactName}}</view>
+      <view class="jade-main-title" wx:else>{{mode === 'edit' ? '编辑订单' : (mode === 'complete' ? '完成并记账' : req.contactName)}}</view>
       <view class="jade-main-sub jade-header-note fs-32">{{mode === 'view' ? '加油申报' : req.contactName}}{{mode === 'complete' ? ' · 加油' : ''}}</view>
     </view>
 
@@ -40,10 +47,11 @@
       <!-- A02-I07：实收/原始欠款/券/消费（分口径；消费含券，实收=实际收款，未知「—」） -->
       <view class="jade-main-panel" wx:if="{{req.showMoney}}">
         <view class="jade-section-title">金额</view>
+        <view class="jade-detail-row"><text class="jade-detail-label">应收</text><text class="jade-detail-value">{{req.recReceivableText}}</text></view>
         <view class="jade-detail-row"><text class="jade-detail-label">实收</text><text class="jade-detail-value">{{req.recPaidText}}</text></view>
-        <view class="jade-detail-row"><text class="jade-detail-label">原始欠款</text><text class="jade-detail-value">{{req.recDebtText}}</text></view>
         <view class="jade-detail-row"><text class="jade-detail-label">券</text><text class="jade-detail-value">{{req.recCouponText}}</text></view>
-        <view class="jade-detail-row"><text class="jade-detail-label">消费</text><text class="jade-detail-value">{{req.recConsumptionText}}</text></view>
+        <view class="jade-detail-row"><text class="jade-detail-label">本单欠款</text><text class="jade-detail-value">{{req.recDebtText}}</text></view>
+        <view class="jade-detail-row" wx:if="{{req.owedText && req.owedText !== '0'}}"><text class="jade-detail-label">当前累计欠款</text><text class="jade-detail-value jade-debt">{{req.owedText}}</text></view>
       </view>
 
       <!-- A02-I07：纸券证据（照片/面额/备注；电子券不在此重复展示） -->
@@ -51,9 +59,9 @@
         <view class="jade-section-title">纸券证据</view>
         <view class="jade-detail-row" wx:if="{{req.paperFaceText}}"><text class="jade-detail-label">面额</text><text class="jade-detail-value">{{req.paperFaceText}}</text></view>
         <view class="jade-detail-photos" wx:if="{{req.paperFiles.length}}">
-          <image class="jade-detail-photo" wx:for="{{req.paperFiles}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPaper" aria-label="纸券照片，第{{index + 1}}张，点击查看完整原图" />
+          <image class="jade-detail-photo" wx:for="{{req.paperFiles}}" wx:key="*this" src="{{item}}" mode="aspectFill" show-menu-by-longpress="{{true}}" data-index="{{index}}" bindtap="onPreviewPaper" aria-label="纸券照片，第{{index + 1}}张，点击查看完整原图" />
         </view>
-        <view class="jade-muted-line" wx:if="{{req.paperFiles.length}}">共 {{req.paperFiles.length}} 张；点击缩略图查看完整原图与当前位置。</view>
+        <view class="jade-muted-line" wx:if="{{req.paperFiles.length}}">共 {{req.paperFiles.length}} 张；点击查看大图，预览中可长按保存。</view>
         <view class="jade-muted-line" wx:if="{{req.paperRemark}}">纸券备注：{{req.paperRemark}}</view>
       </view>
 
@@ -79,7 +87,7 @@
       </view>
 
       <!-- A02-I07：操作区（放最后；显示项全部由服务端 capabilities 门控） -->
-      <view class="jade-main-panel" wx:if="{{canAccept || canFill || canEditPending || canConfirmRecord || canViewEntry || canCreateAmendment || canConfirmAmendment || showOpsHint}}">
+      <view class="jade-main-panel" wx:if="{{canAccept || canFill || canEditPending || canConfirmRecord || canViewEntry || canCorrectRecord || showOpsHint}}">
         <view class="jade-section-title">操作</view>
         <view class="jade-ops">
           <view class="jade-ghost-btn" wx:if="{{canAccept || canFill}}" bindtap="onGoEdit">编辑信息</view>
@@ -88,8 +96,7 @@
           <view class="jade-ghost-btn" wx:if="{{canEditPending}}" bindtap="onGoRecord">修改（保存后仍待确认）</view>
           <view class="jade-primary-btn" wx:if="{{canConfirmRecord}}" bindtap="onGoConfirmRecord">核对入账</view>
           <view class="jade-ghost-btn" wx:if="{{canViewEntry}}" bindtap="onGoRecord">查看账目</view>
-          <view class="jade-primary-btn" wx:if="{{canCreateAmendment}}" bindtap="onGoRecord">更正</view>
-          <view class="jade-primary-btn" wx:if="{{canConfirmAmendment}}" bindtap="onGoRecord">核对更正草稿</view>
+          <view class="jade-primary-btn" wx:if="{{canCorrectRecord}}" bindtap="onGoRecord">{{correctRecordLabel}}</view>
           <view class="jade-muted-line" wx:if="{{showOpsHint}}">账目修改/核对/更正由管理端执行。</view>
         </view>
       </view>
@@ -167,6 +174,7 @@
         bind:paper-input="onPaperInput"
         bind:paper-photo-add="onPaperAddPhoto"
         bind:paper-photo-remove="onPaperRemovePhoto"
+        bind:paper-photo-preview="onPreviewUploadedPaper"
       />
       <view class="jade-main-panel jade-actions-panel">
         <view class="jade-primary-btn jade-primary-btn--block" bindtap="onCompleteSheetConfirm">{{sheetSubmitting ? '保存中…' : '确认完成并记账'}}</view>

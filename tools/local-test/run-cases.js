@@ -113,18 +113,21 @@ must('A-03', 'non-admin calls userList/setActive on another user', {
   },
 });
 
-must('A-04', 'non-admin calls shiftList/all', {
+must('A-04', 'shiftList/all is retired without writing', {
   actor: USER1,
   seed: BASE,
   fn: () => shiftList.main({ action: 'all' }),
-  check: (res) => ({ pass: codeOf(res) === 'FORBIDDEN', note: codeOf(res) }),
+  check: (res, snap) => ({
+    pass: codeOf(res) === 'FEATURE_RETIRED' && snap('shifts').length === 0,
+    note: codeOf(res) + ', shifts=' + snap('shifts').length,
+  }),
 });
 
-must('A-05', 'non-admin calls shiftList/add', {
+must('A-05', 'shiftList/add is retired for every actor', {
   actor: USER1,
   seed: BASE,
   fn: () => shiftList.main({ action: 'add', staffOpenid: STAFF1, workDate: '2026-10-01', startTime: '09:00', endTime: '12:00' }),
-  check: (res, snap) => ({ pass: codeOf(res) === 'FORBIDDEN' && snap('shifts').length === 0, note: codeOf(res) + ', shifts=' + snap('shifts').length }),
+  check: (res, snap) => ({ pass: codeOf(res) === 'FEATURE_RETIRED' && snap('shifts').length === 0, note: codeOf(res) + ', shifts=' + snap('shifts').length }),
 });
 
 must('A-06', 'unregistered openid cannot write an oil record', {
@@ -147,7 +150,7 @@ must('A-07', 'forged user_openid cannot redirect the write', {
   },
 });
 
-must('A-08', 'shiftList/mine ignores a foreign staffOpenid', {
+must('A-08', 'shiftList/mine is retired and preserves existing shifts', {
   actor: STAFF1,
   seed: Object.assign({}, BASE, {
     shifts: [
@@ -156,9 +159,8 @@ must('A-08', 'shiftList/mine ignores a foreign staffOpenid', {
     ],
   }),
   fn: () => shiftList.main({ action: 'mine', staffOpenid: STAFF2 }),
-  check: (res) => {
-    const list = (res.data && res.data.list) || [];
-    return { pass: list.length === 1 && list[0].staff_openid === STAFF1, note: 'rows=' + list.length };
+  check: (res, snap) => {
+    return { pass: codeOf(res) === 'FEATURE_RETIRED' && snap('shifts').length === 2, note: codeOf(res) + ', rows=' + snap('shifts').length };
   },
 });
 
@@ -286,7 +288,7 @@ must('B-06', 'oil remark is truncated to 100 chars', {
   },
 });
 
-must('B-07', 'shift add rejects start >= end', {
+must('B-07', 'retired shift add rejects malformed ranges with zero writes', {
   actor: ADMIN,
   seed: BASE,
   fn: async () => {
@@ -294,10 +296,10 @@ must('B-07', 'shift add rejects start >= end', {
     const b = await shiftList.main({ action: 'add', staffOpenid: STAFF1, workDate: '2026-10-02', startTime: '12:00', endTime: '09:00' });
     return codeOf(a) + ',' + codeOf(b);
   },
-  check: (res, snap) => ({ pass: res === 'INVALID_PARAM,INVALID_PARAM' && snap('shifts').length === 0, note: res + ', shifts=' + snap('shifts').length }),
+  check: (res, snap) => ({ pass: res === 'FEATURE_RETIRED,FEATURE_RETIRED' && snap('shifts').length === 0, note: res + ', shifts=' + snap('shifts').length }),
 });
 
-must('B-08', 'shift add rejects overlap but allows back-to-back', {
+must('B-08', 'retired shift add cannot create overlap or back-to-back rows', {
   actor: ADMIN,
   seed: Object.assign({}, BASE, {
     shifts: [{ _id: 'sh1', staff_openid: STAFF1, work_date: '2026-10-03', start_time: '09:00', end_time: '12:00' }],
@@ -307,14 +309,14 @@ must('B-08', 'shift add rejects overlap but allows back-to-back', {
     const b = await shiftList.main({ action: 'add', staffOpenid: STAFF1, workDate: '2026-10-03', startTime: '12:00', endTime: '14:00' });
     return codeOf(a) + ',' + codeOf(b);
   },
-  check: (res) => ({ pass: res === 'CONFLICT,OK', note: res }),
+  check: (res, snap) => ({ pass: res === 'FEATURE_RETIRED,FEATURE_RETIRED' && snap('shifts').length === 1, note: res + ', shifts=' + snap('shifts').length }),
 });
 
-must('B-09a', 'shift add rejects a cross-midnight range (known limitation)', {
+must('B-09a', 'retired shift add rejects a cross-midnight range', {
   actor: ADMIN,
   seed: BASE,
   fn: () => shiftList.main({ action: 'add', staffOpenid: STAFF1, workDate: '2026-10-04', startTime: '22:00', endTime: '02:00' }),
-  check: (res) => ({ pass: codeOf(res) === 'INVALID_PARAM', note: codeOf(res) }),
+  check: (res, snap) => ({ pass: codeOf(res) === 'FEATURE_RETIRED' && snap('shifts').length === 0, note: codeOf(res) + ', shifts=' + snap('shifts').length }),
 });
 
 record('B-09b', 'shift add for a non-existent staff member', {
@@ -413,7 +415,7 @@ must('A-12', '第22轮：列表 / 汇总只看本租户（订单、账面、用�
       flowIds: (flow.data.list || []).map((r) => r.id).join(','),
       userIds: (users.data.list || []).map((r) => r._id).sort().join(','),
       totalUsers: summary.data.totalUsers,
-      serviceIds: (services.data.list || []).map((r) => r._id).join(','),
+      serviceRetired: services.ok === false && services.code === 'FEATURE_RETIRED',
     };
   },
   check: (res) => ({
@@ -421,9 +423,9 @@ must('A-12', '第22轮：列表 / 汇总只看本租户（订单、账面、用�
       // 月收入 200 = 订单账 rec-a（已收 100）+ 手工账 led-a（100）；两者都在账面流水里（订单账也要入账）
       res.orderIds === 'req-a' && res.income === 200 && res.flowIds === 'rec-a,led-a' &&
       res.userIds === ['doc_' + USER1, 'doc_' + STAFF1, 'doc_' + ADMIN].sort().join(',') &&
-      res.totalUsers === 3 && res.serviceIds === 'item-a',
+      res.totalUsers === 3 && res.serviceRetired === true,
     note: '订单=' + res.orderIds + ' 月收入=' + res.income + ' 流水=' + res.flowIds +
-      ' 用户=' + res.userIds + '（汇总 ' + res.totalUsers + '）介绍位=' + res.serviceIds,
+      ' 用户=' + res.userIds + '（汇总 ' + res.totalUsers + '）介绍位已退役=' + res.serviceRetired,
   }),
 });
 
@@ -535,18 +537,26 @@ function roleSeed() {
       Object.assign(tUser(ADMIN, T_A, 'admin'), { nick_name: '王老板' }),
       Object.assign(tUser(B_USER, T_B, 'user'), { nick_name: 'B用户' }),
       Object.assign(tUser('openid_role_target', T_A, 'staff'), { accountId: 'role-account', version: 1 }),
+      Object.assign(tUser('openid_role_customer', T_A, 'user'), { nick_name: '待转员工客户', accountId: 'role-customer-account', version: 1 }),
     ],
-    accounts: [{ _id: 'role-account', status: 'active', authVersion: 1, securityVersion: 1 }],
-    tenant_memberships: [{ _id: 'role-member', accountId: 'role-account', tenantId: T_A, role: 'staff', isActive: true, version: 1 }],
+    accounts: [
+      { _id: 'role-account', status: 'active', authVersion: 1, securityVersion: 1 },
+      { _id: 'role-customer-account', status: 'active', authVersion: 1, securityVersion: 1, permissionRevision: 1 },
+    ],
+    tenant_memberships: [
+      { _id: 'role-member', memberId: 'role-member', accountId: 'role-account', tenantId: T_A, role: 'staff', isActive: true, version: 1 },
+      { _id: 'role-customer-member', memberId: 'role-customer-member', accountId: 'role-customer-account', tenantId: T_A, role: 'user', isActive: true, version: 1 },
+    ],
     owner_entitlements: [{ _id: 'role-owner', accountId: 'role-account', tenantId: T_B, status: 'active', version: 1 }],
     tenant_settings: [{ _id: T_A, employeeScopeVersion: 1 }],
+    tenant_subscriptions: [{ _id: T_A, planCode: 'free', activeMemberCount: 0, periodEndAt: 0, usageVersion: 1 }],
     requests: [], oil_records: [], ledger_entries: [], service_items: [], stores: [],
   };
 }
 
 // B01-R02: only roleSeed / A-16 / A-17 and these dedicated snapshots change.
 function roleSnapshot() {
-  return JSON.stringify(['users', 'accounts', 'tenant_memberships', 'owner_entitlements', 'tenant_settings', 'account_sessions', 'account_device_grants', 'request_keys'].map((n) => mock.snapshot(n)));
+  return JSON.stringify(['users', 'accounts', 'tenant_memberships', 'owner_entitlements', 'tenant_settings', 'tenant_subscriptions', 'account_sessions', 'account_device_grants', 'request_keys'].map((n) => mock.snapshot(n)));
 }
 
 must('A-16', 'V2.1：旧改岗入口同步唯一成员桥、版本、范围及审计，缺桥/多义/非法岗位零写入', {
@@ -599,6 +609,62 @@ must('A-16', 'V2.1：旧改岗入口同步唯一成员桥、版本、范围及�
       res.scope === 4 && res.denied && res.ownerUnchanged,
     note: '共同事务=' + res.steps + ' 范围版本=' + res.scope + ' 拒绝零写=' + res.denied + ' owner独立=' + res.ownerUnchanged + ' 改角色人（快照）=' + res.changedBy +
       ' 留痕=' + res.logs + ' 条（' + res.firstFrom + '→…→' + res.lastTo + '）含 openid=' + (res.noOpenid === false),
+  }),
+});
+
+must('A-32', '客户转员工：同一 users/account/member 行升级岗位，计名额、撤会话并返回员工 memberId', {
+  actor: ADMIN,
+  seed: roleSeed(),
+  fn: async () => {
+    const beforeAccount = mock.snapshot('accounts').find((r) => r._id === 'role-customer-account') || {};
+    const res = await userList.main({ action: 'setRole', userId: 'doc_openid_role_customer', role: 'sales' });
+    const user = mock.snapshot('users').find((r) => r._id === 'doc_openid_role_customer') || {};
+    const member = mock.snapshot('tenant_memberships').find((r) => r._id === 'role-customer-member') || {};
+    const account = mock.snapshot('accounts').find((r) => r._id === 'role-customer-account') || {};
+    const subscription = mock.snapshot('tenant_subscriptions').find((r) => r._id === T_A) || {};
+    return {
+      code: codeOf(res), memberId: res && res.data && res.data.memberId,
+      userRole: user.role, memberRole: member.role,
+      userVersion: user.version, memberVersion: member.version,
+      accountRevision: account.permissionRevision,
+      beforeRevision: beforeAccount.permissionRevision,
+      memberCount: subscription.activeMemberCount,
+      audit: (user.role_change_logs || []).map((r) => r.from + '>' + r.to).join(','),
+    };
+  },
+  check: (res) => ({
+    pass: res.code === 'OK' && res.memberId === 'role-customer-member' &&
+      res.userRole === 'sales' && res.memberRole === 'sales' &&
+      res.userVersion === 2 && res.memberVersion === 2 &&
+      res.beforeRevision === 1 && res.accountRevision === 2 &&
+      res.memberCount === 1 && res.audit === 'user>sales',
+    note: 'code=' + res.code + ' member=' + res.memberId + ' roles=' + res.userRole + '/' + res.memberRole +
+      ' versions=' + res.userVersion + '/' + res.memberVersion + ' permission=' + res.beforeRevision + '→' + res.accountRevision +
+      ' 名额=' + res.memberCount + ' 审计=' + res.audit,
+  }),
+});
+
+must('A-33', '停用客户转员工：岗位同步但不提前计活跃员工名额', {
+  actor: ADMIN,
+  seed: roleSeed(),
+  fn: async () => {
+    await cloud.database().collection('users').doc('doc_openid_role_customer').update({ data: { is_active: false } });
+    await cloud.database().collection('tenant_memberships').doc('role-customer-member').update({ data: { isActive: false } });
+    const res = await userList.main({ action: 'setRole', userId: 'doc_openid_role_customer', role: 'staff' });
+    const user = mock.snapshot('users').find((r) => r._id === 'doc_openid_role_customer') || {};
+    const member = mock.snapshot('tenant_memberships').find((r) => r._id === 'role-customer-member') || {};
+    const subscription = mock.snapshot('tenant_subscriptions').find((r) => r._id === T_A) || {};
+    return {
+      code: codeOf(res), userRole: user.role, memberRole: member.role,
+      userActive: user.is_active, memberActive: member.isActive,
+      memberCount: subscription.activeMemberCount,
+    };
+  },
+  check: (res) => ({
+    pass: res.code === 'OK' && res.userRole === 'staff' && res.memberRole === 'staff' &&
+      res.userActive === false && res.memberActive === false && res.memberCount === 0,
+    note: 'code=' + res.code + ' roles=' + res.userRole + '/' + res.memberRole +
+      ' active=' + res.userActive + '/' + res.memberActive + ' 名额=' + res.memberCount,
   }),
 });
 
@@ -767,7 +833,7 @@ must('A-20', '第23轮：换代理链路 —— 申请只挂 pending；目标代
   },
   check: (res) => ({
     pass:
-      res.requested === true && res.toName === T_B && res.stillOld === T_A &&
+      res.requested === true && res.toName === '银城' && res.stillOld === T_A &&
       res.pendingCount === 1 && res.pendingNick === '老李' && res.pendingFrom === '莆田' &&
       res.foreign === 'FORBIDDEN' && res.accepted === true && res.newTenant === T_B &&
       res.reqStatus === 'accepted' && res.historySame === true,
@@ -1318,7 +1384,7 @@ function mixedSeed() {
   };
 }
 
-must('A-31', '第25轮 hotfix：账面混排（confirmState=all）保留待确认的纯欠款单、排除已确认的纯欠款单；pending 视图只含待确认', {
+must('A-31', '第25轮 hotfix：账面混排保留待确认的纯欠款单、排除已确认的纯欠款单；pending 视图只含待确认', {
   actor: ADMIN,
   seed: mixedSeed(),
   fn: async () => {

@@ -66,26 +66,42 @@ Component({
       this.longTimer = null;
     },
 
-    /** 行内按钮的标记：catchtap + data-tap-stop 的元素不参与行手势 */
+    /**
+     * 行内按钮的标记：catchtap + data-tap-stop / mark:tap-stop 的元素不参与行手势。
+     *
+     * 真机触摸命中 <text>/<image> 时，event.target.dataset 不会继承父 view 的 data-tap-stop；
+     * mark 会跨组件边界带到事件上，作为目标节点的稳定兜底。
+     */
     isTapStop(e) {
-      const dataset = (e && e.target && e.target.dataset) || {};
-      return dataset.tapStop === true || dataset.tapStop === 'true';
+      const mark = (e && e.mark) || {};
+      const target = (e && e.target && e.target.dataset) || {};
+      const current = (e && e.currentTarget && e.currentTarget.dataset) || {};
+      return [mark.tapStop, mark['tap-stop'], target.tapStop, target['tap-stop'], current.tapStop, current['tap-stop']].some(function (value) {
+        return value === true || value === 'true';
+      });
     },
 
     onTouchStart(e) {
-      if (this.data.disabled) return;
+      // 每次都从干净状态开始。若上一次 touchend 被平台吞掉，旧 tapStopped / gestureActive
+      // 不能留到下一次点击，否则用户必须“点别处”才能恢复。
+      this.clearTimers();
+      this.gestureActive = false;
+      this.tapStopped = false;
+      this.longFired = false;
+      this.outOfBox = false;
+      if (this.data.active) this.setData({ active: false });
+
       // A02-I08：子按钮隔离触摸开始 —— catchtap + data-tap-stop 的元素上按下时，
       // 行手势不启动（不灰态、不计时）；结束/取消同样早退。
       if (this.isTapStop(e)) {
         this.tapStopped = true;
         return;
       }
+      if (this.data.disabled) return;
       const touch = (e.touches && e.touches[0]) || {};
       this.gestureActive = true;
       this.startX = Number(touch.clientX) || 0;
       this.startY = Number(touch.clientY) || 0;
-      this.outOfBox = false;
-      this.longFired = false;
       this.setData({ active: true });
 
       const self = this;
@@ -133,7 +149,11 @@ Component({
 
     onTouchEnd(e) {
       this.clearTimers();
-      if (this.tapStopped) { this.tapStopped = false; return; }
+      const wasTapStopped = this.tapStopped;
+      const wasGestureActive = this.gestureActive;
+      this.tapStopped = false;
+      this.gestureActive = false;
+      if (wasTapStopped) return;
       const wasLong = this.longFired;
       const wasOut = this.outOfBox;
       this.longFired = false;
@@ -144,8 +164,7 @@ Component({
         this.triggerEvent('press', this.eventDetail());
         return;
       }
-      if (!this.gestureActive) return;
-      this.gestureActive = false;
+      if (!wasGestureActive) return;
 
       this.setData({ active: false });
       // 长按已触发 / 松手时在判定区外 → 不触发

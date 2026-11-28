@@ -13,6 +13,8 @@ const session = require('../../../utils/session-state');
 const swipe = require('../../../utils/swipe');
 const cache = require('../../../utils/cache');
 const nav = require('../../../utils/nav');
+const debtGuard = require('../../../utils/debt-guard');
+const tenantDisplay = require('../../../utils/tenant-display');
 const VIEW_ROUTE = '/pages/user/request/request';
 const emptyForm = () => ({ amount: '', expectAt: '', remark: '' });
 const CENTS_MAX = 100000000; // 1,000,000 元（与旧 MONEY_MAX 同口径）
@@ -22,6 +24,15 @@ function newReqId() {
   let rand = '';
   for (let i = 0; i < 4; i += 1) rand += Math.random().toString(36).slice(2);
   return ('fq' + Date.now().toString(36) + rand).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+}
+
+function showModal(options) {
+  return new Promise(function (resolve) {
+    wx.showModal(Object.assign({}, options, {
+      success: function (res) { resolve(res || {}); },
+      fail: function () { resolve({ confirm: false, cancel: true }); },
+    }));
+  });
 }
 
 /** 元输入（最多两位小数）→ 整数分；非法/超限返回 null。 */
@@ -60,7 +71,7 @@ const a04Session = require('../../../utils/session-state');
 Page({
   data: { loading: true, identityReady: false, errorMessage: '', form: emptyForm(), unit: 'yuan', unitOn: { yuan: true, litre: false }, coupon: null, submitting: false,
     submittedWithoutId: false, debtText: '', agentName: '', attributionText: '', profileName: '', navRole: '', navActive: 'fuel',
-    latestState: 'loading', latest: null, latestError: '', quantityLong: false, reentryText: '重新进入', sheetOpen: false },
+    latestState: 'loading', latest: null, latestError: '', quantityLong: false, reentryText: '重新进入', sheetOpen: false, ownerBrowse: false },
   onLoad() {
     const saved = session.read(VIEW_ROUTE) || {};
     this.pageScrollTop = Number(saved.scrollTop) || 0;
@@ -78,10 +89,13 @@ Page({
     const ready = session.userReady();
     this.setData({ identityReady: ready, browseMode: session.isBrowsing(), navRole: ready || session.isBrowsing() ? 'user' : '', agentName: session.agentName(),
       attributionText: session.agentName(), profileName: ready && getApp().globalData.profile ? getApp().globalData.profile.nick_name || '' : '', loading: false,
+      ownerBrowse: session.isBrowsing() && session.authState().nextIdentity === 'owner',
       errorMessage: ready ? '' : session.isBrowsing() ? '绑定后才能申报' : '请先确认用户身份后再申请',
       reentryText: session.isBrowsing() ? '去绑定代理' : '重新进入' });
     return ready;
   },
+  onSessionReady() { return this.restoreIdentity(); },
+  onOpenActivation() { wx.navigateTo({ url: '/pages/account/activation/activation' }); },
   async restoreIdentity() {
     if (this._restoreFlight) return this._restoreFlight;
     const ticket = session.capture();
@@ -129,9 +143,18 @@ Page({
   },
   onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });
     this.refreshIdentity();
+    this.refreshAgentDisplay();
+    const debtReminder = typeof this.selectComponent === 'function' ? this.selectComponent('#debt-reminder') : null;
+    if (debtReminder && session.userReady()) Promise.resolve(debtReminder.maybeShowDaily()).catch(() => null);
     if (this.firstShow === undefined) { this.firstShow = false; return; }
     if (this.data.identityReady) return Promise.all([this.loadDebt(), this.loadLatest()]);
     return this.restoreIdentity();
+  },
+  async refreshAgentDisplay() {
+    const ticket = session.capture();
+    const name = await tenantDisplay.resolve(session.agentName()).catch(function () { return session.agentName(); });
+    if (!session.alive(this, ticket)) return;
+    this.setData({ agentName: name || session.agentName(), attributionText: name || session.agentName() });
   },
   onReady() { session.restorePageScroll(this.pageScrollTop); },
   onPageScroll(e) { this.pageScrollTop = Math.max(0, Number(e && e.scrollTop) || 0); },
@@ -151,7 +174,12 @@ Page({
     this._entering = true;
     try {
       if (session.userReady()) { await this.restoreIdentity(); return; }
-      if (session.isBrowsing()) { this._leaving = true; wx.redirectTo({ url: '/pages/account/bind/bind' }); return; }
+      if (session.isBrowsing()) {
+        this._leaving = true;
+        const target = session.authState().nextIdentity === 'owner' ? '/pages/account/activation/activation' : '/pages/account/bind/bind';
+        wx.redirectTo({ url: target });
+        return;
+      }
       const direct = entryTarget(session.authState());
       if (direct && direct !== VIEW_ROUTE) { this._leaving = true; wx.redirectTo({ url: direct }); return; }
       const restored = await this.restoreIdentity();
@@ -178,7 +206,7 @@ Page({
   async loadSettings() {
     if (!session.userReady()) return;
     try {
-      const auth = (typeof getApp === 'function' && getApp().globalData && getApp().globalData.auth) || {};
+      const auth = session.authState() || {};
       const data = await call('tenantSettings', { action: 'get', schemaVersion: 2, contextToken: auth.contextToken });
       if (data && data.defaultRequestUnit === 'litre' && this.data.unit === 'yuan'
         && !Object.values(this.data.form).some(v => String(v).trim())) {
@@ -240,9 +268,21 @@ Page({
     const ticket = session.capture();
     const seq = this._debtSeq = (this._debtSeq || 0) + 1;
     try {
-      // 只取累计欠款，不在申请页装入订单历史。
-      const data = await call('oilRecord', { action: 'list' });
-      if (session.alive(this, ticket) && seq === this._debtSeq) this.setData({ debtText: Number(data.totalDebt) > 0 ? formatNumber(data.totalDebt) : '' });
+      // 与每日提醒、提交前拦截共用同一累计欠款口径；不拉订单历史。
+      const auth = (typeof getApp === 'function' && getApp().globalData && getApp().globalData.auth) || {};
+      const data = await call('oilRecord', {
+        action: 'mySummary',
+        schemaVersion: 2,
+        contextToken: auth.contextToken,
+      });
+      const cents = data && Number(data.outstandingCents);
+      if (session.alive(this, ticket) && seq === this._debtSeq) {
+        if (!data || data.contractRevision !== '2.2' || !Number.isSafeInteger(cents) || cents < 0) {
+          this.setData({ debtText: '' });
+        } else {
+          this.setData({ debtText: cents > 0 ? formatNumber(cents / 100) : '' });
+        }
+      }
     } catch (err) {
       if (session.alive(this, ticket) && seq === this._debtSeq) this.setData({ debtText: '' });
     }
@@ -291,11 +331,47 @@ Page({
     if (isYuan && cents === null) { wx.showToast({ title: '请填写申报数量', icon: 'none' }); return; }
     if (!isYuan && litres === null) { wx.showToast({ title: '请填写申报数量', icon: 'none' }); return; }
     if (!this.data.identityReady || !session.userReady()) { wx.showToast({ title: '请先确认用户身份', icon: 'none' }); return; }
+    if (typeof this.selectComponent === 'function') {
+      let debtCheck;
+      try {
+        debtCheck = await debtGuard.checkForSubmit();
+        if (!debtCheck || !debtCheck.summary) throw new Error('欠款状态响应不完整，请重试');
+        if (debtCheck.action !== 'continue') {
+          const debtReminder = this.selectComponent('#debt-reminder');
+          if (debtReminder && typeof debtReminder.applyDecision === 'function') {
+            debtCheck = await debtReminder.applyDecision(debtCheck.summary);
+          } else {
+            const debt = Number(debtCheck.summary.outstandingCents);
+            const amount = '¥' + (debt / 100).toFixed(2).replace(/\.?0+$/, '');
+            if (debtCheck.action === 'blocked') {
+              await showModal({
+                title: '暂不能提交新申报',
+                content: '当前累计欠款 ' + amount + ' 已达到限制，请联系管理结清后再申报。',
+                showCancel: false,
+                confirmText: '知道了',
+              });
+            } else {
+              const answer = await showModal({
+                title: '欠款提醒',
+                content: '当前累计欠款 ' + amount + ' 已超过提醒线，建议先联系管理核对。',
+                cancelText: '返回填写',
+                confirmText: '继续申报',
+              });
+              debtCheck = { action: answer.confirm ? 'continue' : 'review', summary: debtCheck.summary };
+            }
+          }
+        }
+        if (!debtCheck || debtCheck.action !== 'continue') return;
+      } catch (err) {
+        wx.showToast({ title: (err && err.message) || '欠款状态读取失败，请重试', icon: 'none' });
+        return;
+      }
+    }
     if (!this._reqId) this._reqId = newReqId();
     const ticket = session.capture();
     this.setData({ submitting: true, errorMessage: '' });
     try {
-      const auth = (typeof getApp === 'function' && getApp().globalData && getApp().globalData.auth) || {};
+      const auth = session.authState() || {};
       const couponId = this.data.coupon ? this.data.coupon.couponId : '';
       const data = isYuan
         ? await call('oilRequest', {
@@ -325,6 +401,10 @@ Page({
         fail: () => { if (session.alive(this, ticket)) this.setData({ submittedWithoutId: true, errorMessage: '已提交，请从进展页查看，勿重复提交。' }); } });
     } catch (err) {
       if (session.alive(this, ticket)) {
+        if (err && err.code === 'PROFILE_REQUIRED') {
+          wx.showModal({ title: '请先完善资料', content: '提交用油申请前需要补齐个人称呼和门店资料。', confirmText: '去补资料', success: r => { if (r.confirm) wx.navigateTo({ url: '/pages/common/profile/profile?required=1' }); } });
+          return;
+        }
         this.setData({ errorMessage: err.message || '提交失败，请重试' });
         wx.showToast({ title: err.message || '提交失败，请重试', icon: 'none' });
       }

@@ -1,10 +1,10 @@
 <view class="jade jade--manage {{nightClass}}">
-  <top-nav jade="{{true}}" tone="jade" title="代理码" show-back="{{true}}" />
+  <top-nav jade="{{true}}" tone="jade" title="{{role === 'sales' ? '推广码' : '代理码'}}" show-back="{{true}}" />
   <view class="page jade-page">
     <view class="jade-main-hero jade-header">
       <view class="jade-main-note jade-main-eyebrow">{{agentName}}</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
-      <view class="jade-main-title">{{role === 'sales' ? '专属推广' : '代理码'}}</view>
+      <view class="jade-main-title">{{role === 'sales' ? '推广码' : '代理码'}}</view>
     </view>
     <view class="jade-main-work">
       <view class="jade-error" wx:if="{{errorText}}">{{errorText}}</view>
@@ -21,6 +21,24 @@
         <image wx:if="{{agentCodeImage}}" class="agent-code-image" src="{{agentCodeImage}}" mode="aspectFit" aria-label="真实代理码二维码" />
         <view class="jade-main-note" wx:if="{{agentCodeNote}}">{{agentCodeNote}}</view>
         <button class="jade-main-link" wx:if="{{agentCode.hasCode}}" bindtap="onCopyCode">复制代理码</button>
+      </view>
+      <view class="jade-main-panel" data-part="agent-plan-summary" wx:if="{{role === 'admin'}}">
+        <view class="jade-section-title">代理等级</view>
+        <view wx:if="{{plan}}">
+          <view class="jade-detail-row">
+            <view class="jade-detail-label">当前等级</view>
+            <view class="jade-detail-value">{{plan.planName}}</view>
+          </view>
+          <view class="jade-detail-row">
+            <view class="jade-detail-label">成员额度</view>
+            <view class="jade-detail-value">{{plan.activeMemberCount}} / {{plan.memberLimit}}</view>
+          </view>
+          <view class="jade-main-note" wx:if="{{plan.periodEndAt}}">本等级有效至：{{plan.periodEndAt}}</view>
+          <view class="jade-main-note" wx:if="{{plan.remaining === 0}}">当前额度已满，新客户或员工暂时不能挂载。</view>
+        </view>
+        <view class="jade-main-note" wx:elif="{{subscriptionRequired}}">代理套餐尚未初始化，暂不能新增成员。</view>
+        <view class="jade-main-note" wx:else>正在读取套餐状态…</view>
+        <button class="jade-button jade-main-primary" bindtap="onOpenPlan" disabled="{{subscriptionRequired}}">查看会员升级</button>
       </view>
       <view class="jade-main-note" wx:if="{{loading}}">正在读取…</view>
       <button class="jade-button jade-main-primary" bindtap="onRefresh" disabled="{{loading}}">刷新二维码</button>

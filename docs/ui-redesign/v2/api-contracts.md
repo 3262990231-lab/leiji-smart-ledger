@@ -126,8 +126,9 @@ face>0，start<end；纯券订单实收0欠款0也合法，只要有效订单总
 | coupon.listMine | status(usable/reserved/all),limit,cursor | items,total,nextCursor,serverNow | user本人，不接别人customerId |
 | coupon.detail | couponId | 脱敏券与关联订单 | 仅本人或manager当前租户 |
 | oilRequest.createV2 | requestUnit、requestedAmountCents或requestedLitres、expectAt、remark、couponId或null、clientRequestId | orderId,status,couponState,version | 不改变原申报限额；券无效/已占用拒绝 |
-| oilRequest.updateStatus | 沿用cancel/terminate等既有入参 | 原响应+couponState | cancel仅本人待接；terminate仅admin/finance；同时释放 |
+| oilRequest.updateStatus | 沿用cancel/terminate等既有入参；V2新增expectedVersion | 原响应+couponState | cancel仅本人待接；terminate仅admin/finance；同时释放；V2禁止accepted→done；所有路径done→terminated返回CORRECTION_REQUIRED |
 | oilRecord.completeV2 | orderId,expectedVersion,paidAmountCents,debtAmountCents,actualLitres,actualPaymentMethods,couponType,paperEvidence,remark,clientRequestId | recordId,confirmed,couponAmountCents,consumptionCents | 电子金额服务端读，不接受改face；数量与原状态校验 |
+| oilRecord.voidCompletedV2 | orderId,expectedOrderVersion,expectedRecordVersion,note,clientRequestId | orderId,orderStatus,orderVersion,recordId,recordVersion,accountingVoided,couponState,voidedAt | admin/finance；完成单原子冲账；已结清欠款、版本冲突、跨租户或不一致账单拒绝 |
 | userList.confirmRecordV2 | recordId,expectedVersion,paperChecked,clientRequestId | recordId,couponExpenseEntryId或null,confirmed:true,version | manager，纸券缺证据/收回确认拒绝 |
 
 actualPaymentMethods只记录方式集合(cash/wechat/bank/transfer)，不推断每种金额；paidAmountCents是合计，有实收至少选一项。旧cash/transfer/credit兼容显示，credit代表旧欠款，不凭空算现金。没有逐方式金额，禁止生成逐方式收款金额图。
@@ -146,17 +147,66 @@ paperEvidence={fileIds:[cloudFileId],faceValueCents,remark}；remark是选填str
 专用错误：COUPON_UNAVAILABLE、COUPON_RESERVED、COUPON_FACE_EXCEEDS_ORDER、COUPON_OWNER_MISMATCH、PAPER_EVIDENCE_REQUIRED、PAPER_NOT_CHECKED、ORDER_STATE_CONFLICT、LINKED_ENTRY_READONLY。
 若最终消费额小于已预留券面额，禁止核销及完成；返回选择取消/调整合法业务数据，不暗中丢弃券或以负欠款补齐。
 
+R8 完成单作废（2026-11-28）：`voidCompletedV2` 必须在同一事务内把订单写为`terminated`，把关联主账单和券附属账软删除并退出消费、收入、欠款与统计；保留原金额、确认状态和审计版本。电子券未过期恢复`available`、已过期恢复`expired`，纸券不自动恢复。客户已有欠款结清累计时返回`RELATED_DEBT_CONFLICT`并要求人工先处理回款；该接口不执行真实现金或微信退款。
+
+`createV2`、`updateStatus`、`completeV2`、`voidCompletedV2` 的幂等键必须在写事务内再次读取：同键同载荷返回第一次成功`data`，同键异载荷返回`IDEMPOTENCY_CONFLICT`。事务外读取只能作为快速路径，不能作为并发正确性依据。
+
+## API-10 历史功能退役与会员虚拟支付（2026-11-28，已实施）
+
+### 退役口径
+
+`workbench`、`staff/schedule`不再注册到`app.json`，源码保留用于回滚与审计。`serviceList.*`、`shiftList.*`统一返回`{ok:false,code:"FEATURE_RETIRED"}`且不得写库；迁移兼容门禁不在普通业务修复中删除。
+
+`ledgerList`退役`createAmendment/getAmendment/updateAmendment/confirmAmendment/withdrawAmendment`，统一返回`code:"FEATURE_RETIRED"`且不建草稿、不消费幂等键、不改业务集合。继续支持：
+
+- `updatePendingV2`：`{bookId,recordRef,expectedVersion,patch,contextToken,clientRequestId}`，仅未确认记录。
+- `correctRecord`：`{bookId,recordRef,expectedVersion,patch,paperChecked?,contextToken,clientRequestId}`，已确认记录保存即生效；版本不符`AMENDMENT_STALE`，同键异载荷`IDEMPOTENCY_CONFLICT`，纸券变更须`paperChecked:true`，写原账并留下前后版本与逐字段审计。
+
+### 会员商品
+
+服务端目录固定，客户端不得传价格、天数、额度或openid：
+
+| planCode | 名称 | goodsPrice | 时长 | 活跃成员额度 |
+| --- | --- | ---: | ---: | ---: |
+| `premium` | 尊贵会员 | 5000分 | 30天 | 100 |
+| `supreme` | 至尊会员 | 10000分 | 30天 | 1000 |
+
+### `paymentService`
+
+请求均需`schemaVersion:2`与短会话`sessionToken`。
+
+- `createMembershipOrder`：`{planCode,loginCode,clientRequestId}`。服务端用`code2Session`取`session_key`并校验返回openid等于已验证会话openid；按服务端目录生成`signData`、`paySig=HMAC-SHA256(appKey,"requestVirtualPayment&"+signData)`、`signature=HMAC-SHA256(session_key,signData)`。返回`{orderId,outTradeNo,planCode,planName,amountCents,status,payData:{signData,mode:"short_series_goods",paySig,signature}}`。相同`clientRequestId`同套餐重放同一订单，改套餐`IDEMPOTENCY_CONFLICT`。
+- `queryMembershipOrder`：`{orderId}`。订单必须属于当前account且purpose为`membership_*`；调用`/xpay/query_order`，仅平台paid态（2/3/4）且订单号/金额匹配时发货。待支付只回`paid:false`，不授益。
+- 配置缺失：`PAYMENT_NOT_ENABLED`，订单零写入。目标套餐活跃成员额度低于当前使用量：`PLAN_CAPACITY_TOO_LOW`，订单零写入。
+- 普通10分钱`createOwnerTestOrder/queryTestOrder`仅为支付链路测试保留，不授予老板、会员或额度。
+
+### 发货与回调
+
+`paymentCallback`处理`xpay_goods_deliver_notify`。回调载荷只用于定位订单和提供商品/数量线索，服务端必须再调`/xpay/query_order`，校验`order_id`、订单额和已支付状态；商品ID与数量再对照原订单。前端success、单独回调和未查单记录均不能授益。
+
+同一订单以`appliedAt`和幂等checkpoint只发一次权益；重复通知成功返回。查单兜底与推送并发只能一次扣加有效期、一次增加usage/scope版本。回调处理失败必须返回非成功，让微信重试。旧CloudPay测试回调缺`returnCode/resultCode`、商户号不匹配、金额/openid不匹配时失败关闭。
+
+### 权益计算
+
+有效付费期内的同等级续费从`periodEndAt`再加30天；付费期内升级立即采用新等级/额度，保留剩余天数并再加30天；过期或免费版从当前服务端时间起算30天。当前活跃成员数大于目标额度时禁止降级。到期由`effectiveSubscription`回落到免费版10人额度；已有成员不删除，只阻止继续新增。`tenant_subscriptions`只由云函数管理，前端不可读写。
+
+### 客户端边界
+
+会员页仅在`SDKVersion>=2.19.2`（或`wx.canIUse("requestVirtualPayment")`）时可用；iOS还要求微信`>=8.0.68`并已开通IAP。调用顺序固定为`wx.login→createMembershipOrder→wx.requestVirtualPayment→queryMembershipOrder`。支付取消为零查单；平台未配置不拉起支付；查单pending显示“到账确认中”，不得本地改会员等级。
+
 ## API-05 账本与导出
 
 ledgerBook新增list/create；list只manager当前租户，返回bookId,name,type(work/manual),version,isDefault。create={name,clientRequestId}，name1—30码点，同租户重名拒绝BOOK_NAME_EXISTS；创建结果所有manager可见，type服务端固定manual。默认工作账本只可由租户初始化创建。
 ledgerList现有list/overview/annualOverview/detail/addManual/updateManual/confirmManual/remove扩展schemaVersion2+bookId；旧无bookId只适配work。所有详情依record本身校验bookId，跨账本与跨租户都不能穿透。
 手工记账请求direction,category,amountCents,occurredAt,remark,bookId,clientRequestId；server写confirmed，客户端不能指定false/owner。普通手工收入不进客户消费，债务回收专用路径不进手工本。
 
-ledgerExport.create={bookId,periodType,period,includePending:true,clientRequestId}→jobId,status:queued。
-ledgerExport.status={jobId}→queued/running/succeeded/failed；成功返回fileName,fileId,downloadToken,expiresAt,rowCounts,totals,asOf,sha256。
+ledgerExport.create兼容旧`{bookId,periodType:"month"|"year",period,includePending:true,clientRequestId}`；新增`{bookId,periodType:"range",startDate,endDate,includePending:true,includeImages,clientRequestId}`→jobId,status:queued。`startDate/endDate`为上海自然日`YYYY-MM-DD`，结束日含当天，最长366天；`includeImages=true`时导出`remarkFileIds`与纸券`paperEvidence.fileIds`。
+ledgerExport.status={jobId}→queued/running/succeeded/failed；成功返回fileName,fileId,downloadToken,expiresAt,rowCounts,totals,asOf,sha256,startDate,endDate,rangeDays。`rowCounts`补`images,imagesEmbedded,imagesMissing`。`totals`保留旧`incomeCents,expenseCents,balanceCents`，另返回`accountingIncomeCents,accountingBalanceCents,receivableCents,receiptCents,couponCents,debtCents,customerCount,operatorCount`供财务摘要和勾稽。
 ledgerExport.download={jobId,downloadToken}每次再授权，失权/过期拒绝。工程有效期15分钟，过期重新生成访问令牌；文件保留上限24小时后清理仅生成文件，不删业务账。禁止公开永久链接。
-.xlsx列：账本、账目ID、主记录ID、关联附属ID、发生时间、确认时间、确认状态、类型、对象客户、收入分、支出分、实收分、券分、原始欠款分、备注；同时提供“元”数字列及单位说明，不改变分列精度。
-已确认与待确认独立工作表，汇总表只已确认；收入/支出不双算主附属，回款有专属类型。文件中的=、+、-、@开头文本按纯文本写，禁止公式注入；不导出凭证/手机号等无必要敏感字段。
+审计底稿列：账本、账目ID、主记录ID、关联附属ID、发生时间、确认时间、确认状态、类型、对象客户、收入分、支出分、实收分、券分、原始欠款分、备注、元数字列、备注图片数；追加客户名称、门店名称、门店地址、业务员/经办人、操作岗位、用途、来源、确认人、本单应收(元)、本单欠款(元)、应收分、欠款分。每一笔订单账/手工账必须独立成行，不允许只导出汇总。
+工作簿顺序：`全部账单明细`→`财务摘要`→`月度汇总`→`客户往来`→`业务员业绩`→`用途分类汇总`→`统计图`→`图片附件`→`已确认`→`待确认原单`→`待确认更正`→`数据说明`。`全部账单明细`必须为第一张且打开时激活，列：序号、账单编号、发生/确认时间、确认状态、交易类型、收入、支出、客户、门店名称、门店地址、业务员/经办人、岗位、来源、用途、应收、实收、券、欠款、备注、图片数。财务摘要和全部维度汇总只聚合已确认行；待确认仅进入明细与审计分表。统计图是原生柱状图，日期范围≤62天按自然日、否则按自然月。图片附件逐张列出账目、客户/门店、业务员、备注、序号、嵌入/缺失状态，不返回raw fileId；图片不可读取必须显式标记，不能静默省略。
+电脑端使用标准xlsx；逐笔明细启用自动筛选，冻结标题和前3列（序号、账单编号、发生时间），A4横向打印并重复表头。小程序电脑端优先`openDocument`，失败后尝试保存本地文件并提示用Microsoft Excel/WPS打开。
+收入/支出不双算主附属，回款有专属类型。文件中的=、+、-、@开头文本按纯文本写，禁止公式注入；除业务明确授权导出的备注图片外，不导出手机号、openid、凭证编号等无必要敏感字段。
 全量稳定游标导出，rowCounts与查询快照一致；超大分多个sheet保持总数，不能截断为前5000。导出期间新增数据用asOf快照口径，不能一页新一页旧。
 
 ## API-06 统计V2与容量

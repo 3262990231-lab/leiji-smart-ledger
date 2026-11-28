@@ -21,6 +21,14 @@ function world() {
     tenant: { tenantId: 'r2-tenant', memberId: 'r2-member' }, tenantDisplayName: '测试代理', bindingVersion: 1, contextVersion: 1,
     contextToken: token(), sessionExpiresAt: now+3600000, contextExpiresAt: now+600000, expiresAt: now+3600000 }, overrides); };
   s.refreshed = (overrides = {}) => { const now=Date.now(); return Object.assign(s.shape(), {serverNowMs:now,sessionExpiresAt:now+3600000,contextExpiresAt:now+600000,expiresAt:now+3600000},overrides); };
+  s.short = (overrides = {}) => { const now=Date.now(); return Object.assign({
+    contractRevision:'2.1-r5', accountId:'r2-account', selectedIdentity:'user', nextIdentity:'user', nextStep:'ready', routeState:'ready',
+    personalProfile:{displayName:'测试本人',contactPhone:'13800000000'}, personalProfileVersion:1, onboardingVersion:3,
+    identities:{user:{profileComplete:true,serviceDraft:{shopName:'测试门店',shopAddress:'',contactPhone:''}},owner:{profileComplete:false,agentDraft:{tenantDisplayName:''}}},
+    identityProfile:{shopName:'测试门店',shopAddress:''}, profileReady:true, profileDeferred:false, missingFields:[],
+    sessionToken:token(), serverNowMs:now, sessionExpiresAt:now+7200000, expiresAt:now+7200000, contextExpiresAt:null,
+    tenant:null, tenantDisplayName:null, persistentEnabled:false,
+  }, overrides); };
   s.login = (overrides = {}) => { s.loginScope=Object.fromEntries(Object.entries(overrides).filter(([k])=>['role','identity','nextIdentity','tenant','routeState'].includes(k))); return s.session.applyContext(Object.assign(s.shape(), { sessionToken: token() }, overrides)); };
   s.ok = d => ({ result: { code: 0, data: d } });
   s.fail = code => ({ result: { code, message: code, retryable: false } });
@@ -36,7 +44,7 @@ function loginSheet(s) {
   let def; global.Component=d=>{def=d;}; const p=path.join(ROOT,'components/login-sheet/login-sheet.js');delete require.cache[require.resolve(p)];require(p);
   const inst=Object.assign({data:structuredClone(def.data),triggerEvent(){}},def.methods);
   inst.setData=x=>Object.assign(inst.data,x);def.lifetimes.attached.call(inst);
-  inst.setData({visible:true,mode:'password',phone:'13800138000',password:'Temporary!1234'});return inst;
+  inst.setData({visible:true,mode:'wechatPhone',phone:'13800138000',termsAvailable:true,consentAccepted:true});return inst;
 }
 
 test('R2-N16', '20并发共一条恢复链，无递归', async () => {
@@ -71,12 +79,12 @@ test('R2-N23','getProfile仅合法context且无session字段可重试',async()=>
     if(mode==='context')await s.cloud.call('authAccount',d);else await assert.rejects(()=>s.cloud.call('authAccount',d));
     assert.strictEqual(sends,mode==='context'?2:1);s.sequence(mode==='context'?['refreshContext','getProfile','refreshContext','getProfile']:['refreshContext','getProfile']);}
 });
-test('R2-N23','统计3项预检恢复，发送后不重放；用户新调用才发1',async()=>{
+test('R2-N23','统计3项上下文失效统一恢复并只重发一次；用户新调用再次受控恢复',async()=>{
   for(const action of ['moneyOverview','customerOverview','customerRanking']){const s=world();s.login({contextExpiresAt:0});
     s.handler=o=>o.data.action==='refreshContext'?s.ok(s.refreshed()):s.fail('CONTEXT_EXPIRED');
     await assert.rejects(()=>s.cloud.call('statistics',{action,schemaVersion:2,contextToken:s.session.authState().contextToken}));
-    assert.strictEqual(s.count('refreshContext'),1);assert.strictEqual(s.count(action),1);
-    await assert.rejects(()=>s.cloud.call('statistics',{action,schemaVersion:2,contextToken:s.session.authState().contextToken}));assert.strictEqual(s.count(action),2);}
+    assert.strictEqual(s.count('refreshContext'),2);assert.strictEqual(s.count(action),2);
+    await assert.rejects(()=>s.cloud.call('statistics',{action,schemaVersion:2,contextToken:s.session.authState().contextToken}));assert.strictEqual(s.count(action),4);}
 });
 test('R2-N23','二次失败停止、网络/权限/游标/未知/业务写不重放',async()=>{
   for(const code of ['UNAUTHORIZED','NETWORK_ERROR','FORBIDDEN','CURSOR_EXPIRED']){const s=world();s.login();await s.prepare();s.handler=o=>o.data.action==='refreshContext'?s.ok(s.refreshed()):s.fail(code);
@@ -116,8 +124,8 @@ test('R2-N07','管理工具6/5完整顺序、我的独立',()=>{
   const xml=read('pages/admin/users/users.wxml');const markers=['customer-list-entry','coupon-issue-entry','books-entry','agent-code-entry','unit-settings-entry','agent-change-entry'];
   let prev=-1;for(const m of markers){const i=xml.indexOf('data-part="'+m+'"');assert(i>prev);prev=i;}assert(xml.indexOf('manager-mine-entry')>xml.indexOf('</view>',prev));
 });
-test('R2-N08','我的5项且无经营单位/身份/退出，安全页无重复退出',()=>{
-  const xml=read('pages/common/mine/mine.wxml');assert(xml.includes('夜间模式')&&xml.includes('账号安全'));assert(!xml.includes('默认申报单位'));assert(!read('pages/account/security/security.wxml').includes('bindtap="onLogout"'));
+test('R2-N08','我的4项且无经营单位/身份/退出，账号安全入口已删除',()=>{
+  const xml=read('pages/common/mine/mine.wxml');assert(xml.includes('夜间模式'));assert(!xml.includes('账号安全')&&!xml.includes('迁移账号映射'));assert(!xml.includes('默认申报单位'));
 });
 
 function page(s, file) {
@@ -152,7 +160,12 @@ function component(n, owner, scope) {
 }
 function dispatch(target,type,owner,comp,scope,xy={clientX:10,clientY:10}) {
   // target.dataset仅来自命中节点自身；不把父容器标记虚构到text/image。
-  const e={target:{dataset:dataset(target,scope)},touches:[xy],changedTouches:[xy],detail:{}};
+  // mark 按微信规则从命中节点向上合并，可跨自定义组件边界；用于验证内部text/image命中。
+  const mark={};
+  for(let n=target;n;n=n.parent)for(const[k,v]of Object.entries(n.attrs))if(k.startsWith('mark:')){
+    mark[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value(v,scope);
+  }
+  const e={target:{dataset:dataset(target,scope)},mark,touches:[xy],changedTouches:[xy],detail:{}};
   for(let n=target;n;n=n.parent) {
     if(n.tag==='tap-feedback'){const m={touchstart:'onTouchStart',touchmove:'onTouchMove',touchend:'onTouchEnd',touchcancel:'onTouchCancel'}[type];if(m)comp[m](e);return;}
     for(const prefix of ['catch','bind']){const name=n.attrs[prefix+type]||n.attrs[prefix+':'+type];if(name){owner[name](Object.assign({},e,{currentTarget:{dataset:dataset(n,scope)}}));if(prefix==='catch')return;}}
@@ -162,8 +175,8 @@ function orders() {
   const s=world();s.login();const p=page(s,'pages/staff/requests/requests.js');
   const item={_id:'order-r2',nextValue:'accepted',nextLabel:'接单',terminal:false,status:'pending',shopText:'测试'};
   p.setData({list:[item],isStaff:true,canTerminate:true,loading:false,showListLoading:false,listFailed:false,listForbidden:false});p.pageScrollTop=321;p.loadList=async()=>{};
-  const t=tree('pages/staff/requests/requests.wxml'),n=all(t).find(n=>n.tag==='tap-feedback'),scope={item,index:0},c=component(n,p,scope);
-  return{s,p,item,n,scope,c};
+  const t=tree('pages/staff/requests/requests.wxml'),row=all(t).find(n=>n.attrs.class==='jade-order-row'),n=all(row).find(n=>n.tag==='tap-feedback'),scope={item,index:0},c=component(n,p,scope);
+  return{s,p,item,row,n,scope,c};
 }
 test('R2-N01','员工排版/反馈/命中同一根；原热区与长名规则（静态）',()=>{
   const xml=read('pages/admin/users/users.wxml'),cmp=read('components/tap-feedback/tap-feedback.wxml');
@@ -215,15 +228,19 @@ test('R2-N09','旧settings一次redirect、不压栈/不循环；失败有显式
   const w=world();w.grant();w.handler=()=>w.fail('NETWORK_ERROR');const failed=page(w,'pages/common/settings/settings.js');await failed.onLoad();assert(failed.data.loadError);assert.strictEqual(w.nav.length,0);
 });
 test('R2-N11','真实接单text/容器触摸链，10连点确认层1/nav0、取消写0',async()=>{
-  for(const confirm of [false,true]){const{s,p,item,n,scope,c}=orders();await s.prepare();let release,dialogs=0;p.openDialog=()=>{dialogs++;return new Promise(r=>{release=r;});};
-    const op=all(n).find(x=>x.attrs.catchtap==='onAdvance'),leaf=op.children.find(x=>x.tag==='text');assert.deepStrictEqual(dataset(leaf,scope),{});
+  for(const confirm of [false,true]){const{s,p,item,row,n,scope,c}=orders();await s.prepare();let release,dialogs=0;p.openDialog=()=>{dialogs++;return new Promise(r=>{release=r;});};
+    const op=all(row).find(x=>x.attrs.catchtap==='onAdvance'),leaf=op.children.find(x=>x.tag==='text');assert.strictEqual(op.tag,'view');assert.strictEqual(all(n).includes(op),true);
+    assert.strictEqual(op.attrs.catchtouchstart,undefined);assert.strictEqual(op.attrs.catchtouchend,undefined);assert.strictEqual(op.attrs.catchtouchcancel,undefined);
+    assert.strictEqual(op.attrs['mark:tap-stop'],'{{true}}');assert.strictEqual(dataset(leaf,scope).tapStop,'true');
     for(let i=0;i<10;i++){dispatch(leaf,'touchstart',p,c,scope);dispatch(leaf,'touchend',p,c,scope);dispatch(leaf,'tap',p,c,scope);}
     assert.strictEqual(dialogs,1);assert.strictEqual(s.nav.length,0);assert.strictEqual(c.events.length,0);release({confirm});
     for(let i=0;i<20;i++)await Promise.resolve();assert.strictEqual(s.count('updateStatus'),confirm?1:0);assert.strictEqual(s.nav.length,0);assert.strictEqual(p.pageScrollTop,321);
   }
 });
 test('R2-N12','真实行空白/详情text/箭头10连点单层；弹窗锁期间导航0',()=>{
-  for(const kind of ['blank','text','image']){const{s,p,n,scope,c}=orders();const op=all(n).find(x=>x.attrs.catchtap==='onDetail');const leaf=kind==='blank'?all(n).find(x=>String(x.attrs.class).includes('jade-order-row__body')):op.children.find(x=>x.tag===kind);
+  for(const kind of ['blank','text','image']){const{s,p,row,n,scope,c}=orders();const op=all(row).find(x=>x.attrs.catchtap==='onDetail');const leaf=kind==='blank'?all(n).find(x=>String(x.attrs.class).includes('jade-order-row__body')):op.children.find(x=>x.tag===kind);
+    assert.strictEqual(op.tag,'view');assert.strictEqual(all(n).includes(op),true);
+    assert.strictEqual(op.attrs.catchtouchstart,undefined);assert.strictEqual(op.attrs.catchtouchend,undefined);assert.strictEqual(op.attrs.catchtouchcancel,undefined);
     for(let i=0;i<10;i++){dispatch(leaf,'touchstart',p,c,scope);dispatch(leaf,'touchend',p,c,scope);dispatch(leaf,'tap',p,c,scope);}assert.strictEqual(s.nav.length,1);
     p._detailNavigating=false;p._operationLock=true;dispatch(leaf,'tap',p,c,scope);assert.strictEqual(s.nav.length,1);
   }
@@ -276,33 +293,35 @@ test('R2-N30','枚举全部7个tap-feedback消费方，兼容事件不删、不�
 });
 
 
-test('R2-N23','统计三分区失败保原图/排行；onShow0重放，用户重载1',async()=>{
+test('R2-N23','统计三分区失败保原图/排行；onShow0重放，上下文失效转登录且不再重发',async()=>{
   for(const action of ['moneyOverview','customerOverview','customerRanking']){const{s,p}=chart();await s.prepare();p.syncPresentation=()=>{};p.setData({identityReady:true,periodType:'month',period:'2025-01',mode:action==='moneyOverview'?'money':'customer'});
     p.bookReady=true;p.resolvedSig=p.bookSig();p.resolveBook=async()=>p.bookId;
     const original={periodType:'month',period:'2025-01',trend:[]};
     p.setData({money:{loading:false,failed:false,data:original},customers:{loading:false,failed:false,data:original},ranking:{loading:false,loadingMore:false,items:[{rank:1}],hasMore:true,expanded:true}});
     s.handler=o=>s.fail('CONTEXT_EXPIRED');
     if(action==='moneyOverview')await p.loadMoney();else if(action==='customerOverview')await p.loadCustomers();else await p.loadRanking(false,'cursor');
-    const before=s.count(action);assert.strictEqual(before,1);p.onShow();for(let i=0;i<10;i++)await Promise.resolve();assert.strictEqual(s.count(action),1);
-    if(action==='moneyOverview'){assert.strictEqual(p.data.money.data,original);p.onRetryMoney();}
-    else if(action==='customerOverview'){assert.strictEqual(p.data.customers.data,original);p.onRetryTrend();}else{assert.strictEqual(p.data.ranking.items.length,1);p.onRetryRanking();}
-    for(let i=0;i<20;i++)await Promise.resolve();assert.strictEqual(s.count(action),2);
+    const before=s.count(action);assert.strictEqual(before,1,'initial request count '+action);p.onShow();for(let i=0;i<10;i++)await Promise.resolve();assert.strictEqual(s.count(action),1,'onShow replay '+action);
+    if(action==='moneyOverview')assert.strictEqual(p.data.money.data,original);
+    else if(action==='customerOverview')assert.strictEqual(p.data.customers.data,original);
+    else assert.strictEqual(p.data.ranking.items.length,1);
+    assert(s.nav.some(url=>url.includes('/pages/account/login/login')&&url.includes('reason=expired')),'expired login route '+action);
+    assert.strictEqual(s.count(action),1,'no automatic replay '+action);
   }
 });
 test('R2-N24','〔R3迁移〕登录成功即自动进入（持久失败由目的页提示）；取不到context不进入',async()=>{
   const s=world();s.handler=o=>{
-    if(o.data.action==='passwordLogin')return s.ok(Object.assign(s.shape(),{sessionToken:token()}));
+    if(o.data.action==='loginOrRegister')return s.ok(s.short());
     if(o.data.action==='enableDeviceResume')return s.fail('SERVICE_UNAVAILABLE');
     if(o.data.action==='refreshContext')return s.ok(s.refreshed());
     return s.ok({});
   };
-  const p=loginSheet(s);p.data.password='temporary-input';await p.onPasswordLogin();
-  assert.strictEqual(p.data.password,'');assert.strictEqual(s.nav.length,1);assert(s.nav[0].endsWith('/pages/staff/requests/requests'));
+  const p=loginSheet(s);await p.onQuickPhone({detail:{code:'r2-phone-code'}});
+  assert.strictEqual(p._quickPhoneToken,'');assert.strictEqual(s.nav.length,1);assert(s.nav[0].endsWith('/pages/staff/requests/requests'));
   assert(s.session.contextReady());assert.strictEqual(s.session.persistenceStatus().state,'needsRetry');
   assert(!read('pages/account/login/login.wxml').includes('仅本次进入'));
   // 反例：无 context 不得进入；保留可见失败与重试，不用“仅本次”绕过
-  const s2=world();s2.handler=o=>o.data.action==='passwordLogin'?s2.ok(Object.assign(s2.shape(),{sessionToken:token()})):s2.fail('SERVICE_UNAVAILABLE');
-  const p2=loginSheet(s2);await p2.onPasswordLogin();
+  const s2=world();s2.handler=o=>o.data.action==='loginOrRegister'?s2.ok(s2.short()):s2.fail('SERVICE_UNAVAILABLE');
+  const p2=loginSheet(s2);await p2.onQuickPhone({detail:{code:'r2-phone-code-2'}});
   assert.strictEqual(s2.nav.length,0);assert(p2.data.notice.includes('下次自动登录尚未启用'));assert(p2.data.errorMessage);assert(!s2.session.contextReady());
 });
 test('R2-N16','限流错误显示秒数，窗口内显式重试仍0请求',async()=>{
@@ -324,14 +343,14 @@ test('R2-N16','同身份刷新保草稿/分页/资料，令牌更新不提升世
 });
 test('R2-N24','〔R3迁移〕存储失败但有效context：自动进入1次、无半写材料、提示重试',async()=>{
   const s=world();s.handler=o=>{
-    if(o.data.action==='passwordLogin')return s.ok(Object.assign(s.shape(),{sessionToken:token()}));
+    if(o.data.action==='loginOrRegister')return s.ok(s.short());
     if(o.data.action==='enableDeviceResume')return s.ok({grantId:'r2-grant',deviceToken:crypto.randomBytes(32).toString('hex'),revokeSecret:crypto.randomBytes(32).toString('hex')});
     if(o.data.action==='refreshContext')return s.ok(s.refreshed());
     return s.ok({});
   };
   const realSet=wx.setStorageSync;wx.setStorageSync=()=>{throw Error('storage');};
   const p=loginSheet(s);
-  try{await p.onPasswordLogin();}finally{wx.setStorageSync=realSet;}
+  try{await p.onQuickPhone({detail:{code:'r2-phone-code-storage'}});}finally{wx.setStorageSync=realSet;}
   assert(!s.storage.has('auth:device-resume:v1'));assert.strictEqual(s.nav.length,1);
   assert(s.session.contextReady());assert.strictEqual(s.session.persistenceStatus().state,'needsRetry');assert(s.session.resumeNotice().visible);
 });

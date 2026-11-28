@@ -230,10 +230,10 @@ tests.push(test('VIS-01', '品牌：纯文字 13px/500，无色块/重复绿/点
   const wxml = read('components/brand-mark/brand-mark.wxml');
   assert(!/<image|<button|bindtap|catchtap/.test(wxml), '品牌不许图标/点击动作');
   const brand = component('components/brand-mark/brand-mark.js', {});
-  assertEq(brand.data.name, '绿创');
+  assertEq(brand.data.name, '磊记');
   brand.setData({ agentName: '磊城' });
-  assertEq(brand.data.name, '绿创 · 磊城');
-  assertEq((brand.data.name.match(/绿创/g) || []).length, 1, '品牌文字只出现一次绿创');
+  assertEq(brand.data.name, '磊记 · 磊城');
+  assertEq((brand.data.name.match(/磊记/g) || []).length, 1, '品牌文字只出现一次磊记');
   brand.setData({ tone: 'jade' });
   assert(brand.data.textStyle.indexOf('#FFFFFF') !== -1, '墨玉面字色 #FFFFFF');
   brand.setData({ tone: 'light' });

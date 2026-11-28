@@ -73,7 +73,7 @@ PDF 8 页原图、9 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/01
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 用油服务
 今天需要多少油？
@@ -118,7 +118,7 @@ PDF 8 页原图、9 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/01
 | --- | --- | --- | --- | --- | --- | --- |
 | S01-N001 article .ja-phone ja-layer ja-customer |  | 0, 0, 390, 913.86 | 17px/400/26.35px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S01-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S01-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S01-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S01-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S01-N005 header .ja-hero |  | 1, 55, 388, 153.38 | 17px/400/26.35px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S01-N006 span .ja-eyebrow | 用油服务 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -173,7 +173,7 @@ PDF 10 页原图、11 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 用油服务
 我的进度
@@ -214,7 +214,7 @@ PDF 10 页原图、11 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S02-N001 article .ja-phone ja-order ja-customer |  | 0, 0, 390, 710.44 | 17px/400/26.35px | #203129 / #FFFFFF | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S02-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 16px 4px 16px / 0px 0px 0px 0px / 8px |
-| S02-N003 span .ja-chrome-label | 绿创 · 磊城 | 17, 17.92, 265, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S02-N003 span .ja-chrome-label | 磊记 · 磊城 | 17, 17.92, 265, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S02-N004 span .ja-capsule | ··· \| ◉ | 290, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S02-N005 header .ja-hero |  | 1, 55, 388, 124.17 | 17px/400/26.35px | #203129 / #FFFFFF | 0px / 0px #203129 / 0px #203129 | 20px 16px 17px 16px / 0px 0px 0px 0px / normal |
 | S02-N006 span .ja-eyebrow | 用油服务 | 17, 75, 356, 18.59 | 12px/400/18.6px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -268,11 +268,11 @@ PDF 12 页原图、13 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 用油服务
 了解我们
-绿创 · 磊城
+磊记 · 磊城
 内容暂留空
 加油
 进度
@@ -298,13 +298,13 @@ PDF 12 页原图、13 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S03-N001 article .ja-phone ja-layer ja-customer |  | 0, 0, 390, 690 | 17px/400/26.35px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S03-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S03-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S03-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S03-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S03-N005 header .ja-hero |  | 1, 55, 388, 153.38 | 17px/400/26.35px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S03-N006 span .ja-eyebrow | 用油服务 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
 | S03-N007 span .ja-gold-line |  | 19, 91.59, 25, 3 | 17px/400/26.35px | #FFFFFF / #B79A63 | 3px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 15px 0px / normal |
 | S03-N008 h1 . | 了解我们 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
-| S03-N009 p .ja-hero-sub | 绿创 · 磊城 | 19, 152.69, 352, 21.69 | 14px/400/21.7px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 8px 0px 0px 0px / normal |
+| S03-N009 p .ja-hero-sub | 磊记 · 磊城 | 19, 152.69, 352, 21.69 | 14px/400/21.7px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 8px 0px 0px 0px / normal |
 | S03-N010 main .ja-body |  | 1, 190.38, 388, 371 | 17px/400/26.35px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 18px 20px 18px / -18px 0px 0px 0px / 14px |
 | S03-N011 section .ja-panel  |  | 19, 190.38, 352, 351 | 17px/400/26.35px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
 | S03-N012 div .js-about-blank | 内容暂留空 | 37, 208.38, 316, 315 | 14px/400/21.7px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
@@ -332,7 +332,7 @@ PDF 14 页原图、15 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 用油服务
 老李饭店
@@ -378,7 +378,7 @@ PDF 14 页原图、15 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S04-N001 article .ja-phone ja-focus ja-customer |  | 0, 0, 390, 979.98 | 17px/400/26.35px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S04-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #173E32 / #FFFFFF | 0px / 0px #173E32 / 4px #B79A63 | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S04-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 19.92, 261, 20.14 | 13px/500/20.15px | #173E32 / rgba(0, 0, 0, 0) | 0px / 0px #173E32 / 0px #173E32 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S04-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 19.92, 261, 20.14 | 13px/500/20.15px | #173E32 / rgba(0, 0, 0, 0) | 0px / 0px #173E32 / 0px #173E32 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S04-N004 span .ja-capsule | ··· \| ◉ | 288, 15.59, 83, 28.8 | 16px/400/24.8px | #173E32 / rgba(0, 0, 0, 0) | 22px / 1px #D7E2DA / 1px #D7E2DA | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S04-N005 header .ja-hero |  | 1, 55, 388, 125.47 | 17px/400/26.35px | #203129 / #F1F5F2 | 0px / 0px #203129 / 0px #203129 | 17px 18px 21px 18px / 0px 0px 0px 0px / normal |
 | S04-N006 span .ja-eyebrow | 用油服务 | 19, 72, 352, 18.59 | 12px/400/18.6px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -433,7 +433,7 @@ PDF 16 页原图、17 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 技术人员工作区
 订单
@@ -494,7 +494,7 @@ PDF 16 页原图、17 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S05-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1056.75 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S05-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S05-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S05-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S05-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S05-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S05-N006 span .ja-eyebrow | 技术人员工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -570,7 +570,7 @@ PDF 18 页原图、19 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 技术人员工作区
 工作记录
@@ -618,7 +618,7 @@ DEMO01 · 新客户登记使用
 | --- | --- | --- | --- | --- | --- | --- |
 | S06-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1019.58 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S06-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S06-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S06-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S06-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S06-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S06-N006 span .ja-eyebrow | 技术人员工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -681,7 +681,7 @@ PDF 20 页原图、21 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 财务工作区
 账面
@@ -736,7 +736,7 @@ PDF 20 页原图、21 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S07-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1065.95 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S07-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S07-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S07-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S07-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S07-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S07-N006 span .ja-eyebrow | 财务工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -816,7 +816,7 @@ PDF 22 页原图、23 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 财务工作区
 订单
@@ -906,7 +906,7 @@ PDF 22 页原图、23 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S08-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1665.84 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S08-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S08-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S08-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S08-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S08-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S08-N006 span .ja-eyebrow | 财务工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -1021,7 +1021,7 @@ PDF 24 页原图、25 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 账单
@@ -1080,7 +1080,7 @@ PDF 24 页原图、25 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S09-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1065.95 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S09-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S09-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S09-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S09-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S09-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S09-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -1166,7 +1166,7 @@ PDF 26 页原图、27 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 订单
@@ -1262,7 +1262,7 @@ PDF 26 页原图、27 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S10-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1667.84 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S10-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S10-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S10-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S10-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S10-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S10-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -1384,7 +1384,7 @@ PDF 28 页原图、29 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 经营统计
@@ -1448,7 +1448,7 @@ PDF 28 页原图、29 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S11-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1142.78 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S11-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S11-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S11-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S11-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S11-N005 header .ja-hero |  | 1, 55, 388, 243.17 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S11-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -1563,7 +1563,7 @@ PDF 30 页原图、31 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 客户
@@ -1643,7 +1643,7 @@ PDF 30 页原图、31 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S12-N001 article .ja-phone ja-layer |  | 0, 0, 390, 1404.8 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S12-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S12-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S12-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S12-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S12-N005 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S12-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -1765,9 +1765,9 @@ PDF 32 页原图、33 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 进入
 ··· | ◉
 用油服务
-绿创
+磊记
 服务与记录，清楚有序
-绿创 · 磊城
+磊记 · 磊城
 以微信身份进入，按已有权限显示页面。
 微信身份进入
 这里不让用户自行选择管理身份。
@@ -1796,11 +1796,11 @@ PDF 32 页原图、33 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | S13-N007 header .ja-hero |  | 1, 55, 388, 153.38 | 17px/400/26.35px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S13-N008 span .ja-eyebrow | 用油服务 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
 | S13-N009 span .ja-gold-line |  | 19, 91.59, 25, 3 | 17px/400/26.35px | #FFFFFF / #B79A63 | 3px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 15px 0px / normal |
-| S13-N010 h1 . | 绿创 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S13-N010 h1 . | 磊记 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S13-N011 p .ja-hero-sub | 服务与记录，清楚有序 | 19, 152.69, 352, 21.69 | 14px/400/21.7px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 8px 0px 0px 0px / normal |
 | S13-N012 main .ja-body |  | 1, 190.38, 388, 340 | 17px/400/26.35px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 18px 20px 18px / -18px 0px 0px 0px / 14px |
 | S13-N013 section .ja-panel  |  | 19, 190.38, 352, 136.06 | 17px/400/26.35px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
-| S13-N014 span .ja-chrome-label js-brand-light | 绿创 · 磊城 | 37, 209.38, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S13-N014 span .ja-chrome-label js-brand-light | 磊记 · 磊城 | 37, 209.38, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S13-N015 p .ja-note | 以微信身份进入，按已有权限显示页面。 | 37, 238.52, 316, 23.25 | 15px/400/23.25px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 10px 0px 0px 0px / normal |
 | S13-N016 section .ja-panel  |  | 19, 340.44, 352, 169.94 | 17px/400/26.35px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
 | S13-N017 button .ja-btn cursor-interaction ja-btn-primary ja-wide | 微信身份进入 | 37, 358.44, 316, 54 | 18px/400/27.9px | #FFFFFF / #2D6A55 | 12px / 1px #2D6A55 / 1px #2D6A55 | 10px 16px 10px 16px / 0px 0px 0px 0px / 8px |
@@ -2145,9 +2145,9 @@ PDF 42 页原图、43 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 进入
 ··· | ◉
 技术人员工作区
-绿创
+磊记
 服务与记录，清楚有序
-绿创 · 磊城
+磊记 · 磊城
 以微信身份进入，按已有权限显示页面。
 微信身份进入
 这里不让用户自行选择管理身份。
@@ -2176,11 +2176,11 @@ PDF 42 页原图、43 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | S18-N007 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S18-N008 span .ja-eyebrow | 技术人员工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
 | S18-N009 span .ja-gold-line |  | 19, 91.59, 25, 3 | 15px/400/23.25px | #FFFFFF / #B79A63 | 3px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 15px 0px / normal |
-| S18-N010 h1 . | 绿创 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S18-N010 h1 . | 磊记 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S18-N011 p .ja-hero-sub | 服务与记录，清楚有序 | 19, 152.69, 352, 20.14 | 13px/400/20.15px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 8px 0px 0px 0px / normal |
 | S18-N012 main .ja-body |  | 1, 188.83, 388, 340 | 15px/400/23.25px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 18px 20px 18px / -18px 0px 0px 0px / 14px |
 | S18-N013 section .ja-panel  |  | 19, 188.83, 352, 140.06 | 15px/400/23.25px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
-| S18-N014 span .ja-chrome-label js-brand-light | 绿创 · 磊城 | 37, 207.83, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S18-N014 span .ja-chrome-label js-brand-light | 磊记 · 磊城 | 37, 207.83, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S18-N015 p .ja-note | 以微信身份进入，按已有权限显示页面。 | 37, 236.97, 316, 20.14 | 13px/400/20.15px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 10px 0px 0px 0px / normal |
 | S18-N016 section .ja-panel  |  | 19, 342.89, 352, 165.94 | 15px/400/23.25px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
 | S18-N017 button .ja-btn cursor-interaction ja-btn-primary ja-wide | 微信身份进入 | 37, 360.89, 316, 46 | 15px/400/23.25px | #FFFFFF / #2D6A55 | 12px / 1px #2D6A55 / 1px #2D6A55 | 10px 16px 10px 16px / 0px 0px 0px 0px / 8px |
@@ -2713,9 +2713,9 @@ PDF 56 页原图、57 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 进入
 ··· | ◉
 财务工作区
-绿创
+磊记
 服务与记录，清楚有序
-绿创 · 磊城
+磊记 · 磊城
 以微信身份进入，按已有权限显示页面。
 微信身份进入
 这里不让用户自行选择管理身份。
@@ -2744,11 +2744,11 @@ PDF 56 页原图、57 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | S25-N007 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S25-N008 span .ja-eyebrow | 财务工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
 | S25-N009 span .ja-gold-line |  | 19, 91.59, 25, 3 | 15px/400/23.25px | #FFFFFF / #B79A63 | 3px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 15px 0px / normal |
-| S25-N010 h1 . | 绿创 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S25-N010 h1 . | 磊记 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S25-N011 p .ja-hero-sub | 服务与记录，清楚有序 | 19, 152.69, 352, 20.14 | 13px/400/20.15px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 8px 0px 0px 0px / normal |
 | S25-N012 main .ja-body |  | 1, 188.83, 388, 340 | 15px/400/23.25px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 18px 20px 18px / -18px 0px 0px 0px / 14px |
 | S25-N013 section .ja-panel  |  | 19, 188.83, 352, 140.06 | 15px/400/23.25px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
-| S25-N014 span .ja-chrome-label js-brand-light | 绿创 · 磊城 | 37, 207.83, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S25-N014 span .ja-chrome-label js-brand-light | 磊记 · 磊城 | 37, 207.83, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S25-N015 p .ja-note | 以微信身份进入，按已有权限显示页面。 | 37, 236.97, 316, 20.14 | 13px/400/20.15px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 10px 0px 0px 0px / normal |
 | S25-N016 section .ja-panel  |  | 19, 342.89, 352, 165.94 | 15px/400/23.25px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
 | S25-N017 button .ja-btn cursor-interaction ja-btn-primary ja-wide | 微信身份进入 | 37, 360.89, 316, 46 | 15px/400/23.25px | #FFFFFF / #2D6A55 | 12px / 1px #2D6A55 / 1px #2D6A55 | 10px 16px 10px 16px / 0px 0px 0px 0px / 8px |
@@ -3429,9 +3429,9 @@ PDF 72 页原图、73 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 进入
 ··· | ◉
 老板工作区
-绿创
+磊记
 服务与记录，清楚有序
-绿创 · 磊城
+磊记 · 磊城
 以微信身份进入，按已有权限显示页面。
 微信身份进入
 这里不让用户自行选择管理身份。
@@ -3460,11 +3460,11 @@ PDF 72 页原图、73 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | S33-N007 header .ja-hero |  | 1, 55, 388, 151.83 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S33-N008 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
 | S33-N009 span .ja-gold-line |  | 19, 91.59, 25, 3 | 15px/400/23.25px | #FFFFFF / #B79A63 | 3px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 15px 0px / normal |
-| S33-N010 h1 . | 绿创 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S33-N010 h1 . | 磊记 | 19, 109.59, 352, 35.09 | 27px/600/35.1px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S33-N011 p .ja-hero-sub | 服务与记录，清楚有序 | 19, 152.69, 352, 20.14 | 13px/400/20.15px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 8px 0px 0px 0px / normal |
 | S33-N012 main .ja-body |  | 1, 188.83, 388, 340 | 15px/400/23.25px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 18px 20px 18px / -18px 0px 0px 0px / 14px |
 | S33-N013 section .ja-panel  |  | 19, 188.83, 352, 140.06 | 15px/400/23.25px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
-| S33-N014 span .ja-chrome-label js-brand-light | 绿创 · 磊城 | 37, 207.83, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S33-N014 span .ja-chrome-label js-brand-light | 磊记 · 磊城 | 37, 207.83, 62.3, 17 | 13px/500/20.15px | #203129 / rgba(0, 0, 0, 0) | 0px / 0px #203129 / 0px #203129 | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S33-N015 p .ja-note | 以微信身份进入，按已有权限显示页面。 | 37, 236.97, 316, 20.14 | 13px/400/20.15px | #5D7066 / rgba(0, 0, 0, 0) | 0px / 0px #5D7066 / 0px #5D7066 | 0px 0px 0px 0px / 10px 0px 0px 0px / normal |
 | S33-N016 section .ja-panel  |  | 19, 342.89, 352, 165.94 | 15px/400/23.25px | #203129 / #FFFFFF | 20px / 0px #203129 / 0px #203129 | 18px 18px 18px 18px / 0px 0px 0px 0px / normal |
 | S33-N017 button .ja-btn cursor-interaction ja-btn-primary ja-wide | 微信身份进入 | 37, 360.89, 316, 46 | 15px/400/23.25px | #FFFFFF / #2D6A55 | 12px / 1px #2D6A55 / 1px #2D6A55 | 10px 16px 10px 16px / 0px 0px 0px 0px / 8px |
@@ -4610,7 +4610,7 @@ PDF 96 页原图、97 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 经营统计
@@ -4714,7 +4714,7 @@ PDF 96 页原图、97 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S45-N001 article .ja-phone ja-layer |  | 0, 0, 390, 2042.89 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S45-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S45-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S45-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S45-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S45-N005 header .ja-hero |  | 1, 55, 388, 243.17 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S45-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -4878,7 +4878,7 @@ PDF 98 页原图、99 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 经营统计
@@ -4981,7 +4981,7 @@ PDF 98 页原图、99 页文字；原始图：tmp/pdfs/jade-acceptance-t2-model/
 | --- | --- | --- | --- | --- | --- | --- |
 | S46-N001 article .ja-phone ja-layer |  | 0, 0, 390, 2031.3 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S46-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S46-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S46-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S46-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S46-N005 header .ja-hero |  | 1, 55, 388, 243.17 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S46-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -5144,7 +5144,7 @@ PDF 100 页原图、101 页文字；原始图：tmp/pdfs/jade-acceptance-t2-mode
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 经营统计
@@ -5248,7 +5248,7 @@ PDF 100 页原图、101 页文字；原始图：tmp/pdfs/jade-acceptance-t2-mode
 | --- | --- | --- | --- | --- | --- | --- |
 | S47-N001 article .ja-phone ja-layer |  | 0, 0, 390, 2014.75 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S47-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S47-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S47-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S47-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S47-N005 header .ja-hero |  | 1, 55, 388, 243.17 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S47-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |
@@ -5394,7 +5394,7 @@ PDF 102 页原图、103 页文字；原始图：tmp/pdfs/jade-acceptance-t2-mode
 ### 可见文案（顺序不得静默改变）
 
 ```text
-绿创 · 磊城
+磊记 · 磊城
 ··· | ◉
 老板工作区
 经营统计
@@ -5497,7 +5497,7 @@ PDF 102 页原图、103 页文字；原始图：tmp/pdfs/jade-acceptance-t2-mode
 | --- | --- | --- | --- | --- | --- | --- |
 | S48-N001 article .ja-phone ja-layer |  | 0, 0, 390, 2003.16 | 15px/400/23.25px | #203129 / #F1F5F2 | 26px / 1px #D7E2DA / 1px #D7E2DA | 0px 0px 0px 0px / 0px 36px 0px 36px / normal |
 | S48-N002 div .ja-chrome |  | 1, 1, 388, 54 | 13px/400/20.15px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 4px 18px 4px 18px / 0px 0px 0px 0px / 8px |
-| S48-N003 span .ja-chrome-label | 绿创 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
+| S48-N003 span .ja-chrome-label | 磊记 · 磊城 | 19, 17.92, 261, 20.14 | 13px/500/20.15px | #FFFFFF / rgba(0, 0, 0, 0) | 0px / 0px #FFFFFF / 0px #FFFFFF | 0px 0px 0px 0px / 0px 0px 0px 0px / normal |
 | S48-N004 span .ja-capsule | ··· \| ◉ | 288, 13.59, 83, 28.8 | 16px/400/24.8px | #FFFFFF / rgba(0, 0, 0, 0) | 22px / 1px rgba(255, 255, 255, 0.26) / 1px rgba(255, 255, 255, 0.26) | 1px 12px 1px 12px / 0px 0px 0px 0px / normal |
 | S48-N005 header .ja-hero |  | 1, 55, 388, 243.17 | 15px/400/23.25px | #FFFFFF / #173E32 | 0px / 0px #FFFFFF / 0px #FFFFFF | 10px 18px 34px 18px / 0px 0px 0px 0px / normal |
 | S48-N006 span .ja-eyebrow | 老板工作区 | 19, 65, 352, 18.59 | 12px/400/18.6px | #C3D6CA / rgba(0, 0, 0, 0) | 0px / 0px #C3D6CA / 0px #C3D6CA | 0px 0px 0px 0px / 0px 0px 8px 0px / normal |

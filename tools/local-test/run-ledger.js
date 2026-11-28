@@ -179,7 +179,8 @@ async function main() {
       const list = (res.data && res.data.list) || [];
       const ids = list.map((row) => row.id);
       return {
-        pass: list.length === 6 && !ids.includes('o-debt') && !ids.includes('o-pending') && !ids.includes('m-pending') && !ids.includes('m-deleted'),
+        pass: list.length === 6 && !ids.includes('o-debt') && !ids.includes('o-pending') &&
+          !ids.includes('m-pending') && !ids.includes('m-deleted'),
         note: ids.join(','),
       };
     });

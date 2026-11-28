@@ -8,12 +8,28 @@ const CONFIG = require('../../../utils/config');
 const session = require('../../../utils/session-state');
 const cache = require('../../../utils/cache');
 const swipe = require('../../../utils/swipe');
+const tenantDisplay = require('../../../utils/tenant-display');
 const VIEW_ROUTE = '/pages/user/progress/progress';
 const S = CONFIG.REQUEST_STATUS;
 const sections = ['current', 'history'];
 const TOAST_WINDOW_MS = 3000;
 const NETWORK_CODES = ['NETWORK_ERROR', 'ETIMEDOUT', 'TIMEOUT', 'ESOCKETTIMEDOUT'];
 const blank = name => ({ name, list: [], loading: false, loaded: false, error: '', hasMore: false, nextCursor: null, invalidCursor: false, retryRefresh: false, empty: false });
+
+function newReqId(prefix) {
+  let rand = '';
+  for (let i = 0; i < 4; i += 1) rand += Math.random().toString(36).slice(2);
+  return ((prefix || 'pc') + Date.now().toString(36) + rand).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+}
+
+function stableActionId(page, slot, signature) {
+  page._r8CancelKeys = page._r8CancelKeys || {};
+  const previous = page._r8CancelKeys[slot];
+  if (!previous || previous.signature !== signature) {
+    page._r8CancelKeys[slot] = { signature: signature, id: newReqId('pc') };
+  }
+  return page._r8CancelKeys[slot].id;
+}
 
 /** 分 → 元文本（千分位、去尾零；与订单完成摘要 groupMoney 同口径）。 */
 function groupedFromCents(cents) {
@@ -88,7 +104,24 @@ Page({
       errorMessage: ready ? '' : session.isBrowsing() ? '绑定后查看进度' : '请先确认用户身份后查看进展' });
     return ready;
   },
-  onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });  this.refreshIdentity(); },
+  onSessionReady() {
+    if (!this.refreshIdentity()) return Promise.resolve(false);
+    this.refreshAgentDisplay();
+    return this.refreshSections();
+  },
+  onShow() {
+    this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });
+    this.refreshIdentity();
+    this.refreshAgentDisplay();
+    const debtReminder = typeof this.selectComponent === 'function' ? this.selectComponent('#debt-reminder') : null;
+    if (debtReminder && session.userReady()) Promise.resolve(debtReminder.maybeShowDaily()).catch(() => null);
+  },
+  async refreshAgentDisplay() {
+    const ticket = session.capture();
+    const name = await tenantDisplay.resolve(session.agentName()).catch(function () { return session.agentName(); });
+    if (!session.alive(this, ticket)) return;
+    this.setData({ agentName: name || session.agentName() });
+  },
   onReady() { session.restorePageScroll(this.pageScrollTop); },
   onPageScroll(e) { this.pageScrollTop = Math.max(0, Number(e && e.scrollTop) || 0); },
   saveViewState() { session.write(VIEW_ROUTE, { scrollTop: Math.max(0, Number(this.pageScrollTop) || 0) }); },
@@ -97,7 +130,11 @@ Page({
   beforeLeave() { return Promise.resolve(!this.data.cancelSubmitting); },
   onTouchStart(e) { if (this.data.detailVisible) { this.swipeTracker = null; return; } this.swipeTracker = swipe.createTracker(); swipe.touchStart(this.swipeTracker, e); },
   onTouchEnd(e) { return swipe.navigate(this, swipe.touchEnd(this.swipeTracker, e, this.data.navActive)); },
-  onEnter() { wx.redirectTo({ url: session.isBrowsing() ? '/pages/account/bind/bind' : '/pages/index/index' }); },
+  onEnter() {
+    const target = session.isBrowsing() && session.authState().nextIdentity === 'owner' ? '/pages/account/activation/activation'
+      : session.isBrowsing() ? '/pages/account/bind/bind' : '/pages/index/index';
+    wx.redirectTo({ url: target });
+  },
   onApply() { return swipe.navigate(this, { targetKey: 'fuel', url: CONFIG.NAV.items.fuel.url }); },
   actionToken() { this._actionSeq = (this._actionSeq || 0) + 1; this._actionFailToast = null; return 'act-' + this._actionSeq; },
   failText(err) {
@@ -184,7 +221,16 @@ Page({
     try {
       const result = await wx.showModal({ title: '撤销申报', content: '确认取消这条尚未被接单的申请？', confirmText: '确认撤销' });
       if (!result.confirm || !session.alive(this, ticket)) return;
-      await call('oilRequest', { action: 'updateStatus', requestId: id, status: S.CANCELLED }, { loading: true });
+      const expectedVersion = Number(row.version) || 1;
+      const clientRequestId = stableActionId(this, id, [id, S.CANCELLED, expectedVersion].join('|'));
+      await call('oilRequest', {
+        action: 'updateStatus',
+        requestId: id,
+        status: S.CANCELLED,
+        expectedVersion: expectedVersion,
+        clientRequestId: clientRequestId,
+      }, { loading: true });
+      if (this._r8CancelKeys) delete this._r8CancelKeys[id];
       if (!session.alive(this, ticket)) return;
       ['request', 'progress', 'summary', 'ledger'].forEach(cache.markDirty);
       wx.showToast({ title: '已撤销', icon: 'success' });

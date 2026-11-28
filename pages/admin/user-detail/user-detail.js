@@ -26,17 +26,18 @@ const statistics = require('../../../utils/statistics');
 const feedback = require('../../../components/jade-feedback/feedback-mixin');
 const dialog = require('../../../components/jade-feedback/dialog-mixin');
 
+const DETAIL_ROUTE = '/pages/admin/user-detail/user-detail';
+
 const ROLE_OPTIONS = [
-  { value: CONFIG.ROLE.USER, label: '客户' },
-  { value: CONFIG.ROLE.STAFF, label: '员工' },
+  { value: CONFIG.ROLE.STAFF, label: '技术人员' },
+  { value: 'sales', label: '业务员' },
   { value: CONFIG.ROLE.FINANCE, label: '财务' },
-  { value: CONFIG.ROLE.ADMIN, label: '管理员' },
 ];
 
 const ROLE_TEXT = {
   [CONFIG.ROLE.USER]: '客户',
   [CONFIG.ROLE.ADMIN]: '管理员',
-  [CONFIG.ROLE.STAFF]: '员工',
+  [CONFIG.ROLE.STAFF]: '技术人员',
   [CONFIG.ROLE.FINANCE]: '财务',
   sales: '业务员',
 };
@@ -47,6 +48,20 @@ const WORKSPACE_TEXT = {
   sales: '业务员工作区',
 };
 
+function referenceOilPriceText(fenPerLitre) {
+  const fen = Number(fenPerLitre);
+  if (!Number.isInteger(fen) || fen <= 0) return '未设置';
+  return '¥' + (fen / 100).toFixed(2) + '/升';
+}
+
+function parseReferenceOilPrice(text) {
+  const value = String(text == null ? '' : text).trim();
+  if (value === '') return 0;
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(value)) return null;
+  const parts = value.split('.');
+  const fen = Number(parts[0]) * 100 + Number(((parts[1] || '') + '00').slice(0, 2));
+  return Number.isInteger(fen) && fen >= 0 && fen <= 1000000 ? fen : null;
+}
 function currentRole() {
   const identity = session.currentIdentity();
   return identity ? identity.role : '';
@@ -60,11 +75,49 @@ function isAdminOperator(page) {
   return !!page && page.data.identityReady !== true;
 }
 
+function phoneSourceTextOf(source) {
+  if (source === 'contact') return '客户联系手机';
+  if (source === 'personal') return '账号个人联系手机';
+  if (source === 'credential') return '已验证登录手机';
+  return '';
+}
+
+function recentActivityOf(items) {
+  return (Array.isArray(items) ? items : []).map(function (item) {
+    const settlement = item.kind === 'debt_settlement';
+    const paidCents = Number(item.paidCents) || 0;
+    const debtCents = Number(item.debtCents) || 0;
+    const amountCents = Number(item.amountCents) || 0;
+    const actualLitres = Number(item.actualLitres);
+    return {
+      id: String(item.id || ''),
+      kind: settlement ? 'debt_settlement' : 'oil_record',
+      isSettlement: settlement,
+      categoryText: item.categoryText || (settlement ? '欠款结清' : '加油'),
+      timeText: item.occurredAt ? formatDateTime(item.occurredAt) : '',
+      amountText: settlement ? '¥' + formatNumber(amountCents / 100) : formatNumber(Number.isFinite(actualLitres) ? actualLitres : 0),
+      unitText: settlement ? '' : '升',
+      paidText: paidCents > 0 ? formatNumber(paidCents / 100) : '',
+      debtText: debtCents > 0 ? formatNumber(debtCents / 100) : '',
+      hasPaid: paidCents > 0,
+      paidYuanText: paidCents > 0 ? '¥' + formatNumber(paidCents / 100) : '',
+      hasDebt: debtCents > 0,
+      confirmedText: settlement ? '已结清' : (item.confirmed === false ? '待确认' : '已确认'),
+      actorText: item.actorName ? '经办：' + String(item.actorName) : '',
+    };
+  });
+}
 
 const a04Theme = require('../../../utils/jade-theme');
 const a04Session = require('../../../utils/session-state');
 Page(feedback.mix(dialog.mix({
-  onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) }); },
+  onShow() {
+    this.setData({
+      nightClass: a04Theme.pageClass(a04Session.themeOf()),
+      keyboardHeight: 0,
+      sheetMaskStyle: '',
+    });
+  },
 
   data: {
     identityReady: false,
@@ -108,6 +161,17 @@ Page(feedback.mix(dialog.mix({
     contactPhone: '',
     phoneMasked: '',
     contactAddress: '',
+    referenceSheetShow: false,
+    referenceSaving: false,
+    referenceError: '',
+    referenceInput: '',
+    phoneSourceText: '',
+    keyboardHeight: 0,
+    sheetMaskStyle: '',
+    noteSheetShow: false,
+    noteInput: '',
+    noteSaving: false,
+    noteError: '',
 
     roleOptions: ROLE_OPTIONS,
     roleSheetShow: false,
@@ -123,6 +187,14 @@ Page(feedback.mix(dialog.mix({
     const periodType = query.periodType === 'year' ? 'year' : 'month';
     const period = statistics.normalizePeriod(periodType, query.period)
       || statistics.currentPeriod(periodType);
+    const saved = session.read(DETAIL_ROUTE) || {};
+    this._drafts = saved.drafts && saved.drafts[id] && typeof saved.drafts[id] === 'object'
+      ? saved.drafts[id] : {};
+    this._keyboardHandler = (res) => {
+      const height = Math.max(0, Number(res && res.height) || 0);
+      this.setData({ keyboardHeight: height, sheetMaskStyle: height ? 'padding-bottom:' + height + 'px;' : '' });
+    };
+    if (typeof wx.onKeyboardHeightChange === 'function') wx.onKeyboardHeightChange(this._keyboardHandler);
     // 期间两项：月档保留最近一次月期间（来源带 month 用它；带 year 则回当前月）。
     this.lastMonthPeriod = periodType === 'month' ? period : statistics.currentPeriod('month');
     this._detailGeneration = 0;
@@ -143,18 +215,44 @@ Page(feedback.mix(dialog.mix({
     this.loadAll();
   },
 
+  onSessionReady() {
+    this.setData({ identityReady: true, forbidden: false, failed: false, errorText: '' });
+    if (!this.data.id || !this.guardVisible()) return Promise.resolve(false);
+    return this.loadAll();
+  },
+
   onUnload() {
     this._unloaded = true;
+    if (this._nameTapTimer) clearTimeout(this._nameTapTimer);
+    this._nameTapTimer = null;
     this._detailGeneration = (Number(this._detailGeneration) || 0) + 1;
     if (this._unwatch) {
       this._unwatch();
       this._unwatch = null;
     }
+    this.persistDrafts();
+    if (this._keyboardHandler && typeof wx.offKeyboardHeightChange === 'function') {
+      wx.offKeyboardHeightChange(this._keyboardHandler);
+    }
+  },
+
+  onHide() {
+    if ((this.data.codeSheetShow || this.data.noteSheetShow) && typeof wx.hideKeyboard === 'function') wx.hideKeyboard();
+    this.persistDrafts();
+  },
+
+  persistDrafts() {
+    if (!this.data.id || !this._drafts) return;
+    const current = session.read(DETAIL_ROUTE) || {};
+    const drafts = Object.assign({}, current.drafts || {});
+    drafts[this.data.id] = this._drafts;
+    session.write(DETAIL_ROUTE, Object.assign({}, current, { drafts: drafts }));
   },
 
   clearIdentity() {
     this._detailGeneration = (Number(this._detailGeneration) || 0) + 1;
     this._editableAddressOriginal = '';
+    this._drafts = {};
     this.setData({
       forbidden: true,
       loading: false,
@@ -169,6 +267,16 @@ Page(feedback.mix(dialog.mix({
       contactPhone: '',
       phoneMasked: '',
       contactAddress: '',
+      referenceSheetShow: false,
+      referenceSaving: false,
+      referenceError: '',
+      referenceInput: '',
+      phoneSourceText: '',
+      keyboardHeight: 0,
+      sheetMaskStyle: '',
+      noteSheetShow: false,
+      noteInput: '',
+      noteError: '',
       canManageAccess: false,
       hasManageActions: false,
       codeSheetShow: false,
@@ -234,27 +342,38 @@ Page(feedback.mix(dialog.mix({
         : '';
       const canUpdate = !!(v && v.capabilities && v.capabilities.canUpdate);
       const canAssign = !!(v && v.capabilities && v.capabilities.canAssign);
+      const canUpdateReferenceOilPrice = !!(v && v.capabilities && v.capabilities.canUpdateReferenceOilPrice);
+      const referenceOilPriceFenPerLitre = v && Number.isInteger(Number(v.referenceOilPriceFenPerLitre))
+        ? Number(v.referenceOilPriceFenPerLitre) : 0;
       const isAdmin = isAdminOperator(this);
+      const recent = recentActivityOf(v && v.recentActivity);
       this._editableAddressOriginal = shopAddress;
       this.setData({
         loading: false, failed: false, notFound: false, forbidden: false, v2: v,
         phoneMasked: profile.phoneMasked || '',
-        recentState: this.data.recent.length ? 'ready' : 'loading',
+        recent: recent,
+        recentState: recent.length ? 'ready' : 'loading',
         user: Object.assign({}, this.data.user || {}, {
           nick_name: profile.displayName || ((this.data.user && this.data.user.nick_name) || ''),
           phoneText: profile.phoneMasked || '未填手机号',
+          phoneSourceText: phoneSourceTextOf(profile.phoneSource),
           createdText: profile.registeredAt ? formatDateTime(profile.registeredAt)
             : ((this.data.user && this.data.user.createdText) || ''),
-          storeText: (this.data.user && this.data.user.storeText) || '未落店',
+          ownerName: profile.ownerName || '资料未同步',
+          shopName: profile.shopName || profile.displayName || '',
+          shopAddress: profile.shopAddress || '',
           internalCode: v && v.internalCode ? String(v.internalCode) : '',
           customerVersion: Number(v && v.version) || 1,
           canUpdate: canUpdate,
           canAssign: canAssign,
+          canUpdateReferenceOilPrice: canUpdateReferenceOilPrice,
+          referenceOilPriceFenPerLitre: referenceOilPriceFenPerLitre,
+          referenceOilPriceText: referenceOilPriceText(referenceOilPriceFenPerLitre),
           canSettle: false,
           canUnlock: false,
           assignedSalesId: (v && v.assignedSalesId) || '',
         }),
-        hasManageActions: isAdmin || canUpdate || canAssign,
+        hasManageActions: isAdmin || canUpdate || canAssign || canUpdateReferenceOilPrice,
       });
       return true;
     } catch (err) {
@@ -297,13 +416,21 @@ Page(feedback.mix(dialog.mix({
       const v2Fields = v2 ? {
         nick_name: (v2.profile && v2.profile.displayName) || raw.nick_name,
         phoneText: (v2.profile && v2.profile.phoneMasked) || raw.phone_masked || '未填手机号',
+        phoneSourceText: phoneSourceTextOf(v2.profile && v2.profile.phoneSource),
+        ownerName: (v2.profile && v2.profile.ownerName) || '资料未同步',
+        shopName: (v2.profile && v2.profile.shopName) || (v2.profile && v2.profile.displayName) || '',
+        shopAddress: (v2.profile && v2.profile.shopAddress) || '',
         internalCode: v2.internalCode ? String(v2.internalCode) : '',
         customerVersion: Number(v2.version) || 1,
         canUpdate: !!(v2.capabilities && v2.capabilities.canUpdate),
         canAssign: !!(v2.capabilities && v2.capabilities.canAssign),
+        canUpdateReferenceOilPrice: !!(v2.capabilities && v2.capabilities.canUpdateReferenceOilPrice),
+        referenceOilPriceFenPerLitre: Number.isInteger(Number(v2.referenceOilPriceFenPerLitre))
+          ? Number(v2.referenceOilPriceFenPerLitre) : 0,
+        referenceOilPriceText: referenceOilPriceText(v2.referenceOilPriceFenPerLitre),
         assignedSalesId: (v2 && v2.assignedSalesId) || '',
       } : {};
-      const recent = (data.recent || []).map(function (item) {
+      const recent = v2 && Array.isArray(v2.recentActivity) ? recentActivityOf(v2.recentActivity) : (data.recent || []).map(function (item) {
         // R4-R4 D01：右端金额只在真实字段可用时显示（不把升当元、不仿填样例）；
         // 欠款为原始值 >0 才提示，不把 0 硬塞成一行。
         const paidRaw = item.paid_amount;
@@ -353,20 +480,29 @@ Page(feedback.mix(dialog.mix({
       if (code === 'FORBIDDEN' || code === 'UNAUTHENTICATED') {
         // A03：finance/sales 可能无旧 detail 权限——V2 主数据已在则不整页拒绝，仅缺最近记录。
         if (!this.data.v2) this.setData({ forbidden: true, loading: false });
-        else this.setData({ loading: false, recent: [], recentState: 'forbidden', recentError: '' });
+        else {
+          const activity = recentActivityOf(this.data.v2.recentActivity);
+          this.setData({
+            loading: false,
+            recent: activity,
+            recentState: activity.length ? 'ready' : 'empty',
+            recentError: '',
+          });
+        }
         return;
       }
       if (code === 'NOT_FOUND') {
         this.setData({ loading: false, notFound: true, user: null, recent: [] });
         return;
       }
+      const fallbackActivity = this.data.v2 ? recentActivityOf(this.data.v2.recentActivity) : [];
       this.setData({
         loading: false,
         failed: !this.data.v2,
         errorText: this.data.v2 ? '' : statistics.messageOf(err),
-        recent: [],
-        recentState: this.data.v2 ? 'error' : 'idle',
-        recentError: this.data.v2 ? statistics.messageOf(err) : '',
+        recent: fallbackActivity,
+        recentState: this.data.v2 ? (fallbackActivity.length ? 'ready' : 'error') : 'idle',
+        recentError: this.data.v2 && !fallbackActivity.length ? statistics.messageOf(err) : '',
       });
     }
   },
@@ -463,13 +599,15 @@ Page(feedback.mix(dialog.mix({
     if (this.data.operating || !this.data.user || !this.data.user.canUpdate) return;
     const u = this.data.user || {};
     const address = typeof this._editableAddressOriginal === 'string' ? this._editableAddressOriginal : '';
+    const draft = this._drafts && this._drafts.code && typeof this._drafts.code === 'object'
+      ? this._drafts.code : null;
     this.setData({
       codeSheetShow: true,
-      codeInput: u.internalCode || '',
-      contactNick: u.nick_name || '',
-      contactPhone: '',
+      codeInput: draft && typeof draft.codeInput === 'string' ? draft.codeInput : (u.internalCode || ''),
+      contactNick: draft && typeof draft.contactNick === 'string' ? draft.contactNick : (u.nick_name || ''),
+      contactPhone: draft && typeof draft.contactPhone === 'string' ? draft.contactPhone : '',
       phoneMasked: u.phoneText || this.data.phoneMasked || '',
-      contactAddress: address,
+      contactAddress: draft && typeof draft.contactAddress === 'string' ? draft.contactAddress : address,
       codeError: '',
     });
   },
@@ -479,18 +617,167 @@ Page(feedback.mix(dialog.mix({
     const field = e.currentTarget.dataset.field;
     if (['codeInput', 'contactNick', 'contactPhone', 'contactAddress'].indexOf(field) === -1) return;
     this.setData({ [field]: e.detail.value });
+    this._drafts = this._drafts || {};
+    this._drafts.code = Object.assign({}, this._drafts.code || {}, { [field]: e.detail.value });
+    this.persistDrafts();
+  },
+
+  onCustomerNameTap() {
+    if (!this.data.user || !this.data.user.canUpdate) return;
+    const now = Date.now();
+    const threshold = Number(CONFIG.ledger && CONFIG.ledger.doubleTapMs) || 350;
+    if (this._nameTapAt && now - this._nameTapAt <= threshold) {
+      this._nameTapAt = 0;
+      if (this._nameTapTimer) clearTimeout(this._nameTapTimer);
+      this._nameTapTimer = null;
+      this.onOpenQuickNote();
+      return;
+    }
+    this._nameTapAt = now;
+    if (this._nameTapTimer) clearTimeout(this._nameTapTimer);
+    this._nameTapTimer = setTimeout(() => { this._nameTapAt = 0; this._nameTapTimer = null; }, threshold);
+  },
+
+  onOpenQuickNote() {
+    if (this.data.operating || !this.data.user || !this.data.user.canUpdate) return;
+    const draft = this._drafts && this._drafts.note && typeof this._drafts.note === 'object'
+      ? this._drafts.note : null;
+    this.setData({
+      noteSheetShow: true,
+      noteInput: draft && typeof draft.noteInput === 'string' ? draft.noteInput : (this.data.user.internalCode || ''),
+      noteError: '',
+    });
+  },
+
+  onQuickNoteInput(e) {
+    const value = String((e && e.detail && e.detail.value) || '');
+    this.setData({ noteInput: value });
+    this._drafts = this._drafts || {};
+    this._drafts.note = { noteInput: value };
+    this.persistDrafts();
+  },
+
+  onQuickNoteClose() {
+    if (this.data.noteSaving) return;
+    if (typeof wx.hideKeyboard === 'function') wx.hideKeyboard();
+    this.setData({ noteSheetShow: false, noteError: '', keyboardHeight: 0, sheetMaskStyle: '' });
+  },
+
+  async onQuickNoteSave() {
+    if (this.data.noteSaving || !this.data.user || !this.data.user.canUpdate) return;
+    const text = String(this.data.noteInput || '');
+    if (Array.from(text).length > 32) { this.setData({ noteError: '备注最多 32 字' }); return; }
+    if (text === String(this.data.user.internalCode || '')) {
+      if (this._drafts) delete this._drafts.note;
+      this.persistDrafts();
+      this.onQuickNoteClose();
+      return;
+    }
+    this.setData({ noteSaving: true, noteError: '' });
+    const ticket = session.capture();
+    try {
+      await call('userList', {
+        action: 'updateCustomerV2', schemaVersion: 2,
+        contextToken: (getApp().globalData.auth || {}).contextToken,
+        customerId: this.data.id,
+        internalCode: text === '' ? null : text,
+        version: Number(this.data.user.customerVersion) || 1,
+        clientRequestId: session.requestId(),
+      });
+      if (!session.alive(this, ticket)) return;
+      if (this._drafts) delete this._drafts.note;
+      this.persistDrafts();
+      this.markUsersDirty();
+      this.jadeToast('备注已保存', 'success');
+      if (typeof wx.hideKeyboard === 'function') wx.hideKeyboard();
+      this.setData({ noteSheetShow: false, keyboardHeight: 0, sheetMaskStyle: '' });
+      await this.loadAll();
+    } catch (err) {
+      if (!session.alive(this, ticket)) return;
+      const code = statistics.codeOf(err);
+      if (code === 'CONTEXT_EXPIRED') { wx.redirectTo({ url: '/pages/account/login/login?reason=expired' }); return; }
+      this.setData({ noteError: statistics.messageOf(err) });
+    } finally {
+      if (session.alive(this, ticket)) this.setData({ noteSaving: false });
+    }
   },
 
   onCodeSheetClose() {
     if (this.data.codeSaving) return;
-    this.setData({ codeSheetShow: false, codeError: '' });
+    if (typeof wx.hideKeyboard === 'function') wx.hideKeyboard();
+    this.setData({ codeSheetShow: false, codeError: '', keyboardHeight: 0, sheetMaskStyle: '' });
+  },
+
+  onOpenReferenceSheet() {
+    if (this.data.operating || !this.data.user || !this.data.user.canUpdateReferenceOilPrice) return;
+    const fen = Number(this.data.user.referenceOilPriceFenPerLitre) || 0;
+    this.setData({
+      referenceSheetShow: true,
+      referenceSaving: false,
+      referenceError: '',
+      referenceInput: fen > 0 ? (fen / 100).toFixed(2) : '',
+    });
+  },
+
+  onReferenceInput(e) {
+    if (this.data.referenceSaving) return;
+    this.setData({ referenceInput: String((e && e.detail && e.detail.value) || '') });
+  },
+
+  onReferenceSheetClose() {
+    if (this.data.referenceSaving) return;
+    this.setData({ referenceSheetShow: false, referenceError: '' });
+  },
+
+  async onReferenceSave() {
+    if (this.data.referenceSaving || !this.data.v2 || !this.data.user ||
+        !this.data.user.canUpdateReferenceOilPrice) return;
+    const fen = parseReferenceOilPrice(this.data.referenceInput);
+    if (fen === null) {
+      this.setData({ referenceError: '请输入每升金额，最多两位小数' });
+      return;
+    }
+    if (fen === Number(this.data.user.referenceOilPriceFenPerLitre || 0)) {
+      this.setData({ referenceSheetShow: false, referenceError: '' });
+      return;
+    }
+    this.setData({ referenceSaving: true, referenceError: '' });
+    const ticket = session.capture();
+    try {
+      let rand = '';
+      for (let i = 0; i < 4; i += 1) rand += Math.random().toString(36).slice(2);
+      const reqId = ('ref' + Date.now().toString(36) + rand).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      await call('userList', {
+        action: 'updateReferenceOilPriceV2',
+        schemaVersion: 2,
+        contextToken: (getApp().globalData.auth || {}).contextToken,
+        customerId: this.data.id,
+        referenceOilPriceFenPerLitre: fen,
+        version: Number(this.data.user.customerVersion) || 1,
+        clientRequestId: reqId,
+      });
+      if (!session.alive(this, ticket)) return;
+      this.jadeToast('参考油价已保存', 'success');
+      this.setData({ referenceSheetShow: false });
+      await this.loadAll();
+    } catch (err) {
+      if (!session.alive(this, ticket)) return;
+      const code = statistics.codeOf(err);
+      if (code === 'CONTEXT_EXPIRED' || code === 'UNAUTHORIZED') {
+        wx.redirectTo({ url: '/pages/account/login/login?reason=expired' });
+        return;
+      }
+      this.setData({ referenceError: statistics.messageOf(err) || '保存失败，请重试' });
+    } finally {
+      if (session.alive(this, ticket)) this.setData({ referenceSaving: false });
+    }
   },
 
   async onCodeSave() {
     if (this.data.codeSaving || !this.data.v2 || !this.data.user || !this.data.user.canUpdate) return;
     const user = this.data.user || {};
     const codeText = String(this.data.codeInput || '');
-    if (Array.from(codeText).length > 32) { this.setData({ codeError: '内部编号最多 32 字' }); return; }
+    if (Array.from(codeText).length > 32) { this.setData({ codeError: '备注最多 32 字' }); return; }
     const nickInput = String(this.data.contactNick || '');
     const nick = nickInput.trim();
     if (nick && Array.from(nick).length > 50) { this.setData({ codeError: '名称最多 50 字' }); return; }
@@ -506,7 +793,10 @@ Page(feedback.mix(dialog.mix({
     if (addressInput !== originalAddress) contact.shop_address = address;
     const originalCode = String(user.internalCode || '');
     if (codeText === originalCode && !Object.keys(contact).length) {
-      this.setData({ codeSheetShow: false, codeError: '' });
+      if (this._drafts) delete this._drafts.code;
+      this.persistDrafts();
+      if (typeof wx.hideKeyboard === 'function') wx.hideKeyboard();
+      this.setData({ codeSheetShow: false, codeError: '', keyboardHeight: 0, sheetMaskStyle: '' });
       return;
     }
     this.setData({ codeSaving: true, codeError: '' });
@@ -526,8 +816,11 @@ Page(feedback.mix(dialog.mix({
       await call('userList', payload);
       if (!session.alive(this, ticket)) return;
       this._editableAddressOriginal = address;
+      if (this._drafts) delete this._drafts.code;
+      this.persistDrafts();
       this.jadeToast('已保存', 'success');
-      this.setData({ codeSheetShow: false });
+      if (typeof wx.hideKeyboard === 'function') wx.hideKeyboard();
+      this.setData({ codeSheetShow: false, keyboardHeight: 0, sheetMaskStyle: '' });
       await this.loadAll();
     } catch (err) {
       if (!session.alive(this, ticket)) return;
@@ -577,9 +870,11 @@ Page(feedback.mix(dialog.mix({
 
   onOpenRoleSheet() {
     if (this.data.operating || this.guardManageAccess() || this.guardSelf()) return;
+    const currentRole = this.data.user && this.data.user.role;
+    const picked = ROLE_OPTIONS.some(function (item) { return item.value === currentRole; }) ? currentRole : '';
     this.setData({
       roleSheetShow: true,
-      roleSheetPick: (this.data.user && this.data.user.role) || '',
+      roleSheetPick: picked,
     });
   },
 
@@ -600,14 +895,20 @@ Page(feedback.mix(dialog.mix({
     if (!ROLE_OPTIONS.some(function (item) { return item.value === role; })) return;
     this.setData({ roleSaving: true, operating: true });
     try {
-      await this.withJadeLoading('保存中', () => call(
+      const result = await this.withJadeLoading('保存中', () => call(
         'userList',
         { action: 'setRole', userId: this.data.id, role: role }
       ));
-      this.jadeToast('已改角色', 'success');
+      this.jadeToast('已改岗位', 'success');
       this.markUsersDirty();
       this.setData({ roleSheetShow: false, roleSheetPick: '' });
-      await this.loadDetail();
+      const memberId = result && result.memberId;
+      if (memberId) {
+        const ref = encodeURIComponent(JSON.stringify({ kind: 'member', id: String(memberId) }));
+        wx.redirectTo({ url: '/pages/admin/staff-detail/staff-detail?employeeRef=' + ref });
+      } else {
+        await this.loadDetail();
+      }
     } catch (err) {
       this.jadeToast(statistics.messageOf(err), 'error');
     } finally {

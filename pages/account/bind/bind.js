@@ -82,6 +82,10 @@ function bindErrorText(err) {
     ONBOARDING_REQUIRED: '客户资料尚未完成；请先完善资料再绑定',
     BINDING_REQUIRED: '账号已有归属；请重新核实进入，变更代理需走归属申请',
     MEMBERSHIP_SYNC_REQUIRED: '账号归属记录尚未同步；请联系老板核对，不要重复绑定',
+    AGENT_MEMBER_LIMIT_REACHED: '当前代理成员额度已满，升级会员后才能继续挂载',
+    AGENT_SUBSCRIPTION_REQUIRED: '代理套餐尚未初始化，暂时不能新增成员',
+    SELECTION_INVALID: '绑定请求被服务端明确拒绝，绑定未完成；请重新核对代理码和资料',
+    SELECTION_STALE: '绑定选择已变化，绑定未完成；请重新核对代理码',
     VERSION_CONFLICT: '绑定资料已在其他设备变化，绑定未完成；请重新核对身份和资料',
     IDEMPOTENCY_CONFLICT: '本次请求与原绑定不一致；请重新核对身份和资料',
     SERVICE_UNAVAILABLE: '代理服务暂不可用，绑定未完成；请稍后重试',
@@ -117,16 +121,16 @@ Page({
     notice: '',
     pending: false,
     lastResolved: emptyResolved(),
-    draftLoading: true, draftReady: false, savedShopName: '', savedAddress: '', savedContactPhone: '',
-    stateAction: '', canSwitchOwner: false,
+    draftLoading: true, draftReady: false, profilePending: false, savedShopName: '', savedAddress: '', savedContactPhone: '',
+    stateAction: '', canSwitchOwner: false, limitReached: false,
   },
 
   onLoad() {
     this._unwatch = session.subscribe(() => {
       this._bindPayload = null; this._bindRequestId = ''; this._validatedContextToken = '';
-      this.setData({ savedShopName: '', savedAddress: '', savedContactPhone: '', draftReady: false, codeInput: '', pending: false,
+      this.setData({ savedShopName: '', savedAddress: '', savedContactPhone: '', draftReady: false, profilePending: false, codeInput: '', pending: false,
         resolved: emptyResolved(), lastResolved: emptyResolved(), bound: false, boundTenantName: '',
-        errorMessage: '', notice: '', canSwitchOwner: false, stateAction: 'reload' });
+        errorMessage: '', notice: '', canSwitchOwner: false, stateAction: 'reload', limitReached: false });
     });
     return this.loadBindingState();
   },
@@ -140,7 +144,7 @@ Page({
       && session.authState().sessionToken === token && session.authState().accountId === accountId;
     this._bindPayload = null; this._bindRequestId = ''; this._validatedContextToken = '';
     this.setData({ draftLoading: true, draftReady: false, stateAction: '', canSwitchOwner: false,
-      savedShopName: '', savedAddress: '', savedContactPhone: '', errorMessage: '', notice: '' });
+      savedShopName: '', savedAddress: '', savedContactPhone: '', errorMessage: '', notice: '', limitReached: false });
     try {
       // 所有版本均读取本人服务端状态，不能用缓存的版本标记绕过资料检查。
       const v = await session.readIdentityDrafts();
@@ -164,13 +168,14 @@ Page({
         if (!out.url || out.url === '/pages/account/bind/bind') throw bindingError('CONTRACT_MISSING', '身份导航未就绪');
         wx.redirectTo({ url: out.url }); return;
       }
-      const d = v.identities.user.serviceDraft;
+      const d = v.identities.user.serviceDraft, deferred = v.profileDeferred && v.identities.user.profileComplete === false;
       if (v.nextStep !== 'bindAgent' || v.selectedIdentity !== 'user' || auth.routeState !== 'needsBinding'
-        || !v.identities.user.profileComplete || !validDraft(d)) {
+        || !v.identities.user.profileComplete && !deferred || !deferred && !validDraft(d)) {
         throw bindingError('ONBOARDING_REQUIRED', '客户资料尚未保存，请返回完善');
       }
       this._validatedContextToken = auth.contextToken;
-      this.setData({ draftReady: true, savedShopName: d.shopName, savedAddress: d.shopAddress, savedContactPhone: d.contactPhone });
+      const safeDraft = d || { shopName: '', shopAddress: '', contactPhone: '' };
+      this.setData({ draftReady: true, profilePending: deferred, savedShopName: safeDraft.shopName || '', savedAddress: safeDraft.shopAddress || '', savedContactPhone: safeDraft.contactPhone || '' });
       const g = getApp().globalData, saved = (g.sessionDrafts && g.sessionDrafts['account-bind']) || {}, fromInvite = invite.readInvite();
       const code = (fromInvite && fromInvite.code) || String(saved.codeInput || '');
       if (code) { this.setData({ codeInput: code }); this.saveDraft(); if (invite.isAgentCode(code)) await this.resolveCode(code); }
@@ -185,6 +190,46 @@ Page({
       this._loadingState = false;
       if (!this._unloaded) this.setData({ draftLoading: false });
     }
+  },
+
+  // The short session may rotate its context while the page is open (for
+  // example after a foreground resume or a device-resume refresh). Revalidate
+  // the same account and identity once before the write, instead of treating a
+  // legitimate token rotation as a lost login.
+  async revalidateBindingContext(ticket) {
+    if (!session.alive(this, ticket)) return null;
+    const initial = session.authState(), accountId = initial.accountId, token = initial.sessionToken;
+    if (!accountId || !token) throw bindingError('UNAUTHORIZED', '登录状态已失效，请重新验证');
+    const draft = await session.readIdentityDrafts();
+    if (!session.alive(this, ticket) || session.authState().accountId !== accountId
+      || session.authState().sessionToken !== token) throw bindingError('SESSION_CHANGED', '账号身份已变化，请重新验证');
+    if (draft.selectedIdentity !== 'user' || draft.nextStep !== 'bindAgent') {
+      throw bindingError(draft.nextStep === 'ready' ? 'BINDING_REQUIRED' : 'ONBOARDING_REQUIRED',
+        draft.nextStep === 'ready' ? '账号已有归属，请重新核实进入' : '客户资料尚未完成，请先完善资料');
+    }
+    const userInfo = draft.identities && draft.identities.user;
+    const deferred = draft.profileDeferred && userInfo && userInfo.profileComplete === false;
+    const serviceDraft = userInfo && userInfo.serviceDraft || {};
+    if (!deferred && !validDraft(serviceDraft)) {
+      throw bindingError('ONBOARDING_REQUIRED', '客户资料尚未完成，请先完善资料');
+    }
+    const out = await session.ensureContext({ force: true, retry: true });
+    if (!session.alive(this, ticket) || session.authState().accountId !== accountId) return null;
+    const auth = session.authState();
+    if (!out || !out.contextReady || !auth.contextToken || auth.nextIdentity !== 'user'
+      || auth.routeState !== 'needsBinding' || !Number.isSafeInteger(auth.bindingVersion)) {
+      throw bindingError('CONTEXT_EXPIRED', '身份核实未完成，请重新验证');
+    }
+    this._validatedContextToken = auth.contextToken;
+    this.setData({
+      draftReady: true,
+      profilePending: deferred,
+      savedShopName: serviceDraft.shopName || '',
+      savedAddress: serviceDraft.shopAddress || '',
+      savedContactPhone: serviceDraft.contactPhone || '',
+      stateAction: '',
+    });
+    return auth;
   },
 
   async onRepairState() {
@@ -228,6 +273,7 @@ Page({
     try { wx.redirectTo({ url: session.browseUnbound() }); }
     catch (e) { this.setData({ errorMessage: e.message }); }
   },
+  onOpenProfile() { wx.navigateTo({ url: '/pages/common/profile/profile?required=1' }); },
 
   beforeLeave() {
     if (this.data.bound) return Promise.resolve(true);
@@ -245,7 +291,7 @@ Page({
     this._resolveSeq = (this._resolveSeq || 0) + 1;
     const raw = String(e.detail.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, invite.CODE_MAX);
     if (raw !== this.data.codeInput) { this._bindRequestId = ''; this._bindPayload = null; }
-    this.setData({ codeInput: raw, resolved: emptyResolved(), errorMessage: '', notice: '' });
+    this.setData({ codeInput: raw, resolved: emptyResolved(), errorMessage: '', notice: '', limitReached: false });
     this.saveDraft();
     if (raw.length === invite.CODE_MAX) this.resolveCode(raw);
   },
@@ -279,7 +325,8 @@ Page({
       const data = await call('agentCode', { action: 'resolve', code: code });
       if (!session.alive(this, ticket) || seq !== this._resolveSeq || this.data.codeInput !== code) return null;
       const resolved = { checked: true, valid: !!(data && data.valid), reason: (data && data.reason) || '',
-        code: (data && data.code) || code, tenantName: (data && data.tenantName) || '' };
+        code: (data && data.code) || code,
+        tenantName: session.usableAgentName(data && data.tenantName, data && data.code) || '代理名称未设置' };
       this.setData({ resolved: resolved, lastResolved: resolved.valid ? resolved : this.data.lastResolved,
         errorMessage: resolved.valid ? '' : invalidCodeMessage(resolved) });
       return resolved;
@@ -304,7 +351,7 @@ Page({
     if (this.busy() || this.data.bound || !this.data.draftReady) return;
     const code = invite.normalizeCode(this.data.codeInput);
     if (!invite.isAgentCode(code)) { this.setData({ errorMessage: '请先填写 6 位代理码；绑定尚未开始' }); return; }
-    this.setData({ binding: true, errorMessage: '', notice: '' });
+    this.setData({ binding: true, errorMessage: '', notice: '', limitReached: false });
     const ticket = session.capture();
     const accountId = session.authState().accountId;
     let writeSent = false, bindingConfirmed = false, confirmedTenantName = '';
@@ -316,14 +363,22 @@ Page({
         this.setData({ errorMessage: resolved ? invalidCodeMessage(resolved) : (this.data.errorMessage || resolveErrorText(null)) });
         return;
       }
-      const auth = session.authState();
+      let auth = session.authState();
+      const hasPendingWrite = this.data.pending || !!this._bindPayload;
+      if (!hasPendingWrite && (!auth.contextToken || auth.contextToken !== this._validatedContextToken || auth.nextIdentity !== 'user'
+        || auth.routeState !== 'needsBinding' || !Number.isSafeInteger(auth.bindingVersion))) {
+        auth = await this.revalidateBindingContext(ticket);
+        if (!auth) return;
+      }
       if (!auth.contextToken || auth.contextToken !== this._validatedContextToken || auth.nextIdentity !== 'user'
         || auth.routeState !== 'needsBinding' || !Number.isSafeInteger(auth.bindingVersion)) {
         throw bindingError('CONTEXT_EXPIRED', '绑定身份已变化，请重新核对');
       }
       this._bindRequestId = this._bindRequestId || newReqId();
+      const savedInvite = invite.readInvite() || {};
+      const matchingInvite = savedInvite.code === code ? savedInvite : {};
       this._bindPayload = this._bindPayload || { action: 'bindV2', schemaVersion: 2, contextToken: auth.contextToken,
-        publicCode: code, referralToken: (invite.readInvite() || {}).code === code ? (invite.readInvite() || {}).referralToken || null : null,
+        publicCode: code, referralToken: matchingInvite.referralToken || null, salesRef: matchingInvite.salesRef || null,
         expectedBindingVersion: auth.bindingVersion, clientRequestId: this._bindRequestId };
       writeSent = true;
       const data = await call('agentCode', this._bindPayload);
@@ -331,7 +386,8 @@ Page({
       const legacyAck = !this._draftRequired && data && data.bound === true;
       if (!data || !legacyAck && (data.requiresContextRefresh !== true || !Number.isSafeInteger(data.bindingVersion) || data.bindingVersion !== auth.bindingVersion + 1)) throw new Error('绑定结果未确认，请核对后重试');
       invite.clearInvite(); this._bindPayload = null;
-      const tenantName = data.tenantDisplayName || resolved.tenantName || '';
+      const tenantName = session.usableAgentName(data.tenantDisplayName) ||
+        session.usableAgentName(resolved.tenantName) || '代理名称未设置';
       bindingConfirmed = true; confirmedTenantName = tenantName;
       this.setData({ bound: true, pending: false, boundTenantName: tenantName, lastResolved: resolved });
       // 绑定成功后按新契约重新取用户上下文；若服务端归属资料尚未生效，如实提示而不是伪进入。
@@ -353,11 +409,12 @@ Page({
         }
         const definite = ['EXPIRED', 'CODE_EXPIRED', 'INVALID_PARAM', 'NOT_FOUND', 'UNAUTHORIZED', 'CONTEXT_EXPIRED',
           'DEVICE_GRANT_REVOKED', 'FORBIDDEN', 'ONBOARDING_REQUIRED', 'BINDING_REQUIRED', 'MEMBERSHIP_SYNC_REQUIRED',
-          'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'SERVICE_UNAVAILABLE', 'RATE_LIMITED'].includes(err.code);
+          'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'SERVICE_UNAVAILABLE', 'RATE_LIMITED',
+          'AGENT_SUBSCRIPTION_REQUIRED', 'AGENT_MEMBER_LIMIT_REACHED', 'SELECTION_INVALID', 'SELECTION_STALE'].includes(err.code);
         const pending = this.data.pending || writeSent && !definite;
         const blocked = ['UNAUTHORIZED', 'CONTEXT_EXPIRED', 'DEVICE_GRANT_REVOKED', 'FORBIDDEN', 'ONBOARDING_REQUIRED',
           'BINDING_REQUIRED', 'MEMBERSHIP_SYNC_REQUIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT'].includes(err.code);
-        this.setData({ pending, errorMessage: bindErrorText(err),
+        this.setData({ pending, errorMessage: bindErrorText(err), limitReached: err.code === 'AGENT_MEMBER_LIMIT_REACHED',
           ...(blocked ? { draftReady: false, stateAction: pending ? '' : stateErrorAction(err) } : {}) });
       }
     } finally {

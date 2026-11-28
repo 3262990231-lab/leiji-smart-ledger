@@ -195,7 +195,7 @@ function agentNameOf() {
   try {
     const app = typeof getApp === 'function' ? getApp() : null;
     const attr = app && app.globalData && app.globalData.attribution;
-    return attr && attr.tenantName ? String(attr.tenantName) : '';
+    return session.usableAgentName(attr && attr.tenantName, attr && attr.publicAgentCode);
   } catch (err) {
     return '';
   }
@@ -462,9 +462,11 @@ Page(feedback.mix(dialog.mix({
     if (!this.bookVerified) { this.bookVerified = true; this.verifyActiveBook(); }
     let app = null;
     try { app = getApp(); } catch (err) { app = null; }
-    if (app && app.globalData && app.globalData.ledgerDirty) {
-      app.globalData.ledgerDirty = false;
-      cache.markDirty('ledger');
+    const cacheDirty = cache.isDirty('ledger') || cache.isDirty('summary');
+    if ((app && app.globalData && app.globalData.ledgerDirty) || cacheDirty) {
+      if (app && app.globalData) app.globalData.ledgerDirty = false;
+      cache.clearDirty('ledger');
+      cache.clearDirty('summary');
       this.loadAll();
     }
   },

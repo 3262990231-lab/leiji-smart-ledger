@@ -220,7 +220,7 @@ tests.push(test('VIS-01', '账号页面板：纯文字品牌不受扰、无色�
     assert(wxml.indexOf('<image') === -1, name + ' 无图片元素');
     assert(wxml.indexOf('bottom-nav') === -1, name + ' 小页无主底栏');
     assert(!/bindtap="onRetry"/.test(wxml), name + ' 不复制入口恢复按钮（R2启用重试独立）');
-    assert(!/绿创\s*[·，]/.test(wxml), name + ' 无第二品牌');
+    assert(!/磊记\s*[·，]/.test(wxml), name + ' 无第二品牌');
     for (const width of [320, 375, 390, 430]) for (const night of [false, true]) {
       const parent = ((wxml.match(/<view\b[^>]*class="([^"]+)"/) || [])[1] || 'jade').replace(/\{\{[\s\S]*?\}\}/g, '');
       const html = '<view class="' + parent + (night ? ' jade--night' : '') + '">' + markup.replace('{{a04NightClass}}', night ? 'jade--night' : '') + '</view>';
@@ -242,10 +242,10 @@ tests.push(test('VIS-01', '账号页面板：纯文字品牌不受扰、无色�
   const theme = session.themeOf();
   try {
     session.setTheme('light'); def.lifetimes.attached.call(c);
-    assertEq(c.data.name, '绿创'); assertEq(c.data.readingName, '绿创');
+    assertEq(c.data.name, '磊记'); assertEq(c.data.readingName, '磊记');
     assertEq(c.data.textStyle, 'color:' + config.THEME.jade.brand + ';');
     c.data.agentName = '  测试代理  '; def.observers['agentName, tone'].call(c);
-    assertEq(c.data.name, '绿创 · 测试代理'); assertEq(c.data.readingName, '绿创，测试代理');
+    assertEq(c.data.name, '磊记 · 测试代理'); assertEq(c.data.readingName, '磊记，测试代理');
     session.setTheme('night'); def.pageLifetimes.show.call(c);
     assertEq(c.data.a04NightClass, 'jade--night', '页面显示时刷新主题');
     assertEq(c.data.textStyle, 'color:' + require(path.join(ROOT, 'utils/jade-theme')).getTokens('night').text + ';');
@@ -341,7 +341,7 @@ tests.push(test('AUTH-01', '双身份分流：五岗位按服务端 nextIdentity
   };
   const idp = instantiate('pages/account/identity/identity.js', {});
   idp.onPickOwner(); await idp.onContinue();
-  assertEq(lastUrl(), '/pages/account/activation/activation', '未开通 owner 只进开通页');
+  assertEq(lastUrl(), '/pages/account/activation/activation?setup=1', '未开通 owner 只进自动初始化页');
   // 已开通 owner → 经营落地
   state.navCalls = [];
   state.cloudHandler = function (name, data) {
@@ -633,7 +633,7 @@ tests.push(test('AUTH-ENTRY-01', 'R2冷启动单飞：resumeDevice→refreshCont
 tests.push(test('AUTH-ENTRY-02', '恢复缺成员/缺资格按服务端 routeState 分流，不闯入经营页', async function () {
   for (const scenario of [
     { shape: { routeState: 'needsBinding', nextIdentity: 'user', contextToken: 'base-b', identity: 'account', role: null, tenant: null, tenantDisplayName: null, needsBinding: true, needsActivation: false }, url: '/pages/account/bind/bind' },
-    { shape: { routeState: 'needsActivation', nextIdentity: 'owner', contextToken: 'base-a', identity: 'account', role: null, tenant: null, tenantDisplayName: null, needsBinding: false, needsActivation: true }, url: '/pages/account/activation/activation' },
+    { shape: { routeState: 'needsActivation', nextIdentity: 'owner', contextToken: 'base-a', identity: 'account', role: null, tenant: null, tenantDisplayName: null, needsBinding: false, needsActivation: true }, url: '/pages/account/activation/activation?setup=1' },
   ]) {
     resetWorld();
     session.beginRuntime();

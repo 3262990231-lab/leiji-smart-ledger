@@ -1,5 +1,388 @@
 # 验证记录
 
+## 2026-11-28 R8 产品修复本地落地与回归
+
+- 范围：`oilRequest` V2 状态门/事务幂等、`oilRecord.completeV2` 券防悬挂与`voidCompletedV2`原子冲账、`oilReminder` at-most-once 租约分页、A01 页面双版本路由；项目路径`C:\Users\180423\WeChatProjects\miniprogram-9`。
+- R8 专项：`run-r8-order-status-idempotency 10/0`、`run-r8-complete-void 13/0`、`run-r8-oil-reminder 7/0`、`run-r8-order-pages 7/0`，X 汇总`R8-REGRESSION PASS=37 FAIL=0`。
+- 正常流：`run-normal-flow-12` 从历史问题复跑改为 R8 新契约，`180/180 PASS`，`bug=0/harnessError=0`；输出已改落`output/jade-v2-1/r8-order-ledger-reminder-integrity-20261128/X/normal-flow-12/`。
+- 相邻回归：R7 `12/0`；`run-requests 67/0/0`；`run-records 41/0/0`；R5 contracts `17/0`；R6 `11/0`；ledger amendments `17/0`；标准页`203/0`；权限`44/0`；功能`25/0`。
+- 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与PowerShell 7均`FAIL=0/WARN=2`，WARN仍为动态WXML类无静态规则、后端动作未被页面直接调用；`git diff --check`退出0，仅有既有LF/CRLF提示。
+- Git：用户明确授权把任务开始前的全部脏工作树与R8增量纳入本地提交；提交内容334文件，未推送、未部署。
+- 证据边界：所有 R8 结果均为内存数据库/页面替身；真实 CloudBase MVCC、事务重试、部署与回下载 MATCH、定时器重叠、订阅消息实发、微信编译/模拟器、Android/iPhone、独立 C 审查均`NOT_RUN`。
+- 过程事故：首次运行旧版`run-normal-flow-12`时，其默认输出路径覆盖了历史`output/jade-v2-1/business-flow-simulation-20261128/report.json`与`run.log`；原`report.md`及其中记录的旧指纹仍保留，但被覆盖的原始 JSON/日志未找到同尺寸备份。本轮已把 runner 默认输出改到 R8 目录，避免再次覆盖；不得把当前旧目录中的失败态 JSON 当作原始历史证据。
+- 角色说明：本轮按用户要求由同一执行者承担 A/B/X；如生成 C01 仅作内部自审，不构成独立 C 审查。
+
+## 2026-11-28 R8 前置核实与任务书冻结
+
+- 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`；分支`codex/migration-appid-20261108`；HEAD`143b641b6ec1`。
+- 命令：`node tools/local-test/jade-v2-1/run-normal-flow-12.js`。主场景`12×12`加异常并发补充`3×12`，共`180`次状态流；`PASS=108 BUG=72 harnessError=0`，去重`6`项。
+- P1复现：`updateStatus`可将`accepted`直接写为`done`且`oil_records=0`。`done→terminated`在旧契约中明确允许只改状态、不动账，因此不写成本身越权；实际缺口是`detailV2.capabilities.canTerminate=false`与旧状态机不一致。用户已决定把新契约升级为完成单作废必须同步冲账，且所有旧接口完成单终止也拒绝。
+- P2复现：`oilReminder`两个实例并发给同一客户发送2次；带`reserved`电子券的订单漏传`couponType`后仍完成，券继续悬挂；`createV2`同请求ID不同金额并发两次均成功并后写覆盖；`updateStatus`同请求ID不同状态并发两次均成功，版本只增1且请求键后写覆盖。
+- 相邻回归：原`run-r7-regression.js`仍为`R7-12-SCENARIOS PASS=12 FAIL=0`，说明该12组编排未覆盖上述具体状态路径。
+- 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与PowerShell 7均`FAIL=0/WARN=2`；均为既有动态类名和“后端实现但页面未直接调用”两项警告。自检内16个离线套件全部`FAIL=0`，含页面`203/0`、权限`44/0`、功能`25/0`、R5合同`17/0`、R6提醒合同`11/0`。
+- `node --check tools/local-test/jade-v2-1/run-normal-flow-12.js`退出0；定向`git diff --check`退出0，仅有既有LF/CRLF提示。
+- 源码级附加风险：`oilReminder`仅`limit(1000)`且无分页；提醒循环串行发送，函数超时20秒，真实大批量未测。
+- 定向复核：同载荷并发`completeV2`一次成功、一次`ORDER_STATE_CONFLICT`；同键带券并发`createV2`一次成功、一次`COUPON_RESERVED`；不同请求键并发`cancelled/terminated`两次均成功且最终版本只增1、取消日志被覆盖；1001个提醒档案实测`scanned=1000`。
+- [报告](../output/jade-v2-1/business-flow-simulation-20261128/report.md)｜[JSON](../output/jade-v2-1/business-flow-simulation-20261128/report.json)｜[run.log](../output/jade-v2-1/business-flow-simulation-20261128/run.log)｜[runner](../tools/local-test/jade-v2-1/run-normal-flow-12.js)。
+- [R8任务书](../tasks/r8-order-ledger-reminder-integrity-20261128.md)已冻结B01/A/B/C写集、V2状态门、事务内幂等、`voidCompletedV2`原子冲账、提醒at-most-once领取和9:00—9:50分页续跑。[补充核实](../output/jade-v2-1/business-flow-simulation-20261128/verification-addendum.md)。
+- 未执行：真实CloudBase MVCC/索引、云端源码回读、定时器真实重叠、订阅消息实发、开发者工具编译、模拟器、Android/iPhone、独立C、产品代码修复、部署、提交和正式发布。
+
+## 2026-11-28 R7 历史功能退役、12组回归与会员虚拟支付
+
+- 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`；分支`codex/migration-appid-20261108`；任务[r7-history-retirement-membership-payment-20261128.md](../tasks/r7-history-retirement-membership-payment-20261128.md)。
+- 历史退役：`workbench`、`staff/schedule`从`app.json`与前端注册表移除，源码保留；活动路由39条。`serviceList`、`shiftList`任何动作固定`FEATURE_RETIRED`且保留原数据；`create/get/update/confirm/withdrawAmendment`五动作固定`FEATURE_RETIRED`，全集合快照零变化；`updatePendingV2`、`correctRecord`继续可用。
+- 会员支付：前端使用`wx.requestVirtualPayment`，基础库<2.19.2或iOS<8.0.68禁购；`wx.login→code2Session`校验openid，服务端固定premium`5000分/30天/100人`、supreme`10000分/30天/1000人`并生成`paySig`与用户`signature`。前端success只触发查单，服务端`applied`后才显示生效。
+- 回调与发货：`xpay_goods_deliver_notify`必须再查单，并校验订单号、金额、商品、数量；重复/乱序回调幂等。查单兜底可补发货。ACCESS_TOKEN错误`40001/40014/42001`清缓存；旧10分钱测试回调缺成功码或配置商户号时失败关闭，不写`paid`。
+- 续费/额度：同等级从当前到期日+30天；升级立即切换1000人额度并保留剩余天数+30天；活跃成员数高于目标套餐额度时`PLAN_CAPACITY_TOO_LOW`且零订单；到期按免费版10人额度处理，已有超额成员保留但禁止新增。
+- 12组总回归：[run-r7-regression.js](../tools/local-test/jade-v2-1/run-r7-regression.js)为`R7-12-SCENARIOS PASS=12 FAIL=0`，覆盖订单/账单并改、完成记账金额冲突、身份/岗位竞争、订单状态竞争、客户欠款、欠款提醒、油量提醒、代理码注册、会员额度、下单签名、回调/查单、续费升级降额。
+- 专项：`run-membership-payment 14/0`（含R7-PAY-13/14）、`run-r7-plan-page 5/0`、`run-services 11/0`、`run-ledger-amendments 17/0`、`run-r5-contracts 17/0`、`run-r6-agent-plan 8/0`。广泛回归：`run-pages 203/0`、`run-cases 44/0`、`run-features 25/0`、`run-r5-pages 15/0`、`run-settings-pages 12/0`、`run-consistency 27/0`。
+- 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与pwsh均`EXIT=0/FAIL=0/WARN=2`；`git diff --check`退出0，只有既有LF/CRLF提示。
+- 部署：官方开发者工具CLI分别部署`paymentService`、`paymentCallback`、`serviceList`、`shiftList`、`ledgerList`；部署前云端原件已下载备份，部署后回下载。排除`node_modules`后`19/19 MATCH`，mismatch/local-only/cloud-only均0；云端均`Active/Nodejs16.13/timeout=3`。[部署摘要](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/deploy-summary.json)｜[回读比对](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/readback-comparison.json)｜[报告](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/report.md)。
+- 官方预览：`√ preview`，AppID`wx18411c8100c8cf95`，包`1,213,625B`；[二维码](../output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/preview.jpg)`47,857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。[预览报告](../output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/report.md)。
+- 未执行：真实虚拟支付配置与扣款、iOS IAP、真实发货推送、Android/iPhone真机、独立C、Git提交、正式发布均`NOT_RUN`。当前无OfferID/AppKey/AppSecret/已发布商品ID时，`createMembershipOrder`固定返回`PAYMENT_NOT_ENABLED`且零订单写入，不能把部署或预览写成真实支付成功。
+
+## 2026-11-28 R6 财务级账本导出与逐笔报表
+
+- 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`；分支`codex/migration-appid-20261108`；HEAD`143b641b6ec149ef4067e1b039019002ed34517c`；任务[r6-export-range-chart-20261127.md](../tasks/r6-export-range-chart-20261127.md)。
+- 参考研究：按`feature-reference-research`核对 4 个 GitHub 仓库的真实导出代码与 ExcelJS 4.4.0 官方文档；CatatZ/FIQTOR 为 MIT，finledger 未声明 License，small-enterprise 为`NOASSERTION`，后两者只参考结构、不复制代码。简报见[reference-brief.md](../output/jade-v2-1/r6-export-range-20261127/research/reference-brief.md)。
+- 版式：工作簿 12 表，首表`全部账单明细`且打开时激活；21列逐笔字段；财务摘要、月度、客户、业务员、用途分类汇总、统计图、图片附件、三张审计底稿和数据说明。图片表已提前到审计表之前，财务无需翻到最后才能查凭证。
+- 金额勾稽：样例 4 笔中已确认 3 笔、待确认 1 笔；入账收入`145.01`、支出`200.02`、结余`-55.01`、应收`155.01`、实收`140.01`、券`5.00`、欠款`10.00`。待确认`300.03`只进入明细，不进入摘要、月度、客户、业务员、用途或统计图。
+- 逐笔完整性：范围内 ID 为`range-start/range-oil/range-pending/range-end`，范围外 ID 0；每个 ID 恰好一次。结束日`23:59:59`进入明细，开始日上海零点正确。
+- `node tools/local-test/jade-v2/run-export-range.js`：`EXPORT-RANGE PASS=5 FAIL=0`。覆盖日期边界、每笔字段、财务摘要、月度/客户/业务员/用途勾稽、筛选冻结、A4打印区域、原生图表、图片嵌入/缺失、公式0、范围外零行和101张图片超限。
+- `node tools/local-test/jade-v2/run-export.js`：`EXPORT-RUN PASS=8 FAIL=0`。旧10008行、精度、越权/过期、快照、公式注入、失败恢复、context-v2和B05-R1未回退；测试分区识别已兼容新增财务表。
+- `node tools/local-test/jade-v2-1/run-ledger-amendments.js`：`LEDGER-AMENDMENTS PASS=17 FAIL=0`。测试读回已排除首表逐笔行对旧审计断言的干扰。
+- 相邻回归：`run-ledger-pages 23/0`、`run-books 9/0`、`run-pages 203/0`、`run-features 25/0`、`run-cases 44/0`。
+- 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与pwsh均`EXIT=0/FAIL=0/WARN=2`；WARN仍为WXML动态类无静态样式规则、后端已实现但页面调用白名单未覆盖。
+- Excel COM只读打开：12表名称/顺序正确，活动页`全部账单明细`；已用区域8行×21列；自动筛选`$A$4:$U$8`；`FreezePanes=true/SplitRow=4/SplitColumn=3`；打印区域`$A$1:$U$8`，重复标题行`$4:$4`，横向；`统计图.ChartObjects().Count=1`，标题“按日收入与支出”；`图片附件.Shapes.Count=2`、4行（表头+2图+1缺图）；`=1+1`备注为文本且`HasFormula=false`。
+- 证据：[用户样例](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/财务报表样例-20261128.xlsx)｜[Excel COM](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/excel-com-verification.json)｜[专项结果](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/test-results.json)｜[报告](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/report.md)。样例`30,574B/SHA256 15377AD98CA439472F36001D93E878F57A7A0E24DB28A2792F8D3E931BC7BE92`；图表预览`6,268B/SHA256 663AA06FB3BC9CC370FDF3632834488A2529F0548FF591F1C87240DA25BA5E12`。
+- 云函数部署：官方CLI`--remote-npm-install`成功，`success=true/filesCount=7/packSize=34.2KB`；部署前后均`Active/Nodejs16.13/timeout=20`。部署后重新下载排除`node_modules`为`7/7 MATCH`，`index.js`38,672B、`lib/xlsx-export.js`50,320B、`lib/chart-injector.js`10,245B；本地和云端SHA256逐文件一致。[部署报告](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md)｜[回读JSON](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/readback-comparison.json)。云端依赖ExcelJS`4.4.0`、JSZip`3.10.2`、wx-server-sdk存在。
+- 全函数盘点：本地23个函数目录；云端21个`Active`，`legacyOwnerSync`与`tenantMigrate`返回`ResourceNotFound.Function`。云端高权限/闲置状态：`migrationAdmin=300s`、`migrationOwnerGrant`为永久禁用桩、`serviceList`与`shiftList`无当前业务入口。[全函数信息](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/logs/all-functions-info.log)。
+- 官方预览：CLI`√ preview`，包`1,215,195B`；[二维码](../output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/preview.jpg)`46,698B/470×470/SHA256 607A73F7D45F4CFD6451AA2DAADE7F56146C792C62E6572F5C98F33AB4F60AA5`。[预览报告](../output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/report.md)。
+- 初始任务书/现状审计：41个注册页面中有2个注册但零业务入口（`workbench`、`staff/schedule`）；5个页面文件未注册（`account/recover`、`account/security`、`admin/migration`、`logs`、`user/store`）；14份`migration-gate.js`中13份已是`guard()→null`的no-op兼容层；`cloudbaserc.json`只声明5个选择性部署函数，不是23函数总表。完整结论见[初始任务书与当前功能核对](../output/scope-audit-20261128/initial-taskbook-vs-current.md)。
+- 未执行：未用真实老板/财务账号发起云端导出，未对`export_jobs`/云存储做真实业务写读，未扫码完成微信电脑端或Android/iPhone真机下载，未独立C、未Git提交、未正式发布。部署和预览不等于真实业务验收。
+
+## 2026-11-27 R6 账本导出日期区间、备注图片与统计图
+
+- 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`；分支`codex/migration-appid-20261108`；任务[r6-export-range-chart-20261127.md](../tasks/r6-export-range-chart-20261127.md)。
+- 项目身份固化：`README.md`、`START.md`、`HISTORY.md`、`AGENTS.md`、`docs/76-todo.md`、`lc-jade-art/SKILL.md`、`lc-jade-delivery/SKILL.md` 均写明当前唯一目标为项目 9，项目 7 仅历史/迁移来源；静态检查7个文件均包含`miniprogram-9`与当前项目口径。
+- 契约：旧month/year保留；range为上海自然日、结束日含当天、最长366天。Excel固定含`汇总`、`统计明细`、`账单明细`、`已确认`、`待确认原单`、`待确认更正`、`图片附件`；统计图只使用已确认业务行，≤62天按日、>62天按月。订单账和手工账每笔进入账单明细，直接显示客户名称、门店名称、门店地址、业务员/经办人、操作岗位、用途、来源、确认人、本单应收和本单欠款；审计底稿保留完整技术列。
+- 图片：读取`remarkFileIds`与纸券`paperEvidence.fileIds`；缺失图片写入`图片附件`并标“缺失，无法读取”；工作簿不含`cloud://` fileId。上限100张/8MiB，超限`IMAGE_LIMIT_EXCEEDED`。
+- `node tools/local-test/jade-v2/run-export-range.js`：`EXPORT-RANGE PASS=5 FAIL=0`。覆盖闰日/非法日/366天上限、旧month、结束日23:59:59.999、范围外零行、待确认不合计、图片2嵌入+1缺失、原生图表XML、公式0、120天按月、101张图片超限；同一工作簿同时验证订单账/手工账的业务员、岗位、客户、门店名称/地址、用途、来源、应收和欠款字段。
+- `node tools/local-test/jade-v2/run-export.js`：`EXPORT-RUN PASS=8 FAIL=0`。旧10008行、精度、越权/过期、快照、公式注入、失败恢复、context-v2和B05-R1字段均不回退。
+- `node tools/local-test/jade-v2/run-ledger-pages.js`：`SUMMARY total=23 pass=23 fail=0`，原EXP-01…06加EXP-07/08/09通过。EXP-09识别Windows平台，模拟`openDocument`失败后调用`saveFile`并显示保存路径及Excel/WPS提示。
+- 相邻回归：`run-books 9/0`、`run-ledger-amendments 17/0`、`run-r6-client-ledger-reminder 11/0`、`run-pages 203/0`、`run-features 25/0`、`run-r5-pages 15/0`、`run-ledger 46/0`、`run-cases 44/0`。
+- 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与pwsh均`EXIT=0/FAIL=0/WARN=2`；WARN为既有“WXML动态类无静态样式规则”和“后端已实现但页面调用白名单未覆盖”。
+- `git diff --check`：退出0，仅输出既有LF→CRLF提示。
+- 本地XLSX证据：[verification-range-export.xlsx](../output/jade-v2-1/r6-export-range-20261127/verification-range-export.xlsx)为`20,410B / SHA256 F293B480E970F74442123020392F99F0969A7848EF95ABA70B3BF2254DFCB4CE`；ExcelJS 4.4.0可读回，JSZip确认`xl/charts/chart1.xml`、两个`xl/media`图片及drawing/relationship在位。
+- 原生Excel验证：Windows Excel COM只读打开上述文件，七张工作表名称正确。面向电脑阅读的`账单明细`为16列，自动筛选已启用，激活后冻结表头及前3列（`FreezePanes=true / SplitColumn=3 / SplitRow=1`）；表头前6列为“账单编号/发生时间/客户名称/门店名称/门店地址/业务员/经办人”。完整审计底稿为33列。`统计明细.ChartObjects().Count=1`，`图片附件.Shapes.Count=2`，`UsedRange.Rows.Count=4`（表头+2张嵌入图+1张缺失图）。图表横轴按桶数跳选标签，27日样例只显示9个日期刻度，全部数据柱保留。导出预览[chart-preview.png](../output/jade-v2-1/r6-export-range-20261127/chart-preview.png)为`7,053B / SHA256 84484ADE1E910A34AEA05CB166EE244743C41F609E7E822CA12B08D00C2910D5`；视觉检查标题、收入/支出系列、刻度与图例均可见。该证据证明本机Excel识别账单明细、审计字段、原生图表和两张嵌入图片，不等于微信电脑端或手机真机“打开文件”已验。
+- 未执行：`ledgerExport`未部署、未回下载MATCH、未真实云上传/下载、未生成微信预览、未Android/iPhone、未独立C、未Git提交、未发布。线上仍为旧单月导出，不能以本轮本地结果宣称已修复线上问题。
+
+## 2026-11-26 员工职位改名与改回客户部署
+
+- 范围：仅`userList`；AppID`wx18411c8100c8cf95`，环境`cloud1-d0g54l5o1508c879f`。
+- 部署前：10本地/10云端，8 MATCH、2 CHANGED（`index.js`、`lib/member-write.js`）。
+- 部署：官方增量部署，先更新`lib/member-write.js`，再更新`index.js`。
+- 回读：排除`node_modules`后`10/10 MATCH`，函数`Active/Nodejs16.13/20s`。
+- 行为：`staff`职位显示“技术人员”；员工详情可把客户/技术人员/业务员/财务互改成经营岗位或降回`user`。降回客户保留账号和历史账务、减少活跃员工名额、推进版本并撤销旧会话/设备资格；未映射/多义仍拒绝，`admin`不能由此入口授予。
+- 回归：权限/边界`44/0`、标准页`201/0`、成员同步`19/0`、R5`15/0`、R6`11/0`；两套selfcheck均`FAIL=0/WARN=2`。
+- 预览：包`1,196,210B`；[二维码](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-technician-downgrade-20261126-093636/preview.jpg)为`46,465B/470×470/SHA256 D124805AA21E48D4446F39FEE54BCFFFD344BF0A920A8CA4F2E0946B72552922`。
+- 未执行：没有对真实客户/员工执行岗位写入；Git提交、正式发布、Android/iPhone真机和独立C均`NOT_RUN`。
+
+## 2026-11-26 客户转经营岗位部署与回读
+
+- 范围：仅`userList`；AppID`wx18411c8100c8cf95`，环境`cloud1-d0g54l5o1508c879f`。
+- 部署前：排除`node_modules`为10本地/10云端，8 MATCH、2 CHANGED（`index.js`、`lib/member-write.js`），LOCAL_ONLY/CLOUD_ONLY均为0。
+- 部署：完整部署两次被云端`Updating`锁拒绝；改用官方增量部署，先上传向后兼容`lib/member-write.js`并回读MATCH，完成后再上传`index.js`成功。
+- 回读：排除`node_modules`后`10/10 MATCH`，函数`Active/Nodejs16.13/20s`。
+- 行为：管理员可把已有唯一账号与成员桥的普通客户从`user`升级为`staff/sales/finance`；同一`users`行和成员记录改岗位，保留历史账务，活跃成员名额+1，推进成员/范围/账号权限版本并撤销目标旧会话/设备资格，响应返回`memberId`。停用客户转岗不提前占活跃名额；未映射/多义仍拒绝；`admin`不能由本入口授予。
+- 回归：权限/边界`44/0`、标准页`201/0`、R5页面`15/0`、R6专项`11/0`；两套selfcheck均`FAIL=0/WARN=2`。
+- 证据：[部署报告](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-customer-role-20261126/report.md)｜[机器结果](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-customer-role-20261126/result.json)｜[新预览](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-customer-to-employee-20261126-091300/report.md)。
+- 未执行：没有对任何真实客户调用角色写入；Git提交、正式发布、Android/iPhone真机和独立C均`NOT_RUN`。
+
+## 2026-11-25 R6 16函数部署与回读
+
+- 目标：项目9 `C:\Users\180423\WeChatProjects\miniprogram-9`；AppID`wx18411c8100c8cf95`；环境`cloud1-d0g54l5o1508c879f`。
+- 范围：`activationService`、`coupon`、`ledgerBook`、`ledgerList`、`statistics`、`staffNote`、`tenantSettings`、`userList`、`oilRequest`、`oilRecord`、`migrationAdmin`、`agentCode`、`login`、`authAccount`、`ledgerExport`、`paymentService`。
+- 部署：逐函数下载前置源、单函数上传、立即回下载；16/16 `success=true`，云端均`Active/Nodejs16.13`。
+- 源码：排除`node_modules`后`98/98 MATCH`，missing 0、mismatch 0、remote-only 0。
+- 配置：16/16超时与部署前一致；`migrationAdmin=300s`，`oilRecord/oilRequest/userList=20s`，其余3s。
+- 一致性：15份`context-v2.js`只有1个唯一SHA256；`authAccount/lib/request-proof-key.js`部署前后字节数198、SHA256`88A83D86BA2B1E4AE1AF1A9577A092B9F58089CEE59F0AE98682F7E5D5FF79A9`未变，密钥正文不打印。
+- 回归：PowerShell 5.1与7 selfcheck均`FAIL=0/WARN=2`；`run-cases 42/0`、`run-features 25/0`、`run-pages 201/0`、`run-r5-pages 15/0`、`run-r6-client-ledger-reminder 11/0`、`run-jade-foundation 54/0`。`run-jade-user 107/5`与历史基线一致。`git diff --check`通过，仅输出LF/CRLF提示。
+- 证据：[部署报告](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/report.md)｜[回读结果](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/readback-result.json)｜[配置核对](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/config-verification.json)｜[测试汇总](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/test-summary.json)。
+- 未执行：数据库/索引/环境变量/触发器/短信/支付配置变更、真实业务写、Git提交、正式发布、Android/iPhone真机及独立C；这些均`NOT_RUN`。
+
+## 2026-11-25 内部tenantId泄漏与代金券说明删除
+
+- 真机截图中的`vxggq5-c72973`由`redeem.buildTenantId`生成，格式是`6位公开码 + '-' + 6位随机hex`，属于内部`tenantId`，不是公开代理码。
+- 客户端`session.usableAgentName`同时拒绝6位公开码、`XXXXXX-XXXXXX`内部ID、实际`tenantId`原值和`t_/s_`前缀标识；品牌组件继续使用该函数做最终渲染拦截。
+- 15份`context-v2`副本确认SHA256完全一致；服务端名称候选与实际`tenantId`相同或符合内部标识格式时不再返回，真实备用名称仍优先。`login/agentCode`旧接口不再把内部ID回退成名称。
+- `R6-L09/L10`覆盖15份服务端副本、内部ID切换上下文和客户端名称；`R5-P13/P14`覆盖品牌、绑定、换代理、经营单位与经营页最终展示。
+- 首页“我的代金券”卡片下说明小字已删除，`R6-L07`加入负向断言。
+- 回归：R6`11/0`、R5页面`15/0`、Foundation`54/0`、标准页`201/0`。
+- 预览：官方`√ preview`，包`1,195,377B`；[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-no-leak-no-coupon-note-20261125-151807/preview.jpg)为`46,870B/470×470/SHA256 672EEF5B28289C14D87A1FB1915AE32B8DC8F5593CE42B931866E7593164010D`。
+- 部署前历史状态：15个含`context-v2`变更的云函数当时**未部署**；后续部署结果见顶部16函数记录。真机Android/iPhone、独立C、Git和正式发布仍`NOT_RUN`。
+
+## 2026-11-25 品牌统一更名磊记
+
+- 需求方明确将全部旧品牌字样改为“磊记”，区域代理“磊城”不变。
+- 对75个可发布源码、配置、法律文本、测试、设计规范和任务文档做机械替换，共289处；排除`output/`历史验收证据和`node_modules`。
+- 运行时关键入口：`app.json`导航标题、`utils/config.js`品牌名、`brand-mark`默认和代理组合、首页大字、服务页、分享标题及推广标题均使用“磊记”。
+- 云端文案文件已改：`authAccount/lib/legal-docs.js`、`ledgerExport/lib/xlsx-export.js`、`paymentService/index.js`。**这三个云函数本轮未部署**，线上法律文本/导出作者/支付描述仍可能为旧名。
+- `R6-L11`校验11个可发布入口均有“磊记”且无旧名；R6专项`11/0`、R5页面`15/0`、Foundation`54/0`。
+- 双解释器执行`tools/selfcheck.ps1`均`FAIL=0/WARN=2`；`run-jade-user 107/5`保持5项历史既有失败；`git diff --check`通过。
+- 预览：官方`√ preview`，包`1,195,229B`；[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-brand-leiji-20261125-000305/preview.jpg)为`46,732B/470×470/SHA256 AAEB5A457E64B410500D13D7D4C3BA6D4367D7D4F62C9256131C2E3D70420D21`。
+- 未验证：云函数部署/回读、扫码后的Android/iPhone、独立C、Git提交和正式发布。
+
+## 2026-11-24 切换身份代理码显示修复
+
+- 先复现：`brand-mark` 收到 `agentName='ABC123'` 时实际渲染为`磊记 · ABC123`，证明会话过滤并未覆盖最终展示层。
+- 修复：品牌组件用`session.usableAgentName`做最终渲染拦截；经营单位、绑定解析、换代理确认、代理资料、老板/财务/员工/统计页的原始`tenantName`均先过滤。
+- `R5-P14`模拟身份切换后的原始响应仍含`ABC123`：绑定页与换代理确认区显示`代理名称未设置`，品牌显示`磊记`；经营单位与四个经营页的原始归属字段也必须走`session.usableAgentName`。
+- `R6-L10`真实调用`session.applyContext`采用一份带`tenantDisplayName='ABC123'`的切换响应：全局归属名称字段被清空，`session.agentName()`返回`代理名称未设置`，不进入新页面。
+- 回归：R5页面`15/0`、R6专项`10/0`、Foundation`54/0`、标准页`201/0`、设置页`12/0`、资料页`66/0`、统计量值`47/0`、一致性`27/0`；`run-jade-user 107/5`的5项仍为历史既有失败。
+- 预览：前两次上传均因开发者工具`ECONNRESET`未出码，保留失败目录；关闭旧进程并以新端口冷启动后`√ preview`。包`1,195,229B`，[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-agent-name-switch-fresh-20261124-235723/preview.jpg)为`46,195B/470×470/SHA256 E02F783411AEE88393782C50456F3430E8D6F2259D1CFCB9EB06D0DEE7F8899A`。
+- 本轮只改前端显示与测试，不改云函数；扫码后的Android/iPhone、独立C、Git提交和正式发布仍`NOT_RUN`。
+
+## 2026-11-24 夜间模式三态回撤
+
+- 需求方明确否决“浅色 / 深色 / 跟随系统”三态。`pages/common/mine/mine.wxml` 恢复单一“夜间模式”开关：关闭=`light`、打开=`dark`；`onThemePick`、`themeMode` 与三枚 chip 已删除。
+- `utils/session-state.js` 不再注册 `wx.onThemeChange`，不再导出 `systemTheme`；历史本地 `system` 值按 `light` 读取，后续 `setTheme('system')` 也只落 `light`。
+- `app.json` 已删除 `darkmode` 与 `themeLocation`，本轮新增的根目录 `theme.json` 已删除；旧三态路径不存在。
+- 专项证据：`run-settings-pages 12/0`、`run-r6-client-ledger-reminder 9/0`、`run-jade-user 107/5`（5项为历史既有失败）、`run-cases 42/0`、`run-features 25/0`、`run-pages 201/0`、`run-consistency 27/0`、`run-r5-contracts 17/0`、`run-r5-pages 14/0`、`run-r4-profile-pages 66/0`、`run-jade-stats 47/0`。
+- 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均`FAIL=0/WARN=2`；`git diff --check`通过。
+- 云函数本轮未改。沿用23:39生成的[持久回读结果](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-20261124-name-debt/readback-result.json)：15个函数历史状态`Active/Nodejs16.13`，工作区源文件`94/94 MATCH`，missing 0、mismatch 0；`authAccount/lib/request-proof-key.js`为部署端独有密钥文件，未复制到工作区。
+- 新预览：官方`cli.bat preview`返回`EXIT=0`与`√ preview`，AppID`wx18411c8100c8cf95`，包`1,194,799B`；[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/preview.jpg)为`47,209B/470×470/SHA256 B1C7C444E81A84F711FD5DCB9A3458B37D8755A7A9447CFE364E6A2691A59043`。
+- 已验证L1静态/本地回归与L2微信开发者工具编译出码；扫码后的Android/iPhone、独立C、Git提交和正式发布仍`NOT_RUN`。
+
+## 2026-11-24 R6 客户、账单、主题与用油提醒闭环
+
+- 客户兼容行：`userList` 按 `tenant_id + _openid` 归并读取；参考价取最新值并同步同 openid 兼容行；当前欠款按全部兼容行欠款合计减结清合计，最低为0。`R6-C01/C02/C03`通过。
+- 客户最近资料：`customerDetailV2` 合并用油与结清记录，只返回当前客户本人范围，未加入 openid/手机号等敏感字段；门店老板取真实 owner entitlement 称呼。`R6-C04`、`R5-C07`通过。
+- 客户列表：整行 `press` 只切换一次，行灰框向右延伸`calc(100% + 12px)`，右侧保留约6px呼吸位；视觉框扩大到60×60px、热区72×80px并右缘贴边；支持A-Z/#右侧索引、批量参考价和老板批量停用，财务停用拒绝。`R6-L06`、`R6-C03`、`R5-P07`通过。
+- 账单：10个快捷用途、自定义用途和最多5张`cloud://`备注图片；伪外链零写；订单账用途/备注图片保存即更正，版本和修改记录同事务。`R6-C05/C06`、`ledger-amendments 17/0`通过。
+- “了解我们”：三个同款大胶囊显示当前代理、代理联系方式和总消费/已支付/待缴清；未绑定不发经营请求。`R5-P01/P02`通过。
+- 主题与资料：夜间模式已回撤为单一开关，关闭/打开分别对应`light/dark`；历史`system`值回落浅色，不再注册系统主题监听。资料页采用摘要＋三段折叠，个人称呼默认可编辑，登录手机只读。`R6-L05`、资料页`66/0`、设置页`12/0`通过。
+- 分享与代理名：老板主动分享默认带公开六位代理码，非老板保持裸路径，不自动分享、不携带 referralToken；代理码不作为代理名称。`CUS-05`、`R5-P13`通过。
+- 统计：客户排行详情兼容 dataset 布尔字符串；环心17px，支出色`#426B80`。`run-statistics-pages 14/0`、`run-jade-stats 47/0`通过。
+- 五次订单余量：容量取最近5个有效完成订单最大加油量；日均取第2至第5单加油量之和除以第1至第5单天数；当前余量按最后订单距今天数推算。第5单后第14个上海自然日询问微信提醒；后台改升数会影响同一原始记录的估算。`R6-L01..L04`、`R6-L08`通过。
+- 首页与提醒：旧“记录加油”表单/浮窗/提交方法已移除；提醒授权只在用户点击后调用`wx.requestSubscribeMessage`；模板未配置时服务端失败关闭。`R6-L07/L08`、`JU-39..42`、`JU-98`通过。
+- 回归：权限`42/0`、功能`25/0`、标准页`201/0`、记录`41/0`、账本`46/0`、一致性`27/0`、R5合同`17/0`、R6专项`9/0`、R5页面`14/0`、资料页`66/0`、设置页`12/0`、统计页`14/0`、统计量值`47/0`、账本更正`17/0`、参考价`7/0`、账户管理`26/0`、R5入口`11/0`。`run-jade-user`非模拟器为`107/5`，保持既有失败项。
+- 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均`FAIL=0/WARN=2`。
+- 云部署：`userList`、`ledgerList`、`oilRecord`、`oilRequest`、`authAccount`、`tenantSettings`、`oilReminder`均`success=true`，7/7 `Active/Nodejs16.13`；部署后下载并与本地非`node_modules`源文件逐字节比较，`53/53 MATCH`，missing/mismatch均为0。
+- 超时与触发器：`userList/oilRecord/oilRequest/oilReminder=20s`，`ledgerList/authAccount/tenantSettings=3s`；`oilReminderDaily` timer为`0 0 9 * * * *`。真云调用请求`4d5292d1-bdc4-4601-8542-2c7efccf3ac8`返回`scanned=0/sent=0/failed=0`。
+- 集合：`oil_reminder_profiles`真实存在、文档数0、ACL`ADMINONLY`；创建/删除探针文档各1，未留测试业务行。存在/计数/ACL请求分别`a6956b0b-b8bb-42fa-8aae-460287d46c65`、`a2a14e4f-df13-405c-afdb-77382986bbbc`、`eb065924-d9f9-4b25-a960-804bf377963f`。
+- 环境变量：`oilRecord`当前仅见`MIGRATION_READ_ONLY`，`oilReminder`无变量；`OIL_REMINDER_TEMPLATE_ID`未配置，因而不发送真实订阅消息。
+- 预览：AppID`wx18411c8100c8cf95`，官方预览编译成功；主题回撤后最新包`1,194,799B`，[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/preview.jpg)为`47,209B/470×470/SHA256 B1C7C444E81A84F711FD5DCB9A3458B37D8755A7A9447CFE364E6A2691A59043`，旧码均保留。[新码记录](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/report.md)
+- 模拟器：统计页只读夹具真实渲染金额/客户/双开/年月/点读，产出10张截图；排行项已成功打开客户详情。从客户详情返回统计页时遇到开发者工具页面栈恢复失败，夹具恢复三事实仍通过，故记`SIMULATOR_PARTIAL`，不冒充完整模拟器通过。[部分证据](../output/jade-v2-1/r6-client-ledger-reminder-20261124/simulator-20261124/stats-partial/runtime-result.json)
+- 未验证：Android/iPhone真机、320/375/390/430完整矩阵、系统大字/读屏、真实订阅消息发送（缺已审核模板ID）、独立C、Git提交和正式发布均`NOT_RUN`。
+
+## 2026-11-23 订单、自动账、客户选择、结清与代理名显示修复
+
+- 行内操作：`tap-feedback` 同时识别 `tapStop` 与真机可能保留的 `tap-stop` mark；详情/接单/完成/核对/客户逐项选择不会与整行手势双触发。`run-pages P-149 201/0`。
+- 客户列表：复选框跨组件停止行手势，72×80px 热区右端承载60×60px视觉框；整条客户行灰框在18px左内距下向右外加12px，距离屏幕右缘约6px。框体右边零内距贴齐，2px边框和14px圆角保持可辨。逐个勾选一次点击只翻转一次，`R5-P07`通过。
+- 参考价：完成页应收输入占位显示“参考价 ¥X/升，按实际油量自动计算”；输入12.5升、参考价7.5元时自动写入93.75元，手改100元优先。`run-reference-oil-price 7/0`。
+- 自动订单账：页面可将 `allowedFields` 派生为即时更正能力；应收为0时按实收+券+欠款回退。新增`BOOK-07`通过，账本页`20/0`。
+- 结清：同一 openid 的多条兼容客户行合并 `debt_settled_total`；原欠款5000分、两行结清合计5000分时 `mySummary.outstandingCents=0`。新增`R5-C11`，合同`11/0`。
+- 欠款提醒：`jade-dialog` 在 `hideCancel=true` 时不渲染取消项，确认按钮独占整行。`R5-P13`通过。
+- 代理名：客户端过滤6位代理码；当前名无效时读取 `tenantSettings.get` 并回填，首页/加油/进展/券/申报详情共用。`R5-P13`通过。
+- 余量口径：服务端最近一条已确认记录取 `remain`；`oil_capacity>0` 时百分比=`round(remain/oil_capacity*100)`，否则百分比为null。该函数本轮未改。
+- 短信口径：当前仓库失败关闭逻辑在腾讯云短信配置不完整时返回`SERVICE_UNAVAILABLE`，不发短信、不产生短信费用；完整配置后腾讯云国内短信按内容长度按条预付费。微信手机号快捷验证另按微信平台计费，项目记录0.03元/次。
+- 回归：R5页面`13/0`、R5入口`11/0`、参考油价`7/0`、标准页`201/0`、账本`46/0`、权限`42/0`、功能`25/0`、交互`9/0`、R2`35/0`、R4入口`10/0`、Foundation`54/0`、一致性`27/0`、统计`47/0`、财务`11/0`。既有`run-jade-user 107/5`保持，不新增失败。
+- 自检：PowerShell 5.1与7+均`FAIL=0/WARN=2`；`git diff --check`无新增空白错误。
+- 部署：`oilRecord`、`oilRequest`均`success=true`，回下载`5/5`、`4/4 MATCH`，官方元数据`Active/Nodejs16.13/timeout=20`。
+- 预览：AppID`wx18411c8100c8cf95`，包体`1,166,716B`；[二维码原图](../output/jade-v2-1/r5-orders-debt-ui-20261123/preview-final/preview.jpg)`47558B/470×470/SHA256 EADEC4EB3F708B70AF97740169074D319A9882B16B612346FE1C1558D1813AF4`。[报告](../output/jade-v2-1/r5-orders-debt-ui-20261123/report.md)
+- 未验：真机复测、Android/iPhone全面验收、独立C、Git提交和正式发布均`NOT_RUN`。
+
+## 2026-11-23 账单即时更正单轨化
+
+- 前端：账目详情保存直接调用 `ledgerList.correctRecord`；用户可见的草稿、核对、确认生效、撤回草稿入口已删除。待确认账保存后保持待确认，已确认账保存即生效。
+- 后端：同一事务更新原账、订单镜像、纸券附属账、客户结清累计、`ledger_revisions`、源记录修改记录、幂等键及月份/年度/贡献/排行失效标记；错误路径整体回滚。
+- 审计：修改记录含操作人显示名、角色、时间、字段、旧值、新值和请求 ID；不可变 revision 另存操作账号、显示名、角色、动作、时间及前后快照。
+- 刷新与不踢出：更正成功后标 `ledger/summary/stats` 脏；统计页下次 `onShow` 重载，客户首页下次进入重读源记录。测试确认 `account_sessions` 与账号 `securityVersion/status` 不变，原业务上下文继续可读。
+- 真机回退项：需求方截图显示欠款500元提交时出现“暂时无法核对欠款，请稍后重试”。精确文案只存在于 `onSubmit` 的 `selectComponent('#debt-reminder')` 缺失兜底；模拟器实测同一页组件存在。现新增 `utils/debt-guard.js` 作为页面与组件共享的欠款读取/阈值判断，提交页不再依赖组件实例才能核对欠款；组件仍负责 Jade 提醒。
+- 导出：`ledgerExport` 不再扫描或生成“待确认更正”分区，旧导出 job 的物化 SHA 不变，新导出直接反映更正后的原账。
+- 专项：`run-ledger-amendments 17/0`、`run-ledger-pages 19/0`、R5合同`10/0`、R5页面`12/0`（含组件实例缺失时欠款500继续 `createV2`、误报0）、标准页`201/0`、权限`42/0`、功能`25/0`、交互`9/0`、账本`46/0`、财务`11/0`、一致性`27/0`、统计`47/0`。
+- 自检：PowerShell 5.1 与 PowerShell 7+ 均 `FAIL=0 / WARN=2`；`git diff --check`无空白错误（仅既有 LF→CRLF 提示）。
+- 既有缺口：`run-jade-user`为`107/5`，与 A04/A07 历史未关闭项一致；`run-export`因缺 `output/jade-v2-delivery/X00/baseline-B05.json`记`BLOCKED`，真实 XLSX路径由 `run-ledger-amendments`覆盖。
+- 部署：`ledgerList`、`ledgerExport`、`oilRequest`、`userList`均`success=true`；回下载分别`5/5`、`6/6`、`4/4`、`10/10 MATCH`；官方`cloud functions info`显示均`Active/Nodejs16.13`，timeout依次`3/3/20/20`。
+- 预览：官方 `preview` 成功，AppID `wx18411c8100c8cf95`，最新包体`1,162,041B`；二维码[原图](../output/jade-v2-1/r5-instant-correction-20261123/preview-debt-fix/preview.jpg)为`47120B/470×470/SHA256 929D0CA747A0D6D4C7368E8C6E3F12F389643E51FC7317E3AEAE60DEA827A724`。[报告](../output/jade-v2-1/r5-instant-correction-20261123/report.md)
+- 未验：欠款守卫修复后的同一真机复测、其他 Android/iPhone、真实业务更正写、独立 C、Git 提交和正式发布均`NOT_RUN`。
+
+## 2026-11-23 客户列表位置、完成态与账单刷新修复
+
+- 客户列表：老板与业务员客户列表的 `tap-feedback` 均启用 `row-layout`；箭头/22px 方框位于 44px 热区右侧中部，不再在行下方堆叠。
+- 完成态：完成成功后不再 `navigateBack` 到旧订单列表，改为 `redirectTo('/pages/staff/requests/detail?id=...')` 普通详情，呈现新的 `done` 状态；订单列表保留脏标记。
+- 账单刷新：完成成功设置 `ordersDirty`、`ledgerDirty` 与 `summary/ledger/orders` 缓存脏标记；账单页 `onShow` 消费 `ledgerDirty`/`cache.isDirty` 后重载。
+- 零收入口径：需求方更正为“0 元不入账”；实收与券合计为 0 的纯欠款订单继续不出现在账单列表。
+- 回归：R5 合同`10/0`、R5 页面`11/0`、标准页`201/0`、权限`42/0`、账本`46/0`、财务`11/0`；双 PowerShell均`FAIL=0/WARN=2`，`git diff --check=0`。
+- 部署：`ledgerList` `success=true`，5文件/30.0KB，回下载`5/5 MATCH`，云端`Active/Nodejs16.13/timeout=3`。[部署报告](../output/jade-v2-1/r5-enterprise-20261123/fixes/report.md)
+- 预览：包`1,164,978B`；二维码`470×470`、`46,759B`、SHA256`3EF28C0853AD249A66C3EF12D55E0742BB67B86C27B014FD343A1FA13A181030`。[预览报告](../output/jade-v2-1/r5-enterprise-20261123/preview-ledger-fixes/report.md)
+- 未验：真实业务写、微信真机、Android、iPhone、独立 C、Git 提交和正式发布均`NOT_RUN`。
+
+## 2026-11-22 R5 业务增量迁入企业版并部署五个云函数
+
+- 目标确认：需求方以开发者工具截图确认企业项目为 `leicheng-ledger-migration`，路径 `C:\Users\180423\WeChatProjects\miniprogram-9`，AppID `wx18411c8100c8cf95`，云环境 `cloud1-d0g54l5o1508c879f`。
+- 迁移方法：以项目 7 旧基线、项目 7 R5 成品、项目 9 企业版当前工作区做三方合并；49 个目标文件在隔离区完成合并，冲突标记 0，非法 JS/JSON 0；保留企业版登录、支付、迁移闸门、参考油价与图片预览。
+- 本地专项：R5 合同 `10/0`、R5 页面 `10/0`、参考油价 `7/0`、标准页 `201/0`；权限 `42/0`、功能 `25/0`、一致性 `27/0`、统计 `47/0`、foundation `54/0`。
+- 自检：PowerShell 5.1 与 PowerShell 7+ 均为 `FAIL=0 / WARN=2`；`git diff --check=0`（仅有既有 LF→CRLF 提示）。补充回归：账户生命周期 `17/0`、成员同步 `18/0`、财务 `11/0`。
+- 云部署：`oilRecord`、`oilRequest`、`userList`、`ledgerList`、`tenantSettings` 均 `success=true`；部署后回下载执行源合计 `28/28 MATCH`，mismatch/missing 均 0；官方 `cloud functions info` 显示五个函数均 `Active/Nodejs16.13`。
+- 函数包：`oilRecord 5文件/28.0KB`、`oilRequest 4/32.8KB`、`userList 10/50.2KB`、`ledgerList 5/30.0KB`、`tenantSettings 4/9.6KB`。
+- 迁移记录：[R5 业务增量迁移](migration/r5-business-port-20261122.md)；任务：[R5 企业版迁移与部署](../tasks/r5-enterprise-business-20261122.md)；部署证据：[报告](../output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md)。
+- 预览：微信开发者工具官方 `preview --qr-format image` 返回 `EXIT=0/√ preview`，AppID `wx18411c8100c8cf95`，包体 `1,159,275B`；二维码 `470×470`、`46,486B`、SHA256 `799D644A6C07726BDD34686296919EF3AAE86FF40032E2D47C3A141B76114519`。[预览报告](../output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md)
+- 未验：真实客户业务写、真实短信、真实支付、微信扫码/真机、Android、iPhone、独立 C、Git 提交和正式发布均 `NOT_RUN`。旧聚合器缺 X00 baseline、缺 `exceljs` 及企业版旧夹具不兼容为既有基线限制，不能据此把无关层写成本轮全绿。
+
+## 2026-11-22 完成并记账真实云根因、修复与隔离写读
+
+- 现象：修复超时和账本版本比较后，现有账号点击“完成并记账”仍返回“服务暂时不可用，请稍后重试”。
+- 真云复现：使用独立短时测试租户、测试订单和不可逆散列后的临时上下文调用线上`oilRecord.completeV2`；首次失败函数请求`868ee8c4-63c8-4158-b199-f04df372f552`返回`RETRYABLE`，安全诊断`TX_UNCLASSIFIED_AT_OPERATOR_NAME`。
+- 根因：`completeV2`在进入账本事务前，为了写入经手人称呼而执行`users.where({accountId})`；该查询在真云失败，错误被外层兜底为`READ_FAILED`，因此事务中的账本逻辑完全没有执行。
+- 修复：`v2OperatorName`改为按兼容投影固定主键`bridge_<accountId>`执行文档直取；投影行缺失、停用或无称呼时才回落“老板/财务/工作人员”。完整方案不再依赖`users.accountId`集合查询。
+- 专项：`run-reference-oil-price-20261122.js`新增`COMPLETE-READ-01`源级回归，`7/0`。回归标准页`201/0`、权限`42/0`、功能`25/0`、用户页`112/0`；PowerShell 5.1与7+自检均`FAIL=0/WARN=2`。
+- 部署：`oilRecord`通过CloudBase CLI部署，线上`Active/Nodejs16.13/timeout=20/installDependency=true`；源码回下载`5/5 MATCH`，`index.js`为`41,408B / SHA256 522F34E181ED1AAE5B0351A5ADECBEF2C2CCA149440E87FA1D2EB6492B9696D5`。
+- 真云正例：修复版在隔离测试租户完成同一`completeV2`调用，函数请求`67942be2-f652-47d3-aace-5767a7a006ab`返回`code=0`，记录`rec_c4a559f6951c8e42ad60e5c8ce026d62`，`confirmed=true`，应收`1000`分、券`0`分、消费`1000`分，耗时`1642ms`。
+- 清理：四组测试session均撤销、四组测试entitlement均撤销、四张测试订单均软删，成功测试账目也软删；未修改现有业务订单。
+- 预览：官方预览成功，包`1,139,077B`；[二维码原图](../output/reference-oil-price-20261122/preview-20261122-complete-fix/preview.jpg)`47,295B/470×470/SHA256 C95E61D05097FEE1F0E88A207A9E47555BC1A60087238605C32DFB368FA3F709`。[机器结果](../output/reference-oil-price-20261122/operator-name-fix-result.json)
+- 未验：现有账号原订单再次完成、Android/iPhone、独立C、Git提交和正式发布均`NOT_RUN`。隔离真云写读已通过，不能替代设备验收。
+
+## 2026-11-22 完成并记账竞态、纸券预览、应收金额与参考油价
+
+- 静态根因：`cloudfunctions/oilRecord/lib/complete-v2.js` 的LEDGER21适配器原先在请求开始时读取`ledgerScopeVersion`，事务内再比较旧值；任何另一笔已提交账务写入都会造成多余`SCOPE_CHANGED`，外层最终返回`RETRYABLE`。现事务内直接读取当前版本并原子递增，请求前预读已删除；事务内会话、设备凭证和账本版本复核保留。
+- 安全诊断：未知事务错误只输出`TX_TIMEOUT/TX_CONFLICT/TX_UNAVAILABLE/TX_PERMISSION/TX_UNCLASSIFIED`固定分类；不记录token、openid、手机号、请求原文或SDK原始消息。
+- 应收：`completeV2`增加可选`receivableAmountCents`；页面按`Math.round(actualLitres × referenceOilPriceFenPerLitre)`自动填充且可手改。`oil_records`与`requests`同时写整数分和元镜像；订单详情、财务核对读面返回应收；旧客户端缺省保持`null`。
+- 参考油价：客户字段`referenceOilPriceFenPerLitre`为`0..1000000`整数分/升；`customerDetailV2`向老板、财务、当前归属业务员返回，新增`updateReferenceOilPriceV2`做租户/CAS/幂等校验。客户身份读取`NOT_FOUND`且无字段；订单`detailV2`只向经营操作者返回参考价，客户读面为`null`。
+- 图片：新增`utils/image-preview.js`，云文件优先`wx.cloud.getTempFileURL`再`wx.previewImage({showmenu:true})`，失败回退云fileID；完成页缩略图、订单详情和财务核对页均可点击，缩略图开启`show-menu-by-longpress`。
+- 专项：[run-reference-oil-price-20261122.js](../tools/local-test/jade-v2-1/run-reference-oil-price-20261122.js)`6/0`，覆盖客户不可见、财务/归属业务员可改、跨归属拒绝、同键幂等、`12.5L × ¥7.50/L = ¥93.75`、手改、临时URL、字段顺序和账本旧比较负向断言。
+- 回归：标准页`201/0`、券页`20/0`、交互`9/0`、R2`35/0`、用户`112/0`、统计`47/0`、权限`42/0`、功能`25/0`、成员同步`18/0`、传输白名单`5/0`、客户编辑旧包`11/0`；加专项合计`531/0`。
+- 自检与编译：PowerShell 5.1与7+均为`FAIL=0/WARN=2`；开发者工具整包刷新成功，console无`error/exception`；`detail/complete-sheet/confirm/user-detail`四个WXML单编译成功。[机器结果](../output/reference-oil-price-20261122/test-results.json)
+- 视觉边界：本轮只增加用户点名的字段、图片预览和参考价编辑入口；`styles/jade.wxss`、`detail.wxss`、`complete-sheet.wxss`均无改动，没有重排既有UI。
+- 预览：包`1,139,077B`；[二维码原图](../output/reference-oil-price-20261122/preview/preview.jpg)`48,155B/470×470/SHA256 E793FFDDE113DAB2B4B986032521BF8213698CDDF53005D2DEF091FB2ADA093D`。
+- 云部署：需求方明确授权后，微信开发者工具命令行部署`oilRecord`、`oilRequest`、`userList`均`success=true`；三个函数均`Active/Nodejs16.13`。回下载逐文件比对`19/19 MATCH`，mismatch 0。随后用CloudBase CLI设备登录并执行`config update fn`，三个函数超时均由`3s`更新为`20s`，逐个读回`timeout=20`；配置更新后复核环境变量，`MIGRATION_READ_ONLY`与`REFERRAL_TOKEN_SECRET`仍在位。[部署摘要](../output/reference-oil-price-20261122/deploy-20261122/deploy-summary.json)｜[回读](../output/reference-oil-price-20261122/readback-20261122/readback-result.json)｜[超时读回](../output/reference-oil-price-20261122/deploy-20261122/timeout-result.json)
+- 真云安全探针：`oilRecord.completeV2`（`or-81e0ab2021af11d0`）、`oilRequest.detailV2`（`or-10d787f6cbb98432`）、`userList.updateReferenceOilPriceV2`（`ul-361ea0409864c861`）使用不存在的合法格式context，均在业务事务前返回`CONTEXT_EXPIRED`；`request_keys`探针记录0、`oil_records`探针订单0，证明零写并确认线上运行新动作。
+- 阻塞/未验：`run-confirmation.js`缺`baseline-B07.json`、`run-customers.js`缺`baseline-B03.json`，均`BLOCKED`；`run-customer-note-pages.js`既有F1 trace实际4次/期望5次`customersV2`，未冒充PASS。真实云写读、Android/iPhone、独立C、Git提交和正式发布均`NOT_RUN`。
+
+## 2026-11-22 订单四操作零 UI 改动的事件修复
+
+- UI约束：需求方明确“不准改 UI”；先前把操作区移出 `tap-feedback`、改成原生按钮的结构方案已撤回。订单卡原嵌套、左侧状态条、内边距、字号、颜色、详情箭头和主按钮几何均恢复原样；`styles/jade.wxss`当前无差异。同数据截图在状态栏以下`y=110..bottom`区域逐像素哈希完全一致：`215D79AB2D2EA7FFB1DD99033599218C6FEA91AF6C38873A52EE02F9BD87DCF4`。
+- 最终改动：操作控件继续使用原 `view` 与原有视觉类，只移除按钮上的 `catchtouchstart/catchtouchend/catchtouchcancel/bindtouchmove`，保留 `catchtap + data-tap-stop + mark:tap-stop`。`tap-feedback`仍负责内容区单击详情和长按终止，并识别跨组件 mark、每次 `touchstart/touchend` 清理旧手势。
+- 本地回归：`N41`同时断言四操作仍在原操作区、外观节点仍为`view`且无原始触摸处理器；`run-interaction-events 9/0`、`run-r2-pages 35/0`、标准页`201/0`、用户页`112/0`、时钟/续登录`107/0`、老板绑定`41/0`、权限`42/0`、功能`25/0`、入口`10/0`、会话`8/0`、一致性`27/0`，合计`617/0`。
+- 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均为`FAIL=0/WARN=2`；WXML 58个标签平衡、WXSS 60个括号平衡、120个组件引用存在。
+- 开发者工具 W 层：真实渲染后逐一点击“详情/接单/完成/核对”，四个处理器各命中1次，且没有误触`onOrderTap`。实际详情URL=`/pages/staff/requests/detail?id=W-UI-KEEP`，完成URL=`/pages/staff/requests/detail?id=W-UI-KEEP&mode=complete`，接单确认层可见且文案为“确认推进这条申报单吗？”。[原UI截图](../output/order-controls-ui-restored-20261122/ui-restored-four-controls.png)｜[确认层截图](../output/order-controls-ui-restored-20261122/ui-restored-accept-confirm.png)｜[机器结果](../output/order-controls-ui-restored-20261122/result.json)
+- 预览：官方`cli.bat preview`成功，AppID`wx18411c8100c8cf95`，包`1,131,064B`；[二维码原图](../output/account-phone-only-20261117/preview-20261122-order-events-no-ui/preview.jpg)`46,038B/470×470/SHA256 70F7BC27FD276CF4832AAC786F43CDDA81CCB1872E478CB2F8A022A09657DEF4`。
+- 未验：Android真机、iPhone真机、独立C、Git提交与正式发布均`NOT_RUN`。开发者工具通过不替代双端真机验收；本轮无云函数变化，不需要重新部署。
+
+## 2026-11-22 订单页详情/接单首次点击修复（开发者工具通过，真机仍复现，已被上节取代）
+
+- 现象：真机订单页第一次点“详情”或“接单”无响应；点页面其他位置后才恢复。
+- 复现：组件事件只有跨组件 `mark:tap-stop`、内部 `text/image` 的 `target.dataset` 为空时，旧逻辑错误发出`activate+dbltap`；模拟一次丢失`touchend`后，下一次完整单击事件为0，证明旧阻断态会吞下一击。
+- 根因：`data-tap-stop`只读取命中节点自身，父按钮标记不会自动进入内部文字节点的`dataset`；同时`touchstart`没有无条件清理上轮手势，页面按钮又截断了`touchend/touchcancel`，平台异常顺序下状态无法复位。
+- 修复：`tap-feedback`同时识别`mark.tapStop/target.dataset/currentTarget.dataset`；每次`touchstart`清理旧手势；`touchend`先私存并复位`tapStopped/gestureActive`。订单页详情/接单/完成/核对只在`touchstart`截断，`touchend/touchcancel`继续冒泡回组件复位，并给内部文字/图标补隔离标记。
+- 新增回归：`run-interaction-events N41 9/0`覆盖 mark-only 首击零误触、丢失`touchend`后下一击只发一次`activate+dbltap`、首次接单确认层1且取消写0；`run-r2-pages N11 35/0`覆盖真实模板内部文字触摸链。
+- 关联回归：标准页`201/0`、用户页`112/0`、时钟/续登录`107/0`、老板绑定`41/0`、权限`42/0`、功能`25/0`、入口页`10/0`、会话页`8/0`、一致性`27/0`；上述选定套件合计`617/0`。
+- 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均为`FAIL=0/WARN=2`；`git diff --check`为`EXIT=0`。
+- 开发者工具 W 层：在 iPhone 12/13 (Pro) 设备配置下，首次点“接单”立即出现“确认推进这条申报单吗？”；首次点“详情”后页面栈新增`pages/staff/requests/detail?id=automator-order-detail-first-tap`。[订单截图](../output/order-tap-20261122/orders-ready.png)｜[确认层截图](../output/order-tap-20261122/accept-confirm.png)｜[机器结果](../output/order-tap-20261122/result.json)
+- 预览：官方`cli.bat preview`成功，AppID`wx18411c8100c8cf95`，包`1,131,234B`；[二维码原图](../output/account-phone-only-20261117/preview-20261122-order-tap/preview.jpg)`47,915B/470×470/SHA256 DBF2427EDCFB3AA9B027AC400BAF23B667E3E65124304700F9263BB84086F443`。
+- 未验：Android真机、iPhone真机、独立C、Git提交与正式发布均`NOT_RUN`。开发者工具真实触摸通过不替代双端真机验收；本轮无云函数变化，不需要重新部署。
+
+## 2026-11-22 绑定代理实机“当前身份已失效”修复
+
+- 现象：真机进入 `pages/account/bind/bind` 后提交代理码，显示“当前身份已失效，绑定未完成；请重新验证身份”。
+- 真云取证：账号 `acct_339465be7600249cd7c063264499df14` 在 23:40-23:41 产生合法 context 轮换；`request_keys` 中没有该账号的 `bindV2`，写入未到云函数。
+- 根因：页面缓存的 `_validatedContextToken` 与会话刷新后 token 不一致即被当失效；`ensureContext({force:true})` 仍先读取旧计时锚点，导致 `CONTEXT_TIMING_INVALID`，恢复刷新无法发生。
+- 修复：`force:true` 跳过旧缓存；`retry:true` 遇失效计时缓存改为发起服务端刷新；绑定页在 token 不匹配时先核对同账号 `user/bindAgent/needsBinding` 与服务草稿，再使用新 token 提交，结果未知的写入仍只能原键原载荷手动重试。
+- 回归：`run-owner-binding 41/0`（含 `OB-16a`）、`run-r3-clock-pages 105/0`、`run-r4-entry-pages 10/0`、`run-jade-user 112/0`、`run-r4-profile-pages 66/0`、`run-r4-onboarding 10/0`、标准页`201/0`；双 PowerShell 自检均`FAIL=0/WARN=2`。
+- 预览：官方 `cli.bat preview` 成功，AppID `wx18411c8100c8cf95`，包`1,127,446B`；[二维码原图](../output/account-phone-only-20261117/preview-20261121-bindfix-final/preview.jpg)`46,705B/470×470/SHA256 1629EDF826E9ED6608AC4F543CC6BDF5133394721F9B5509968AA3BCD2BF68A8`。
+- 未验：新二维码真机扫码、绑定成功后客户数据/老板反馈、Android/iPhone、独立C、云函数变化与正式发布。`agentCode`本次未改，不需要重新部署。
+
+## 2026-11-17 手机号唯一凭证、验证换号与虚拟客户
+
+- 登录：移除密码与微信独立认证的产品入口；`loginOrRegister`仅接受`wechatPhone`或`phoneCode`，新账号只创建手机凭证，OpenID仅作可信传输来源。
+- 换号：新增`changeLoginPhone`，用官方`phoneToken`换号并校验国家区号、号码唯一性和watermark AppID；成功后同事务撤销旧手机凭证、旧会话和设备恢复授权。个人资料页手机号只读，按钮为`open-type="getPhoneNumber"`。
+- 入口：账号安全、密码找回、迁移映射从`app.json`和`utils/config.js`注册表移除，共41路由；“我的”页面不渲染账号安全/迁移入口。注册跳板改用`routeEntry()`，避免覆盖微信页面保留属性`route`。
+- 虚拟客户：`userList.seedVirtualCustomers`固定10行，仅`owner/admin`，固定ID与批次，重复执行零新增，只写`users`，不创建账号、凭证、订单、流水、券或会员。
+- 本地：`run-phone-only 3/0`、R5入口`11/0`、R4入口页`10/0`、资料页`66/0`、资料后端`22/0`、账户管理`26/0`、onboarding`10/0`、迁移页`4/0`、用户页`112/0`、设置页`12/0`、券页面`20/0`、客户/备注`17/0`、财务`11/0`；PowerShell 5.1与7+均`FAIL=0/WARN=2`。`run-coupon-reservation`因缺`baseline-B06.json`为`NOT_RUN_BASELINE_MISSING`，未伪造基线。
+- 部署：`authAccount`20文件/83.9KB、`userList`10文件/49.0KB均部署成功；回下载30源文件逐字节`MATCH`；元数据均`Active/Nodejs16.13/3s`。[回读](../output/account-phone-only-20261117/deploy-20261117/readback-result.json)
+- 预览：官方编译包`1,125,552B`；[二维码原图](../output/account-phone-only-20261117/preview-20261117/preview.jpg)`46,793B/470×470/SHA256 BDC8E5AB8F3AEB253F4013FF413F965D042138B741ECD5C77050D17880D101EB`。只证明L2编译与出码。
+- 真实云只读：`users.seedBatchId=virtual-customers-20261117`查询`total=0`；当前运行态`sessionToken/contextToken`均无，无法安全调用老板专用写动作。需老板手机号重新登录后再执行[seed script](../tools/seed-virtual-customers-20261117.ps1)。
+- 未验：真实手机号授权弹窗、真实换号、排序/发券使用云端10行、Android、iPhone、独立C、Git提交和正式发布。
+
+## 2026-11-17 “记一笔”默认工作账本修复
+
+- 现场：手机“记一笔”保存返回“请求参数不正确”。
+- 根因：默认工作账本不携带`bookId`，但`ledgerList.addManual`把缺省值按必填处理，在业务字段校验前返回`INVALID_PARAM`。
+- 修复：`addManual`缺省落到`work:<tenantId>`；显式不存在或跨租户`bookId`仍返回`NOT_FOUND`，不放宽指定账本校验。
+- 复现：新增默认工作账本用例先稳定返回`DEFAULT_WORK_BOOK_ADD=INVALID_PARAM`；修复后写入成功且回读落库`bookId=work:<tenantId>`。
+- 回归：`run-ledger 46/0`、`run-pages 201/0`、R6 `8/0`；PowerShell 5.1与7均`FAIL=0/WARN=2`。
+- 部署：`ledgerList`5文件/29.5KB，部署成功；回下载`5/5 MATCH`；元数据`Active/Nodejs16.13/3s`。[报告](../output/ledger-default-work-20261117/report.md)｜[回读](../output/ledger-default-work-20261117/readback-result.json)
+- 边界：前端包未改，旧预览码继续有效；真实手机重新点“保存账目”待用户复验，尚未据此宣称真机通过。
+
+## 2026-11-17 登录、双身份与经营读取修复
+
+- 实现：首次资料保存与后续经营身份建立拆分；`profilePending` 保留设备凭证并补齐 R5 契约；身份切换丢响应按设备凭证核对后进入目标页或单次重试；统计/账本读上下文失效统一刷新后仅重发一次。
+- 兼容：新增唯一 `users` 投影行；老板为 `admin`，客户为成员角色；待补资料/未绑定不授业务租户；同一账号/OpenID 出现其他有效映射时返回 `MEMBERSHIP_SYNC_REQUIRED`。
+- 本地回归：账户生命周期`17/0`、onboarding`10/0`、入口页`10/0`、账户管理`26/0`、成员同步`18/0`、上下文`25/0`、资料页`66/0`、资料后端`22/0`、R5`11/0`、R6`8/0`、标准页`201/0`、权限`42/0`、功能`25/0`、统计`47/0`；PowerShell 5.1与7均`FAIL=0/WARN=2`。
+- 新增覆盖：保存后立即解除 saving；续建失败不重复保存；身份切换丢响应恢复；待补资料 `resumeDevice` 契约；老板/客户单桥投影；冲突映射零合并；老板空订单/零统计；上下文失效单次刷新重发。
+- 部署：`authAccount 20文件/82.9KB`、`activationService 6文件/16.4KB`、`agentCode 5文件/18.0KB` 均`success=true`；回下载`31/31`字节/SHA256 `MATCH`；元数据均`Active/Nodejs16.13/3s`。[部署](../output/auth-recovery-20261117/deploy-logs/deploy-three.log)｜[回读](../output/auth-recovery-20261117/readback-result.json)
+- 真实云只读：[cloud-state-summary.json](../output/auth-recovery-20261117/cloud-state-summary.json) 记录活跃账号尾号`2ebc3943`、老板资料完成、老板资格/工作账本/代理码/套餐各1，有效订单/用油记录/账本流水均0；当前未重新登录设备，因此有效兼容桥/成员/设备凭证0。
+- 开发者工具验证使用独立模拟器OpenID，创建一个空基础账号；只读确认其无老板资格、成员、兼容桥或业务数据后，已精确软删除账号、微信凭证和会话，未触碰手机老板账号。[清理回执](../output/auth-recovery-20261117/cleanup2/write-accounts.json)
+- 新预览：包`1,172,134B`，[二维码原图](../output/auth-recovery-20261117/preview/preview.jpg) `47,723B/470×470/SHA256 759BA52FDC9202DDE96F749CFFBF39549128DE4455CA02113F108367F6A36ED2`。
+- 边界：现有手机账号真实复登、切老板、空订单/零统计正例、Android/iPhone、独立C、Git提交和正式发布均`NOT_RUN`；本地mock、部署MATCH和二维码生成不替代这些证据。
+
+## 2026-11-17 账号全量重置、迁移闸门退役与新预览
+
+- 目标：AppID `wx18411c8100c8cf95`、环境 `cloud1-d0g54l5o1508c879f`。需求方明确旧数据只备份、不考虑迁入。
+- 备份：执行 `output/account-reset-20261116/backup-inventory.ps1`，只读 `33` 个集合、`144` 行；逐集合写入字节数与 SHA256，生成 [manifest.json](../output/account-reset-20261116/manifest.json) 和 `backup-20261116-235056.zip`（`25,348B`，SHA256 `231896e6580ced6187a4be3918cdf77a4eb59948e5f893ec73ec06db5048c89d`）。备份完成且逐文件校验通过后才执行清空。
+- 软删除：`18` 个非空集合执行 `update({}, {$set:{deleted:true,...}}, {is_multi:true})`，共 `144` 行；随后 [verify-result.json](../output/account-reset-20261116/verify-result.json) 回读 `RESET_VERIFIED`、每集合 `activeRows=0`。未物理删除文档、未删除集合、未修改索引。
+- 账号语义：`accounts` 全部为 `deleted:true/status:disabled`，`authVersion/securityVersion/bindingVersion/permissionRevision` 递增；`account_credentials` 全部为 `deleted:true/status:revoked/resetReusable:true`，并绑定 `resetBatchId=reset-20261116-fresh-start`；会话和设备授权全部撤销；老板资格、成员、旧 users、代理码、开通码、租户设置和旧业务行全部软删除。
+- 重新注册：`authAccount/lib/entry-auth.js` 仅在同一 `resetBatchId` 的新旧账号/凭证对同时匹配时允许凭证重用；事务创建新账号并把凭证改指新 `accountId`，保存 `previousAccountIds`，不复用旧账号、旧资格或旧业务。新增 `RESET-REUSE-01-SOFT-DELETED-LOGIN-CREATES-NEW-ACCOUNT`，覆盖微信和短信两种登录来源。
+- 迁移闸门退役：13 个业务消费函数的 `lib/migration-gate.js` 固定放行，旧 `MIGRATION_READ_ONLY=1` 环境值不再阻断；`migrationAdmin` 固定 `MIGRATION_DISABLED` 失败关闭。
+- 部署：14 个认证/业务函数为 `Active/Nodejs16.13/3s`；`migrationAdmin` 为 `Active/Nodejs16.13/300s`，但入口固定返回 `MIGRATION_DISABLED`。按本地源码与云端回下载逐文件比较，[readback-result.json](../output/account-reset-20261116/readback-result.json) 为 `MATCH`，`fileCount=89`、`mismatches=0`。[云端元数据](../output/account-reset-20261116/deploy-result.json)
+- 真实云探针：[gate-probe-result.json](../output/account-reset-20261116/gate-probe-result.json) 显示 `activationService.bootstrapOwner` 使用无效上下文返回 `CONTEXT_EXPIRED`，没有返回 `MIGRATION_READ_ONLY`；[migration-admin-probe-result.json](../output/account-reset-20261116/migration-admin-probe-result.json) 显示 `migrationAdmin.status` 返回 `MIGRATION_DISABLED`。
+- 本地回归：`run-r4-entry-auth 13/0`、`run-migration-gate 2/0`、`run-r6-agent-plan 6/0`、`run-r5-entry 11/0`、`run-r4-onboarding 10/0`、`run-r4-profile-backend 22/0`、`run-pages 201/0`、`run-cases 42/0`、`run-features 25/0`。双解释器 `tools/selfcheck.ps1` 均 `FAIL=0/WARN=2`，`git diff --check` 为 `EXIT=0`。
+- 历史红项未混写：`run-account-lifecycle` 仍为 `PASS=14/FAIL=3`，分别是既有资料回读隔离、缺失历史 B01 证据目录和旧真实短信配置断言；本次没有把这三项算作回归通过。
+- 预览：2026-11-17 重新生成 [preview.jpg](../output/account-reset-20261116/preview-20261117-r2/preview.jpg)，包 `1,166,046B`，二维码 `47,444B/470×470`，SHA256 `6ff204df522d7fb6f30f54b2a1ff23da4f4dfb97437656413e5e30fec187ef2b`。[preview-info.json](../output/account-reset-20261116/preview-20261117-r2/preview-info.json)。前一张保留在 `preview-20261117/`，不覆盖。
+- 未验证：需求方尚未扫码重新注册；真实新账号选择身份、创建新代理、Android/iPhone、真实第 11 人上限及独立 C 审均 `NOT_RUN`。未提交 Git、未发布正式版。
+
+## 2026-11-16 R6 代理码套餐、自动发码与成员额度
+
+- 实现层：`activationService.bootstrapOwner`、`agentCode.planStatus`、`agentCode.bindV2`、`userList` 成员恢复/停用、老板直接进入代理码页、额度黄色提示和会员介绍页均已交付。
+- 本地回归：`run-r6-agent-plan 6/0`、`run-r5-entry 11/0`、`run-r4-entry-pages 7/0`、`run-r4-onboarding 10/0`、`run-membership-sync 18/0`、`run-r4-profile-pages 66/0`、`run-r4-profile-backend 22/0`、`run-owner-binding 40/0`、`run-pages 201/0`、`run-cases 42/0`、`run-features 25/0`、`run-settings-pages 12/0`、`run-probe 7/0`。
+- 双解释器：PowerShell 5.1 与 PowerShell 7 执行 `tools/selfcheck.ps1` 均为 `FAIL=0/WARN=2`；`git diff --check` 为 `EXIT=0`。
+- 历史红项未混写：`run-account-management-pages 25/1`、`run-account-lifecycle 14/3`、`run-auth-pages 12/6`、`run-jade-user 109/3`；`run-a04` 因缺 `output/project-full-audit-20261025/coverage.json` 为 `BLOCKED`。
+- 部署：`activationService`、`agentCode`、`userList` 均为 `Active/Nodejs16.13/3s`；本地运行时代码与云端回下载逐字节 `MATCH=19 / MISMATCH=0 / MISSING=0`。
+- ACL：通过真实 `ModifyDatabaseACL` 将 `tenant_subscriptions` 设为 `ADMINONLY`，请求 `39227319-fb01-42d5-ad0a-8da7eb9db9bd`。真实客户端只读探针 `users/shifts/oil_records/requests/ledger_entries/tenant_subscriptions` 为 `6/6 Permission denied`；此前 `updateCollection` 携带 `AclTag` 的“成功”是无效路径，未据此判通过。
+- 索引：`agent_codes_code_unique` 云端回读存在，字段 `code`，`Unique=true`。
+- 数据：`tenant_subscriptions/leicheng` 为 `planCode=free`、`memberLimit=10`、`activeMemberCount=0`、`periodEndAt=null`。
+- 首任老板绑定：当前账号 `acct_f8e1ad154c40ea0b7f68bd14a5f34819` 已写入旧老板行 `6d00d0e56ab91fea0165a512319a8a9e` 的 `accountId`；`owner_entitlements/ent_acct_f8e1ad154c40ea0b7f68bd14a5f34819` 为 `active`；一次性激活码为 `used`；`migration_audit/mig_740cbf1a8b37d8fa6c1978968dbae47a1d284d96` 记录 `bindFirstOwner`，`businessFieldsChanged=0`，旧 OpenID 保留。
+- 临时入口关闭：`migrationOwnerGrant` 已覆盖为禁用 stub；部署任务 `confirmation_cloud_fn_deploy_d3ab9bc4-4ab5-41a8-884f-8aa8651377d8` 成功，真实调用返回 `AUTHORIZATION_DISABLED`，回下载 `index.js`/`package.json` 为 `MATCH 2/2`。
+- 绑定后预览：[preview-3/preview.jpg](../output/account-entry-20261029/R6-20261116/preview-3/preview.jpg) 包 `1,166,046 B`、二维码 `47,359 B/470×470`、SHA256 `3FF9B1C6F1B45836CC59DF598DD9B0A88982F74C2BFBD892E56EC69BF79223C9`。
+- 预览：preview-2 包 `1,166,046 B`；[preview.jpg](../output/account-entry-20261029/R6-20261116/preview-2/preview.jpg) `46,973 B / 470×470 / SHA256 2500CE18283754B2C424E1421325AA29E6FDA331692654AC0E85BF31906F04C3`。预览只证明编译成功，不证明真机通过。
+- 证据：[实施报告](../output/account-entry-20261029/R6-20261116/implementation-report.md)、[云回读](../output/account-entry-20261029/R6-20261116/cloud-readback.json)、[老板绑定](../output/account-entry-20261029/R6-20261116/owner-binding.json)。
+- 未验证：新代理自助 bootstrap 的真实设备写入、真实第 10/11 人绑定与停用释放、真实会员支付/续费/退款、Android/iPhone 真机、独立 C 审。本轮未提交 Git、未发布正式版、未删除旧数据。
+
+## 2026-11-14 R5 身份选择事务会话 `set()` 修复
+
+- 真机证据：手机号授权成功并进入身份选择；提交失败公开 `requestId=ctx-04cf3cc1e9826e1e`，固定诊断为 `ONBOARDING_TX_SESSION_WRITE_FAILED`。
+- 代码边界：`authAccount/lib/onboarding.js` 将事务内 `account_sessions.doc(record._id).update({data:{identityScope}})` 改为完整记录 `set()`；写集移除 `_id/_openid`，保留会话 TTL、tokenHash、来源与授权字段。
+- 新增本地用例 `R5-SESSION-SCOPE-WRITE-REPLACES-WITH-SET`：让事务 `update()` 人为失败，身份选择仍可由 `set()` 成功，且 `set()` 数据不含系统字段。
+- 回归：`run-r4-onboarding 10/0`、`run-r4-entry-auth 12/0`、`run-r5-entry 9/0`、`run-r4-profile-backend 22/0`、`run-r4-profile-pages 66/0`、`run-r4-entry-pages 6/0`、`run-pages 201/0`。
+- 双 PowerShell：`powershell.exe` 与 `pwsh.exe` 执行 `tools/selfcheck.ps1` 均为 `FAIL=0/WARN=2`；`git diff --check` 无新增空白错误。
+- 旧安全 runner：`run-r4-security-state.js` 当前为 `PASS=44/FAIL=30`，失败集中于既有布尔状态夹具；本轮未改对应模块，未将其写成通过，也未混入本次部署结论。
+- 部署：`authAccount` 官方 CLI 增量部署成功；回下载 19/19 源文件字节与 SHA256 全部 MATCH，云端 `Active/Nodejs16.13/3s`。`onboarding.js` 15,564 B/SHA256 `349FA1435E80012CB9542689F60C5F26888BE394FED563A5A149392FA25C55DD`。[云回读](../output/account-entry-20261029/R5/quick-phone-20261114/cloud-readback.json)
+- 预览：preview-6 由官方 CLI 生成，AppID `wx18411c8100c8cf95`，包 1,155,835 B；二维码 [preview.jpg](../output/account-entry-20261029/R5/quick-phone-20261114/preview-6/preview.jpg) 47,682 B/SHA256 `1E4612316DAB4D1B4F487C13BB214EDCB256491005DF873F39DE9AF3100E0314`。
+- 未验证：preview-6 真机身份选择、资料/代理/老板开通后续链路、Android/iPhone 完整双端、独立 C 审。
+
+## 2026-11-08 JADE-V2.1-R5 登录与开通主流程（本地层）
+
+- `node tools/local-test/jade-v2-1/run-r5-entry.js`：`PASS=7 FAIL=0`，覆盖手机快捷建号、重复登录复用账号、微信后补手机凭证、资料 `defer`、`fill`、无密码入口和支付固定 10 分边界；仅 mock，不代表真实 SDK/云调用。
+- `node tools/local-test/jade-v2-1/run-r4-entry-auth.js`：`PASS=12 FAIL=0`，保留 R4 旧修订兼容测试。
+- `node tools/local-test/jade-v2-1/run-r4-onboarding.js`：`PASS=9 FAIL=0`。
+- `node tools/local-test/run-migration-pages.js`：`PAGE PASS=4 FAIL=0`。
+- 云函数：`authAccount`、`tenantSettings`、`agentCode`、`activationService`、`oilRequest`、`oilRecord`、`migrationOwnerGrant`、`paymentService`、`paymentCallback` 已部署为 `Active/Nodejs16.13`；本地 `index.js`/`package.json` 与下载回读逐文件 MATCH。`migrationOwnerGrant` 云端已覆盖为无权限、无数据库写入的禁用占位。
+- 回归：`run-r4-entry-auth 12/0`、`run-r4-onboarding 9/0`、`run-r4-entry-pages 4/0`、`run-r4-profile-pages 66/0`、`run-r5-entry 7/0`、标准 `run-pages 201/0`；最终自检 `FAIL=0/WARN=2`。
+- 受限进入修复：`profileMode:"defer"` 完成上下文核验后直接进入 `/pages/user/request/request` 的受限浏览态；客户显示代理码入口，老板显示继续开通入口；经营写入仍由 `MIGRATION_READ_ONLY` 和 `PROFILE_REQUIRED` 闸门阻断。
+- 最终预览：官方微信开发者工具 CLI 上传成功，AppID `wx18411c8100c8cf95`，包 `1,151,754B`；二维码 [preview.jpg](../output/account-entry-20261029/R5/preview-r5-20261109-v5/preview.jpg) 46,781B/SHA256 `09ca11b226f0bcb69003a604e5b9b1173f7c85dcbef253b537d61fae160466f6`。未扫码、未在微信运行态/W/Android/iPhone 取得证据。
+- 尚未执行：真实手机号云调用、真实腾讯云短信、真实微信支付商户配置/回调、`payment_orders` 建集合与索引/ACL、客户端预览和 Android/iPhone 验收；均不得写成已通过。
+
 ## 2026-11-05 注册后进入客户页、冷启动保持登录与回入口循环
 
 - 现场：注册完成进入客户申报页后，隔一段或重进时显示“请先确认用户身份后再申请”；点“重新进入”白闪回入口，重进仍复现。
@@ -470,7 +853,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 ## 2026-10-26 X接手与新能源财务同步（启动时历史，最终结果见上）
 
 - `node output/audit-fix-20261025/X/X01/verify-readonly.cjs`：EXIT0；原规划检查16 PASS/0 FAIL，23任务文件SHA无漂移，387源码/测试及5原件漂移0。原verify-plan的输出写入被捕获到内存，旧制作报告未覆盖；[独立日志](../output/audit-fix-20261025/X/X01/verification.stdout.json)。不是78条产品验收。
-- `wechatide check_wechatide_status --skill-version 0.3.11`：equal、loginExpired=false；沙箱首次CONNECT_ERROR，非沙箱首次审批超时后一次重试成功。`cloud_env_list`核目标环境；定向`cloud_db_read_doc`唯一命中“莆田绿创新能源”，staff、无accountId，可信微信凭证查询0；原老板000/owner有效，tenant_settings/leicheng文档0，均只读。[投影记录](../output/user-role-sync-20261025/X/current-state.json)，未输出手机号/目标openid。
+- `wechatide check_wechatide_status --skill-version 0.3.11`：equal、loginExpired=false；沙箱首次CONNECT_ERROR，非沙箱首次审批超时后一次重试成功。`cloud_env_list`核目标环境；定向`cloud_db_read_doc`唯一命中“莆田磊记新能源”，staff、无accountId，可信微信凭证查询0；原老板000/owner有效，tenant_settings/leicheng文档0，均只读。[投影记录](../output/user-role-sync-20261025/X/current-state.json)，未输出手机号/目标openid。
 - `automation_evaluate`经`wx.cloud.callFunction(userList.setRole)`请求目标finance：真实返回MEMBERSHIP_SYNC_REQUIRED。首次函数文本解析失败未调用；修正args-file后仅一次云业务请求，随后回读仍staff。[真实返回](../output/user-role-sync-20261025/X/set-finance-corrected-result.json)。未发生角色迁移写入；打开模拟器可能有正常启动会话活动。
 - `node output/user-role-sync-20261025/X/verify-candidate.cjs`：最终EXIT0、24 PASS/0 FAIL；单账号权限、事务、冲突、幂等、回退与实际authAccount模块finance联测。首次23/1是测试误读认证envelope字段，已按实际code=0修正，原失败保留。候选只在output目录，没有改现有产品/旧测试源码；作者本地结果不算独立C或云执行。
 - 用户明确授权后，`wechatide cloud_fn_deploy`只提交syncFinance20261026候选：返回success=true但status=pending，任务confirmation_cloud_fn_deploy_f393d7d1-25fc-4bc8-8a56-ddad3581850a；不能记部署成功。回下载、真实dryRun/execute、目标登录均NOT_RUN；[待恢复上下文](../output/user-role-sync-20261025/X/pending-task.json)。
@@ -5985,7 +6368,7 @@ login|listStores        → ok，[{id:'f8411664…',name:'莆田测试',code:''}
 agentCode|resolve ZZZZZZ→ valid / 莆田 / expiresAt:null
 agentCode|status        → ZZZZZZ / infinite
 userList|pendingRecords → count=1 / total=1（全量返回，最新在前）
-userList|list           → total=3 / count=3；selfFlags = 莆田绿创新能源:false, 001:false, **000:true**
+userList|list           → total=3 / count=3；selfFlags = 莆田磊记新能源:false, 001:false, **000:true**
 oilRequest|pendingConfirm → count=1 / 全部 confirmed=false
 ```
 
@@ -6100,7 +6483,7 @@ RESULT: 17 条断言 ALL PASS（③ 注销二次确认是纯截图项）
 | --- | --- | --- | --- |
 | ① | `a24-1-users.png` | 26117 | 用户管理页：代理码入口行（qr 图标 + 副标题 + ›）、无「待入账」卡、「注销」与停用并列 |
 | ② | `a24-2-role-sheet.png` | 22258 | 改角色弹层：遮罩 + 圆角面板 + 4 档（「管理员」主题绿底 + ✓）+ 取消/保存 |
-| ③ | `a24-3-delete-confirm.png` | 24699 | 注销系统二次确认「确认注销「莆田绿创新能源」吗？注销后不能登录，历史单据保留。」（未点确认） |
+| ③ | `a24-3-delete-confirm.png` | 24699 | 注销系统二次确认「确认注销「莆田磊记新能源」吗？注销后不能登录，历史单据保留。」（未点确认） |
 | ④ | `a24-4-requests.png` | 33609 | 订单页滚到「待确认」单：黄色状态标签 + 「确认入账 / 详情」同排 |
 | ⑤ | `a24-5-summary-pending.png` | 41604 | 账面「待确认订单（1）」卡：客户/油量/收款/欠款/时间 + 「确认」按钮 |
 | ⑥ | `a24-6-agent-code-page.png` | 17437 | 代理码里页：ZZZZZZ + 无限期 + 大二维码（占位）+「小程序发布后可用」+ 刷新 |
@@ -6951,7 +7334,7 @@ WARN为既有未由页面调用的后台/兼容action，不是本轮新回归。
 
 ## 2026-10-04 附录：JADE-1.0-T2 恢复纯文字品牌
 
-用户取消附加品牌图形，要求先恢复原预览并清理所有相关文档要求。本次只恢复“绿创 · 磊城”完整文字，沿用原`.ja-chrome-label`与13px/500；删除分字及底形样式，其他业务和页面不变。
+用户取消附加品牌图形，要求先恢复原预览并清理所有相关文档要求。本次只恢复“磊记 · 磊城”完整文字，沿用原`.ja-chrome-label`与13px/500；删除分字及底形样式，其他业务和页面不变。
 
 ### 范围与一致性
 
@@ -6978,7 +7361,7 @@ PASS | 187 checks，包括当前三规范/美术Skill无旧拆字品牌要求
 
 node tools/export-jade-acceptance.cjs
 经工具审批的隔离断网渲染；只生成本版检查PNG/manifest，不生成PDF
-PASS | 49 scenes | brand=绿创 · 磊城 | font=13px/500 | nonBrandUnchanged=true
+PASS | 49 scenes | brand=磊记 · 磊城 | font=13px/500 | nonBrandUnchanged=true
 networkRequests=0 | errors=[] | 无水平越界、无未解析图标
 
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1
@@ -8026,7 +8409,7 @@ X复核确认：V7把与T2的结构性差异当“既定/已接受”并宣布�
 已实锤（放大裁片＋代码/运行时证据）：
   D1 双币符：summary.wxml:33/34 `¥{{pendingLatest.paidText/debtText}}` × shortMoney（自带¥）→ 实渲染 `¥¥960 / ¥¥240`（17/18 图；T2 为 ¥960/¥240）
   D2 金额格式：三卡 `¥128600/¥42180/¥86420`（money()=formatNumber 无千分位）vs T2 `128,600/42,180/86,420`；流水 `+¥3000/−¥280` vs T2 `+3,000/−280`
-  D3 订单搜索卡缺 T2 “搜索门店或备注”标签；D4 表头缺代理名（T2 `绿创 · 磊城`/`磊城 · 技术人员`；先查 session.agentName() 取数，夹具补名）
+  D3 订单搜索卡缺 T2 “搜索门店或备注”标签；D4 表头缺代理名（T2 `磊记 · 磊城`/`磊城 · 技术人员`；先查 session.agentName() 取数，夹具补名）
   D5 尺寸/形态：统计卡高度（现76）、chips（44）、待确认标题、详情操作双按钮等宽、底栏图标风格等 → A 按 T2 原图量取出“量取值→实现值→改后值”表
 处理：撤回 R2a 通过；出 tasks/round-jade-02-a-r2b.md；错误档案 JH-16；候选 51258e0 标记为“未过细节验收的候选”（保留不撤）
 后续验收：X 清缓存→重冻 runner→--simulator→按 D5 表逐项量取核对；17/18 不得再出现 ¥¥
@@ -9351,7 +9734,7 @@ cli.bat --port 38664 auto --project <仓库> --auto-port 9420 --trust-project：
 关闭本次login缺SDK的部署/运行验证缺口；手机登录待用户在原预览点“重试进入”。源码MATCH、依赖在位、只读调用、手机登录四层分别记录，不把前3项代作真机通过。
 ## 2026-10-12 X02四页真机反馈与只读分诊（00:35—00:36）
 
-用户四图：已显示老板工作区/绿创·莆田；账单、订单、我的账本、经营统计加载失败。账单失败态仍显示0，“记一笔”与重试按钮重叠。原图元数据：`output/jade-v2-delivery/X02/page-load-diagnosis-20261012-0036/screenshot-inputs.json`。
+用户四图：已显示老板工作区/磊记·莆田；账单、订单、我的账本、经营统计加载失败。账单失败态仍显示0，“记一笔”与重试按钮重叠。原图元数据：`output/jade-v2-delivery/X02/page-load-diagnosis-20261012-0036/screenshot-inputs.json`。
 
 ```text
 逐个只读：cli.bat --port 38664 cloud functions download --env cloud1-d0gguty1261ae2317 --name <fn> --path <本轮目录/cloud-fn> --project <仓库>
@@ -9583,3 +9966,67 @@ X 器具迁移 6 处（工具属 X）：run-vis11.js 5 处（V2.1 文案/推荐�
 
 - 官方`cli.bat preview --project <repo> --qr-format image --qr-output <output>/preview.jpg --info-output <output>/preview-info.json`：第二次EXIT0、√ preview，包1074361B，二维码48180B；[命令与日志](../output/audit-fix-20261025/X/preview-owner-binding-20261029/command-result-attempt2.json)。首次沙箱EPERM无码的日志保留。
 - 246前端与156联合候选指纹匹配，原二维码经缩图目视核验；生成预览不等于真机验收。无云部署/账号写/Git/正式发布，C审停止。[报告](../output/audit-fix-20261025/X/preview-owner-binding-20261029/report.md)。
+
+## 2026-11-14 微信手机号快捷授权接通与真实云探针
+
+- 官方依据：手机号快速验证组件只支持已完成认证的非个人主体；成功授权按 0.03 元计费，`code` 5 分钟有效且只能消费一次。云函数必须在 `config.json` 的 `permissions.openapi` 声明 `phonenumber.getPhoneNumber`，权限更新约 10 分钟缓存。
+- 实现：`authAccount/config.json` 新增权限声明；换号调用携带 `code` 与 `wx.transportOpenId`；`wechatPhone.available` 读取服务端 resolver 状态；前端固定默认快捷手机，短信未配置时不显示入口，未勾选条款时按钮禁用。
+- 本地：`run-r5-entry 9/0`、R4 入口认证 `12/0`、入口页面 `4/0`、标准页面 `201/0`、自检 `FAIL=0/WARN=2`。
+- 部署：`authAccount` 部署 `success=true`、19 文件/79.2 KB；回读 19/19 逐字节 MATCH，`config.json` 85 B/SHA256 `2298D72C7B683A28E74B896CA629DECFF36A706C6B454CB7FC0AC7AE5E208AF2`。
+- 真实云：`getRegistrationOptions` 返回 `wechatPhone.available=true`、`phoneCode.available=false/PROVIDER_UNAVAILABLE`；无效令牌探针返回 `AUTH_FAILED`/`ctx-4cdf842791a88176`，证明云调用权限已生效且未进入账号事务。
+- 预览：包 1,152,336 B；二维码 46,717 B/SHA256 `2CCCF44DAD9EAB6E0A41BEDFA4DF98B7B52CD8B686A6EEE3C59DCC3853E550EB`。
+- 未执行：真实手机号成功换取（需真机用户主动授权并消耗额度）、Android/iPhone 机型与微信版本记录、独立 C 审。
+- 真机截图反馈：首次注册配置请求完成前，界面提前显示“正式服务条款暂不可用”，手机号按钮禁用。已增加加载态、单次 8 秒有界等待、网络/超时自动重试一次、最终失败公开 `requestId` 与手动重试；模拟器重新打开后 500 ms 为加载态，约 1 秒进入 `termsAvailable=true`。
+- 复验：R5-N05 页面用例 5/0，标准页面 201/0，自检 `FAIL=0/WARN=2`。最新预览包 1,153,891 B；二维码 47,374 B/SHA256 `6AF172E7BE95C902FCBE367341EDB17A5B28C3B41ED36800AB54C78A5F125D47`。真实手机号成功授权与真机复测仍待用户执行。
+- 真机完成手机号授权后，身份选择提交返回通用 `RETRYABLE`。身份页新增可重试错误同键重试一次，失败最终显示公开 `requestId`；`authAccount` 将客户/老板资格来源并行扫描并在两个身份发现间复用，减少连续数据库往返。专项结果：R4 onboarding 9/0、R4 入口认证 12/0、R4 资料 66/0、R5 入口 9/0、身份页面 6/0、标准页面 201/0、自检 `FAIL=0/WARN=2`。
+- 二次部署 `authAccount`：19/19 回读 MATCH；`device-grant.js` 26,826 B/SHA256 `955C26D5C0714B4F3D24113AB3A2A151CD438CDA300FE75C2A0E98BEF3BEB366`，`onboarding.js` 13,868 B/SHA256 `5A099E9595088F85F8888D0994066144050698A6E8B30C11F68ECB3FB4E0766C`。最新预览包 1,154,812 B；二维码 46,916 B/SHA256 `276C6B6E911ACB14C807DD161007BA8BB6A1F682F4528928DF952451B7FE8C2B`。
+- 第二次真机身份提交仍返回 `RETRYABLE`（`ctx-79a3949ce532ac90`）。首次 R5 身份选择改为轻量事务：不预读完整账号、不做事务前资格发现，事务内直接按账号版本写入身份和基础状态；同时加入阶段诊断码与最终回读恢复。专项复跑：R4 onboarding 9/0、R5 入口 9/0、身份页面 6/0、标准页面 201/0、自检 `FAIL=0/WARN=2`。
+- 三次部署回读 19/19 MATCH：`index.js` 83,436 B/SHA256 `8F160D819BC6DAC4DA8D311844C37D2405DAC49CC1F904129DC3C7D262C68798`，`onboarding.js` 15,114 B/SHA256 `0C9C129810889B794B77742A9B22610824489E7B77B8B353291814232D692AE4`。最终预览包 1,155,835 B；二维码 46,275 B/SHA256 `07748FE1C83533963F5650972A0F1FB233224FE5D2F344C4C55E47159AC6809E`。真实身份选择成功仍待手机复测。
+
+## 2026-11-22 绑后 V2 请求上下文修复与最新预览
+
+- 真机现象：绑定成功，首页已显示客户称呼和租户；加油页输入 `9999` 元、券页选券均提示“请求参数不正确”。源码核对 `cloudfunctions/oilRequest/index.js:708-710`：空 `contextToken` 在 `v2LoadContext` 中返回 `INVALID_PARAM`，与界面提示一致。
+- 修复：`utils/cloud.js` 对声明 `contextToken` 的 V2 请求使用当前会话 token；`pages/user/request/request.js` 从 `session.authState()` 取 token；`pages/user/coupons/coupons.js` 和 `pages/user/home/home.js` 补齐 `schemaVersion:2/contextToken`。只读重试仍限定在明确 `CONTEXT_EXPIRED/UNAUTHORIZED`，写请求不自动重放。
+- 在线核对：微信官方 `Cloud.callFunction` 与小程序登录文档，以及 `Flyrell/axios-auth-refresh`、`Pourya-Alipanah/axios-stream-auth-refresh`、`wechat-miniprogram/miniprogram-demo` 的公开实现。记录见 [参考简报](../output/account-phone-only-20261117/research/reference-brief.md)，简报 4,614 B/SHA256 `24E2A9CD14ECF3594396D7C340B253E0735B9DDFA13D8FEE1F0FECCE1F4767DD`。
+- 本地回归：`node tools/local-test/audit-fix-20261025/run-owner-binding.js` EXIT0、41/0；`run-coupon-pages.js` EXIT0、20/0（含 9999 元→999900 分）；`run-r3-clock-pages.js` EXIT0、106/0（含页面空/旧 token 发送前替换）；`run-pages.js` EXIT0、201/0；`run-jade-user.js` EXIT0、112/0；`run-r4-profile-pages.js` EXIT0、66/0；`run-r4-onboarding.js` EXIT0、10/0；`run-account-lifecycle.js` EXIT0、17/0。合计 573/0。
+- 双 PowerShell `tools/selfcheck.ps1`：均 EXIT0、`FAIL=0 WARN=2`；`git diff --check` EXIT0。机器结果见 [context-fix-20261122-results.json](../output/account-phone-only-20261117/context-fix-20261122-results.json)。
+- 官方 `cli.bat preview --project <miniprogram-9> --qr-format image`：EXIT0、`√ preview`；包 1,127,422 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-context-fix/preview.jpg) 46,595 B、470×470、SHA256 `EE29E931AC96D84716CD34420C864737C6CDDADC33901777CA8DF48AC1480B78`。
+- 本轮只改前端，没有重新部署云函数。真机 9999 元申报、选券、进展页、老板客户/订单反馈、Android/iPhone、独立 C、Git 提交和正式发布均未执行；预览成功不能替代设备验收。
+
+## 2026-11-22 第二轮 V2 信封兜底、线上版本核对与最终预览
+
+- 云函数下载回读：`coupon` 的 `index.js/package.json/lib/{lifecycle,context-v2,migration-gate}.js` 5/5 MATCH；`oilRequest` 的 `index.js/package.json/lib/{migration-gate,context-v2}.js` 4/4 MATCH。线上与本地同源，不是旧部署。
+- 真云只读：测试账号 `acct_1b8f9d012272e3d2dedaaf3b1ae95455` 有有效 `users` 桥接行 `bridge_acct_1b8f9d012272e3d2dedaaf3b1ae95455`、有效 `tenant_memberships` 和 route=`ready` 的 user context；该账号 `request_keys` 没有 `oilRequest.createV2`，说明上报在业务事务前被拒。证据目录 `output/account-phone-only-20261117/cloud-readback-20261122/`。
+- 源码：`cloudfunctions/oilRequest/index.js:708-710` 与 `cloudfunctions/coupon/index.js:97-99` 对空 token 均返回 `INVALID_PARAM`，与“请求参数不正确”一致。`utils/cloud.js` 现对点名的 `coupon.listMine`、`oilRequest.createV2` 等 V2 动作自动补 `schemaVersion:2`；有短会话时强制确保当前非空 token，仍为空则本地 `UNAUTHORIZED`，不再发送空值。
+- 页面：`pages/user/coupons/coupons.wxml:33` 空态改为“可用券：无”/“无”；`pages/user/home/home.js:114` 零券改为“无”。
+- 回归：绑定 41/0、券页 20/0、上下文 106/0、标准页 201/0、用户页 112/0、资料页 66/0、onboarding 10/0、账号生命周期 17/0，合计 573/0；双 PowerShell 自检均 EXIT0、`FAIL=0 WARN=2`。
+- 最终官方预览：EXIT0、`√ preview`；包 1,128,170 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-v2-envelope-final/preview.jpg) 47,261 B、470×470、SHA256 `9B38F2106241E87BE17021EDF5BEC7F7AA4CA907F4231F0A8DFF614FC06002E0`。
+- 未执行：最终预览真机 100 元上报、无券显示、进展页、老板客户/订单反馈、Android/iPhone、独立 C、Git 和正式发布。此轮只改前端，没有部署云函数。
+
+## 2026-11-22 微信传输字段白名单修复（本地完成，部署待授权）
+
+- 真云复核：账号在 `01:12:34 resumeDevice`、`01:12:36 refreshContext`、`01:13:17 resumeDevice`、`01:13:18 refreshContext` 后仍是有效 user context；`request_keys` 仍无 `oilRequest.createV2`，失败早于幂等键创建。
+- 根因源码：`coupon`、`oilRequest`、`oilRecord`、`staffNote`、`ledgerExport` 的自定义字段白名单未忽略微信注入的 `userInfo/tcbContext`。真机会将两者作为额外字段触发 `INVALID_PARAM`；本地替身未注入，因此既有 mock 套件未覆盖。
+- 修复：五个白名单仅增加 `userInfo` 和 `tcbContext` 两个传输豁免；客户端自行传入的 `role`、`accountId`、`tenantId` 和未知字段仍保留为非法输入。`run-cloud-envelope.js` 的目标和套件列表同步扩展。
+- 专项：`node tools/local-test/jade-v2/run-transport-allowlist.js` → EXIT0、`PASS=5 FAIL=0`，五个函数均证明传输字段被忽略、伪造身份/未知字段仍被拒绝。
+- 回归：`node tools/local-test/run-cases.js` → EXIT0、`PASS=42 FAIL=0 DEFECT=0`；`node tools/local-test/run-features.js` → EXIT0、`FEATURE PASS=25 FAIL=0`。`confirmation`/`coupon-reservation` 的原套件因缺少 `baseline-B07.json`/`baseline-B06.json`，保持 `NOT_RUN_BASELINE_MISSING`，未伪造基线。
+- 后续授权部署结果见本节下一条；以上本地证据保留作修前记录。
+
+### 部署、源回读与真云只读探针
+
+- 部署：`coupon/oilRequest/oilRecord/staffNote/ledgerExport` 全部 `success=true`；包体分别为 16.9/32.1/25.4/13.7/20.4 KB。
+- 云端状态：五个函数均 `Active/Nodejs16.13/3s`。
+- 回读：逐函数 `index.js/package.json/lib` 共 `26/26` 文件大小和 SHA256 MATCH，差异 0。旧版保存在 `output/account-phone-only-20261117/deploy-20261122-transport/before/`，结果见同级 `readback-result.json`。
+- 真云只读探针：从真实 DevTools 运行时调用，微信自动注入 `userInfo/tcbContext`；`coupon.listMine` → `CONTEXT_EXPIRED`/`cp-b21403ecdbeddc5f`，`oilRequest.createV2` → `CONTEXT_EXPIRED`/`or-362cae2703d40b9e`。故意使用不存在的合法格式 token，业务事务前停止，写路径 0。
+- 安全负控：`coupon.listMine` 额外传客户端 `role=admin` → `INVALID_PARAM`/`cp-2241cc42ff644ace`，证明身份字段仍拒绝。
+- 部署后预览：包 1,128,170 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-transport-deploy/preview.jpg) 46,850 B、470×470、SHA256 `3CBB2CB4FC83B3EC5B8E567A32D1A63634A54A351FDDC9D9A5FC639E7CA566BF`。
+- 状态：`DEPLOYED_ACTIVE_READBACK_MATCH_REAL_PROBE_PASS_PENDING_DEVICE`。尚欠真实客户 100 元上报、无券显示、进展页、老板反馈、Android/iPhone、独立 C、Git 与正式发布。
+
+## 2026-11-22 自动续登录冷启动页面回载
+
+- 真云只读：账号 `acct_1b8f9d012272e3d2dedaaf3b1ae95455` 的 device grant `grant_c6fe67e343439ec8ddece0ad92494b5d` 为 `active`，lastUsedAt 对应 `10:38:20`；`10:38:20` 新建 restored session，`10:38:21` 新建 ready/user context。没有新的 `loginOrRegister`，证明自动续登录成功。
+- 根因：`session.watchPage` 在空身份恢复到有效身份时也执行破坏性 reset，页面停留“请重新进入”。修复后只对冷启动 `empty→valid` 延迟调用页面 `onSessionReady`；有效身份范围变化仍 reset 并失败关闭。
+- 回载接入：home、progress、request、coupons、request-detail、mine、profile、sales customer、staff record、agent-code、customer-list、customer-assign、user-detail、staff-detail。
+- 回归：owner-binding 41/0、coupon 20/0、clock 107/0、pages 201/0、jade-user 112/0、profile 66/0、onboarding 10/0、account lifecycle 17/0，合计 574/0；settings 12/0。`node --check` 与 `git diff --check` 通过。
+- 新预览：官方 `cli.bat preview` EXIT0；包 1,131,099 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-auto-resume/preview.jpg) 47,739 B、470×470、SHA256 `6720AE705327CEF5C7E0DC9A35C96255DDB8B604F91D33F273DCBD4DD9A50707`。
+- 状态：`AUTO-RESUME-UX-20261122=FIXED_LOCAL_PREVIEW_READY_PENDING_DEVICE`。Android/iPhone 长空闲冷启动、独立 C、Git 与正式发布未执行。

@@ -5,6 +5,7 @@
     "top-nav": "/components/top-nav/top-nav",
     "bottom-nav": "/components/bottom-nav/bottom-nav",
     "resume-notice": "/components/resume-notice/resume-notice",
-    "login-sheet": "/components/login-sheet/login-sheet"
+    "login-sheet": "/components/login-sheet/login-sheet",
+    "debt-reminder": "/components/debt-reminder/debt-reminder"
   }
 }

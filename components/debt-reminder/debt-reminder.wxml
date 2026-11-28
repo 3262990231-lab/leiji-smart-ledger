@@ -1,0 +1,13 @@
+<jade-dialog
+  visible="{{visible}}"
+  mode="confirm"
+  danger="{{mode === 'blocked'}}"
+  title="{{title}}"
+  subject="{{subject}}"
+  message="{{message}}"
+  confirm-text="{{confirmText}}"
+  cancel-text="{{cancelText}}"
+  hide-cancel="{{hideCancel}}"
+  bind:confirm="onConfirm"
+  bind:cancel="onCancel"
+/>

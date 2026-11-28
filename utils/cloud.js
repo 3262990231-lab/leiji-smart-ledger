@@ -50,6 +50,9 @@ async function send(name, data = {}, options = {}) {
       // 统一错误结构：requestId/retryable 原样透传（缺失时给安全默认），页面只认这三个字段。
       err.requestId = valid && typeof result.requestId === 'string' ? result.requestId : '';
       err.retryable = !!(valid && result.retryable === true);
+      if (valid && typeof result.diagnostic === 'string' && /^[A-Z0-9_]{8,80}$/.test(result.diagnostic)) {
+        err.diagnostic = result.diagnostic;
+      }
       if (valid && Number.isSafeInteger(result.retryAfterSeconds)) {
         err.retryAfterSeconds = result.retryAfterSeconds;
         if (err.code === 'RATE_LIMITED') err.message += '，请在 ' + result.retryAfterSeconds + ' 秒后重试';
@@ -83,7 +86,22 @@ function callAuth(action, fields = {}, options = {}) {
   return send('authAccount', Object.assign({ schemaVersion: 2, action }, fields), options);
 }
 const RETRY_READS = new Set(['authAccount.getContext', 'userList.employeesV2', 'userList.employeeDetailV2', 'userList.list',
-  'oilRequest.list', 'oilRequest.stats', 'oilRequest.detailV2', 'ledgerBook.list', 'agentCode.pendingChanges']);
+  'oilRequest.list', 'oilRequest.stats', 'oilRequest.detailV2', 'ledgerBook.list', 'agentCode.pendingChanges',
+  'statistics.moneyOverview', 'statistics.customerOverview', 'statistics.customerRanking', 'statistics.customerDetail']);
+// Actions whose server contract requires a V2 context even if an older page
+// snapshot forgot to attach schemaVersion/contextToken. Keep this list narrow:
+// it lets the shared transport repair an incomplete V2 envelope without making
+// legacy actions look like V2 calls.
+const V2_CONTEXT_ACTIONS = Object.freeze({
+  coupon: ['listMine', 'detail', 'issue', 'issueStatus'],
+  oilRequest: ['createV2', 'detailV2', 'updateStatus'],
+  oilRecord: ['completeV2', 'voidCompletedV2'],
+  agentCode: ['bindV2', 'referralCode', 'pendingChanges'],
+});
+function requiresV2Context(name, data) {
+  const action = data && typeof data.action === 'string' ? data.action : '';
+  return !!(V2_CONTEXT_ACTIONS[name] && V2_CONTEXT_ACTIONS[name].indexOf(action) !== -1);
+}
 const AUTH_DIRECT = new Set(['sendCode', 'register', 'wechatRegister', 'passwordLogin', 'wechatLogin', 'recoverPassword',
   'enableDeviceResume', 'switchIdentity', 'logout', 'resumeDevice', 'refreshContext',
   'loginOrRegister', 'getOnboarding', 'selectEntryIdentity', 'completeIdentityProfile',
@@ -100,6 +118,7 @@ function ownSecurityRequest(name, data) {
     setAccountPassword: ['sessionToken', 'newPassword', 'proofId', 'proofToken', 'clientRequestId', 'username'],
     changeAccountPassword: ['sessionToken', 'currentPassword', 'newPassword', 'clientRequestId'],
     replaceLoginPhone: ['sessionToken', 'newPhoneE164', 'proofId', 'proofToken', 'challengeId', 'code', 'clientRequestId'],
+    changeLoginPhone: ['sessionToken', 'phoneToken', 'clientRequestId'],
   };
   const codeFields = data.action === 'sendCode' && data.purpose === 'bindPhone'
     ? ['sessionToken', 'phoneE164', 'purpose', 'clientRequestId']
@@ -142,7 +161,8 @@ async function call(name, data = {}, options = {}) {
     if (!allowed) { const e = new Error('绑定代理后才能使用业务功能'); e.code = 'BINDING_REQUIRED'; throw e; }
   }
   const direct = name === 'authAccount' && AUTH_DIRECT.has(data.action) || name === 'tenantSettings' && data.action === 'publicInfo'
-    || name === 'agentCode' && data.action === 'resolve';
+    || name === 'agentCode' && data.action === 'resolve'
+    || name === 'paymentService' && ['createOwnerTestOrder', 'queryTestOrder', 'createMembershipOrder', 'queryMembershipOrder'].includes(data.action);
   if (ownSecurity) {
     const token = data.sessionToken, result = await send(name, data, options);
     if (session.authState().sessionToken !== token) { const e = new Error('本人短会话已变化，请重新核对'); e.code = 'SESSION_CHANGED'; throw e; }
@@ -150,16 +170,45 @@ async function call(name, data = {}, options = {}) {
   }
   if (direct) return send(name, data, options);
   const identity = session.capture(), scope = session.scopeSignature(), original = Object.assign({}, data);
+  const contextRequired = requiresV2Context(name, original);
+  if (contextRequired) original.schemaVersion = 2;
+  const hasShortSession = function () {
+    const token = session.authState().sessionToken;
+    return typeof token === 'string' && token.length > 0;
+  };
   const current = () => { if (!session.isCurrent(identity) || scope !== session.scopeSignature()) {
     const e = new Error('账号或归属已变化，请重新加载'); e.code = 'SESSION_CHANGED'; throw e;
   } };
-  await session.ensureContext(); current();
+  let context = await session.ensureContext(); current();
+  if (contextRequired && hasShortSession() && (!context || context.contextReady === false || !session.authState().contextToken)) {
+    context = await session.ensureContext({ force: true, retry: true }); current();
+  }
   if (session.authState().entryFoundation && !session.contextReady()) {
     const e = new Error('请先完成首次身份资料'); e.code = 'ONBOARDING_REQUIRED'; throw e;
   }
-  const payload = () => { const next = Object.assign({}, original); if (Object.prototype.hasOwnProperty.call(original, 'contextToken') && original.contextToken) {
-    next.contextToken = session.authState().contextToken || original.contextToken;
-  } return next; };
+  if (contextRequired && hasShortSession() && !session.contextReady()) {
+    const e = new Error('登录状态已失效，请重新进入');
+    e.code = 'UNAUTHORIZED';
+    e.retryable = false;
+    throw e;
+  }
+  const payload = () => {
+    const next = Object.assign({}, original);
+    if (contextRequired || Object.prototype.hasOwnProperty.call(original, 'contextToken')) {
+      const latest = session.authState().contextToken;
+      if (typeof latest !== 'string' || latest === '') {
+        if (!hasShortSession()) return next;
+        const e = new Error('登录状态已失效，请重新进入');
+        e.code = 'UNAUTHORIZED';
+        e.retryable = false;
+        throw e;
+      }
+      // The page may have captured an empty/stale token before a legal refresh.
+      // A V2 business request must carry the current session credential.
+      next.contextToken = latest;
+    }
+    return next;
+  };
   try { return await send(name, payload(), options); }
   catch (e) {
     if (!retryRead(name, original) || !['CONTEXT_EXPIRED', 'UNAUTHORIZED'].includes(e.code)) throw e;

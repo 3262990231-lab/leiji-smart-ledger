@@ -51,6 +51,14 @@ function world() {
   s.refreshed = (over = {}) => { const now = Date.now(); return Object.assign(s.shape(), {
     serverNowMs: now, sessionExpiresAt: now + 3600000, contextExpiresAt: now + 600000, expiresAt: now + 3600000,
   }, over); };
+  s.short = (over = {}) => { const now = Date.now(); return Object.assign({
+    contractRevision: '2.1-r5', accountId: 'r3-account', selectedIdentity: 'user', nextIdentity: 'user', nextStep: 'ready', routeState: 'ready',
+    personalProfile: { displayName: '测试本人', contactPhone: '13800000000' }, personalProfileVersion: 1, onboardingVersion: 3,
+    identities: { user: { profileComplete: true, serviceDraft: { shopName: '测试门店', shopAddress: '', contactPhone: '' } }, owner: { profileComplete: false, agentDraft: { tenantDisplayName: '' } } },
+    identityProfile: { shopName: '测试门店', shopAddress: '' }, profileReady: true, profileDeferred: false, missingFields: [],
+    sessionToken: token(), serverNowMs: now, sessionExpiresAt: now + 7200000, expiresAt: now + 7200000, contextExpiresAt: null,
+    tenant: null, tenantDisplayName: null, persistentEnabled: false,
+  }, over); };
   s.ok = (d) => ({ result: { code: 0, data: d } });
   s.fail = (code, extra) => ({ result: Object.assign({ code, message: code, retryable: false }, extra || {}) });
   s.count = (action) => s.calls.filter((c) => c.data.action === action).length;
@@ -94,12 +102,11 @@ function component(s, file, props) {
   return inst;
 }
 
-// R4 迁移：实际浮层密码登录；保留旧有效 context/持久失败语义。
+// R5：实际浮层手机号快捷验证；保留有效 context/持久失败语义。
 function loginSheet(s) {
   const p = component(s, 'components/login-sheet/login-sheet.js');
   p.triggerEvent = () => {};
-  p.setData({ visible: true, mode: 'password', phone: '13800138000', loginId: '13800138000' });
-  p._secrets.password = 'Temporary!1234';
+  p.setData({ visible: true, mode: 'wechatPhone', phone: '13800138000', termsAvailable: true, consentAccepted: true });
   return p;
 }
 
@@ -146,17 +153,16 @@ test('R3-N04', '五岗位/双身份冷启动：合法材料自动进入、点击
 test('R3-N05', '启用/存储失败但 context 有效：自动进入 1 次、提示持续、重试不跳页、假成功 0', async () => {
   const s = world();
   s.handler = (o) => {
-    if (o.data.action === 'passwordLogin') return s.ok(Object.assign(s.shape(), { sessionToken: token() }));
+    if (o.data.action === 'loginOrRegister') return s.ok(s.short());
     if (o.data.action === 'enableDeviceResume') return s.fail('SERVICE_UNAVAILABLE');
     if (o.data.action === 'refreshContext') return s.ok(s.refreshed());
     return s.ok({});
   };
   const p = loginSheet(s);
-  p._secrets.password = 'temporary-secret';
-  await p.onPasswordLogin();
+  await p.onQuickPhone({ detail: { code: 'r3-phone-code' } });
   assert.strictEqual(s.nav.length, 1, '有效 context 自动进入 1 次');
   assert.strictEqual(s.nav[0], ROUTES.staff, '进入目的页（提示由目的页承载）');
-  assert.strictEqual(p._secrets.password, '', '密码清除');
+  assert.strictEqual(p._quickPhoneToken, '', '手机号授权令牌清除');
   assert.strictEqual(s.session.contextReady(), true, 'contextReady');
   assert.strictEqual(s.session.persistenceStatus().state, 'needsRetry', 'persistence needsRetry');
   assert.strictEqual(s.session.authState().sessionToken === undefined, false, '短会话仍在');
@@ -183,14 +189,14 @@ test('R3-N05', '启用/存储失败但 context 有效：自动进入 1 次、提
   let allowStore = false;
   const realSet = wx.setStorageSync;
   s2.handler = (o) => {
-    if (o.data.action === 'passwordLogin') return s2.ok(Object.assign(s2.shape(), { sessionToken: token() }));
+    if (o.data.action === 'loginOrRegister') return s2.ok(s2.short());
     if (o.data.action === 'enableDeviceResume') return s2.ok({ grantId: 'g-2', deviceToken: crypto.randomBytes(32).toString('hex'), revokeSecret: crypto.randomBytes(32).toString('hex') });
     if (o.data.action === 'refreshContext') return s2.ok(s2.refreshed());
     return s2.ok({});
   };
   wx.setStorageSync = (k, v) => { if (!allowStore) throw new Error('storage'); realSet(k, v); };
   const p2 = loginSheet(s2);
-  await p2.onPasswordLogin();
+  await p2.onQuickPhone({ detail: { code: 'r3-phone-code-storage' } });
   wx.setStorageSync = realSet;
   assert.strictEqual(s2.nav.length, 1, '存储失败仍按有效 context 进入 1 次');
   assert(!s2.storage.has('auth:device-resume:v1'), '无半写材料');
@@ -294,14 +300,14 @@ test('R3-N09', '退出清 context/材料/outbox 优先；不静默 wechatLogin�
   assert.strictEqual(s.count('wechatLogin'), 0, '不静默微信登录');
   // 新账号登录：旧 outbox 不误清新材料
   s.handler = (o) => {
-    if (o.data.action === 'passwordLogin') return s.ok(Object.assign(s.shape(), { sessionToken: token() }));
+    if (o.data.action === 'loginOrRegister') return s.ok(s.short());
     if (o.data.action === 'enableDeviceResume') return s.ok({ grantId: 'g-new', deviceToken: crypto.randomBytes(32).toString('hex'), revokeSecret: crypto.randomBytes(32).toString('hex') });
     if (o.data.action === 'resumeDevice') return s.ok(Object.assign(s.shape(), { sessionToken: token() }));
     if (o.data.action === 'refreshContext') return s.ok(s.refreshed());
     return s.ok({});
   };
   const p = loginSheet(s);
-  await p.onPasswordLogin();
+  await p.onQuickPhone({ detail: { code: 'r3-phone-code-new-account' } });
   const material = s.storage.get('auth:device-resume:v1');
   assert(material && material.grantId === 'g-new', '新账号材料在位');
   // 成员停用/撤权：refresh 明确拒绝 → 无 context、材料保留待重新认证

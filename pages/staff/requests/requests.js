@@ -74,6 +74,25 @@ function contextTokenOf() {
   }
 }
 
+function newReqId(prefix) {
+  let rand = '';
+  for (let i = 0; i < 4; i += 1) rand += Math.random().toString(36).slice(2);
+  return ((prefix || 'or') + Date.now().toString(36) + rand).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+}
+
+function stableActionId(page, slot, signature, prefix) {
+  page._r8ActionIds = page._r8ActionIds || {};
+  const previous = page._r8ActionIds[slot];
+  if (!previous || previous.signature !== signature) {
+    page._r8ActionIds[slot] = { signature: signature, id: newReqId(prefix) };
+  }
+  return page._r8ActionIds[slot].id;
+}
+
+function clearActionId(page, slot) {
+  if (page._r8ActionIds) delete page._r8ActionIds[slot];
+}
+
 const S = CONFIG.REQUEST_STATUS;
 const VIEW = CONFIG.CONFIRM_VIEW;
 const VIEW_ROUTE = '/pages/staff/requests/requests';
@@ -380,7 +399,7 @@ function agentNameOf() {
   try {
     const app = typeof getApp === 'function' ? getApp() : null;
     const attr = app && app.globalData && app.globalData.attribution;
-    return attr && attr.tenantName ? String(attr.tenantName) : '';
+    return session.usableAgentName(attr && attr.tenantName, attr && attr.publicAgentCode);
   } catch (err) {
     return '';
   }
@@ -907,9 +926,6 @@ Page(feedback.mix(dialog.mix({
     }
     await this.updateStatus(id, status, '确认推进这条申报单吗？');
   },
-  onOperationTouch() {},
-  onOperationMove() {}, // touchstart/end/cancel由真实容器catch；move继续冒泡，不锁页面滚动。
-
   /**
    * JADE-02-A03-R2（T2 22）：点「完成」= 进**全页**完成并记账（detail?mode=complete），
    * 不再在本页开半屏抽屉。校验 / `oilRecord.add` / 权限全部沿用详情页那条链路。
@@ -1207,23 +1223,83 @@ Page(feedback.mix(dialog.mix({
    */
   async updateStatus(id, status, content, note, options) {
     if (!id || !status || this.data.operatingId || this._operationLock || this._unloaded) return;
+    const row = this.data.list.find(function (item) { return item && item._id === id; });
+    if (!row) {
+      this.jadeToast('订单已变化，请刷新后再操作', 'info');
+      return;
+    }
     this._operationLock = true;
     this.setData({ operatingId: id });
     const ticket = session.capture();
     const opts = options || {};
+    const voidCompleted = status === S.TERMINATED && row.status === S.DONE;
 
     // R3 第 10 项：危险动作走目标稿 danger 预设（对象行 = 客户名 · 当前状态）；
     // 普通确认（接单 / 取消）走白卡确认层。取消 / 点遮罩 → 零请求。
     try {
-    const confirmRes = opts.danger
-      ? await this.openDialog(this.dangerPreset(opts.dangerKind || 'terminate', { subject: opts.subject }))
-      : await this.openDialog({ title: '请确认', message: content, confirmText: opts.confirmText || '确认' });
+    let confirmOptions;
+    if (opts.danger) {
+      confirmOptions = this.dangerPreset(opts.dangerKind || 'terminate', { subject: opts.subject });
+      if (voidCompleted) {
+        confirmOptions.title = '确认作废完成单并冲账？';
+        confirmOptions.message = '会撤销本单消费、实收、欠款和券抵扣；未过期电子券退回；真实现金/微信退款不自动执行。';
+        confirmOptions.confirmText = '确认冲账作废';
+      }
+    } else {
+      confirmOptions = { title: '请确认', message: content, confirmText: opts.confirmText || '确认' };
+    }
+    const confirmRes = await this.openDialog(confirmOptions);
     if (!confirmRes.confirm || !session.alive(this, ticket)) return;
 
     this.setData({ operatingId: id });
-      const params = { action: 'updateStatus', requestId: id, status: status };
-      if (note) params.note = note;
-      await this.withJadeLoading('', function () { return call('oilRequest', params); });
+      let requestKey;
+      if (voidCompleted) {
+        const detail = await call('oilRequest', {
+          action: 'detailV2', schemaVersion: 2, contextToken: contextTokenOf(), orderId: String(id),
+        });
+        if (!detail || !detail.capabilities || detail.capabilities.canVoidCompleted !== true ||
+            detail.status !== S.DONE) {
+          throw Object.assign(new Error('完成单状态已变化，请刷新后重试'), { code: 'VERSION_CONFLICT' });
+        }
+        const expectedOrderVersion = Number(detail.version) || 1;
+        const expectedRecordVersion = Number(detail.recordVersion);
+        requestKey = stableActionId(
+          this,
+          'void:' + id,
+          [id, 'voidCompletedV2', expectedOrderVersion, expectedRecordVersion].join('|'),
+          'vd'
+        );
+        const payload = {
+          action: 'voidCompletedV2',
+          orderId: String(id),
+          expectedOrderVersion: expectedOrderVersion,
+          note: note || '管理端终止（作废）',
+          clientRequestId: requestKey,
+        };
+        if (Number.isInteger(expectedRecordVersion) && expectedRecordVersion >= 1) {
+          payload.expectedRecordVersion = expectedRecordVersion;
+        }
+        await this.withJadeLoading('', function () { return call('oilRecord', payload); });
+        clearActionId(this, 'void:' + id);
+      } else {
+        const expectedVersion = Number(row.version) || 1;
+        requestKey = stableActionId(
+          this,
+          'status:' + id,
+          [id, status, expectedVersion].join('|'),
+          'st'
+        );
+        const params = {
+          action: 'updateStatus',
+          requestId: id,
+          status: status,
+          expectedVersion: expectedVersion,
+          clientRequestId: requestKey,
+        };
+        if (note) params.note = note;
+        await this.withJadeLoading('', function () { return call('oilRequest', params); });
+        clearActionId(this, 'status:' + id);
+      }
       if (!session.alive(this, ticket)) return;
       this.jadeToast(opts.successText || '已更新', 'success');
       this.loadList();

@@ -19,6 +19,67 @@ const feedback = require('../../../components/jade-feedback/feedback-mixin');
 
 const POLL_MS = 800;      // 轮询间隔（离线替身通常一次即成功；真实部署 queued/running 时用）
 const MAX_POLLS = 30;     // 上限：超过转为失败态，可手动重试（不无限转圈）
+const MAX_RANGE_DAYS = 366;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SHANGHAI_OFFSET = 8 * 60 * 60 * 1000;
+
+function pad2(value) {
+  return String(value).padStart(2, '0');
+}
+
+function dateTextOf(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+function shanghaiToday() {
+  return dateTextOf(Date.now() + SHANGHAI_OFFSET);
+}
+
+function validDateText(value) {
+  const text = String(value || '');
+  const hit = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!hit) return '';
+  const year = Number(hit[1]);
+  const month = Number(hit[2]);
+  const day = Number(hit[3]);
+  if (year < 2000 || year > 2100) return '';
+  const ms = Date.UTC(year, month - 1, day);
+  return dateTextOf(ms) === text ? text : '';
+}
+
+function dateMs(value) {
+  const text = validDateText(value);
+  if (!text) return NaN;
+  const parts = text.split('-');
+  return Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+
+function shiftDate(value, delta) {
+  const ms = dateMs(value);
+  return Number.isFinite(ms) ? dateTextOf(ms + Number(delta || 0) * DAY_MS) : '';
+}
+
+function rangeDays(startDate, endDate) {
+  const start = dateMs(startDate);
+  const end = dateMs(endDate);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) return 0;
+  return Math.round((end - start) / DAY_MS) + 1;
+}
+
+function monthStart(value) {
+  const today = validDateText(value) || shanghaiToday();
+  return today.slice(0, 7) + '-01';
+}
+
+function isDesktopPlatform() {
+  try {
+    const info = typeof wx.getSystemInfoSync === 'function' ? wx.getSystemInfoSync() : {};
+    const platform = String((info && info.platform) || '').toLowerCase();
+    return platform === 'windows' || platform === 'mac' || platform === 'devtools';
+  } catch (err) {
+    return false;
+  }
+}
 
 function contextTokenOf() {
   try {
@@ -44,8 +105,21 @@ Page(feedback.mix({
     bookIndex: -1,
     bookId: '',
     bookName: '',
-    period: '',
-    periodText: '',
+    startDate: '',
+    endDate: '',
+    todayDate: '',
+    rangeDays: 0,
+    rangeText: '',
+    rangeError: '',
+    canGenerate: false,
+    isDesktop: false,
+    presetKey: 'month',
+    presets: [
+      { key: 'month', label: '本月' },
+      { key: '7d', label: '近7天' },
+      { key: '30d', label: '近30天' },
+      { key: '90d', label: '近90天' },
+    ],
     phase: 'idle',            // idle | working | succeeded | failed
     statusText: '',
     jobId: '',
@@ -66,17 +140,21 @@ Page(feedback.mix({
 
   onLoad(options) {
     const role = roleOf('finance');
-    const period = ledger.currentMonth();
+    const todayDate = shanghaiToday();
+    const startDate = monthStart(todayDate);
     const bookId = String((options && options.bookId) || '');
     const bookName = String((options && options.bookName) || '');
     this.setData({
       navRole: role,
       workAreaText: role === CONFIG.ROLE.ADMIN ? '老板工作区' : '财务工作区',
-      period: period,
-      periodText: ledger.monthLabel(period),
+      todayDate: todayDate,
+      startDate: startDate,
+      endDate: todayDate,
+      isDesktop: isDesktopPlatform(),
       bookId: bookId,
       bookName: bookName,
     });
+    this.refreshRangeState();
     this.loadBooks();
   },
 
@@ -125,6 +203,7 @@ Page(feedback.mix({
         bookId: picked ? picked.bookId : '',
         bookName: picked ? picked.name : '',
       });
+      this.refreshRangeState();
     } catch (err) {
       const code = (err && err.code) || '';
       const forbidden = code === CONFIG.CODE.FORBIDDEN || code === CONFIG.CODE.UNAUTHORIZED ||
@@ -149,13 +228,60 @@ Page(feedback.mix({
     if (!book) return;
     this.resetJobState();
     this.setData({ bookIndex: index, bookId: book.bookId, bookName: book.name });
+    this.refreshRangeState();
   },
 
-  onPickPeriod(e) {
+  onPickPreset(e) {
     if (this.data.phase === 'working') return;
-    const period = ledger.normalizeMonth(e && e.detail && e.detail.value);
+    const key = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.key) || '');
+    const today = this.data.todayDate || shanghaiToday();
+    let startDate = monthStart(today);
+    let endDate = today;
+    if (key === '7d') startDate = shiftDate(today, -6);
+    else if (key === '30d') startDate = shiftDate(today, -29);
+    else if (key === '90d') startDate = shiftDate(today, -89);
+    else if (key !== 'month') return;
     this.resetJobState();
-    this.setData({ period: period, periodText: ledger.monthLabel(period) });
+    this.setData({ presetKey: key, startDate: startDate, endDate: endDate });
+    this.refreshRangeState();
+  },
+
+  onPickStartDate(e) {
+    if (this.data.phase === 'working') return;
+    const value = validDateText(e && e.detail && e.detail.value);
+    if (!value) return;
+    const endDate = value > this.data.endDate ? value : this.data.endDate;
+    this.resetJobState();
+    this.setData({ startDate: value, endDate: endDate, presetKey: 'custom' });
+    this.refreshRangeState();
+  },
+
+  onPickEndDate(e) {
+    if (this.data.phase === 'working') return;
+    const value = validDateText(e && e.detail && e.detail.value);
+    if (!value) return;
+    const startDate = value < this.data.startDate ? value : this.data.startDate;
+    this.resetJobState();
+    this.setData({ startDate: startDate, endDate: value, presetKey: 'custom' });
+    this.refreshRangeState();
+  },
+
+  refreshRangeState() {
+    const startDate = validDateText(this.data.startDate);
+    const endDate = validDateText(this.data.endDate);
+    const days = rangeDays(startDate, endDate);
+    let error = '';
+    if (!startDate || !endDate) error = '请选择完整的开始和结束日期';
+    else if (days < 1) error = '结束日期不能早于开始日期';
+    else if (days > MAX_RANGE_DAYS) error = '一次最多导出 366 天，请缩小范围';
+    this.setData({
+      startDate: startDate,
+      endDate: endDate,
+      rangeDays: days,
+      rangeText: startDate && endDate && days > 0 ? startDate + ' 至 ' + endDate : '',
+      rangeError: error,
+      canGenerate: !!this.data.bookId && !error,
+    });
   },
 
   resetJobState() {
@@ -170,16 +296,19 @@ Page(feedback.mix({
   },
 
   paramsKey() {
-    return String(this.data.bookId) + '|' + String(this.data.period);
+    return [this.data.bookId, this.data.startDate, this.data.endDate, 'images'].join('|');
   },
 
   countsTextOf(counts) {
     const confirmed = Number(counts && counts.confirmed) || 0;
     const pending = Number(counts && counts.pending) || 0;
     const total = Number(counts && counts.total) || 0;
-    if (total === 0) return '空账本：仅表头，业务 0 行';
+    const images = Number(counts && counts.images) || 0;
+    const embedded = Number(counts && counts.imagesEmbedded) || 0;
+    const imageText = images ? ' · 图片 ' + embedded + '/' + images + ' 张已嵌入' : '';
+    if (total === 0) return '空账本：仅表头，业务 0 行' + imageText;
     return '业务行 ' + total + ' 行：已确认 ' + confirmed + ' · 待确认 ' + pending +
-      '（待确认独立工作表，不进汇总）';
+      '（待确认独立工作表，不进汇总）' + imageText;
   },
 
   totalsTextOf(totals) {
@@ -203,6 +332,10 @@ Page(feedback.mix({
       this.jadeToast('请先选择账本', 'info');
       return;
     }
+    if (!this.data.canGenerate) {
+      this.jadeToast(this.data.rangeError || '请先确认导出日期范围', 'info');
+      return;
+    }
     this.stopPoll();
     const key = this.paramsKey();
     if (!this._createId || this._createKey !== key) {
@@ -217,8 +350,9 @@ Page(feedback.mix({
     try {
       const data = await call('ledgerExport', {
         action: 'create', schemaVersion: 2, contextToken: contextTokenOf(),
-        bookId: this.data.bookId, periodType: 'month', period: this.data.period,
-        includePending: true, clientRequestId: this._createId,
+        bookId: this.data.bookId, periodType: 'range',
+        startDate: this.data.startDate, endDate: this.data.endDate,
+        includePending: true, includeImages: true, clientRequestId: this._createId,
       });
       const status = this.statusOf(data);
       if (status === 'succeeded') { this.applySucceeded(data, ''); return; }
@@ -287,6 +421,8 @@ Page(feedback.mix({
     const totals = (data && data.totals) || null;
     const fileName = String((data && data.fileName) || '');
     const expires = (data && (data.tokenExpiresAt || data.expiresAt)) || '';
+    const startDate = validDateText(data && data.startDate) || this.data.startDate;
+    const endDate = validDateText(data && data.endDate) || this.data.endDate;
     this.setData({
       phase: 'succeeded',
       statusText: '已生成',
@@ -301,6 +437,10 @@ Page(feedback.mix({
       downloadToken: token || this.data.downloadToken || '',
       expiresText: expires ? String(expires).replace('T', ' ').slice(0, 16) : '',
       errorText: '',
+      startDate: startDate,
+      endDate: endDate,
+      rangeDays: rangeDays(startDate, endDate),
+      rangeText: startDate + ' 至 ' + endDate,
     });
   },
 
@@ -373,7 +513,7 @@ Page(feedback.mix({
         return wx.openDocument({
           filePath: filePath, fileType: 'xlsx', showMenu: true,
           success: function () { self.setData({ downloadNotice: '已下载并打开：' + fileName }); },
-          fail: function () { self.setData({ downloadNotice: '文件已下载，但打开失败：' + fileName }); },
+          fail: function () { return self.saveDownloadedFile(filePath, fileName); },
         });
       }).catch(function (err) {
         self.setData({ downloadNotice: (err && err.message) || '文件下载失败，可稍后重试' });
@@ -387,5 +527,35 @@ Page(feedback.mix({
         : '下载响应为空，请重新生成。',
     });
     return Promise.resolve();
+  },
+
+  saveDownloadedFile(filePath, fileName) {
+    const self = this;
+    const manager = typeof wx.getFileSystemManager === 'function' ? wx.getFileSystemManager() : null;
+    const save = typeof wx.saveFile === 'function'
+      ? wx.saveFile.bind(wx)
+      : (manager && typeof manager.saveFile === 'function' ? manager.saveFile.bind(manager) : null);
+    if (!save) {
+      this.setData({ downloadNotice: '文件已下载，但当前设备不支持打开；请在电脑端使用 Excel/WPS 打开：' + fileName });
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve) {
+      save({
+        tempFilePath: filePath,
+        success: function (res) {
+          const saved = String((res && res.savedFilePath) || '');
+          self.setData({
+            downloadNotice: saved
+              ? 'Excel 已保存：' + saved + '。请用 Microsoft Excel 或 WPS 打开。'
+              : 'Excel 已保存，请用 Microsoft Excel 或 WPS 打开：' + fileName,
+          });
+          resolve(null);
+        },
+        fail: function () {
+          self.setData({ downloadNotice: '文件已下载，但自动打开和保存失败。请稍后重试：' + fileName });
+          resolve(null);
+        },
+      });
+    });
   },
 }));

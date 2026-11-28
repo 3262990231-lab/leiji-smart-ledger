@@ -63,7 +63,15 @@
       </view>
       <view class="complete-sheet__paper-files {{a04NightClass}}">
         <view class="complete-sheet__paper-file {{a04NightClass}}" wx:for="{{paper.files}}" wx:key="fileId">
-          <image class="complete-sheet__paper-thumb" src="{{item.fileId}}" mode="aspectFill" aria-label="纸券照片" />
+          <image
+            class="complete-sheet__paper-thumb"
+            src="{{item.fileId}}"
+            mode="aspectFill"
+            show-menu-by-longpress="{{true}}"
+            data-index="{{index}}"
+            bindtap="onPaperPreviewPhoto"
+            aria-label="纸券照片，第{{index + 1}}张，点击查看完整原图"
+          />
           <view class="complete-sheet__chip {{a04NightClass}}" data-fileid="{{item.fileId}}" bindtap="onPaperRemovePhoto">删除</view>
         </view>
         <view class="complete-sheet__chip {{a04NightClass}}" wx:if="{{paper.canAdd}}" bindtap="onPaperAddPhoto" data-part="paper-photo-add">{{paper.uploading ? '上传中…' : '添加照片'}}</view>

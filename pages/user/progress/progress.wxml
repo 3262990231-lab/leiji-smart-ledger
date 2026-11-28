@@ -34,6 +34,7 @@
       </block>
     </view>
     <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+    <debt-reminder id="debt-reminder" />
   </view>
   <view class="jade-overlay" wx:if="{{detailVisible}}" bindtap="onCloseDetail" catchtouchmove="stopTouch"></view>
   <scroll-view class="jade-sheet" wx:if="{{detailVisible}}" scroll-y="{{true}}" style="height:calc(100vh - 100px);" catchtouchmove="stopTouch" aria-role="dialog" aria-label="申报详情">

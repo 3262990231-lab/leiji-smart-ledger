@@ -22,7 +22,7 @@
 .jade-stats-chart-legend { display: flex; gap: 16px; margin-top: 8px; }
 .jade-stats-chart-legend__item { display: flex; align-items: center; gap: 6px; }
 .jade-stats-chart-legend__dot { width: 10px; height: 10px; border-radius: 3px; background: #2D6A55; }
-.jade-stats-chart-legend__dot--expense { background: #896142; }
+.jade-stats-chart-legend__dot--expense { background: #426B80; }
 .jade-stats-composition { display: flex; gap: 14px; align-items: center; }
 .jade-stats-donut-wrap { position: relative; width: 98px; height: 98px; flex: none; }
 .jade-stats-chart--pie { width: 98px; height: 98px; }
@@ -69,7 +69,7 @@
 .jade--night .jade-stats-chart-legend__dot,
 .jade-stats-chart-legend__dot.jade--night { background: var(--a04-night-8ec8a8,#203129); }
 .jade--night .jade-stats-chart-legend__dot--expense,
-.jade-stats-chart-legend__dot--expense.jade--night { background: var(--a04-night-dbaf8a,#203129); }
+.jade-stats-chart-legend__dot--expense.jade--night { background: var(--a04-night-a6cddf,#203129); }
 .jade--night .jade-stats-legend__row,
 .jade-stats-legend__row.jade--night { border-bottom-color: var(--a04-night-425d4f,#203129); }
 .jade--night .jade-stats-legend__row--on,

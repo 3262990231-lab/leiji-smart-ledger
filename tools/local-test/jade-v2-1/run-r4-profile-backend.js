@@ -6,7 +6,7 @@ const agent=require(path.join(h.ROOT,'cloudfunctions/agentCode'));
 const activation=require(path.join(h.ROOT,'cloudfunctions/activationService'));
 const settings=require(path.join(h.ROOT,'cloudfunctions/tenantSettings'));
 const redeem=require(path.join(h.ROOT,'cloudfunctions/activationService/lib/redeem'));
-const NAMES=[...t.NAMES,'agent_codes','activation_codes','ledger_books'];
+const NAMES=[...t.NAMES,'agent_codes','activation_codes','ledger_books','tenant_subscriptions'];
 const snap=()=>JSON.stringify(NAMES.map(rows));
 const act=fields=>activation.main({schemaVersion:2,action:'redeemActivation',...fields});
 const bind=fields=>agent.main({schemaVersion:2,action:'bindV2',...fields});
@@ -26,6 +26,7 @@ async function addTarget(a,identity) {
 async function bindArgs(a) {
  await db.collection('tenant_settings').doc('offline-existing').set({data:{tenantId:'offline-existing',tenantDisplayName:'既有代理',version:1,employeeScopeVersion:1}});
  await db.collection('agent_codes').doc('offline-existing-code').set({data:{code:'BND001',tenant_id:'offline-existing',active:true}});
+ await db.collection('tenant_subscriptions').doc('offline-existing').set({data:{tenantId:'offline-existing',planCode:'free',planName:'免费版',memberLimit:10,activeMemberCount:0,usageVersion:1,status:'active',periodStartAt:null,periodEndAt:null,version:1}});
  return {contextToken:a.contextToken,publicCode:'BND001',expectedBindingVersion:1,clientRequestId:key()};
 }
 async function actArgs(a,extra={}) {
@@ -75,8 +76,24 @@ async function run(){let pass=0,fail=0;
   const account=rows('accounts')[0];await db.collection('accounts').doc(account._id).update({data:{onboarding:{...account.onboarding,user:{...account.onboarding.user,profileCompletedAt:null}}}});
   check((await bind(fields)).code==='FORBIDDEN','REPLAY_TARGET_RECHECK');
  });
+ await test('N44-REFERRAL-QR-SCENE-ASSIGNS-SALES',async()=>{
+  agent._test.setReferralSecret('offline-referral-scene-secret');
+  let a=await make(),fields=await bindArgs(a);
+  await db.collection('tenant_memberships').doc('scene-sales').set({data:{memberId:'scene-sales',tenantId:'offline-existing',role:'sales',isActive:true,version:1}});
+  const salesRef=agent._test.buildReferralSceneRef('offline-existing','scene-sales');
+  check(/^v1[A-Za-z0-9_-]{16}$/.test(salesRef),'SCENE_REF_SHAPE');
+  let result=await bind({...fields,salesRef});
+  const user=rows('users')[0];
+  check(result.code===0&&user.assignedSalesId==='scene-sales'&&user.assignedVia==='referral','SCENE_BIND_ASSIGNS_SALES');
+  a=await make();fields=await bindArgs(a);
+  await db.collection('tenant_memberships').doc('scene-sales').set({data:{memberId:'scene-sales',tenantId:'offline-existing',role:'sales',isActive:true,version:1}});
+  const tampered=salesRef.slice(0,-1)+(salesRef.endsWith('A')?'B':'A');
+  const before=snap();result=await bind({...fields,salesRef:tampered});
+  check(result.code==='INVALID_PARAM'&&snap()===before,'SCENE_TAMPER_REJECTED');
+  agent._test.setReferralSecret('');
+ });
  await test('N24-BIND-EVERY-WRITE-AND-COMMIT-ROLLBACK',async()=>{
-  for(let at=1;at<=6;at++){const a=await make(),fields=await bindArgs(a),before=snap();const r=await fault(()=>bind(fields),at);check(r.result.code==='RETRYABLE'&&r.attempted===at&&snap()===before,'WRITE_'+at);}
+  for(let at=1;at<=7;at++){const a=await make(),fields=await bindArgs(a),before=snap();const r=await fault(()=>bind(fields),at);check(r.result.code==='RETRYABLE'&&r.attempted===at&&snap()===before,'WRITE_'+at);}
   const a=await make(),fields=await bindArgs(a),before=snap();const r=await fault(()=>bind(fields),Infinity,true);check(r.result.code==='RETRYABLE'&&snap()===before,'COMMIT_ROLLBACK');
  });
  await test('N26-OWNER-SAME-NAME-AND-MODIFIED-NAME-CAS',async()=>{
@@ -93,7 +110,7 @@ async function run(){let pass=0,fail=0;
  await test('N26-STALE-CAS-TYPES-AND-EVERY-WRITE-ROLLBACK',async()=>{
   let a=await make('owner'),fields=await actArgs(a),before=snap();check((await act({...fields,expectedOnboardingVersion:2})).code==='VERSION_CONFLICT'&&snap()===before,'STALE_CAS');
   for(const v of [0,1.5,'3',null])check((await act({...fields,expectedOnboardingVersion:v})).code==='INVALID_PARAM','VERSION_TYPE');
-  for(let at=1;at<=7;at++){a=await make('owner');fields=await actArgs(a,{tenantName:'修改代理'});before=snap();const r=await fault(()=>act(fields),at);check(r.result.code==='RETRYABLE'&&r.attempted===at&&snap()===before,'ACT_WRITE_'+at);}
+  for(let at=1;at<=8;at++){a=await make('owner');fields=await actArgs(a,{tenantName:'修改代理'});before=snap();const r=await fault(()=>act(fields),at);check(r.result.code==='RETRYABLE'&&r.attempted===at&&snap()===before,'ACT_WRITE_'+at);}
   a=await make('owner');fields=await actArgs(a,{tenantName:'修改代理'});before=snap();const r=await fault(()=>act(fields),Infinity,true);check(r.result.code==='RETRYABLE'&&snap()===before,'ACT_COMMIT_ROLLBACK');
  });
  await test('N26-OWNER-CONCURRENCY-AND-BOTH-TARGETS-ISOLATED',async()=>{
@@ -102,18 +119,17 @@ async function run(){let pass=0,fail=0;
   const b=await bindArgs(a);check((await bind(b)).code===0,'INDEPENDENT_USER_BIND');
   check(rows('users')[0].nick_name==='客户店名'&&rows('tenant_settings').find(x=>x.tenantId!=='offline-existing').tenantDisplayName==='老板草稿','NO_TARGET_CROSS_COPY');
  });
- await test('N32-BIND-PHONE-REVOKE-AND-RECOVER-FIRST-PASSWORD',async()=>{
+  await test('N32-BIND-PHONE-REVOKE-AND-PASSWORD-REMAINS-DISABLED',async()=>{
   const a=await make(),grant=await call('enableDeviceResume',{sessionToken:a.sessionToken,clientRequestId:key()});check(grant.code===0,'GRANT_SETUP');
-  const proof=await sendBind(a),beforeProfile=JSON.stringify(rows('accounts')[0].personalProfile);check((await call('passwordLogin',{phoneE164:t.phone,password:''})).code==='LOGIN_FAILED','NO_DEFAULT_PASSWORD');
+    const proof=await sendBind(a),beforeProfile=JSON.stringify(rows('accounts')[0].personalProfile);check((await call('passwordLogin',{phoneE164:t.phone,password:''})).code==='SERVICE_UNAVAILABLE','NO_DEFAULT_PASSWORD');
   const r=await call('bindPhoneCredential',proof);check(r.code===0&&r.data.bound&&r.data.requiresReauthentication&&!r.data.sessionToken&&!r.data.contextToken,'BIND_OK_NO_TOKEN');
   const account=rows('accounts')[0],credential=rows('account_credentials').find(x=>x.kind==='phone');check(account.authVersion===2&&account.securityVersion===2&&account.credentialVersion===2&&!credential.password&&JSON.stringify(account.personalProfile)===beforeProfile,'CREDENTIAL_NOT_CONTACT');
   check((await call('getContext',{contextToken:a.contextToken})).code==='CONTEXT_EXPIRED','CONTEXT_REVOKED');
   check((await call('resumeDevice',{grantId:grant.data.grantId,deviceToken:grant.data.deviceToken,clientRequestId:key()})).code==='DEVICE_GRANT_REVOKED','GRANT_REVOKED');
   check((await call('bindPhoneCredential',proof)).code==='UNAUTHORIZED','NO_REPLAY_WITH_REVOKED_SESSION');
-  const fresh=await t.wechat();check(fresh.code===0,'REAUTH');
-  const recoverProof=await t.challenge('recover');check((await call('recoverPassword',{...recoverProof,newPassword:'离线 新密码 123456789',clientRequestId:key()})).code===0,'FIRST_PASSWORD_REQUIRES_RECOVER');
-  check((await call('passwordLogin',{phoneE164:t.phone,password:'离线 新密码 123456789'})).code===0,'PASSWORD_LOGIN_AFTER_PROOF');
-  check((await call('getOnboarding',{sessionToken:fresh.data.sessionToken})).code==='UNAUTHORIZED','RECOVER_REVOKES_OLD_SESSION');
+    const fresh=await t.entry(await t.challenge());check(fresh.code===0,'PHONE_REAUTH');
+    const recoverProof=await t.challenge('recover');check((await call('recoverPassword',{...recoverProof,newPassword:'离线 新密码 123456789',clientRequestId:key()})).code==='SERVICE_UNAVAILABLE','RECOVER_DISABLED');
+    check((await call('passwordLogin',{phoneE164:t.phone,password:'离线 新密码 123456789'})).code==='SERVICE_UNAVAILABLE','PASSWORD_LOGIN_STAYS_DISABLED');
  });
  await test('N13-N32-PHONE-OCCUPIED-NO-MERGE-NO-TRANSFER',async()=>{
   const a=await make(),proof=await sendBind(a),id='cred_phone_'+rules.hashToken(t.phone).slice(0,32);
@@ -123,7 +139,7 @@ async function run(){let pass=0,fail=0;
  await test('N13-BIND-PHONE-CROSS-SESSION-ACCOUNT-SOURCE-VERSION',async()=>{
   for(const variant of ['session','account','openid','app','env','security','auth','revoked','disabled']){
    const a=await make(),proof=await sendBind(a),ch={...rows('auth_challenges')[0]};let event={...proof};
-   if(variant==='session'){const second=await t.wechat();event.sessionToken=second.data.sessionToken;}
+    if(variant==='session'){const second=await t.entry(await t.challenge());event.sessionToken=second.data.sessionToken;}
    if(variant==='account'){const b=await make();await db.collection('auth_challenges').doc(ch._id).set({data:ch});event.sessionToken=b.sessionToken;}
    if(['openid','app','env'].includes(variant))setWX({...WX,[variant==='openid'?'OPENID':variant==='app'?'APPID':'ENV']:'different'});
    if(variant==='security'||variant==='auth')await db.collection('accounts').doc(a.accountId).update({data:{[variant==='security'?'securityVersion':'authVersion']:2}});

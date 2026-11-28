@@ -98,7 +98,7 @@
 
 ### B5 · 白标与配置分层 —— 【挂起，界面定稿后再做】
 
-- `utils/config.js`：**品牌 `绿创`（固定）** 与 **代理 `磊城`（可换）** 分开配置，`agent_id` 默认 `fujian-leicheng`
+- `utils/config.js`：**品牌 `磊记`（固定）** 与 **代理 `磊城`（可换）** 分开配置，`agent_id` 默认 `fujian-leicheng`
 - 修掉 `app.json` 与页面 json 里的硬编码标题
 - 产出《新代理交付替换清单》：换一个区域代理时要改哪几处
 

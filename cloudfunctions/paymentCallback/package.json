@@ -1,0 +1,9 @@
+{
+  "name": "paymentCallback",
+  "version": "1.0.0",
+  "description": "Virtual-payment membership callback and legacy owner activation payment callback",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

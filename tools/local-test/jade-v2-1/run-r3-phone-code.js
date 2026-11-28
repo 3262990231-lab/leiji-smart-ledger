@@ -187,7 +187,7 @@ async function main() {
     assert.equal(forged.code, 'INVALID_PARAM');
     const cfg = authAccount._test.smsConfig();
     assert.equal(cfg.configured, false);
-    assert.equal(cfg.realSendImplemented, false);
+    assert.equal(cfg.realSendImplemented, true);
     assert.equal(smsSender.loadSender(), null, '本包不得加载真实供应商发送器');
     const secretProbe = {
       SMS_PROVIDER: 'tencent', SMS_SIGN_NAME: 'probe-sign-secret', SMS_TEMPLATE_LOGIN: 'probe-template-secret',

@@ -47,6 +47,7 @@
       <view class="jade-error" wx:if="{{errorText}}">{{errorText}}</view>
       <button class="jade-main-link" wx:if="{{errorText}}" disabled="{{operating}}" bindtap="onRetry">重新读取成员</button>
       <view class="sheet__row fs-36 {{roleSheetPick === item.value ? 'sheet__row--on' : ''}}" wx:for="{{roleOptions}}" wx:key="value" data-value="{{item.value}}" bindtap="onRolePick">{{item.label}}</view>
+      <view class="jcl-note jade-order-row__line">改为客户后会移入客户列表，并保留同一账号与历史账务。</view>
       <view class="sheet__actions">
         <view class="sheet__btn sheet__btn--ghost fs-36" bindtap="onRoleSheetClose" role="button" aria-label="取消">取消</view>
         <view class="sheet__btn sheet__btn--primary fs-36" bindtap="onRoleSave" role="button" aria-label="保存岗位">保存</view>

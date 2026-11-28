@@ -1082,8 +1082,8 @@ async function main() {
     }),
   });
 
-  // B12-4 ~ B12-6：终止 = 作废（已完成也能作废；不记账、不动欠款、不再能恢复）
-  await run('Q-57', 'B12-5/B12-6：已完成可终止（作废）；终止只改状态 + 留痕，不写记账、不动欠款与镜像', {
+  // R8：旧 updateStatus 不得再把完成单只改状态；原子冲账由 R8 专项覆盖。
+  await run('Q-57', 'R8：已完成单经旧 updateStatus 终止必须 CORRECTION_REQUIRED 且零写', {
     actor: ADMIN,
     seed: {
       users: [user(USER1, 'user'), user(ADMIN, 'admin')],
@@ -1121,22 +1121,15 @@ async function main() {
       const last = (row.status_logs || [])[(row.status_logs || []).length - 1] || {};
       return {
         pass:
-          res.dtype === 'OK' && res.status === 'terminated' &&
-          res.paid === 300 && res.debt === 200 && res.owed === 200 &&
-          // 第 13 轮：底色档一档 = 一个状态，作废后就是"终止"档（灰底）；欠款只体现在 alertDebt（红条）
-          res.alertDebt === true && res.stateKey === 'terminated' &&
-          res.handler === '' && res.logs === 2 && res.lastNote === '管理端终止（作废）' &&
+          res.dtype === 'CORRECTION_REQUIRED' &&
           // 已取消 / 已终止的单不能被再终止
           res.cancelled === 'INVALID_PARAM' && res.terminated === 'INVALID_PARAM' &&
-          // 云端那两条不能变：状态只落到 status，oil_records 一条都不许多
-          row.status === 'terminated' && last.status === 'terminated' &&
+          row.status === 'done' && (row.status_logs || []).length === 1 &&
           records.length === 1 && Number(records[0].debt_amount) === 200,
         note:
-          '已完成的单终止=' + res.dtype + ' → status=' + res.status + ' 镜像(收/欠)=' + res.paid + '/' + res.debt +
-          ' 客户实时欠款=' + res.owed + ' stateKey=' + res.stateKey + '/' + res.alertDebt +
-          ' 经手人="' + res.handler + '" 留痕=' + res.logs + '条（末条="' + res.lastNote + '"）' +
+          '已完成的单终止=' + res.dtype + ' → status=' + row.status +
           ' ｜ 已取消再终止=' + res.cancelled + ' 已终止再终止=' + res.terminated +
-          ' ｜ oil_records=' + records.length + '条（不许新增）',
+          ' ｜ oil_records=' + records.length + '条（零写）',
       };
     },
   });
@@ -1160,10 +1153,10 @@ async function main() {
       return { ids: ids, term: code(term), expect: code(expect) };
     },
     check: (res) => ({
-      pass: res.ids === 'r-a,r-p' && res.term === 'FORBIDDEN' && res.expect === 'INVALID_PARAM',
+      pass: res.ids === 'r-a,r-p' && res.term === 'CORRECTION_REQUIRED' && res.expect === 'INVALID_PARAM',
       note:
         '工作人员视图=' + res.ids + '（期望 r-a,r-p：done 必须仍被挡）｜ 工作人员终止=' + res.term +
-        '（staff 仍被拒；第 21 轮起终止 = admin + finance）｜ 已完成的单改预约时间=' + res.expect + '（终态仍不许改时间）',
+        '（完成单统一转冲账入口）｜ 已完成的单改预约时间=' + res.expect + '（终态仍不许改时间）',
     }),
   });
 
@@ -1190,11 +1183,11 @@ async function main() {
       const d = rows.find((r) => r._id === 'f-d') || {};
       const dLogs = d.status_logs || [];
       return {
-        pass: code(res.pending) === 'OK' && code(res.done) === 'OK' &&
-          p.status === S.TERMINATED && d.status === S.TERMINATED &&
-          // 作废 = 只改状态 + 留痕：金额镜像与欠款一个字不动、也不盖经手人
+        pass: code(res.pending) === 'OK' && code(res.done) === 'CORRECTION_REQUIRED' &&
+          p.status === S.TERMINATED && d.status === S.DONE &&
+          // done 的旧状态旁路零写：镜像/留痕不动
           d.paid_amount === 100 && d.debt_amount === 50 && !d.handler_openid &&
-          dLogs.length === 2 && dLogs[1].status === S.TERMINATED,
+          dLogs.length === 1,
         note: '财务终止：待接=' + code(res.pending) + ' 已完成=' + code(res.done) +
           ' ｜ 镜像(收/欠)=' + d.paid_amount + '/' + d.debt_amount +
           ' 经手人="' + (d.handler_openid || '') + '" 留痕=' + dLogs.length + ' 条',

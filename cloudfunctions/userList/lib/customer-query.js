@@ -62,14 +62,20 @@ function isCustomerRow(row) {
 
 /** 归一化客户视图（排序/过滤/搜索只认这些字段；不读 openid）。 */
 function buildView(row) {
+  const internalCode = row.internalCode === undefined || row.internalCode === null || row.internalCode === '' ? null : String(row.internalCode);
   return {
     customerId: String(row._id),
     displayName: String(row.nick_name === undefined || row.nick_name === null ? '' : row.nick_name),
     namePinyinKey: String(row.namePinyinKey || ''),
+    remark: internalCode,
+    remarkPinyinKey: String(row.remarkPinyinKey || ''),
     registeredAt: registeredAtOf(row),
-    internalCode: row.internalCode === undefined || row.internalCode === null || row.internalCode === '' ? null : String(row.internalCode),
+    internalCode: internalCode,
     assignedSalesId: row.assignedSalesId ? String(row.assignedSalesId) : null,
     phone: row.phone ? String(row.phone) : '',
+    referenceOilPriceFenPerLitre: Number.isInteger(Number(row.referenceOilPriceFenPerLitre)) &&
+      Number(row.referenceOilPriceFenPerLitre) >= 0 && Number(row.referenceOilPriceFenPerLitre) <= 1000000
+      ? Number(row.referenceOilPriceFenPerLitre) : null,
     version: Number(row.customerVersion !== undefined ? row.customerVersion : (row.profile_version || 1)) || 1,
   };
 }
@@ -79,8 +85,10 @@ function matchQuery(view, query) {
   const q = String(query === undefined || query === null ? '' : query).trim();
   if (!q) return true;
   if (view.displayName.indexOf(q) !== -1) return true;
+  if (view.remark && view.remark.indexOf(q) !== -1) return true;
   const normKey = q.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return normKey !== '' && view.namePinyinKey.indexOf(normKey) !== -1;
+  return normKey !== '' && (view.namePinyinKey.indexOf(normKey) !== -1 ||
+    String(view.remarkPinyinKey || '').indexOf(normKey) !== -1);
 }
 
 /** 期间边界（Asia/Shanghai 语义下的自然月/年左闭右开；period: 'YYYY-MM' 或 'YYYY'）。 */
@@ -124,7 +132,7 @@ const SORTS = ['nameAsc', 'registeredAsc', 'registeredDesc'];
 
 /** 排序键（用于比较与游标定位）。 */
 function sortKeyOf(view, sort) {
-  if (sort === 'nameAsc') return view.namePinyinKey;
+  if (sort === 'nameAsc') return view.remarkPinyinKey || view.namePinyinKey;
   return String(view.registeredAt).padStart(15, '0');
 }
 

@@ -40,6 +40,7 @@ const S = {
   requestKeys: 'request_keys',
   books: 'ledger_books',
   jobs: 'export_jobs',
+  users: 'users',
   oil: 'oil_records',
   ledger: 'ledger_entries',
   amendments: 'ledger_amendments',
@@ -55,7 +56,9 @@ const C = {
   BATCH_SIZE: 1000,
   PAGE_SIZE: 500,
   CHUNK_CHARS: 180000,
-  MAX_FILE_B64: 7200000,
+  MAX_FILE_B64: 18000000,
+  MAX_EXPORT_IMAGES: 100,
+  MAX_IMAGE_TOTAL_BYTES: 8 * 1024 * 1024,
   SNAPSHOT_ATTEMPTS: 2,
 };
 
@@ -69,6 +72,7 @@ const MESSAGES = {
   TOKEN_EXPIRED: '下载授权已过期，请刷新后重试',
   IDEMPOTENCY_CONFLICT: '同一请求编号的载荷不一致',
   DATA_SCAN_LIMIT: '数据量超出本版扫描上限',
+  IMAGE_LIMIT_EXCEEDED: '图片数量或总大小超出本次导出上限，请缩小日期范围',
   SCOPE_CHANGED: '数据正在变更，请稍后重试',
   UPLOAD_FAILED: '文件上传失败，请稍后重试',
   RETRYABLE: '服务暂时不可用，请稍后重试',
@@ -102,8 +106,43 @@ function pad(value) {
   return String(value).padStart(2, '0');
 }
 
+function dateTextOf(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+function validDateParts(value) {
+  const hit = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!hit) return null;
+  const year = Number(hit[1]);
+  const month = Number(hit[2]);
+  const day = Number(hit[3]);
+  if (year < 2000 || year > 2100) return null;
+  const utcMs = Date.UTC(year, month - 1, day);
+  const date = new Date(utcMs);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    return null;
+  }
+  return { year: year, month: month, day: day, text: dateTextOf(utcMs), utcMs: utcMs };
+}
+
 /** 与 ledgerList 同口径的沪时区边界（左闭右开）。 */
-function periodRange(periodType, period) {
+function periodRange(periodType, period, startDate, endDate) {
+  if (periodType === 'range') {
+    const start = validDateParts(startDate);
+    const end = validDateParts(endDate);
+    if (!start || !end || start.utcMs > end.utcMs) return null;
+    const days = Math.round((end.utcMs - start.utcMs) / (24 * 60 * 60 * 1000)) + 1;
+    if (days > 366) return null;
+    return {
+      key: start.text + '_' + end.text,
+      label: start.text + ' 至 ' + end.text,
+      startDate: start.text,
+      endDate: end.text,
+      rangeDays: days,
+      start: start.utcMs - 8 * 60 * 60 * 1000,
+      end: end.utcMs + 24 * 60 * 60 * 1000 - 8 * 60 * 60 * 1000,
+    };
+  }
   if (periodType === 'month') {
     const hit = /^(\d{4})-(\d{2})$/.exec(String(period || ''));
     if (!hit) return null;
@@ -112,6 +151,9 @@ function periodRange(periodType, period) {
     if (year < 2000 || year > 2100 || month < 1 || month > 12) return null;
     return {
       key: year + '-' + pad(month),
+      startDate: year + '-' + pad(month) + '-01',
+      endDate: dateTextOf(Date.UTC(year, month, 0)),
+      rangeDays: new Date(Date.UTC(year, month, 0)).getUTCDate(),
       start: Date.UTC(year, month - 1, 1) - 8 * 60 * 60 * 1000,
       end: Date.UTC(year, month, 1) - 8 * 60 * 60 * 1000,
     };
@@ -123,6 +165,9 @@ function periodRange(periodType, period) {
     if (year < 2000 || year > 2100) return null;
     return {
       key: String(year),
+      startDate: String(year) + '-01-01',
+      endDate: String(year) + '-12-31',
+      rangeDays: (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365,
       start: Date.UTC(year, 0, 1) - 8 * 60 * 60 * 1000,
       end: Date.UTC(year + 1, 0, 1) - 8 * 60 * 60 * 1000,
     };
@@ -188,7 +233,9 @@ function managerOf(loaded) {
 
 function extraParams(event, allowed) {
   return Object.keys(event).filter(function (key) {
-    return key !== 'schemaVersion' && key !== 'action' && key !== 'contextToken' && allowed.indexOf(key) === -1;
+    // WeChat injects these transport objects; identity still comes only from verified contextToken.
+    return key !== 'userInfo' && key !== 'tcbContext' &&
+      key !== 'schemaVersion' && key !== 'action' && key !== 'contextToken' && allowed.indexOf(key) === -1;
   });
 }
 
@@ -214,36 +261,8 @@ async function readScopeVersion(database, tenantId) {
   return Number(res && res.data && res.data.ledgerScopeVersion) || 0;
 }
 
-/** 待确认更正行（草稿 proposed → 工作簿"待确认更正"分区；只读标记，不影响汇总）。 */
-function amendmentRow(draft) {
-  const source = draft.recordRef && draft.recordRef.source;
-  const proposed = draft.proposed || {};
-  const isOil = source === 'oil_record';
-  const direction = isOil ? 'income' : (proposed.direction === 'expense' ? 'expense' : 'income');
-  const amountCents = isOil ? Math.round(Number(proposed.incomeCents) || 0) : Math.round(Number(proposed.amountCents) || 0);
-  return {
-    id: String((draft.recordRef && draft.recordRef.id) || draft.amendmentId),
-    source: source || '',
-    source_type: 'amendment',
-    direction: direction,
-    amountCents: amountCents,
-    confirmed: false,
-    occurred_at: proposed.occurredAt || (draft.before && draft.before.occurredAt) || null,
-    confirmed_at: null,
-    store_name_snapshot: '',
-    remark: '更正草稿（' + draft.amendmentId + '）：' + String(draft.reason || ''),
-    request_id: '',
-    linked_main_record_id: String((draft.recordRef && draft.recordRef.id) || ''),
-    linked_entry_id: null,
-    actual_receipt_cents: 0,
-    coupon_amount_cents: isOil ? Math.round(Number(proposed.couponAmountCents) || 0) : 0,
-    original_debt_cents: isOil ? Math.round(Number(proposed.debtAmountCents) || 0) : 0,
-    amendment_id: draft.amendmentId,
-  };
-}
-
 /**
- * 固定版本边界采集：keyset（_id 升序）分页读取三类来源；页间可触发 _test 钩子与失败注入；
+ * 固定版本边界采集：keyset（_id 升序）分页读取已确认/待确认原账两类来源；页间可触发 _test 钩子与失败注入；
  * 超 MAX_SCAN_ROWS → null（DATA_SCAN_LIMIT）。调用方必须在采集前后核对 ledgerScopeVersion 同值。
  */
 async function collectFixedRows(tenantId, bookId, range, state) {
@@ -270,15 +289,23 @@ async function collectFixedRows(tenantId, bookId, range, state) {
   if (oilRows === null) return { error: 'DATA_SCAN_LIMIT' };
   const ledgerRows = await scan(S.ledger, { tenant_id: tenantId, deleted: db.command.neq(true) });
   if (ledgerRows === null) return { error: 'DATA_SCAN_LIMIT' };
-  const draftRows = await scan(S.amendments, { tenantId: tenantId, bookId: bookId, status: 'draft' });
-  if (draftRows === null) return { error: 'DATA_SCAN_LIMIT' };
+  const userRows = await scan(S.users, { tenant_id: tenantId, deleted: db.command.neq(true) });
+  if (userRows === null) return { error: 'DATA_SCAN_LIMIT' };
+  const usersByRef = {};
+  userRows.forEach(function (user) {
+    [user._id, user._openid, user.accountId, user.customerId].forEach(function (ref) {
+      const key = String(ref || '');
+      if (key && !usersByRef[key]) usersByRef[key] = user;
+    });
+  });
   const confirmed = [];
   const pending = [];
   oilRows.forEach(function (record) {
     const ts = timeOf(record.recorded_at);
     if (!(ts >= range.start && ts < range.end)) return;
     if (bookId !== 'work:' + tenantId) return;
-    const entry = oilEntryRow(record);
+    const user = usersByRef[String(record.customerId || '')] || usersByRef[String(record.user_openid || '')] || null;
+    const entry = oilEntryRow(record, user);
     (entry.confirmed ? confirmed : pending).push(entry);
   });
   ledgerRows.forEach(function (entry) {
@@ -286,22 +313,78 @@ async function collectFixedRows(tenantId, bookId, range, state) {
     if (!(ts >= range.start && ts < range.end)) return;
     const entryBook = entry.bookId ? String(entry.bookId) : 'work:' + tenantId;
     if (entryBook !== bookId) return;
-    const row = ledgerEntryRow(entry);
+    const user = usersByRef[String(entry.store_id || '')] || null;
+    const row = ledgerEntryRow(entry, user);
     (row.confirmed ? confirmed : pending).push(row);
-  });
-  const amendments = [];
-  draftRows.forEach(function (draft) {
-    const inRange = function (ts) { return ts >= range.start && ts < range.end; };
-    const proposedMs = timeOf(draft.proposed && draft.proposed.occurredAt);
-    const beforeMs = timeOf(draft.before && draft.before.occurredAt);
-    if (!inRange(proposedMs) && !inRange(beforeMs)) return;
-    amendments.push(amendmentRow(draft));
   });
   const byTime = function (a, b) { return timeOf(a.occurred_at) - timeOf(b.occurred_at) || (a.id < b.id ? -1 : 1); };
   confirmed.sort(byTime);
   pending.sort(byTime);
-  amendments.sort(byTime);
-  return { confirmed: confirmed, pending: pending, amendments: amendments };
+  return { confirmed: confirmed, pending: pending, amendments: [] };
+}
+
+function imageExtensionOf(buffer) {
+  if (!buffer || !buffer.length) return '';
+  if (buffer.length >= 8 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47) return 'png';
+  if (buffer.length >= 3 && buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) return 'jpeg';
+  if (buffer.length >= 6 && buffer.slice(0, 3).toString('ascii') === 'GIF') return 'gif';
+  return '';
+}
+
+/**
+ * 只读取账目明确关联的图片；缺失逐项记录，不静默丢掉。
+ * 返回 Map 仅用于当次物化 XLSX，不写 job/响应/日志。
+ */
+async function loadExportImages(collected, includeImages) {
+  const rows = (collected.confirmed || []).concat(collected.pending || [], collected.amendments || []);
+  const fileIds = [];
+  rows.forEach(function (row) {
+    const ids = Array.isArray(row.remarkFileIds) ? row.remarkFileIds : [];
+    ids.forEach(function (fileId) {
+      const id = String(fileId || '');
+      if (id && fileIds.indexOf(id) === -1) fileIds.push(id);
+    });
+  });
+  if (!includeImages || !fileIds.length) {
+    return { enabled: !!includeImages, byFileId: new Map(), count: includeImages ? 0 : 0, embedded: 0, missing: 0 };
+  }
+  if (fileIds.length > C.MAX_EXPORT_IMAGES) return { error: 'IMAGE_LIMIT_EXCEEDED' };
+
+  const byFileId = new Map();
+  let totalBytes = 0;
+  let embedded = 0;
+  let missing = 0;
+  const download = typeof cloud.downloadFile === 'function' ? cloud.downloadFile.bind(cloud) : null;
+
+  for (let offset = 0; offset < fileIds.length; offset += 8) {
+    const part = fileIds.slice(offset, offset + 8);
+    const results = await Promise.all(part.map(async function (fileId) {
+      if (!/^cloud:\/\//.test(fileId) || !download) return { fileId: fileId, missing: true };
+      try {
+        const downloaded = await download({ fileID: fileId });
+        const raw = downloaded && downloaded.fileContent;
+        if (!raw) return { fileId: fileId, missing: true };
+        const buffer = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+        const extension = imageExtensionOf(buffer);
+        if (!extension) return { fileId: fileId, missing: true };
+        return { fileId: fileId, buffer: buffer, extension: extension, missing: false };
+      } catch (err) {
+        return { fileId: fileId, missing: true };
+      }
+    }));
+    results.forEach(function (item) {
+      if (item.missing) {
+        missing += 1;
+        byFileId.set(item.fileId, item);
+        return;
+      }
+      totalBytes += item.buffer.length;
+      embedded += 1;
+      byFileId.set(item.fileId, item);
+    });
+    if (totalBytes > C.MAX_IMAGE_TOTAL_BYTES) return { error: 'IMAGE_LIMIT_EXCEEDED' };
+  }
+  return { enabled: true, byFileId: byFileId, count: fileIds.length, embedded: embedded, missing: missing };
 }
 
 /** 读取已封存文件分块 → base64；缺失/跨租户 → null（不返回部分文件）。 */
@@ -315,8 +398,23 @@ async function loadFileBase64(jobId, tenantId, chunkCount) {
   return parts.length ? parts.join('') : null;
 }
 
-function oilEntryRow(record) {
+function roleTextOf(value) {
+  return value === 'staff' ? '技术人员'
+    : (value === 'sales' ? '业务员'
+      : (value === 'finance' ? '财务'
+        : (value === 'admin' || value === 'owner' ? '老板' : (value === 'user' ? '客户' : ''))));
+}
+
+function oilEntryRow(record, user) {
   const paidCents = Math.round((Number(record.paid_amount) || 0) * 100);
+  const couponCents = Math.round(Number(record.couponAmountCents) || 0);
+  const debtCents = Math.round((Number(record.debt_amount) || 0) * 100);
+  const receivableCents = record.receivableAmountCents !== undefined && record.receivableAmountCents !== null
+    ? Math.round(Number(record.receivableAmountCents) || 0)
+    : Math.max(0, paidCents + couponCents + debtCents);
+  const remarkFileIds = Array.isArray(record.remarkFileIds) ? record.remarkFileIds.map(String).filter(Boolean).slice(0, 5) : [];
+  const paperFileIds = record.paperEvidence && Array.isArray(record.paperEvidence.fileIds)
+    ? record.paperEvidence.fileIds.map(String).filter(Boolean).slice(0, 5) : [];
   return {
     id: String(record._id),
     source: 'oil_record',
@@ -327,17 +425,30 @@ function oilEntryRow(record) {
     occurred_at: record.recorded_at,
     confirmed_at: record.confirmed_at || null,
     store_name_snapshot: record.store_name_snapshot || '',
+    customer_name: String((user && user.nick_name) || ''),
+    store_name: String((user && user.nick_name) || ''),
+    store_address: String((user && user.shop_address) || record.store_name_snapshot || ''),
+    operator_name: String(record.operator_name || record.confirmed_by_name || ''),
+    operator_role: String(record.operator_role || ''),
+    operator_role_text: roleTextOf(record.operator_role),
+    confirmed_by_name: String(record.confirmed_by_name || ''),
+    category_text: String(record.category_text || '加油'),
+    source_text: '订单账',
     remark: record.remark || '',
+    remarkFileIds: Array.from(new Set(remarkFileIds.concat(paperFileIds))),
+    imageRemark: record.paperEvidence && record.paperEvidence.remark ? String(record.paperEvidence.remark) : '',
     request_id: record.request_id || '',
     linked_main_record_id: String(record._id),
     linked_entry_id: record.linked_entry_id || null,
     actual_receipt_cents: paidCents,
-    coupon_amount_cents: Math.round(Number(record.couponAmountCents) || 0),
-    original_debt_cents: Math.round((Number(record.debt_amount) || 0) * 100),
+    coupon_amount_cents: couponCents,
+    original_debt_cents: debtCents,
+    receivable_cents: receivableCents,
+    debt_cents: debtCents,
   };
 }
 
-function ledgerEntryRow(entry) {
+function ledgerEntryRow(entry, user) {
   return {
     id: String(entry._id),
     source: 'ledger_entry',
@@ -348,13 +459,26 @@ function ledgerEntryRow(entry) {
     occurred_at: entry.occurred_at,
     confirmed_at: entry.confirmed_at || null,
     store_name_snapshot: entry.store_name_snapshot || '',
+    customer_name: String((user && user.nick_name) || entry.customer_name || ''),
+    store_name: String((user && user.nick_name) || entry.store_name_snapshot || ''),
+    store_address: String((user && user.shop_address) || entry.store_name_snapshot || ''),
+    operator_name: String(entry.created_by_name || entry.confirmed_by_name || ''),
+    operator_role: String(entry.created_by_role || ''),
+    operator_role_text: roleTextOf(entry.created_by_role),
+    confirmed_by_name: String(entry.confirmed_by_name || ''),
+    category_text: String(entry.category_text || '其他'),
+    source_text: entry.source_type === 'debt_settlement' ? '回款账' : '手工账',
     remark: entry.remark || '',
+    remarkFileIds: Array.isArray(entry.remarkFileIds) ? Array.from(new Set(entry.remarkFileIds.map(String).filter(Boolean))).slice(0, 5) : [],
+    imageRemark: '',
     request_id: '',
     linked_main_record_id: entry.linked_main_record_id || null,
     linked_entry_id: entry.linked_entry_id || null,
     actual_receipt_cents: 0,
     coupon_amount_cents: Number(entry.coupon_amount_cents) || (entry.source_type === 'coupon' ? centsOf(entry) : 0),
     original_debt_cents: 0,
+    receivable_cents: centsOf(entry),
+    debt_cents: 0,
   };
 }
 
@@ -362,7 +486,8 @@ async function writeFailedJob(jobId, ctx, book, periodType, range, asOfIso, erro
   const jobRow = exportJobs.buildJobRow({
     jobId: jobId, tenantId: ctx.tenantId, bookId: book.bookId, bookName: book.name,
     periodType: periodType, period: range.key, asOfIso: asOfIso, nowMs: Date.now(), status: 'failed',
-    rowCounts: null, totals: null, sha256: '', fileRef: null, error: errorCode,
+    startDate: range.startDate, endDate: range.endDate, rangeDays: range.rangeDays,
+    includeImages: false, rowCounts: null, totals: null, sha256: '', fileRef: null, error: errorCode,
   });
   await db.collection(S.jobs).doc(jobId).set({ data: jobRow });
   return { contractRevision: '2.1', jobId: jobId, status: 'failed', error: errorCode };
@@ -404,6 +529,7 @@ async function finishUpload(job, ctx, requestId, keyId, requestHash, clientReque
     const response = {
       contractRevision: '2.1', jobId: job.jobId, status: 'succeeded', rowCounts: job.rowCounts,
       totals: job.totals, sha256: job.sha256, fileName: ref.fileName, storage: 'cloud',
+      startDate: job.startDate || '', endDate: job.endDate || '', rangeDays: Number(job.rangeDays) || 0,
     };
     await storeRequestKey(keyId, ctx, clientRequestId, requestHash, response);
     return ok(response);
@@ -418,7 +544,10 @@ async function finishUpload(job, ctx, requestId, keyId, requestHash, clientReque
 }
 
 async function vCreate(event, ctx, requestId) {
-  const extra = extraParams(event, ['bookId', 'periodType', 'period', 'includePending', 'clientRequestId']);
+  const extra = extraParams(event, [
+    'bookId', 'periodType', 'period', 'startDate', 'endDate',
+    'includePending', 'includeImages', 'clientRequestId',
+  ]);
   if (extra.length) return fail('INVALID_PARAM', requestId, false);
   if (!(typeof event.clientRequestId === 'string' && C.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
     return fail('INVALID_PARAM', requestId, false);
@@ -426,15 +555,25 @@ async function vCreate(event, ctx, requestId) {
   if (event.includePending !== undefined && event.includePending !== true) {
     return fail('INVALID_PARAM', requestId, false);
   }
+  if (event.includeImages !== undefined && typeof event.includeImages !== 'boolean') {
+    return fail('INVALID_PARAM', requestId, false);
+  }
   const bookId = String(event.bookId || '');
   if (!bookId) return fail('INVALID_PARAM', requestId, false);
   const periodType = String(event.periodType || '');
-  const range = periodRange(periodType, event.period);
+  const isRange = periodType === 'range';
+  if (isRange && event.period !== undefined) return fail('INVALID_PARAM', requestId, false);
+  if (!isRange && (event.startDate !== undefined || event.endDate !== undefined)) {
+    return fail('INVALID_PARAM', requestId, false);
+  }
+  const range = periodRange(periodType, event.period, event.startDate, event.endDate);
   if (!range) return fail('INVALID_PARAM', requestId, false);
+  const includeImages = event.includeImages === true;
   const book = await resolveBook(ctx.tenantId, bookId);
   if (!book) return fail('NOT_FOUND', requestId, false);
   const requestHash = sha256Hex('ledgerExport.create|' + JSON.stringify({
-    bookId: book.bookId, periodType: periodType, period: range.key, includePending: true,
+    bookId: book.bookId, periodType: periodType, period: range.key,
+    startDate: range.startDate, endDate: range.endDate, includePending: true, includeImages: includeImages,
   }));
   const keyId = 'rk_' + sha256Hex([ctx.tenantId, ctx.accountId, 'ledgerExport.create', event.clientRequestId].join('|')).slice(0, 40);
   const existingKey = await getDoc(S.requestKeys, keyId);
@@ -446,7 +585,8 @@ async function vCreate(event, ctx, requestId) {
     // 上一次失败：同 key 重试走重建（恢复不重复行），不返回失败缓存。
   }
   const jobId = exportJobs.buildJobId(ctx.tenantId, book.bookId, periodType, range.key, event.clientRequestId);
-  const fileName = 'ledger_' + range.key + '_' + book.bookId.replace(/[^A-Za-z0-9_-]/g, '_') + '.xlsx';
+  const fileName = 'ledger_' + (isRange ? range.startDate.replace(/-/g, '') + '-' + range.endDate.replace(/-/g, '') : range.key) +
+    '_' + book.bookId.replace(/[^A-Za-z0-9_-]/g, '_') + '.xlsx';
   // 已封存但上传失败的快照：同键只重试上传（快照与旧文件不变），不重扫当前账。
   const priorJob = await getDoc(S.jobs, jobId);
   if (priorJob && priorJob.sealedAt && priorJob.status === 'failed' && priorJob.uploadState === 'failed') {
@@ -470,14 +610,18 @@ async function vCreate(event, ctx, requestId) {
     }
     failNextBatchAt = 0;
     if (collected.error) return fail(collected.error, requestId, false);
+    const imageAssets = await loadExportImages(collected, includeImages);
+    if (imageAssets.error) return fail(imageAssets.error, requestId, false);
     let model = null;
     let bytes = null;
     try {
       model = xlsxExport.buildWorkbookModel({
         bookId: book.bookId, bookName: book.name, periodType: periodType, period: range.key,
-        asOf: asOfIso, confirmedRows: collected.confirmed, pendingRows: collected.pending, amendmentRows: collected.amendments,
+        startDate: range.startDate, endDate: range.endDate, rangeDays: range.rangeDays,
+        asOf: asOfIso, confirmedRows: collected.confirmed, pendingRows: collected.pending,
+        amendmentRows: collected.amendments, includeImages: includeImages, imageAssets: imageAssets,
       });
-      bytes = await xlsxExport.serializeXlsx(model);
+      bytes = await xlsxExport.serializeXlsx(model, imageAssets);
     } catch (xlsxError) {
       const failed = await writeFailedJob(jobId, ctx, book, periodType, range, asOfIso, 'XLSX_FAILED');
       await storeRequestKey(keyId, ctx, event.clientRequestId, requestHash, failed);
@@ -507,6 +651,7 @@ async function vCreate(event, ctx, requestId) {
         sealedJob = exportJobs.buildJobRow({
           jobId: jobId, tenantId: ctx.tenantId, bookId: book.bookId, bookName: book.name,
           periodType: periodType, period: range.key, asOfIso: asOfIso, nowMs: Date.now(),
+          startDate: range.startDate, endDate: range.endDate, rangeDays: range.rangeDays, includeImages: includeImages,
           status: cloudUpload ? 'running' : 'succeeded',
           rowCounts: model.rowCounts, totals: model.totals, sha256: fileSha,
           fileRef: { fileId: null, fileName: fileName, storage: storage, bytes: bytes.length, sha256: fileSha, chunkCount: chunks.length, createdAt: asOfIso },
@@ -525,6 +670,7 @@ async function vCreate(event, ctx, requestId) {
     response = {
       contractRevision: '2.1', jobId: jobId, status: 'succeeded', rowCounts: model.rowCounts,
       totals: model.totals, sha256: fileSha, fileName: fileName, storage: 'offline-local',
+      startDate: range.startDate, endDate: range.endDate, rangeDays: range.rangeDays,
     };
   }
   if (!response) {
@@ -569,6 +715,9 @@ async function vStatus(event, ctx, requestId) {
     rowCounts: job.rowCounts,
     totals: job.totals,
     sha256: job.sha256,
+    startDate: job.startDate || '',
+    endDate: job.endDate || '',
+    rangeDays: Number(job.rangeDays) || 0,
     downloadToken: token.token,
     // 旧字段保留（A05 端 `tokenExpiresAt || expiresAt` 兼容）。
     tokenExpiresAt: tokenExpiresIso,
@@ -596,11 +745,8 @@ async function vDownload(event, ctx, requestId) {
   const ref = job.fileRef || {};
   let contentBase64 = null;
   if (ref.storage === 'cloud') {
-    if (typeof cloud.downloadFile !== 'function') return fail('RETRYABLE', requestId, true);
-    const downloaded = await cloud.downloadFile({ fileID: ref.fileId }).catch(function () { return null; });
-    const content = downloaded && downloaded.fileContent;
-    if (!content) return fail('RETRYABLE', requestId, true);
-    contentBase64 = Buffer.from(content).toString('base64');
+    // 云文件由客户端用 fileId 直接下载；不要把数 MB 工作簿再塞回云函数响应。
+    if (!ref.fileId) return fail('RETRYABLE', requestId, true);
   } else {
     contentBase64 = await loadFileBase64(jobId, ctx.tenantId, Number(ref.chunkCount) || 0);
     if (contentBase64 === null) return fail('RETRYABLE', requestId, true);
@@ -614,6 +760,9 @@ async function vDownload(event, ctx, requestId) {
     rowCounts: job.rowCounts,
     totals: job.totals,
     sha256: job.sha256,
+    startDate: job.startDate || '',
+    endDate: job.endDate || '',
+    rangeDays: Number(job.rangeDays) || 0,
     contentBase64: contentBase64,
   });
 }
@@ -669,6 +818,10 @@ exports._test = {
     pageSize: C.PAGE_SIZE,
     chunkChars: C.CHUNK_CHARS,
     maxFileB64: C.MAX_FILE_B64,
+    maxExportImages: C.MAX_EXPORT_IMAGES,
+    maxImageTotalBytes: C.MAX_IMAGE_TOTAL_BYTES,
     snapshotAttempts: C.SNAPSHOT_ATTEMPTS,
   },
+  periodRange: periodRange,
+  extraParams: extraParams,
 };

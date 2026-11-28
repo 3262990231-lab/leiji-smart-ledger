@@ -17,3 +17,39 @@
   flex: 1 1 0;
   min-width: 0;
 }
+
+.jade-remark-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.jade-remark-media__item {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.jade-remark-media__image {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  background: #E9EDEB;
+}
+
+.jade-remark-media__remove {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #C5221F;
+  color: #FFFFFF;
+}

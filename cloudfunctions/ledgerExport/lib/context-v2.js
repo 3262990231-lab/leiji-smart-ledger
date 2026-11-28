@@ -203,11 +203,22 @@ function stable(value) {
 }
 function requestKey(accountId, action, key) { return hashToken(stable([accountId, action, key])); }
 function validRequestId(key) { return typeof key === 'string' && /^[\x20-\x7e]{16,128}$/.test(key); }
+function isAgentIdentifier(value, tenantId) {
+  const text = String(value || '').trim().toUpperCase();
+  if (!text) return false;
+  if (tenantId && text === String(tenantId || '').trim().toUpperCase()) return true;
+  return /^[A-Z0-9]{6}$/.test(text) ||
+    /^[A-Z0-9]{6}-[A-Z0-9]{6}$/.test(text) ||
+    /^(?:T|S)_[A-Z0-9_-]+$/.test(text);
+}
 function tenantDisplayName(settings, tenantId) {
   const s = settings || {};
-  const name = s.tenantDisplayName || s.tenantName || s.name;
-  if (typeof name === 'string' && name.trim()) return name.trim();
-  return tenantId === 'leicheng' ? '莆田' : null; // confirmed login/agentCode server mapping; never the internal ID
+  const candidates = [s.tenantDisplayName, s.tenantName, s.name];
+  for (const value of candidates) {
+    const name = typeof value === 'string' ? value.trim() : '';
+    if (name && !isAgentIdentifier(name, tenantId)) return name;
+  }
+  return tenantId === 'leicheng' ? '莆田' : null;
 }
 
 module.exports = {

@@ -26,8 +26,8 @@
       bindinput="onInput"
     />
 
-    <view class="jade-dialog__actions {{a04NightClass}}">
-      <view class="jade-dialog__btn jade-dialog__btn--ghost {{a04NightClass}}" data-part="jade-dialog-cancel" bindtap="onCancel">{{cancelText}}</view>
+    <view class="jade-dialog__actions {{hideCancel ? 'jade-dialog__actions--single' : ''}} {{a04NightClass}}">
+      <view wx:if="{{!hideCancel}}" class="jade-dialog__btn jade-dialog__btn--ghost {{a04NightClass}}" data-part="jade-dialog-cancel" bindtap="onCancel">{{cancelText}}</view>
       <view
         class="jade-dialog__btn {{danger ? 'jade-dialog__btn--danger' : 'jade-dialog__btn--primary'}} {{a04NightClass}}"
         data-part="jade-dialog-confirm"

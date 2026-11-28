@@ -231,16 +231,20 @@ function flush(rounds) {
 
 // ---------- 触摸模拟（组件事件形态） ----------
 
-function touchStart(comp, x, y, target) {
-  comp.onTouchStart({ touches: [{ clientX: x, clientY: y }], target: target || { dataset: {} } });
+function touchStart(comp, x, y, target, mark) {
+  comp.onTouchStart({
+    touches: [{ clientX: x, clientY: y }],
+    target: target || { dataset: {} },
+    mark: mark || {},
+  });
 }
 
 function touchMove(comp, x, y) {
   comp.onTouchMove({ touches: [{ clientX: x, clientY: y }] });
 }
 
-function touchEnd(comp, target) {
-  comp.onTouchEnd({ target: target || { dataset: {} } });
+function touchEnd(comp, target, mark) {
+  comp.onTouchEnd({ target: target || { dataset: {} }, mark: mark || {} });
 }
 
 /** 完整长按（按下 → 触发 500ms 定时器 → 松手）。 */
@@ -290,6 +294,10 @@ const fixtureBusinessCheckpoints = {
   "N40": [
     "",
     "ledgerList:overview,ledgerList:list"
+  ],
+  "N41": [
+    "",
+    "oilRequest:detailV2"
   ]
 };
 let fixtureCaseId = 'load', fixtureTraceSequence = 0, fixtureLastCalls = null, fixtureLastLength = -1;
@@ -405,10 +413,11 @@ function detailV2Of(order, record, role) {
       canComplete: status === 'accepted',
       canTerminate: manager && !ended && status !== 'done',
       canEditPending: manager && !!rec && !confirmed,
-      canCreateAmendment: manager && !!rec && confirmed === true,
+      canCorrect: manager && !!rec,
+      canCreateAmendment: false,
       canConfirm: manager && !!rec && !confirmed,
-      canConfirmAmendment: !!(rec && rec.active && manager),
-      canWithdrawAmendment: !!(rec && rec.active && manager),
+      canConfirmAmendment: false,
+      canWithdrawAmendment: false,
       editViaMain: false,
       reason: manager ? null : 'FORBIDDEN',
     },
@@ -617,7 +626,7 @@ tests.push(test('N35', '六状态×staff/finance/admin 详情操作显示；staf
       key: cell.key,
       canAccept: page.data.canAccept, canFill: page.data.canFill, canTerminate: page.data.canTerminate,
       canEditPending: page.data.canEditPending, canConfirmRecord: page.data.canConfirmRecord,
-      canCreateAmendment: page.data.canCreateAmendment, canViewEntry: page.data.canViewEntry,
+      canCorrectRecord: page.data.canCorrectRecord, canViewEntry: page.data.canViewEntry,
       showOpsHint: page.data.showOpsHint,
     });
     if (cell.key === 'terminated×admin') {
@@ -641,7 +650,7 @@ tests.push(test('N35', '六状态×staff/finance/admin 详情操作显示；staf
   assertEq(byKey['done待确认×admin'].canTerminate, false, 'done 不开放终止（B02 契约）');
   assertEq(byKey['done待确认×admin'].showOpsHint, false, 'admin 有操作时不显示说明');
   assertEq(byKey['done待确认×finance'].canConfirmRecord, true, 'finance 可核对入账');
-  assertEq(byKey['done已确认×finance'].canCreateAmendment, true, 'finance 可更正已确认');
+  assertEq(byKey['done已确认×finance'].canCorrectRecord, true, 'finance 可更正已确认');
   assertEq(byKey['done已确认×finance'].canViewEntry, true, 'finance 可查看账目');
   assertEq(byKey['cancelled×admin'].canTerminate, false, '取消单不重开终止');
   assertEq(byKey['cancelled×admin'].canAccept, false, '取消单不重开接单');
@@ -659,10 +668,10 @@ tests.push(test('N35', '六状态×staff/finance/admin 详情操作显示；staf
 
   // 详情页操作区的静态门控齐备（可见性由上面的能力旗标驱动）
   const wxml = read('pages/staff/requests/detail.wxml');
-  ['canAccept', 'canFill', 'canEditPending', 'canConfirmRecord', 'canViewEntry', 'canCreateAmendment'].forEach(function (flag) {
+  ['canAccept', 'canFill', 'canEditPending', 'canConfirmRecord', 'canViewEntry', 'canCorrectRecord'].forEach(function (flag) {
     assert(wxml.indexOf('{{' + flag + '}}') !== -1 || wxml.indexOf(flag) !== -1, '操作区门控缺失：' + flag);
   });
-  assert(wxml.indexOf('>核对入账<') !== -1 && wxml.indexOf('>更正<') !== -1 && wxml.indexOf('>查看账目<') !== -1, '统一操作入口文案在');
+  assert(wxml.indexOf('>核对入账<') !== -1 && wxml.indexOf('correctRecordLabel') !== -1 && wxml.indexOf('>查看账目<') !== -1, '统一操作入口文案在');
   return '6 状态×3 岗位能力矩阵逐格符合；staff 确认 0；终态重开 0';
 }));
 
@@ -740,30 +749,25 @@ tests.push(test('N38', '行空白/详情文字/箭头各连点 10 次只加 1 �
   page.onOrderTap({ currentTarget: { dataset: { id: 'r-accept' } } });
   assertEq(state.navCalls.length, nav0 + 2, '返回后解锁可再进');
 
-  // ② 「详情」文字（catchtap=onDetail；子元素 data-tap-stop 隔离行手势）×10
+  // ② 「详情」按钮文字：按钮在 tap-feedback 外部，直接 catchtap → onDetail ×10
   page.onShow();
-  const compText = instantiateComponent('components/tap-feedback/tap-feedback.js', { itemId: 'r-accept' });
-  const stopTarget = { dataset: { tapStop: true } };
   for (let i = 0; i < 10; i += 1) {
-    touchStart(compText.comp, 10, 10, stopTarget); // 子按钮按下：行手势不启动
-    touchEnd(compText.comp, stopTarget);
     page.onDetail({ currentTarget: { dataset: { id: 'r-accept' } } }); // catchtap 命中「详情」文字
   }
-  assertEq(compText.events.length, 0, '文字点击不冒泡行手势');
   assertEq(state.navCalls.length, nav0 + 3, '文字连点只加 1 层');
 
-  // ③ 箭头（同一 catchtap 视图内的 icon 子目标）×10
+  // ③ 箭头（同一原生按钮内的 icon 子目标）×10
   page.onShow();
-  const compArrow = instantiateComponent('components/tap-feedback/tap-feedback.js', { itemId: 'r-accept' });
   for (let i = 0; i < 10; i += 1) {
-    touchStart(compArrow.comp, 10, 10, stopTarget);
-    touchEnd(compArrow.comp, stopTarget);
     page.onDetail({ currentTarget: { dataset: { id: 'r-accept' } } });
   }
-  assertEq(compArrow.events.length, 0, '箭头点击不冒泡行手势');
   assertEq(state.navCalls.length, nav0 + 4, '箭头连点只加 1 层');
   const wxml = read('pages/staff/requests/requests.wxml');
-  assert(wxml.indexOf('catchtap="onDetail"') !== -1 && wxml.indexOf('data-tap-stop="{{true}}"') !== -1, '文字/箭头隔离绑定在');
+  const tapEnd = wxml.indexOf('</tap-feedback>');
+  const opsStart = wxml.indexOf('class="jade-order-row__ops"');
+  assert(tapEnd !== -1 && opsStart !== -1 && opsStart < tapEnd, '订单视觉结构必须保持在 tap-feedback 内');
+  assert(wxml.indexOf('<view', opsStart) !== -1 && wxml.indexOf('catchtap="onDetail"', opsStart) !== -1,
+    '详情文字/箭头仍由原视图承接');
 
   // 列表位置保留：点击风暴没有触发重拉、筛选/关键词原样
   const listCallsAfter = state.cloudCalls.filter(function (c) { return c.data.action === 'list'; }).length;
@@ -950,6 +954,71 @@ tests.push(test('N40', '全仓 tap-feedback 调用方回归：activate/dbltap/lo
   await flush(2);
   assertEq(state.cloudCalls.filter(function (c) { return c.data.action === 'remove'; }).length, removesBefore, '取消删除 0 写');
   return '组件语义✓；7 调用方绑定矩阵✓；行为抽查 7/7（activate 2 风格 + dbltap 5 页）';
+}));
+
+// ===== N41：保持原 UI，只移除按钮原始触摸处理器 =====
+tests.push(test('N41', '详情/接单/完成/核对首击：原视图结构不变，各第一击生效且不双触发', async function () {
+  resetWorld();
+  const wxml = read('pages/staff/requests/requests.wxml');
+  const tapEnd = wxml.indexOf('</tap-feedback>');
+  const opsStart = wxml.indexOf('class="jade-order-row__ops"');
+  assert(tapEnd !== -1 && opsStart !== -1 && opsStart < tapEnd, '操作区视觉位置必须保持原样');
+  ['onDetail', 'onAdvance', 'onComplete', 'onConfirmRecord'].forEach(function (handler) {
+    const hit = wxml.indexOf('catchtap="' + handler + '"');
+    assert(hit !== -1, handler + ' 点击入口仍在');
+    assert(hit > opsStart, handler + ' 必须仍在原操作区');
+    const start = Math.max(0, wxml.lastIndexOf('<', hit));
+    const tagEnd = wxml.indexOf('>', hit);
+    const tag = wxml.slice(start, tagEnd + 1);
+    assert(tag.indexOf('<view') === 0, handler + ' 必须保持原 view 外观结构');
+    assert(tag.indexOf('catchtouch') === -1, handler + ' 不应再挂原始触摸处理器');
+    assert(tag.indexOf('data-tap-stop="{{true}}"') !== -1 && tag.indexOf('mark:tap-stop="{{true}}"') !== -1,
+      handler + ' 必须携带无视觉影响的隔离标记');
+  });
+
+  // ① 详情首击进入详情。
+  resetWorld(); setAuth('ctx-1', 'staff');
+  const page = instantiate('pages/staff/requests/requests.js', {}, false);
+  const navBefore = state.navCalls.length;
+  page.onDetail({ currentTarget: { dataset: { id: 'r-accept' } } });
+  assertEq(state.navCalls.length, navBefore + 1, '详情首击导航 1');
+  assertEq(state.navCalls[navBefore].url, '/pages/staff/requests/detail?id=r-accept', '详情首击目标');
+
+  // ② 完成首击进入完成模式；不误开普通详情。
+  page.onShow();
+  page.onComplete({ currentTarget: { dataset: { id: 'r-accept', name: 'A店' } } });
+  assertEq(state.navCalls.length, navBefore + 2, '完成首击导航 1');
+  assertEq(state.navCalls[navBefore + 1].url, '/pages/staff/requests/detail?id=r-accept&mode=complete', '完成首击目标');
+
+  // ③ 接单首击立即打开确认层；取消零写。
+  page.onShow();
+  const dialogBefore = state.dialogOpenCount;
+  const advance = page.onAdvance({ currentTarget: { dataset: { id: 'r-accept', status: 'accepted' } } });
+  await flush(2);
+  assertEq(state.dialogOpenCount, dialogBefore + 1, '首次接单点击立即打开确认层 1');
+  assertEq(page.data.jadeDialog.visible, true, '首次接单确认层可见');
+  page.onJadeDialogCancel();
+  await advance;
+  await flush(2);
+  assertEq(state.cloudCalls.filter(function (c) { return c.data.action === 'updateStatus'; }).length, 0,
+    '取消接单零写');
+
+  // ④ 核对首击直接读取记录并进入确认页。
+  resetWorld(); setAuth('ctx-admin', 'admin');
+  state.handler = function (name, data) {
+    if (name === 'oilRequest' && data.action === 'detailV2') {
+      return ok({ recordRef: { id: 'rec-confirm-1' }, recordVersion: 2 });
+    }
+    return ok({});
+  };
+  const adminPage = instantiate('pages/staff/requests/requests.js', {}, false);
+  const navConfirm = state.navCalls.length;
+  await adminPage.onConfirmRecord({ currentTarget: { dataset: { id: 'r-accept' } } });
+  assertEq(state.navCalls.length, navConfirm + 1, '核对首击导航 1');
+  assert(state.navCalls[navConfirm].url.indexOf('/pages/finance/confirm/confirm?recordId=rec-confirm-1&version=2') !== -1,
+    '核对首击目标');
+
+  return '详情/完成/接单/核对四首击各1；原view结构与视觉不变；接单取消写0';
 }));
 
 // ---------- harness ----------

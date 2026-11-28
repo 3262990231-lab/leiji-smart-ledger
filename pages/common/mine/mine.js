@@ -30,6 +30,7 @@ Page({
         nightClass: session.themeOf() ? 'jade--night' : '', themeReadable: false, saveBusy: false, saveError: '' }); });
     return this.loadContext();
   },
+  onSessionReady() { this._needsReload = false; return this.loadContext(); },
   onShow() { this.setData({ night: !!session.themeOf(), nightClass: session.themeOf() ? 'jade--night' : '' }); if (this._needsReload) { this._needsReload = false; return this.loadContext(); } },
   onUnload() { this._unloaded = true; if (this._unwatch) this._unwatch(); },
   async loadContext() {
@@ -60,7 +61,8 @@ Page({
         roleText: '',
         isManager: data.identity === 'owner' || data.role === 'finance',
         isOwner: data.identity === 'owner',
-        tenantText: data.tenantDisplayName || (data.tenant && data.tenant.tenantId ? '代理名称未设置' : session.agentName()),
+        tenantText: session.usableAgentName(data.tenantDisplayName) ||
+          (data.tenant && data.tenant.tenantId ? '代理名称未设置' : session.agentName()),
         themeReadable: readable,
         night,
         nightClass: night ? 'jade--night' : '',
@@ -72,8 +74,6 @@ Page({
     catch (e) { if (!this._unloaded) this.setData({ loading: false, loadError: e.message }); } },
   onRetryPreferences() { if (!this.data.saveBusy) return this.loadContext(); },
   onOpenProfile() { wx.navigateTo({ url: '/pages/common/profile/profile' }); },
-  onOpenMigration() { wx.navigateTo({ url: '/pages/admin/migration/migration' }); },
-  onOpenSecurity() { wx.navigateTo({ url: '/pages/account/security/security' }); },
   onOpenContact() { wx.navigateTo({ url: '/pages/common/contact/contact' }); },
   onOpenRecommend() { wx.navigateTo({ url: '/pages/common/recommend/recommend' }); },
   async onNightChange(e) {

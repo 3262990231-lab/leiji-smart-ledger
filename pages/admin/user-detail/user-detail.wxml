@@ -24,12 +24,12 @@
     <view class="jade-main-hero jade-header jade-cd-hero" data-part="detail-identity">
       <view class="jade-main-eyebrow jade-header-note">{{workspaceLabel}}</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
-      <view class="jade-main-title jade-cd-name">
+      <view class="jade-main-title jade-cd-name" bindtap="onCustomerNameTap">
         {{user.nick_name}}
         <text class="jade-cd-tag jade-order-row__unit" wx:if="{{user.roleText}}">{{user.roleText}}</text>
         <text class="jade-cd-tag jade-cd-tag--state jade-order-row__unit" wx:if="{{user.activeText}}">{{user.activeText}}</text>
       </view>
-      <view class="jade-cd-meta jade-order-row__line">归属：{{user.storeText}} · {{user.phoneText}}</view>
+      <view class="jade-cd-meta jade-order-row__line">门店老板：{{user.ownerName || '资料未同步'}} · {{user.phoneText}}</view>
       <view class="jade-cd-hero-label">期间消费 · {{periodText}}</view>
       <view class="jade-cd-hero-value">{{stats.data ? stats.data.consumptionText : '—'}}</view>
       <view class="jade-cd-hero-sub">客户消费含原始欠款，与实收分开。</view>
@@ -107,10 +107,13 @@
           <text class="jade-cd-fold__mark">{{profileOpen ? '⌄' : '›'}}</text>
         </view>
         <view class="jade-cd-fold-body" wx:if="{{profileOpen}}">
-          <view class="jade-cd-data"><text class="jade-cd-data__label">手机号</text><text class="jade-cd-data__value">{{user.phoneText}}</text></view>
-          <view class="jade-cd-data"><text class="jade-cd-data__label">归属门店</text><text class="jade-cd-data__value">{{user.storeText}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">手机号</text><text class="jade-cd-data__value">{{user.phoneText}}<text class="jade-cd-data__label" wx:if="{{user.phoneSourceText}}"> · {{user.phoneSourceText}}</text></text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">门店老板</text><text class="jade-cd-data__value">{{user.ownerName || '资料未同步'}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">门店名称</text><text class="jade-cd-data__value">{{user.shopName || user.nick_name}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">门店地址</text><text class="jade-cd-data__value">{{user.shopAddress || '未填写'}}</text></view>
           <view class="jade-cd-data"><text class="jade-cd-data__label">注册时间</text><text class="jade-cd-data__value">{{user.createdText}}</text></view>
-          <view class="jade-cd-data" wx:if="{{user.internalCode}}"><text class="jade-cd-data__label">内部编号</text><text class="jade-cd-data__value">{{user.internalCode}}</text></view>
+          <view class="jade-cd-data"><text class="jade-cd-data__label">参考油价</text><text class="jade-cd-data__value">{{user.referenceOilPriceText}}</text></view>
+          <view class="jade-cd-data" wx:if="{{user.internalCode}}"><text class="jade-cd-data__label">备注</text><text class="jade-cd-data__value">{{user.internalCode}}</text></view>
           <view class="jade-cd-data"><text class="jade-cd-data__label">角色</text><text class="jade-cd-data__value">{{user.roleText}}</text></view>
           <view class="jade-cd-data"><text class="jade-cd-data__label">累计已结清</text><text class="jade-cd-data__value">{{user.settledText || '0'}}</text></view>
           <view class="jade-cd-data" wx:if="{{user.unlockText}}"><text class="jade-cd-data__label">临时解锁</text><text class="jade-cd-data__value">{{user.unlockText}}</text></view>
@@ -126,13 +129,14 @@
         <jade-state wx:elif="{{recentState === 'error'}}" state="error" message="{{recentError}}"
           bind:action="onRetryDetail" />
         <jade-state wx:elif="{{recentState === 'empty'}}" state="empty" title="暂无记录"
-          message="该客户还没有用油记录。" />
+          message="该客户还没有用油、结清或冲正记录。" />
         <block wx:elif="{{recentState === 'ready'}}">
           <view class="jade-cd-record" wx:for="{{recent}}" wx:key="id">
             <view class="jade-cd-record__main">
               <view class="jade-cd-record__title">{{item.categoryText}} · {{item.confirmedText}}</view>
-              <view class="jade-cd-record__meta">{{item.timeText}} · {{item.amountText}} 升</view>
+              <view class="jade-cd-record__meta">{{item.timeText}} · {{item.amountText}} {{item.unitText}}</view>
               <view class="jade-cd-record__meta" wx:if="{{item.hasDebt}}">欠款 {{item.debtText}}</view>
+              <view class="jade-cd-record__meta" wx:if="{{item.actorText}}">{{item.actorText}}</view>
             </view>
             <view class="jade-cd-record__amount" wx:if="{{item.hasPaid}}">{{item.paidYuanText}}</view>
           </view>
@@ -154,9 +158,13 @@
             临时解开 {{unlockDays}} 天
             <view class="jade-cd-action__meta jade-order-row__line">欠款仍在账上，到期自动恢复限制</view>
           </view>
-          <view class="jade-cd-action" wx:if="{{user.canUpdate}}" bindtap="onOpenCodeSheet" role="button" aria-label="备注编号">
-            备注编号
-            <view class="jade-cd-action__meta jade-order-row__line">{{user.internalCode ? '当前：' + user.internalCode : '未设置（不显示占位编号）'}} · 可改联系资料</view>
+          <view class="jade-cd-action" wx:if="{{user.canUpdate}}" bindtap="onOpenCodeSheet" role="button" aria-label="编辑备注与客户资料">
+            编辑备注与客户资料
+            <view class="jade-cd-action__meta jade-order-row__line">{{user.internalCode ? '备注：' + user.internalCode : '备注未设置'}} · 双击客户名可快速编辑</view>
+          </view>
+          <view class="jade-cd-action" wx:if="{{user.canUpdateReferenceOilPrice}}" bindtap="onOpenReferenceSheet" role="button" aria-label="修改参考油价">
+            参考油价
+            <view class="jade-cd-action__meta jade-order-row__line">{{user.referenceOilPriceText}} · 仅内部经营岗位可见</view>
           </view>
           <view class="jade-cd-action" wx:if="{{user.canAssign}}" bindtap="onOpenAssign" role="button" aria-label="分配业务员">
             分配业务员
@@ -179,10 +187,10 @@
     </view>
   </block>
 
-  <!-- 改角色：既有四档选择层（P-137 结构保留；保存后走 jade 域提示） -->
+  <!-- 客户与员工共用同一 users 行；这里把客户岗位升级为经营岗位，不新建客户主体。 -->
   <view class="sheet-mask" wx:if="{{roleSheetShow}}" bindtap="onRoleSheetClose">
     <view class="sheet" catchtap="noop">
-      <view class="sheet__title jade-section-title">修改角色</view>
+      <view class="sheet__title jade-section-title">修改岗位</view>
       <view
         class="sheet__row jade-body {{roleSheetPick === item.value ? 'sheet__row--on' : ''}}"
         wx:for="{{roleOptions}}"
@@ -190,6 +198,7 @@
         data-value="{{item.value}}"
         bindtap="onRolePick"
       >{{item.label}}</view>
+      <view class="cmd-note jade-order-row__line">客户转为员工后，职位为技术人员、业务员或财务；仍保留同一账号和历史账务，并从客户列表移入员工列表。</view>
       <view class="sheet__actions">
         <view class="sheet__btn sheet__btn--ghost jade-ghost-btn" bindtap="onRoleSheetClose" role="button" aria-label="取消">取消</view>
         <view class="sheet__btn jade-primary-btn" bindtap="onRoleSave" role="button" aria-label="保存角色">保存</view>
@@ -198,23 +207,55 @@
   </view>
 
   <!-- A03：备注编号弹层（updateCustomerV2；保存不改账号登录信息，空编号不显示占位） -->
-  <view class="sheet-mask" wx:if="{{codeSheetShow}}" bindtap="onCodeSheetClose">
+  <view class="sheet-mask" wx:if="{{codeSheetShow}}" style="{{sheetMaskStyle}}" bindtap="onCodeSheetClose">
     <view class="sheet" catchtap="noop">
-      <view class="sheet__title jade-section-title">备注编号</view>
+      <view class="sheet__title jade-section-title">编辑备注与客户资料</view>
       <view class="jade-error" wx:if="{{codeError}}">{{codeError}}</view>
-      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">客户名称</text><input class="cmd-input jade-customers-search__input" value="{{contactNick}}" bindinput="onCodeInput" data-field="contactNick" maxlength="60" /></view>
+      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">门店名称</text><input class="cmd-input jade-customers-search__input" value="{{contactNick}}" bindinput="onCodeInput" data-field="contactNick" maxlength="60" adjust-position="{{false}}" /></view>
       <view class="cmd-field">
         <text class="cmd-label jade-cd-data__label">联系手机</text>
         <view class="cmd-note jade-order-row__line" wx:if="{{phoneMasked}}">现有：{{phoneMasked}}（编辑框仅填新号码）</view>
-        <input class="cmd-input jade-customers-search__input" value="{{contactPhone}}" placeholder="留空则不修改" bindinput="onCodeInput" data-field="contactPhone" maxlength="20" />
+        <input class="cmd-input jade-customers-search__input" value="{{contactPhone}}" placeholder="留空则不修改" bindinput="onCodeInput" data-field="contactPhone" maxlength="20" adjust-position="{{false}}" />
       </view>
-      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">门店地址</text><input class="cmd-input jade-customers-search__input" value="{{contactAddress}}" bindinput="onCodeInput" data-field="contactAddress" maxlength="100" /></view>
-      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">内部编号（≤32 字）</text><input class="cmd-input jade-customers-search__input" value="{{codeInput}}" bindinput="onCodeInput" data-field="codeInput" maxlength="40" /></view>
+      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">门店地址</text><input class="cmd-input jade-customers-search__input" value="{{contactAddress}}" bindinput="onCodeInput" data-field="contactAddress" maxlength="100" adjust-position="{{false}}" /></view>
+      <view class="cmd-field"><text class="cmd-label jade-cd-data__label">备注（≤32 字）</text><input class="cmd-input jade-customers-search__input" value="{{codeInput}}" bindinput="onCodeInput" data-field="codeInput" maxlength="40" adjust-position="{{false}}" /></view>
       <view class="sheet__actions">
         <view class="sheet__btn sheet__btn--ghost fs-36" bindtap="onCodeSheetClose" role="button" aria-label="取消">取消</view>
         <view class="sheet__btn sheet__btn--primary fs-36" bindtap="onCodeSave" role="button" aria-label="保存">{{codeSaving ? '保存中…' : '保存'}}</view>
       </view>
-      <view class="cmd-note jade-order-row__line">编号空即不设置；不强制唯一；保存不改账号与登录凭证。</view>
+      <view class="cmd-note jade-order-row__line">备注优先显示在客户列表；不强制唯一；保存不改账号与登录凭证。</view>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{noteSheetShow}}" style="{{sheetMaskStyle}}" bindtap="onQuickNoteClose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet__title jade-section-title">客户备注</view>
+      <view class="jade-error" wx:if="{{noteError}}">{{noteError}}</view>
+      <view class="cmd-field">
+        <text class="cmd-label jade-cd-data__label">备注（≤32 字）</text>
+        <input class="cmd-input jade-customers-search__input" value="{{noteInput}}" bindinput="onQuickNoteInput" maxlength="40" adjust-position="{{false}}" placeholder="留空则恢复显示客户名称" />
+      </view>
+      <view class="sheet__actions">
+        <view class="sheet__btn sheet__btn--ghost fs-36" bindtap="onQuickNoteClose" role="button">取消</view>
+        <view class="sheet__btn sheet__btn--primary fs-36" bindtap="onQuickNoteSave" role="button">{{noteSaving ? '保存中…' : '保存备注'}}</view>
+      </view>
+      <view class="cmd-note jade-order-row__line">填写内容会自动保留到本次运行结束；切换身份时清除。</view>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{referenceSheetShow}}" bindtap="onReferenceSheetClose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet__title jade-section-title">参考油价</view>
+      <view class="jade-error" wx:if="{{referenceError}}">{{referenceError}}</view>
+      <view class="cmd-field">
+        <text class="cmd-label jade-cd-data__label">每升金额（元）</text>
+        <input class="cmd-input jade-customers-search__input" type="digit" value="{{referenceInput}}" placeholder="例如 7.50；留空表示未设置" bindinput="onReferenceInput" maxlength="8" />
+      </view>
+      <view class="sheet__actions">
+        <view class="sheet__btn sheet__btn--ghost fs-36" bindtap="onReferenceSheetClose" role="button" aria-label="取消">取消</view>
+        <view class="sheet__btn sheet__btn--primary fs-36" bindtap="onReferenceSave" role="button" aria-label="保存参考油价">{{referenceSaving ? '保存中…' : '保存'}}</view>
+      </view>
+      <view class="cmd-note jade-order-row__line">仅用于完成订单时自动计算应收金额，不会展示给客户。</view>
     </view>
   </view>
 

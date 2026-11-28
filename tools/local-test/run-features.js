@@ -147,21 +147,29 @@ must('F-05', 'AE-B02: legacy register refuses a new openid with zero auth writes
 });
 
 // ---------- refill reminder ----------
-must('F-06', 'oilRecord/list: brand new user is told to record once', {
+must('F-06', 'oilRecord/list: brand new user waits for five completed orders', {
   actor: USER1,
   seed: BASE,
   fn: () => oilRecord.main({ action: 'list' }),
   check: (res) => ({
-    pass: res.data.shouldRemind === true && res.data.remainPercent === null,
-    note: 'shouldRemind=' + res.data.shouldRemind + ' pct=' + res.data.remainPercent,
+    pass: res.data.shouldRemind === false && res.data.remainPercent === null &&
+      res.data.oilEstimate && res.data.oilEstimate.eligible === false,
+    note: 'shouldRemind=' + res.data.shouldRemind + ' pct=' + res.data.remainPercent +
+      ' reason=' + (res.data.oilEstimate && res.data.oilEstimate.reason),
   }),
 });
 
-must('F-07', 'oilRecord/list: 15% remaining DOES remind (threshold 20%)', {
+must('F-07', 'oilRecord/list: five-order estimate 15% DOES remind (threshold 20%)', {
   actor: USER1,
   seed: withRecords(
-    [{ _id: 'r1', user_openid: USER1, amount: 1, remain: 30, recorded_at: '2026-09-27' }],
-    [user(ADMIN, 'admin'), user(USER1, 'user', { oil_capacity: 200 }), user(USER2, 'user'), user(STAFF1, 'staff')]
+    [
+      { _id: 'r1', user_openid: USER1, actualLitres: 80, recorded_at: new Date(Date.now() - 5.133333 * 86400000).toISOString() },
+      { _id: 'r2', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 4.133333 * 86400000).toISOString() },
+      { _id: 'r3', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 3.133333 * 86400000).toISOString() },
+      { _id: 'r4', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 2.133333 * 86400000).toISOString() },
+      { _id: 'r5', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 1.133333 * 86400000).toISOString() },
+    ],
+    [user(ADMIN, 'admin'), user(USER1, 'user'), user(USER2, 'user'), user(STAFF1, 'staff')]
   ),
   fn: () => oilRecord.main({ action: 'list' }),
   check: (res) => ({
@@ -170,11 +178,17 @@ must('F-07', 'oilRecord/list: 15% remaining DOES remind (threshold 20%)', {
   }),
 });
 
-must('F-08', 'oilRecord/list: 50% remaining does NOT remind', {
+must('F-08', 'oilRecord/list: five-order estimate 50% does NOT remind', {
   actor: USER1,
   seed: withRecords(
-    [{ _id: 'r1', user_openid: USER1, amount: 1, remain: 100, recorded_at: '2026-09-27' }],
-    [user(ADMIN, 'admin'), user(USER1, 'user', { oil_capacity: 200 }), user(USER2, 'user'), user(STAFF1, 'staff')]
+    [
+      { _id: 'r1', user_openid: USER1, actualLitres: 80, recorded_at: new Date(Date.now() - 4.666667 * 86400000).toISOString() },
+      { _id: 'r2', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 3.666667 * 86400000).toISOString() },
+      { _id: 'r3', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 2.666667 * 86400000).toISOString() },
+      { _id: 'r4', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 1.666667 * 86400000).toISOString() },
+      { _id: 'r5', user_openid: USER1, actualLitres: 60, recorded_at: new Date(Date.now() - 0.666667 * 86400000).toISOString() },
+    ],
+    [user(ADMIN, 'admin'), user(USER1, 'user'), user(USER2, 'user'), user(STAFF1, 'staff')]
   ),
   fn: () => oilRecord.main({ action: 'list' }),
   check: (res) => ({
@@ -297,8 +311,8 @@ must('F-17', 'userList: no openid at all is UNAUTHORIZED', {
   check: (res) => ({ pass: codeOf(res) === 'UNAUTHORIZED', note: codeOf(res) }),
 });
 
-// ---------- schedule ----------
-must('F-18', 'shiftList/mine: own shifts only, ordered by date', {
+// ---------- retired schedule ----------
+must('F-18', 'shiftList/mine is retired and preserves rows', {
   actor: STAFF1,
   seed: withShifts([
     { _id: 's2', staff_openid: STAFF1, work_date: '2026-10-02', start_time: '09:00', end_time: '12:00' },
@@ -306,20 +320,19 @@ must('F-18', 'shiftList/mine: own shifts only, ordered by date', {
     { _id: 's3', staff_openid: STAFF2, work_date: '2026-10-01', start_time: '09:00', end_time: '12:00' },
   ]),
   fn: () => shiftList.main({ action: 'mine' }),
-  check: (res) => {
-    const list = res.data.list || [];
-    return { pass: list.length === 2 && list[0]._id === 's1', note: 'n=' + list.length + ' first=' + (list[0] && list[0]._id) };
+  check: (res, snap) => {
+    return { pass: codeOf(res) === 'FEATURE_RETIRED' && snap('shifts').length === 3, note: codeOf(res) + ', rows=' + snap('shifts').length };
   },
 });
 
-must('F-19', 'shiftList/all: admin filters by workDate', {
+must('F-19', 'shiftList/all is retired for administrators too', {
   actor: ADMIN,
   seed: withShifts([
     { _id: 's1', staff_openid: STAFF1, work_date: '2026-10-01', start_time: '09:00', end_time: '12:00' },
     { _id: 's2', staff_openid: STAFF2, work_date: '2026-10-02', start_time: '09:00', end_time: '12:00' },
   ]),
   fn: () => shiftList.main({ action: 'all', workDate: '2026-10-01' }),
-  check: (res) => ({ pass: (res.data.list || []).length === 1, note: 'n=' + (res.data.list || []).length }),
+  check: (res, snap) => ({ pass: codeOf(res) === 'FEATURE_RETIRED' && snap('shifts').length === 2, note: codeOf(res) + ', rows=' + snap('shifts').length }),
 });
 
 // ---------- 第 22 轮：门店码 / 归属（B22-2 / B22-4）----------

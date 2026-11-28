@@ -4,10 +4,13 @@
 const path = require('path');
 const Module = require('module');
 const suite = process.argv[2];
-if (!['books', 'statistics', 'customers'].includes(suite)) throw new Error('Expected books/statistics/customers');
+if (!['books', 'statistics', 'customers', 'confirmation', 'coupon-reservation'].includes(suite)) {
+  throw new Error('Expected books/statistics/customers/confirmation/coupon-reservation');
+}
 const originalLoad = Module._load;
 const wrapped = new WeakSet();
-const targets = ['ledgerBook', 'ledgerList', 'statistics', 'userList'].map(n => path.resolve(__dirname, '../../../cloudfunctions', n, 'index.js'));
+const targets = ['ledgerBook', 'ledgerList', 'ledgerExport', 'statistics', 'userList', 'coupon', 'oilRequest', 'oilRecord', 'staffNote']
+  .map(n => path.resolve(__dirname, '../../../cloudfunctions', n, 'index.js'));
 Module._load = function (request, parent, main) {
   const filename = Module._resolveFilename(request, parent, main);
   const result = originalLoad.apply(this, arguments);

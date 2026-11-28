@@ -9,7 +9,7 @@ const phoneCode = require('./phone-code');
 const passwordState = require('./password-state');
 const requestProof = require('./request-proof');
 
-const CONTRACT_REVISION = 'ae-20261029-v1';
+const CONTRACT_REVISION = 'ae-20261108-v1';
 const PROOF_TTL_MS = 5 * 60 * 1000;
 const REQUEST_TTL_MS = 48 * 60 * 60 * 1000;
 const FAIL_WINDOW_MS = 15 * 60 * 1000;

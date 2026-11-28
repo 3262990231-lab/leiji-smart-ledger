@@ -5,11 +5,12 @@
       <view class="jade-main-note jade-main-eyebrow">分享</view>
       <view class="jade-main-gold" aria-hidden="{{true}}"></view>
       <view class="jade-main-title">推荐程序</view>
-      <view class="jade-main-note jade-main-sub">分享给需要的朋友</view>
+      <view class="jade-main-note jade-main-sub">{{publicAgentCode ? '分享后默认填入代理码 ' + publicAgentCode : '分享给需要的朋友'}}</view>
     </view>
     <view class="jade-main-work">
       <view class="jade-main-panel">
-        <view class="jade-main-note">点击按钮，通过微信分享程序。普通分享不包含账号或专属推广信息。</view>
+        <view class="jade-main-note">老板分享会自动带上当前代理码；对方进入后仍需主动确认绑定，不会自动加入。</view>
+        <view class="jade-main-note" wx:if="{{loadError}}">{{loadError}}</view>
         <button class="jade-button jade-main-primary" open-type="share">分享给好友</button>
       </view>
       <view class="jade-safe-end"></view>

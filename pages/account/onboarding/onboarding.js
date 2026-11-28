@@ -1,15 +1,17 @@
 'use strict';
 const session = require('../../../utils/session-state');
 const nav = require('../../../utils/nav');
-const FIELDS = ['displayName', 'contactPhone', 'shopName', 'shopAddress', 'tenantDisplayName'];
+const FIELDS = ['displayName', 'shopName', 'shopAddress', 'tenantDisplayName'];
 const lengthOf = s => Array.from(String(s).trim()).length;
 const sameAccount = (ticket, accountId) => session.capture().generation === ticket.generation && session.authState().accountId === accountId;
+const accountStillCurrent = accountId => session.authState().accountId === accountId;
 Page({
-  data: { loading: true, loaded: false, saving: false, identity: '', displayName: '', contactPhone: '', shopName: '', shopAddress: '',
-    tenantDisplayName: '', errorMessage: '', conflict: false, returnIdentity: '', theme: '' },
+  data: { loading: true, loaded: false, saving: false, continuing: false, continuationReady: false,
+    identity: '', displayName: '', contactPhone: '', shopName: '', shopAddress: '',
+    tenantDisplayName: '', errorMessage: '', statusMessage: '', conflict: false, returnIdentity: '', theme: '' },
   onLoad() { return this.loadProfile(false); },
   async loadProfile(discard) {
-    if (this._loading || this.data.saving) return;
+    if (this._loading || this.data.saving || this.data.continuing) return;
     this._loading = true;
     const ticket = session.capture();
     const accountId = session.authState().accountId;
@@ -31,6 +33,7 @@ Page({
       const draft = session.entryDraft();
       this._initial = JSON.stringify(FIELDS.map(k => initial[k] || ''));
       this.setData(Object.assign({}, initial, draft || {}, { identity, loading: false, loaded: true, conflict: false,
+        continuationReady: false, continuing: false, statusMessage: '',
         returnIdentity: session.entryReturnIdentity() || '', theme: session.themeOf(a.accountId) }));
       this._saveRequest = null;
     } catch (e) { if (!this._unloaded && session.isCurrent(ticket)) this.setData({ loading: false, loaded: false, errorMessage: e.message || '资料读取失败，不能保存空表单' }); }
@@ -38,18 +41,18 @@ Page({
   },
   onInput(e) {
     const key = e.currentTarget.dataset.field;
-    if (!this.data.loaded || this.data.saving || !FIELDS.includes(key)) return;
+    if (!this.data.loaded || this.data.saving || this.data.continuing || this.data.continuationReady || !FIELDS.includes(key)) return;
     this.setData({ [key]: e.detail.value });
     session.entryDraft(session.pick(this, FIELDS));
   },
   dirty() { return this.data.loaded && this._initial !== JSON.stringify(FIELDS.map(k => this.data[k] || '')); },
   async onReload() {
-    if (this.data.saving) return;
+    if (this.data.saving || this.data.continuing) return;
     if (this.dirty() && !await session.confirmLeave(this, true, false)) return;
     return this.loadProfile(true);
   },
   async onSave() {
-    if (!this.data.loaded || this.data.saving || this.data.conflict) return;
+    if (!this.data.loaded || this.data.saving || this.data.continuing || this.data.continuationReady || this.data.conflict) return;
     const d = this.data, personalProfile = { displayName: d.displayName.trim(), contactPhone: d.contactPhone.trim() };
     let error = '';
     if (lengthOf(personalProfile.displayName) < 1 || lengthOf(personalProfile.displayName) > 50) error = '个人称呼需为 1—50 个字';
@@ -66,21 +69,43 @@ Page({
     const accountId = session.authState().accountId;
     session.entryDraft(session.pick(this, FIELDS));
     let saved = false;
-    this.setData({ saving: true, errorMessage: '' });
+    this.setData({ saving: true, errorMessage: '', statusMessage: '', continuationReady: false });
     try {
       await session.saveEntryProfile(fields);
       saved = true;
       if (this._unloaded || !session.isCurrent(ticket)) return;
       session.entryDraft(null);
-      const out = await session.continueEntry();
-      if (!this._unloaded && sameAccount(ticket, accountId) && out && out.url) wx.redirectTo({ url: out.url });
-      else if (!this._unloaded && sameAccount(ticket, accountId)) this.setData({ loaded: false, errorMessage: '资料已保存，经营上下文尚未就绪，请重新核对后继续' });
+      this.setData({ saving: false, continuationReady: true, statusMessage: '资料已保存，正在建立经营身份…' });
     } catch (e) {
-      if (saved && !this._unloaded && sameAccount(ticket, accountId)) { this.setData({ loaded: false, errorMessage: '资料已保存，进入核实未完成，请重新读取后继续；不会重复保存' }); return; }
       if (!this._unloaded && session.isCurrent(ticket)) this.setData({ conflict: e.code === 'VERSION_CONFLICT', errorMessage: e.code === 'VERSION_CONFLICT' ? '资料版本已变化。本次输入保留，请明确重新读取后再保存' : (e.message || '保存结果未确认，请核对；不会自动重发') });
     } finally { if (!this._unloaded && sameAccount(ticket, accountId)) this.setData({ saving: false }); }
+    if (saved && !this._unloaded && sameAccount(ticket, accountId)) {
+      return this.continueSavedProfile(ticket, accountId);
+    }
   },
-  beforeLeave() { return session.confirmLeave(this, this.dirty(), this.data.saving); },
+  async continueSavedProfile(ticket, accountId) {
+    if (!this.data.continuationReady || this.data.continuing) return;
+    this.setData({ continuing: true, errorMessage: '', statusMessage: '资料已保存，正在建立经营身份…' });
+    try {
+      const out = await session.continueEntry();
+      if (this._unloaded || !accountStillCurrent(accountId)) return;
+      if (out && (out.error || out.pendingLogin === true && out.deviceResumeEnabled !== true)) {
+        this.setData({ errorMessage: ((out.error && out.error.message) || '进入核实未完成') + '；资料已保存，不会重复保存。' });
+      } else if (out && out.url) wx.redirectTo({ url: out.url });
+      else this.setData({ statusMessage: '资料已保存，经营身份尚未就绪。请点击“继续建立身份”。' });
+    } catch (e) {
+      if (!this._unloaded && accountStillCurrent(accountId)) {
+        this.setData({ errorMessage: (e.message || '进入核实未完成') + '；资料已保存，不会重复保存。' });
+      }
+    } finally {
+      if (!this._unloaded && accountStillCurrent(accountId)) this.setData({ continuing: false });
+    }
+  },
+  onContinueSaved() {
+    if (!this.data.continuationReady || this.data.saving || this.data.continuing) return;
+    return this.continueSavedProfile(session.capture(), session.authState().accountId);
+  },
+  beforeLeave() { return session.confirmLeave(this, this.dirty(), this.data.saving || this.data.continuing); },
   async onBack() {
     if (!await this.beforeLeave()) return;
     if (this.data.returnIdentity) {

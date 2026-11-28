@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const Module = require('module');
+const childProcess = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const MOCK = path.join(ROOT, 'tools', 'local-test', 'mock-cloud.js');
@@ -24,6 +25,19 @@ Module._resolveFilename = function (request, parent, isMain, options) {
   return originalResolve.call(this, request, parent, isMain, options);
 };
 
+const RUNTIME_CANDIDATES = [
+  path.join(ROOT, 'output', 'jade-v2-1', 'B02', 'runtime', 'node_modules'),
+  path.join(ROOT, 'output', 'jade-v2-1', 'r6-client-ledger-reminder-20261124',
+    'deploy-20261124-name-debt', 'readback', 'ledgerExport', 'node_modules'),
+];
+const RUNTIME_NODE_MODULES = RUNTIME_CANDIDATES.filter(function (candidate) {
+  return fs.existsSync(path.join(candidate, 'exceljs')) && fs.existsSync(path.join(candidate, 'jszip'));
+})[0];
+if (RUNTIME_NODE_MODULES) {
+  process.env.NODE_PATH = (process.env.NODE_PATH ? process.env.NODE_PATH + path.delimiter : '') + RUNTIME_NODE_MODULES;
+  Module._initPaths();
+}
+
 const mock = require(MOCK).__mock;
 const ledgerBook = require(path.join(ROOT, 'cloudfunctions', 'ledgerBook', 'index.js'));
 const ledgerList = require(path.join(ROOT, 'cloudfunctions', 'ledgerList', 'index.js'));
@@ -31,9 +45,19 @@ const ledgerExport = require(path.join(ROOT, 'cloudfunctions', 'ledgerExport', '
 const contextV2 = require(path.join(ROOT, 'cloudfunctions', 'ledgerBook', 'lib', 'context-v2.js'));
 
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'books.json'), 'utf8'));
-const HEAD = JSON.parse(fs.readFileSync(
-  path.join(ROOT, 'output', 'jade-v2-delivery', 'X00', 'baseline-B05.json'), 'utf8'
-)).head;
+let HEAD = 'working-tree';
+const BASELINE_B05 = path.join(ROOT, 'output', 'jade-v2-delivery', 'X00', 'baseline-B05.json');
+if (fs.existsSync(BASELINE_B05)) {
+  HEAD = JSON.parse(fs.readFileSync(BASELINE_B05, 'utf8')).head;
+} else {
+  try {
+    HEAD = childProcess.execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch (err) {
+    HEAD = 'working-tree';
+  }
+}
 const MONTH = F.meta.period;
 
 function sha256(text) {
@@ -204,21 +228,31 @@ async function main() {
       bookId: 'work:leicheng', direction: 'expense', categoryKey: 'other', categoryText: '测试', amountCents: 500,
       occurredAt: new Date(F.meta.base).toISOString(), clientRequestId: idem('b03b'),
     }));
+    // 账单页“记一笔”在工作账本默认路径不会携带 bookId；服务端必须稳定落到 work。
+    const addDefault = await callL(v2('addManual', owner, {
+      direction: 'income', categoryKey: 'fuel', amountCents: 1,
+      occurredAt: new Date(F.meta.base).toISOString(), clientRequestId: idem('b03-default-work'),
+    }));
     const beforeConfirm = mock.snapshot('ledger_entries').filter(function (r) { return r._id === 'e-pending'; })[0];
     const listA = await callL(v2('list', finA, { bookId: 'manual-a', month: MONTH, confirmState: 'all', limit: 200 }));
     const rawPending = mock.snapshot('ledger_entries').filter(function (r) { return r._id === 'e-pending'; })[0];
     const confirm = await callL(v2('confirmManual', finA, { id: 'e-pending', bookId: 'manual-a', clientRequestId: idem('b03c') }));
     const afterConfirm = mock.snapshot('ledger_entries').filter(function (r) { return r._id === 'e-pending'; })[0];
     const addedRow = mock.snapshot('ledger_entries').filter(function (r) { return r._id === addFin.data.id; })[0];
+    const defaultRow = addDefault.code === 0
+      ? mock.snapshot('ledger_entries').filter(function (r) { return r._id === addDefault.data.id; })[0]
+      : null;
     return {
       pass: addFin.code === 0 && addFin.data.confirmed === true &&
         addOwner.code === 0 && addOwner.data.confirmed === true &&
+        addDefault.code === 0 && defaultRow && defaultRow.bookId === 'work:leicheng' &&
         beforeConfirm.confirmed === false && rawPending.confirmed === false &&
         listA.code === 0 &&
         confirm.code === 0 && confirm.data.confirmed === true &&
         afterConfirm.confirmed === true && afterConfirm.version === 2 &&
         addedRow.amountCents === 1234 && addedRow.amount === 12.34 && addedRow.bookId === 'manual-a',
       note: 'finance录入=' + addFin.data.confirmed + ' admin录入=' + addOwner.data.confirmed +
+        ' 默认工作账本=' + addDefault.code + '/' + (defaultRow && defaultRow.bookId) +
         ' 旧pending列出后仍未确认=' + (rawPending.confirmed === false) + ' finance确认=' + confirm.code +
         ' 双写=' + addedRow.amountCents + '/' + addedRow.amount + '（订单/用券归 B07）',
     };

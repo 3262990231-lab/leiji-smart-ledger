@@ -96,11 +96,12 @@ test('JF-14', '同账号换角色也拒绝旧响应', async () => {
   wait.resolve({ result: { ok: true, data: 'old-role' } });
   await refused(work, 'SESSION_CHANGED');
 });
-test('JF-15', '品牌只显示完整文字，空代理仅绿创', () => {
+test('JF-15', '品牌只显示完整文字，空代理仅磊记', () => {
   const brand = component('brand-mark', {});
-  assert.strictEqual(brand.data.name, '绿创');
-  brand.setData({ agentName: '莆田' }); assert.strictEqual(brand.data.name, '绿创 · 莆田');
-  brand.setData({ agentName: '  ' }); assert.strictEqual(brand.data.name, '绿创');
+  assert.strictEqual(brand.data.name, '磊记');
+  brand.setData({ agentName: '莆田' }); assert.strictEqual(brand.data.name, '磊记 · 莆田');
+  brand.setData({ agentName: 'vxggq5-c72973' }); assert.strictEqual(brand.data.name, '磊记');
+  brand.setData({ agentName: '  ' }); assert.strictEqual(brand.data.name, '磊记');
   const src = text('components/brand-mark/brand-mark.wxml');
   assert(!/<image|<button|bindtap|catchtap/.test(src));
   assert(src.includes('aria-label="{{readingName}}"') && src.includes('aria-hidden="{{true}}"'));
@@ -108,7 +109,7 @@ test('JF-15', '品牌只显示完整文字，空代理仅绿创', () => {
 test('JF-16', '品牌13px/500且深浅底只改变字色，长名不截断', () => {
   const name = '很长的区域代理名称'.repeat(5);
   const brand = component('brand-mark', { agentName: name });
-  assert.strictEqual(brand.data.name, '绿创 · ' + name);
+  assert.strictEqual(brand.data.name, '磊记 · ' + name);
   assert(brand.data.textStyle.includes('#173E32'));
   brand.setData({ tone: 'jade' }); assert(brand.data.textStyle.includes('#FFFFFF'));
   const css = text('components/brand-mark/brand-mark.wxss');

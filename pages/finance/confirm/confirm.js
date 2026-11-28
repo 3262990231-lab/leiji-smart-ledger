@@ -17,6 +17,7 @@ const CONFIG = require('../../../utils/config');
 const { roleOf, landingUrl } = require('../../../utils/nav');
 const session = require('../../../utils/session-state');
 const cache = require('../../../utils/cache');
+const imagePreview = require('../../../utils/image-preview');
 
 const FAIL_TEXT = {
   PAPER_NOT_CHECKED: '请先核对纸券面额与照片，并勾选「已收回原券」',
@@ -123,6 +124,8 @@ Page({
         couponText = '纸券 · 面额 ¥' + groupMoneyCents(paper ? paper.faceValueCents : 0) + '，人工核对并收回原券';
       }
       const actualLitres = raw.actualLitres === null || raw.actualLitres === undefined ? null : Number(raw.actualLitres);
+      const receivableCents = raw.receivableAmountCents === null || raw.receivableAmountCents === undefined
+        ? null : Number(raw.receivableAmountCents);
       this.setData({
         loading: false,
         readFailed: false,
@@ -134,6 +137,8 @@ Page({
           // 读面没有客户名（契约如此）：核对锚点 = 订单号 + 金额拆分 + 券证据 + 版本。
           orderId: raw.orderId ? String(raw.orderId) : '',
           actualText: actualLitres === null ? '' : String(actualLitres) + ' 升',
+          receivableText: Number.isInteger(receivableCents) && receivableCents >= 0
+            ? '¥' + groupMoneyCents(receivableCents) : '',
           paidText: '¥' + groupMoneyCents(Math.round(Number(raw.paidAmountCents) || 0)),
           debtText: '¥' + groupMoneyCents(Math.round(Number(raw.debtAmountCents) || 0)),
           consumptionText: '¥' + groupMoneyCents(Math.round(Number(raw.consumptionCents) || 0)),
@@ -168,14 +173,8 @@ Page({
   onPreviewPaper(e) {
     const files = this.data.record && Array.isArray(this.data.record.paperFiles) ? this.data.record.paperFiles : [];
     const index = Math.max(0, Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.index) || 0);
-    if (!files.length || index >= files.length || typeof wx.previewImage !== 'function') {
+    imagePreview.previewImages(files, index, function () {
       wx.showToast({ title: '照片暂时无法完整预览，请稍后重试', icon: 'none' });
-      return;
-    }
-    wx.previewImage({
-      current: files[index],
-      urls: files.slice(),
-      fail() { wx.showToast({ title: '照片暂时无法完整预览，请稍后重试', icon: 'none' }); },
     });
   },
 

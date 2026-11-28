@@ -9,8 +9,8 @@
 const CONFIG = {
   // 公司信息：复制给其他公司时，改这一段即可
   company: {
-    name: '绿创磊城新能源',
-    shortName: '绿创磊城',
+    name: '磊记磊城新能源',
+    shortName: '磊记磊城',
     // 客服电话：留空则前端不显示入口
     servicePhone: '',
   },
@@ -37,17 +37,17 @@ const CONFIG = {
       text: '#203129', muted: '#5D7066', inverseMuted: '#C3D6CA',
       divider: '#D7E2DA', inputBorder: '#84988C', gold: '#B79A63',
       goldInk: '#80612F', goldBg: '#F4ECDD', pending: '#936321', pendingBg: '#FFF1D9',
-      info: '#426B80', infoBg: '#E9F1F5', expense: '#896142',
+      info: '#426B80', infoBg: '#E9F1F5', expense: '#426B80',
       debt: '#C5221F', debtBg: '#FCEBEA', closed: '#54665B', closedBg: '#E9EDEB',
     },
     primary: '#7EDA84',   // 选中态（底部条当前格）/ 主按钮底色
     inactive: '#CDCDCD',  // 未选中态
     ledgerSurfaceText: '#173A1B', // 账面绿色统计区深色字；与 primary 配套，避免页面散落色值
     // 账面**日卡头顶**与**明细行**的进出金额色。页面（含 utils/ledger.js）只引用这两个键，不写色值。
-    // ⚠️ JADE-02-A03-R3（§6.3-10）：收入 = 正文深色 `#203129`（不再用绿）、支出 = 金棕 `#896142`；
+    // ⚠️ R6：收入 = 正文深色 `#203129`，支出 = 蓝灰 `#426B80`；
     //    **欠款才用红**（`jade.debt = #C5221F`，账面不显示欠款，红不再与支出共用）。
     ledgerIncomeText: '#203129',
-    ledgerExpenseText: '#896142',
+    ledgerExpenseText: '#426B80',
     // 第 19 轮 A19-3：深色提示框（线 A 用它做样式；页面 / 组件不写色值）
     tipSurface: '#2E3338',   // 深灰底
     tipText: '#FFFFFF',      // 白字
@@ -106,13 +106,11 @@ const CONFIG = {
     // 微信JS运行时不能require app.json；注册源仍是app.json，离线回归核两表完全一致。
     registeredPages: [
       'pages/index/index',
-      'pages/workbench/workbench',
       'pages/register/register',
       'pages/user/home/home',
       'pages/user/service/service',
       'pages/user/request/request',
       'pages/user/progress/progress',
-      'pages/staff/schedule/schedule',
       'pages/staff/requests/requests',
       'pages/staff/requests/detail',
       'pages/staff/record/record',
@@ -121,13 +119,12 @@ const CONFIG = {
       'pages/finance/ledger-detail/ledger-detail',
       'pages/admin/users/users',
       'pages/admin/agent-code/agent-code',
+      'pages/admin/agent-plan/agent-plan',
       'pages/admin/user-detail/user-detail',
       // JADE-V2-A02 补充 01（X 授权，按 app.json 顺序追加）：账号域 7 页随包注册；
       // 既有 17 条一字未动；账号页不是导航键目的地，availableKeys 行为不变（JF-48 守）。
       'pages/account/login/login',
       'pages/account/register/register',
-      'pages/account/recover/recover',
-      'pages/account/security/security',
       'pages/account/identity/identity',
       'pages/account/bind/bind',
       'pages/account/activation/activation',
@@ -198,6 +195,7 @@ const CONFIG = {
   COLLECTION: {
     USERS: 'users',
     OIL_RECORDS: 'oil_records',
+    OIL_REMINDER_PROFILES: 'oil_reminder_profiles',
     LEDGER_ENTRIES: 'ledger_entries',
     SHIFTS: 'shifts',
     SERVICE_ITEMS: 'service_items',
@@ -306,9 +304,15 @@ const CONFIG = {
     // 第 19 轮 B19-6②：引线标签只标**前 2 名**（图上写字的唯一开口，别再放开更多）
     chartLeaderLabelCount: 2,
     categories: [
+      { key: 'transport', text: '运输', icon: '运' },
+      { key: 'purchase', text: '进货', icon: '进' },
       { key: 'fuel', text: '加油', icon: '油' },
-      { key: 'stove', text: '灶具', icon: '灶' },
+      { key: 'loss', text: '损耗', icon: '损' },
       { key: 'reimbursement', text: '报销', icon: '报' },
+      { key: 'travel', text: '差旅', icon: '差' },
+      { key: 'stove', text: '灶具', icon: '灶' },
+      { key: 'deposit', text: '押金', icon: '押' },
+      { key: 'oil_barrel', text: '油桶', icon: '桶' },
       { key: 'other', text: '其他', icon: '其' },
     ],
   },
@@ -431,6 +435,7 @@ const CONFIG = {
   //   ② 管理员"暂时解开"（`userList.unlockDebt`），到期自动恢复限制。
   //   给了准数**只改这一段 + 云函数那份副本**，逻辑不用动。
   debt: {
+    reviewLimit: 1000,        // 累计欠款 > 该值（元）→ 提交前软提醒
     limit: 2500,             // 累计欠款 ≥ 该值（元）→ 触发限制【需求方定】
     blockNewRequests: true,  // 限制内容：禁止提交新申报
     // 第 4 轮：管理员"暂时解开"的天数。到期自动恢复限制（判定时比时间，不做定时任务）。

@@ -23,16 +23,16 @@ function read(relative) {
   return fs.readFileSync(path.join(root, relative), 'utf8');
 }
 
-test('migration route is registered', function () {
+test('migration route is retired from app.json', function () {
   const app = JSON.parse(read('app.json'));
-  assert(app.pages.includes('pages/admin/migration/migration'));
+  assert(!app.pages.includes('pages/admin/migration/migration'));
 });
 
-test('owner entry is visible and navigates to migration page', function () {
+test('owner migration entry is hidden and not wired', function () {
   const wxml = read('pages/common/mine/mine.wxml');
   const js = read('pages/common/mine/mine.js');
-  assert(wxml.includes('wx:if="{{isOwner}}"'));
-  assert(js.includes('/pages/admin/migration/migration'));
+  assert(!wxml.includes('迁移账号映射'));
+  assert(!js.includes('/pages/admin/migration/migration'));
 });
 
 test('migration page sends strict context-backed requests', function () {
@@ -46,12 +46,14 @@ test('migration page sends strict context-backed requests', function () {
   assert(page.includes('clientRequestId'));
 });
 
-test('login sheet defaults to WeChat and hides unavailable SMS mode', function () {
+test('login sheet defaults to phone quick verification and hides unavailable SMS mode', function () {
   const js = read('components/login-sheet/login-sheet.js');
   const wxml = read('components/login-sheet/login-sheet.wxml');
-  assert(js.includes("mode: 'wechat'"));
+  assert(js.includes("mode: 'wechatPhone'"));
   assert(js.includes("smsAvailable: false"));
   assert(wxml.includes('smsAvailable && mode !=='));
+  assert(wxml.includes('open-type="getPhoneNumber"'));
+  assert(!wxml.includes('密码登录'));
 });
 
 console.log(`PAGE PASS=${pass} FAIL=${fail}`);

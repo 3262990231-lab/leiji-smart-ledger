@@ -1600,15 +1600,15 @@ new file mode 100644
 +    agentName: { type: String, value: '' },
 +    tone: { type: String, value: 'light' },
 +  },
-+  data: { name: '绿创', readingName: '绿创', textStyle: 'color:' + CONFIG.THEME.jade.brand + ';' },
++  data: { name: '磊记', readingName: '磊记', textStyle: 'color:' + CONFIG.THEME.jade.brand + ';' },
 +  observers: { 'agentName, tone': function () { this.refresh(); } },
 +  lifetimes: { attached: function () { this.refresh(); } },
 +  methods: {
 +    refresh: function () {
 +      const agent = String(this.data.agentName || '').trim();
 +      this.setData({
-+        name: agent ? '绿创 · ' + agent : '绿创',
-+        readingName: agent ? '绿创，' + agent : '绿创',
++        name: agent ? '磊记 · ' + agent : '磊记',
++        readingName: agent ? '磊记，' + agent : '磊记',
 +        textStyle: 'color:' + (this.data.tone === 'jade' ? CONFIG.THEME.jade.surface : CONFIG.THEME.jade.brand) + ';',
 +      });
 +    },
@@ -1724,11 +1724,11 @@ new file mode 100644
 +  wait.resolve({ result: { ok: true, data: 'old-role' } });
 +  await refused(work, 'SESSION_CHANGED');
 +});
-+test('JF-15', '品牌只显示完整文字，空代理仅绿创', () => {
++test('JF-15', '品牌只显示完整文字，空代理仅磊记', () => {
 +  const brand = component('brand-mark', {});
-+  assert.strictEqual(brand.data.name, '绿创');
-+  brand.setData({ agentName: '莆田' }); assert.strictEqual(brand.data.name, '绿创 · 莆田');
-+  brand.setData({ agentName: '  ' }); assert.strictEqual(brand.data.name, '绿创');
++  assert.strictEqual(brand.data.name, '磊记');
++  brand.setData({ agentName: '莆田' }); assert.strictEqual(brand.data.name, '磊记 · 莆田');
++  brand.setData({ agentName: '  ' }); assert.strictEqual(brand.data.name, '磊记');
 +  const src = text('components/brand-mark/brand-mark.wxml');
 +  assert(!/<image|<button|bindtap|catchtap/.test(src));
 +  assert(src.includes('aria-label="{{readingName}}"') && src.includes('aria-hidden="{{true}}"'));
@@ -1736,7 +1736,7 @@ new file mode 100644
 +test('JF-16', '品牌13px/500且深浅底只改变字色，长名不截断', () => {
 +  const name = '很长的区域代理名称'.repeat(5);
 +  const brand = component('brand-mark', { agentName: name });
-+  assert.strictEqual(brand.data.name, '绿创 · ' + name);
++  assert.strictEqual(brand.data.name, '磊记 · ' + name);
 +  assert(brand.data.textStyle.includes('#173E32'));
 +  brand.setData({ tone: 'jade' }); assert(brand.data.textStyle.includes('#FFFFFF'));
 +  const css = text('components/brand-mark/brand-mark.wxss');
@@ -2000,7 +2000,7 @@ new file mode 100644
 +
 +## 2. 实现内容及接入限制
 +
-+- 新建纯文字 brand-mark 四件套，完整“绿创 · 真实代理名”，空代理仅“绿创”；13px/500，原字体栈，无图形、底色或点击动作。静态辅助阅读只标一次完整名称，子文字 aria-hidden；实际读屏仍未采集。
++- 新建纯文字 brand-mark 四件套，完整“磊记 · 真实代理名”，空代理仅“磊记”；13px/500，原字体栈，无图形、底色或点击动作。静态辅助阅读只标一次完整名称，子文字 aria-hidden；实际读屏仍未采集。
 +- 新建 styles/jade.wxss，通过 app.wxss 首行 import 引入。仅 jade 作用域生效；用户/管理双密度、状态边条、欠款红与普通支出分开。原 fs-* 刻度、旧 THEME 和管理页样式保留。全局字号仍在 app.wxss/import 链，不新添页级字号。
 +- 顶栏 opt-in 属性 jade/tone/density/showBrand/agentName；保留旧模式、返回栈判断和原胶囊尺寸算法。用户48px、管理44px热区；长代理名允许换行，实际导航高度测量回填占位。墨玉深底只是显式组件属性，不重染旧管理页。
 +- 底栏 opt-in jade；用户四格配置顺序 fuel/progress/about/home，文案“我的”，复用现有线性位图。**当前 app.json 未登记 progress 且四件套未创建，实际只渲染可达的 fuel/about/home 三格**。工作人员/财务/老板维持 2/2/3，不挂未来统计。可达格源自实际注册路由。
@@ -2213,7 +2213,7 @@ new file mode 100644
 +JF-12 PASS 慢响应在换账号后不能交给调用页
 +JF-13 PASS 同账号换租户也拒绝旧响应
 +JF-14 PASS 同账号换角色也拒绝旧响应
-+JF-15 PASS 品牌只显示完整文字，空代理仅绿创
++JF-15 PASS 品牌只显示完整文字，空代理仅磊记
 +JF-16 PASS 品牌13px/500且深浅底只改变字色，长名不截断
 +JF-17 PASS 用户四格目标已定义，未登记progress不渲染死入口
 +JF-18 PASS 工作人员/财务/老板2/2/3，财务无分析，老板不挂统计空页

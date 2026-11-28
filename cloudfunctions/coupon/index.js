@@ -134,7 +134,9 @@ function userSelfOf(loaded) {
 
 function extraParams(event, allowed) {
   return Object.keys(event).filter(function (key) {
-    return key !== 'schemaVersion' && key !== 'action' && key !== 'contextToken' && allowed.indexOf(key) === -1;
+    // WeChat injects these transport objects; identity still comes only from verified contextToken.
+    return key !== 'userInfo' && key !== 'tcbContext' &&
+      key !== 'schemaVersion' && key !== 'action' && key !== 'contextToken' && allowed.indexOf(key) === -1;
   });
 }
 
@@ -439,4 +441,5 @@ exports._test = {
   },
   couponIdOf: lifecycle.couponIdOf,
   stateOf: lifecycle.stateOf,
+  extraParams: extraParams,
 };

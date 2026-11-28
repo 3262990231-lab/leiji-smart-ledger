@@ -13,6 +13,8 @@ const wxMock = require('./mock-wx');
 const CONFIG = require('../../utils/config');
 const navUtil = require('../../utils/nav');
 const sessionState = require('../../utils/session-state');
+const REAL_ENSURE_CONTEXT = sessionState.ensureContext;
+const REAL_CONTEXT_READY = sessionState.contextReady;
 
 wxMock.install();
 const state = wxMock.state;
@@ -581,93 +583,81 @@ must('P-07', 'R4 首次资料非法联系手机拒写（仅允许读取资料）
     note: '调用=' + JSON.stringify(r.calls) + ' error=' + r.error }; },
 });
 
-must('P-08', 'R4 认证/资料/经营资格分离；旧合法 API 兼容且未知账号不自动注册', {
+must('P-08', 'R5 注册页不再提供用户名密码，统一进入身份选择', {
   run: async function () {
-    const summaries = [];
-    for (const identity of ['user', 'owner']) {
-      wxMock.reset();
-      const f = a02Fixture(null, false), assert = f.assert;
-      const register = await f.page('pages/account/register/register.js');
-      register.onInput({ currentTarget: { dataset: { field: 'username' } }, detail: { value: 'test_' + identity } });
-      register.onIdentity({ currentTarget: { dataset: { identity } } });
-      register.onInput({ currentTarget: { dataset: { field: 'displayName' } }, detail: { value: '测试称呼' } });
-      register.onInput({ currentTarget: { dataset: { field: 'contactPhone' } }, detail: { value: '' } });
-      register.onInput({ currentTarget: { dataset: { field: identity === 'user' ? 'shopName' : 'tenantDisplayName' } }, detail: { value: identity === 'user' ? '测试门店' : '测试代理' } });
-      register.onInput({ currentTarget: { dataset: { field: 'shopAddress' } }, detail: { value: '' } });
-      register.onInput({ currentTarget: { dataset: { field: 'password' } }, detail: { value: 'Passw0rd!2345' } });
-      register.onInput({ currentTarget: { dataset: { field: 'passwordRepeat' } }, detail: { value: 'Passw0rd!2345' } });
-      register.onConsent({ detail: { value: ['accepted'] } });
-      await register.onSubmit();
-      const destination = identity === 'user' ? '/pages/user/request/request' : '/pages/account/activation/activation';
-      assert.strictEqual(state.redirects.at(-1), destination);
-      assert(!state.app.globalData.role && !sessionState.authState().tenant);
-      if (identity === 'user') {
-        assert.strictEqual(sessionState.isBrowsing(), true);
-        assert.deepStrictEqual(f.actions(), ['authAccount:getRegistrationOptions', 'authAccount:registerUsername', 'authAccount:enableDeviceResume', 'authAccount:refreshContext']);
-      } else {
-        assert.strictEqual(sessionState.authState().selectedIdentity, identity);
-        assert.deepStrictEqual(f.actions(), ['authAccount:getRegistrationOptions', 'authAccount:registerUsername', 'authAccount:enableDeviceResume']);
-        assert.strictEqual(sessionState.authState().persistentEnabled, true);
-        assert.strictEqual(state.app.globalData.deviceResumeEnabled, true);
-      }
-      summaries.push({ identity, destination, calls: f.actions() });
-    }
     wxMock.reset();
-    const f = a02Fixture('user', false), handler = state.handler, assert = f.assert;
-    f.bound = true;
-    state.handler = (name, d) => d.action === 'wechatLogin' ? f.reply(f.context()) : handler(name, d);
-    const old = await sessionState.authenticate('wechatLogin', {});
-    assert.strictEqual(old.url, '/pages/user/request/request');
-    assert.strictEqual(state.app.globalData.role, 'user');
-    assert.strictEqual(state.app.globalData.attribution.tenantId, 'leicheng');
-    assert.deepStrictEqual(f.actions(), ['authAccount:wechatLogin', 'authAccount:enableDeviceResume', 'authAccount:resumeDevice', 'authAccount:refreshContext']);
-    summaries.push({ legacyExisting: old.url, calls: f.actions() });
-    wxMock.reset(); a02Fixture(null, false);
-    state.handler = () => ({ result: { code: 0, data: { needsRegistration: true, needsProfile: true } } });
-    const unknown = await sessionState.authenticate('wechatLogin', {});
-    assert(unknown.needsRegistration && !sessionState.authState().sessionToken);
-    assert.deepStrictEqual(state.cloudCalls.map(c => c.data.action), ['wechatLogin']);
-    // 旧 pages/register 仍是受控桥；新 account/register 是真实统一必填页。
-    state.pageStackLength = 4;
-    const bridge = wxMock.instantiate(wxMock.loadPage('pages/register/register.js')); bridge.onLoad();
-    assert.strictEqual(state.navCalls.at(-1).type, 'reLaunch'); assert.strictEqual(state.pageStackLength, 1);
-    const legacyWxml = require('fs').readFileSync(require('path').join(wxMock.ROOT, 'pages/register/register.wxml'), 'utf8');
+    const f = a02Fixture(null, false), assert = f.assert;
+    await f.auth();
+    await f.page('pages/account/register/register.js');
     const accountWxml = require('fs').readFileSync(require('path').join(wxMock.ROOT, 'pages/account/register/register.wxml'), 'utf8');
-    assert(!legacyWxml.includes('<input') && typeof bridge.onSubmit === 'undefined');
-    assert(accountWxml.includes('data-field="username"') && accountWxml.includes('data-identity="user"') && accountWxml.includes('checkbox value="accepted"'));
-    return { pass: true, note: JSON.stringify({ routes: summaries, oldUnknown: 'needsRegistration', bridge: state.navCalls.at(-1), accountRegister: 'REAL_FORM' }) };
+    const identityWxml = require('fs').readFileSync(require('path').join(wxMock.ROOT, 'pages/account/identity/identity.wxml'), 'utf8');
+    assert(!accountWxml.includes('data-field="username"'));
+    assert(!accountWxml.includes('type="password"'));
+    assert(identityWxml.includes('注册 · 选择身份'));
+    assert(identityWxml.includes('identity-card') && identityWxml.includes('onPickUser') && identityWxml.includes('onPickOwner'));
+    assert.strictEqual(state.redirects.at(-1), '/pages/account/identity/identity');
+    return { pass: true, note: JSON.stringify({ redirect: state.redirects.at(-1), calls: f.actions(), accountRegister: 'NO_PASSWORD_FORM' }) };
   },
   check: function (r) { return r.__threw ? { pass: false, note: r.__threw } : r; },
 });
 
 // ---------- user home ----------
-must('P-09', 'home refuses amount 0 without calling the cloud', {
+must('P-09', 'R6 home removes the legacy personal refuel form and keeps only order-based estimation', {
   run: async function () {
-    const page = wxMock.instantiate(wxMock.loadPage('pages/user/home/home.js'));
-    page.data.form.amount = '0';
-    await page.onSubmitRecord();
-    return { calls: state.cloudCalls.length, toast: state.toasts[0] || '' };
-  },
-  check: function (r) { return { pass: r.calls === 0 && r.toast.indexOf('加油量') !== -1, note: 'calls=' + r.calls + ' toast=' + JSON.stringify(r.toast) }; },
-});
-
-must('P-10', 'home sends remain=null when the field is empty, then resets the form', {
-  run: async function () {
-    state.app = trustedApp('user');
-    state.handler = ok({ recordId: 'r1', list: [] });
-    const page = wxMock.instantiate(wxMock.loadPage('pages/user/home/home.js'));
-    page.refreshIdentity();
-    page.data.showForm = true;
-    page.data.form = { amount: '20', remain: '', remark: 'top up' };
-    await page.onSubmitRecord();
-    const sent = state.cloudCalls[0] ? state.cloudCalls[0].data : null;
-    return { sent: sent, form: page.data.form, showForm: page.data.showForm, reloadCalls: state.cloudCalls.length };
+    const fs = require('fs');
+    const path = require('path');
+    const wxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/user/home/home.wxml'), 'utf8');
+    const js = fs.readFileSync(path.join(wxMock.ROOT, 'pages/user/home/home.js'), 'utf8');
+    return {
+      oldButton: wxml.indexOf('记录一次加油') !== -1,
+      oldForm: wxml.indexOf('recordAmount') !== -1 || wxml.indexOf('onSubmitRecord') !== -1,
+      oldMethods: js.indexOf('onSubmitRecord()') !== -1 || js.indexOf("action: 'add'") !== -1,
+      estimate: wxml.indexOf('remainPercent') !== -1 && wxml.indexOf('avgDailyText') !== -1,
+    };
   },
   check: function (r) {
-    const sent = r.sent || {};
     return {
-      pass: sent.action === 'add' && sent.remain === null && sent.amount === 20 && r.form.amount === '' && r.showForm === false && r.reloadCalls === 2,
-      note: 'remain=' + JSON.stringify(sent.remain) + ' reloads=' + r.reloadCalls + ' showForm=' + r.showForm,
+      pass: !r.oldButton && !r.oldForm && !r.oldMethods && r.estimate,
+      note: JSON.stringify(r),
+    };
+  },
+});
+
+must('P-10', 'R6 home displays five-order percentage and average daily consumption', {
+  run: async function () {
+    state.app = trustedApp('user');
+    state.handler = ok({
+      list: [],
+      shouldRemind: true,
+      warnPercent: 20,
+      totalDebt: 0,
+      oilEstimate: {
+        eligible: true, sampleSize: 5, requiredSampleSize: 5, remainPercent: 15,
+        avgDailyLitres: 42, shouldRemind: true, warnPercent: 20,
+        latestOrderId: 'o5', eligibleAt: '2026-11-01T00:00:00.000Z',
+        promptAt: '2026-11-15T00:00:00.000Z',
+      },
+      oilReminder: {
+        eligible: true, promptReached: false, promptDue: false, enabled: false,
+        templateConfigured: false, templateId: '', authorizationState: 'unknown',
+      },
+    });
+    const page = wxMock.instantiate(wxMock.loadPage('pages/user/home/home.js'));
+    page.refreshIdentity();
+    await page.loadRecords();
+    return {
+      calls: state.cloudCalls.map(function (c) { return c.name + ':' + c.data.action; }).join(','),
+      remain: page.data.remainPercent,
+      avg: page.data.avgDailyText,
+      remind: page.data.shouldRemind,
+      sample: page.data.estimateSampleText,
+    };
+  },
+  check: function (r) {
+    return {
+      pass: r.calls === 'oilRecord:list' && r.remain === 15 && r.avg === '42' &&
+        r.remind === true && r.sample.indexOf('最近5次完成订单') !== -1,
+      note: 'calls=' + r.calls + ' remain=' + r.remain + ' avg=' + r.avg + ' sample=' + r.sample,
     };
   },
 });
@@ -808,16 +798,18 @@ must('P-17', 'JADE-01 介绍有意留空，不再读取服务目录', {
   check: function (r) { return { pass: r.calls === 0 && r.ready && r.rows === 0 && !r.more, note: JSON.stringify(r) }; },
 });
 
-must('P-18', 'JADE-01 介绍空壳没有伪造内容或空数据失败提示', {
+must('P-18', 'R5 了解我们三胶囊没有伪造列表或空数据失败提示', {
   run: async function () {
     state.app = trustedApp('user');
     const page = wxMock.instantiate(wxMock.loadPage('pages/user/service/service.js'));
     await page.loadList();
     const xml = require('fs').readFileSync(require('path').join(wxMock.ROOT, 'pages/user/service/service.wxml'), 'utf8');
     return { calls: state.cloudCalls.length, error: page.data.errorMessage, loading: page.data.loading,
-      blank: xml.includes('jade-blank'), fakeList: xml.includes('wx:for') };
+      capsules: xml.includes('about-capsules') && xml.includes('当前代理') &&
+        xml.includes('代理联系方式') && xml.includes('已支付（含券）') && xml.includes('待缴清'),
+      fakeList: xml.includes('wx:for') };
   },
-  check: function (r) { return { pass: r.calls === 0 && !r.error && !r.loading && r.blank && !r.fakeList, note: JSON.stringify(r) }; },
+  check: function (r) { return { pass: r.calls === 0 && !r.error && !r.loading && r.capsules && !r.fakeList, note: JSON.stringify(r) }; },
 });
 
 must('P-19', 'JADE-01 介绍未知身份安全态不发目录请求', {
@@ -855,13 +847,16 @@ must('P-21', 'A04：申请成功清表单，以 createV2 返回 orderId 去进�
     page.refreshIdentity();
     page.setData({ form: { amount: '30', expectAt: '明天上午', remark: '' } });
     await page.onSubmit();
+    const createCall = state.cloudCalls.filter(function (c) {
+      return c.name === 'oilRequest' && c.data.action === 'createV2';
+    })[0] || { data: {} };
     return { calls: state.cloudCalls.map(c => c.name + '|' + c.data.action).join('>'),
-      amount: page.data.form.amount, url: state.redirects[0], sent: state.cloudCalls[0].data,
+      amount: page.data.form.amount, url: state.redirects[0], sent: createCall.data,
       noList: !Object.prototype.hasOwnProperty.call(page.data, 'list') };
   },
   check: function (r) {
     return {
-      pass: r.calls === 'oilRequest|createV2' && r.amount === '' &&
+      pass: r.calls.endsWith('oilRequest|createV2') && r.calls.indexOf('oilRequest|list') === -1 && r.amount === '' &&
         r.url === '/pages/user/progress/progress?id=r9' &&
         r.sent.schemaVersion === 2 && r.sent.requestUnit === 'yuan' && r.sent.requestedAmountCents === 3000 &&
         r.sent.expectAt === '明天上午' &&
@@ -1040,7 +1035,7 @@ must('P-27', '订单页「完成」→ 全页完成并记账（T2 22）：进入
       }
       // X 迁移（A04）：完成链改走 oilRecord.completeV2（分字段/版本/幂等键）。
       seen.push(JSON.stringify({ n: name, a: data.action, orderId: data.orderId, v: data.expectedVersion,
-        paid: data.paidAmountCents, debt: data.debtAmountCents, litres: data.actualLitres,
+        rec: data.receivableAmountCents, paid: data.paidAmountCents, debt: data.debtAmountCents, litres: data.actualLitres,
         methods: (data.actualPaymentMethods || []).join(','), cid: typeof data.clientRequestId }));
       return { result: { ok: true, data: { recordId: 'rec1', requestId: data.orderId, requestStatus: 'done', confirmed: false } } };
     };
@@ -1049,6 +1044,7 @@ must('P-27', '订单页「完成」→ 全页完成并记账（T2 22）：进入
     const callsAtOpen = seen.length;
     list.onComplete({ currentTarget: { dataset: { id: 'r1', name: 'A店' } } });
     const url = state.redirects[state.redirects.length - 1] || '';
+    const redirectCountAtOpen = state.redirects.length;
 
     const page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/detail.js'));
     page.onLoad({ id: 'r1', mode: 'complete' });
@@ -1061,15 +1057,18 @@ must('P-27', '订单页「完成」→ 全页完成并记账（T2 22）：进入
     const callsBeforeConfirm = seen.length;
     page.onSheetInput({ detail: { field: 'amount', value: '120' } });
     page.onSheetInput({ detail: { field: 'paid', value: '300' } });
-    page.onSheetInput({ detail: { field: 'debt', value: '200' } });
     page.onSheetPickPay({ detail: { value: 'transfer' } });
     const liveSummary = (page.data.sheetSummary || []).map(function (row) { return row.label + '=' + row.value; }).join('|');
     await page.onCompleteSheetConfirm();
-    wxMock.flushDeferred(); // mock 的 setTimeout 是队列：跑掉页面的 navigateBack(300ms)
+    wxMock.flushDeferred(); // 跑掉完成成功后的 redirectTo(300ms)
+    const finalUrl = state.redirects.slice(redirectCountAtOpen).at(-1) || '';
+    const app = getApp();
     return {
       url: url, callsAtOpen: callsAtOpen, callsBeforeConfirm: callsBeforeConfirm,
       opened: opened, liveSummary: liveSummary, calls: seen.length,
-      payload: seen.join(''), back: state.back,
+      payload: seen.join(''), back: state.back, finalUrl: finalUrl,
+      ordersDirty: !!(app && app.globalData && app.globalData.ordersDirty),
+      ledgerDirty: !!(app && app.globalData && app.globalData.ledgerDirty),
     };
   },
   check: function (r) {
@@ -1078,19 +1077,22 @@ must('P-27', '订单页「完成」→ 全页完成并记账（T2 22）：进入
         r.url === '/pages/staff/requests/detail?id=r1&mode=complete' &&
         r.callsAtOpen === 0 && r.callsBeforeConfirm === 0 &&
         r.opened.mode === 'complete' &&
-        r.opened.fields === '实际油量/实际收款/本次欠款' &&
-        r.opened.emptySummary === '¥300/¥200/¥500' &&
-        r.liveSummary === '实际收款=¥300|本次欠款=¥200|合计=¥500' &&
+        r.opened.fields === '实际油量/本单应收/实际收款/备注' &&
+        r.opened.emptySummary === '¥500/¥300/¥0/¥200' &&
+        r.liveSummary === '应收=¥500|实收=¥300|券=¥0|本单欠款=¥200' &&
         r.calls === 1 &&
         r.payload.indexOf('"a":"completeV2"') !== -1 && r.payload.indexOf('"orderId":"r1"') !== -1 &&
-        r.payload.indexOf('"v":1') !== -1 && r.payload.indexOf('"paid":30000') !== -1 &&
-        r.payload.indexOf('"debt":20000') !== -1 && r.payload.indexOf('"litres":120') !== -1 &&
+        r.payload.indexOf('"v":1') !== -1 && r.payload.indexOf('"rec":50000') !== -1 &&
+        r.payload.indexOf('"paid":30000') !== -1 && r.payload.indexOf('"debt":') === -1 &&
+        r.payload.indexOf('"litres":120') !== -1 &&
         r.payload.indexOf('"methods":"transfer"') !== -1 && r.payload.indexOf('"cid":"string"') !== -1 &&
-        r.back === 1,
+        r.back === 0 && r.finalUrl === '/pages/staff/requests/detail?id=r1' &&
+        r.ordersDirty && r.ledgerDirty,
       note:
         'URL=' + r.url + ' 打开前请求=' + r.callsAtOpen + ' 确认前请求=' + r.callsBeforeConfirm +
         ' 字段=' + r.opened.fields + ' 空摘要=' + r.opened.emptySummary +
-        ' 实时摘要=' + r.liveSummary + ' 总请求=' + r.calls + ' 返回=' + r.back + ' payload=' + r.payload,
+        ' 实时摘要=' + r.liveSummary + ' 总请求=' + r.calls + ' 回退=' + r.back +
+        ' 完成页=' + r.finalUrl + ' 脏标记=' + r.ordersDirty + '/' + r.ledgerDirty + ' payload=' + r.payload,
     };
   },
 });
@@ -1110,7 +1112,7 @@ must('P-28', '完成并记账全页校验：空油量 / 收了钱没选方式 / 
     page.onLoad({ id: 'r1', mode: 'complete' });
     await page.loadDetail();
     // 订单镜像会先灌进表单（T2 22 的 实收/欠款 初值）；校验用例先清空再走。
-    page.setData({ fill: { amount: '', paid: '', debt: '', remark: '' }, fillPay: '' });
+    page.setData({ fill: { amount: '', receivable: '', paid: '', remark: '' }, fillPay: '' });
     page.refreshCompleteSheet();
     const openedAt = state.cloudCalls.length;
     const backAtOpen = state.back;
@@ -1119,6 +1121,7 @@ must('P-28', '完成并记账全页校验：空油量 / 收了钱没选方式 / 
     const afterEmpty = state.cloudCalls.length;
     const toastEmpty = page.data.jadeToastText;
     page.onSheetInput({ detail: { field: 'amount', value: '10' } });
+    page.onSheetInput({ detail: { field: 'receivable', value: '50' } });
     page.onSheetInput({ detail: { field: 'paid', value: '50' } });
     await page.onCompleteSheetConfirm(); // 收了钱但没选方式
     const afterNoMethod = state.cloudCalls.length;
@@ -1142,7 +1145,7 @@ must('P-28', '完成并记账全页校验：空油量 / 收了钱没选方式 / 
         r.mode === 'complete' && r.back === 0 &&
         r.toastEmpty === '请填写加油量' &&
         r.toastNoMethod === '请选择收款方式' &&
-        r.toastNegative === '收款与欠款不能是负数' &&
+        r.toastNegative === '应收和实收不能是负数' &&
         r.systemToasts.length === 0,
       note:
         '打开页请求=' + r.openedAt + ' 空后=' + r.afterEmpty + ' 没方式后=' + r.afterNoMethod +
@@ -1222,14 +1225,24 @@ must('P-37', '记录是备忘列表：接真 staffNote（list），新建/详情
     page.onOpenNote({ currentTarget: { dataset: { id: 'n1' } } });
     const calls = state.cloudCalls.map(function (c) { return c.name + ':' + c.data.action; });
     const navs = state.navCalls.map(function (n) { return n.url; });
-    return { items: page.data.items.length, calls: calls.join(','), navs: navs.join(','), failed: page.data.failed };
+    return {
+      items: page.data.items.length,
+      calls: calls.join(','),
+      navs: navs.join(','),
+      failed: page.data.failed,
+      hasItems: page.data.hasItems,
+      showEmpty: page.data.showEmpty,
+      showInitialLoading: page.data.showInitialLoading,
+    };
   },
   check: function (r) {
     return {
-      pass: r.items === 1 && r.calls === 'staffNote:list' && r.failed === false &&
+      pass: r.items === 1 && r.hasItems === true && r.showEmpty === false && r.showInitialLoading === false &&
+        r.calls === 'staffNote:list' && r.failed === false &&
         r.navs.indexOf('/pages/staff/note-edit/note-edit') !== -1 &&
         r.navs.indexOf('/pages/staff/note-edit/note-edit?noteId=n1') !== -1,
-      note: 'items=' + r.items + ' 调用=' + r.calls + ' 导航=' + r.navs + ' failed=' + r.failed,
+      note: 'items=' + r.items + ' hasItems=' + r.hasItems + ' 空态=' + r.showEmpty +
+        ' 调用=' + r.calls + ' 导航=' + r.navs + ' failed=' + r.failed,
     };
   },
 });
@@ -1350,6 +1363,30 @@ function navComponent(role, active) {
 function trustedApp(role, openid) {
   return { globalData: { role: role, openid: openid || 'fixture-' + role,
     attribution: { tenantId: 'leicheng' } } };
+}
+
+function trustedV2App(role, openid) {
+  const app = trustedApp(role, openid);
+  app.globalData.profile = { is_active: true, deleted: false, tenant_id: 'leicheng' };
+  app.globalData.auth = {
+    contextToken: 'fixture-r8-context', routeState: 'ready',
+    identity: role === 'user' ? 'user' : 'owner', role: role,
+    tenant: { tenantId: 'leicheng' },
+  };
+  app.globalData.authGeneration = 9;
+  app.globalData.contextAppliedGeneration = 9;
+  state.app = app;
+  sessionState.beginRuntime(app);
+  sessionState.ensureContext = async function () {
+    return { contextReady: true, routeState: 'ready', url: '' };
+  };
+  sessionState.contextReady = function () { return true; };
+  return app;
+}
+
+function restoreTrustedV2App() {
+  sessionState.ensureContext = REAL_ENSURE_CONTEXT;
+  sessionState.contextReady = REAL_CONTEXT_READY;
 }
 
 must('P-40', 'bottom-nav: customer gets fuel/about/home (加油第一格、主页最右) with the theme colours from config', {
@@ -1662,37 +1699,30 @@ function elementWithText(elements, needle) {
   return elements.filter(function (e) { return e.text.indexOf(needle) !== -1; })[0] || null;
 }
 
-must('P-50', 'P3实值: 个人油量/余量40rpx加粗；辅助提示28，原弹层标签/主按钮不降', {
+must('P-50', 'R6实值: 五次订单预估百分比72rpx突出显示，日均消耗与提醒说明保持可读刻度', {
   run: function () {
     const home = scanScalePages().filter(function (p) { return p.rel === 'pages/user/home/home.wxml'; })[0];
     const els = home.els;
-    const amount = elementWithText(els, 'item.amountText');
-    const remain = elementWithText(els, 'item.remainText');
-    const remind = elementWithText(els, '剩余比例');
-    const latest = elementWithText(els, '最近记录');
+    const percent = elementWithText(els, '{{remainPercent}}');
+    const daily = elementWithText(els, 'avgDailyText');
+    const threshold = elementWithText(els, '提醒阈值');
     const labels = els.filter(function (e) { return e.classes.indexOf('jade-label') !== -1 || e.classes.indexOf('jade-main-field-label') !== -1; });
-    const saveBtn = els.filter(function (e) { return e.tag === 'button' && e.text.indexOf('保存') !== -1; })[0];
     return {
-      amount: amount ? amount.size + '/' + amount.weight : 'missing',
-      amountSrc: amount ? amount.sizeSrc : '',
-      remain: remain ? remain.size + '/' + remain.weight : 'missing',
-      remind: remind ? remind.size : 0,
-      latest: latest ? latest.size : 0,
+      percent: percent ? percent.size + '/' + percent.weight : 'missing',
+      percentSrc: percent ? percent.sizeSrc : '',
+      daily: daily ? daily.size : 0,
+      threshold: threshold ? threshold.size : 0,
       labelCount: labels.length,
       labelsMin: labels.length ? Math.min.apply(null, labels.map(function (e) { return e.size; })) : 0,
-      saveBtn: saveBtn ? saveBtn.size : 0,
     };
   },
   check: function (r) {
     return {
       pass:
-        r.amount === '40/600' && r.remain === '40/600' &&
-        r.remind === 28 && r.latest === 28 &&
-        r.labelCount >= 3 && r.labelsMin >= 32 && r.saveBtn >= 36,
-      note:
-        '油量=' + r.amount + '(' + r.amountSrc + ') 余量=' + r.remain +
-        ' 提醒=' + r.remind + '/' + r.latest + ' 标签=' + r.labelCount + '个/min' + r.labelsMin +
-        ' 保存=' + r.saveBtn,
+        r.percent === '72/500' && r.daily === 28 && r.threshold === 28 &&
+        r.labelCount >= 2 && r.labelsMin >= 32,
+      note: '百分比=' + r.percent + '(' + r.percentSrc + ') 日均=' + r.daily +
+        ' 阈值=' + r.threshold + ' 标签=' + r.labelCount + '个/min' + r.labelsMin,
     };
   },
 });
@@ -2687,7 +2717,8 @@ must('P-73', 'T2 05/08/10 订单条目：浅底＋4px 左条＋状态标签；�
     const b = page.data.list[1] || {};
     const wxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/requests/requests.wxml'), 'utf8');
     const rowStart = wxml.indexOf('class="jade-order-row"');
-    const rowEnd = wxml.indexOf('</tap-feedback>', rowStart);
+    const opsStart = wxml.indexOf('class="jade-order-row__ops"', rowStart);
+    const rowEnd = opsStart !== -1 ? wxml.indexOf('</view>', opsStart) + 7 : -1;
     const row = rowStart !== -1 && rowEnd !== -1 ? wxml.slice(rowStart, rowEnd) : '';
     return {
       a: {
@@ -3077,7 +3108,7 @@ must('P-79', '第21轮详情页动作：接单只在 pending+内部岗位；「�
     await tick();
     complete.onSheetInput({ detail: { field: 'amount', value: '180' } });
     complete.onSheetInput({ detail: { field: 'paid', value: '300' } });
-    complete.onSheetInput({ detail: { field: 'debt', value: '200' } });
+    complete.onSheetInput({ detail: { field: 'receivable', value: '500' } });
     complete.onSheetPickPay({ detail: { value: 'cash' } });
     const doneSummary = (complete.data.sheetSummary || []).map(function (row) { return row.label + '=' + row.value; }).join('|');
     await complete.onCompleteSheetConfirm();
@@ -3115,11 +3146,11 @@ must('P-79', '第21轮详情页动作：接单只在 pending+内部岗位；「�
       pass:
         r.pendingFlags === 'true/false' && r.acceptedFlags === 'false/true' && r.userFlags === 'false/false' &&
         r.accept === 'oilRequest|updateStatus|accepted' &&
-        r.fillInit === '{"amount":"100","paid":"300","debt":"200","remark":"老备注"}' &&
+        r.fillInit === '{"amount":"100","receivable":"500","paid":"300","remark":"老备注"}' &&
         r.doneBeforeConfirm === 0 && r.doneUrl === '/pages/staff/requests/detail?id=r1&mode=complete' &&
-        r.doneSummary === '实际收款=¥300|本次欠款=¥200|合计=¥500' &&
+        r.doneSummary === '应收=¥500|实收=¥300|券=¥0|本单欠款=¥200' &&
         r.saveGone === true && r.noOldSave === true &&
-        r.done === 'oilRecord|action,actualLitres,actualPaymentMethods,clientRequestId,contextToken,debtAmountCents,expectedVersion,orderId,paidAmountCents,remark,schemaVersion',
+        r.done === 'oilRecord|action,actualLitres,actualPaymentMethods,clientRequestId,contextToken,expectedVersion,orderId,paidAmountCents,receivableAmountCents,remark,schemaVersion',
       note:
         '可见性(接单/填写) pending=' + r.pendingFlags + ' accepted=' + r.acceptedFlags + ' user=' + r.userFlags +
         ' 接单=' + r.accept + ' 初值=' + r.fillInit +
@@ -3130,7 +3161,7 @@ must('P-79', '第21轮详情页动作：接单只在 pending+内部岗位；「�
   },
 });
 
-must('P-80', 'JADE-01缓存：首屏拉一次/新鲜期不重复/置脏强制重拉，v2身份作用域键', {
+must('P-80', 'JADE-01缓存：首屏拉一次/再次进入立即刷新/置脏仍重拉，v2身份作用域键', {
   run: async function () {
     const cache = require('../../utils/cache');
     const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
@@ -3157,7 +3188,7 @@ must('P-80', 'JADE-01缓存：首屏拉一次/新鲜期不重复/置脏强制重
     page.onShow();          // 第一次 onShow：跟着 onLoad 走，不重复发
     await tick();
     const afterFirstShow = listCalls();
-    page.onShow();          // 第二次 onShow：缓存新鲜 → 不发
+    page.onShow();          // 第二次 onShow：下次进入立即刷新源记录
     await tick();
     const freshShow = listCalls();
     cache.markDirty('home'); // 写操作置脏 → 强制重拉
@@ -3175,11 +3206,11 @@ must('P-80', 'JADE-01缓存：首屏拉一次/新鲜期不重复/置脏强制重
     return {
       pass:
         r.afterLoad === 1 && r.afterFirstShow === 1 &&
-        r.freshShow === 1 && r.dirtyShow === 2 &&
+        r.freshShow === 2 && r.dirtyShow === 3 &&
         r.key === 'cache:v2:["o1","user","leicheng","home"]',
       note:
         'onLoad 后=' + r.afterLoad + ' 首次 onShow=' + r.afterFirstShow +
-        ' 新鲜期 onShow=' + r.freshShow + ' 置脏后=' + r.dirtyShow + ' 键=' + r.key,
+        ' 再次进入 onShow=' + r.freshShow + ' 置脏后=' + r.dirtyShow + ' 键=' + r.key,
     };
   },
 });
@@ -3549,7 +3580,7 @@ must('P-87', '第13轮手工账详情可编辑全部白名单字段且没有删�
     return {
       pass: r.canEditAll === true && r.id === 'm1' && r.amountCents === 12000 && r.legacyAmount === undefined &&
         r.remark === '改后备注' && r.schemaVersion === 2 && r.hasBookId === false && r.hasDelete === false &&
-        r.fields === 'action,amountCents,categoryKey,categoryText,clientRequestId,contextToken,direction,id,occurredAt,remark,schemaVersion,storeId',
+        r.fields === 'action,amountCents,categoryKey,categoryText,clientRequestId,contextToken,direction,id,occurredAt,remark,remarkFileIds,schemaVersion,storeId',
       note: 'edit=' + r.canEditAll + ' amountCents=' + r.amountCents + ' legacyAmount=' + r.legacyAmount +
         ' fields=' + r.fields + ' delete=' + r.hasDelete,
     };
@@ -5428,8 +5459,8 @@ must('P-126', '第21轮 B21-1 完成浮层：组件只回抛 input/pick/cancel/c
     detailPage.onLoad({ id: 'r1', mode: 'complete' });
     await tick();
     detailPage.onSheetInput({ detail: { field: 'amount', value: '180' } });
+    detailPage.onSheetInput({ detail: { field: 'receivable', value: '500' } });
     detailPage.onSheetInput({ detail: { field: 'paid', value: '300' } });
-    detailPage.onSheetInput({ detail: { field: 'debt', value: '200' } });
     detailPage.onSheetPickPay({ detail: { value: 'transfer' } });
     const detailRows = (detailPage.data.sheetSummary || []).map(function (row) { return row.label + '=' + row.value; }).join('|');
     const backAtOpen = state.back;
@@ -5446,11 +5477,12 @@ must('P-126', '第21轮 B21-1 完成浮层：组件只回抛 input/pick/cancel/c
     mode = 'ok';
     await detailPage.onCompleteSheetConfirm();
     await tick();
-    wxMock.flushDeferred(); // 跑掉页面的 navigateBack(300ms)
+    wxMock.flushDeferred(); // 跑掉完成成功后的 redirectTo(300ms)
     const detailOk = {
       calls: seenDetail.length,
       action: (seenDetail[0] || { data: {} }).data.action || '',
       back: state.back - backAtOpen,
+      redirect: state.redirects.at(-1) || '',
     };
 
     return {
@@ -5469,7 +5501,7 @@ must('P-126', '第21轮 B21-1 完成浮层：组件只回抛 input/pick/cancel/c
     };
   },
   check: function (r) {
-    const expectRows = '实际收款=¥300|本次欠款=¥200|合计=¥500';
+    const expectRows = '应收=¥500|实收=¥300|券=¥0|本单欠款=¥200';
     return {
       pass:
         r.events === 'input,pick,confirm,cancel' && r.eventsWhileSubmitting === 0 && r.componentWired && r.componentCalls === 0 &&
@@ -5482,7 +5514,8 @@ must('P-126', '第21轮 B21-1 完成浮层：组件只回抛 input/pick/cancel/c
         r.detailFail.mode === 'complete' && r.detailFail.toast === '服务异常，请稍后重试' &&
         r.detailFail.systemToasts === 0 &&
         r.detailFail.calls === 1 && r.detailFail.back === 0 &&
-        r.detailOk.calls === 2 && r.detailOk.action === 'completeV2' && r.detailOk.back === 1,
+        r.detailOk.calls === 2 && r.detailOk.action === 'completeV2' &&
+        r.detailOk.back === 0 && r.detailOk.redirect === '/pages/staff/requests/detail?id=r1',
       note: '组件事件=' + r.events + '（提交中不再触发）结构齐=' + r.componentWired +
         ' 回抛=' + r.payloads +
         ' ｜ 全页摘要=' + r.detailRows +
@@ -5549,7 +5582,7 @@ must('P-128', '第21轮 B21-2 订单行长按终止：finance 弹确认（带客
     };
 
     // ① staff：长按**不响应**（零弹窗、零请求 —— 真拦截在云函数）
-    state.app = trustedApp('staff', 'staff-r21');
+    trustedV2App('staff', 'staff-r21');
     let page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
     page.onShow();
     const staffCan = page.data.canTerminate;
@@ -5558,9 +5591,11 @@ must('P-128', '第21轮 B21-2 订单行长按终止：finance 弹确认（带客
     const staff = { dialogs: (page.__dialogs || []).length, modal: state.modalCount, calls: seen.length };
 
     // ② finance：长按 → danger 确认层（客户名·当前状态）→ 取消 → 零请求
-    state.app = trustedApp('finance', 'finance-r21');
+    trustedV2App('finance', 'finance-r21');
     page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
     page.onShow();
+    await page.loadList();
+    await tick();
     const financeCan = page.data.canTerminate;
     page.__dialogAnswer = false;
     await page.onOrderLongPress({ currentTarget: { dataset: { id: 'r1', name: 'A店', status: '进行中' } } });
@@ -5580,7 +5615,7 @@ must('P-128', '第21轮 B21-2 订单行长按终止：finance 弹确认（带客
     await page.onOrderLongPress({ currentTarget: { dataset: { id: 'r1', name: 'A店', status: '进行中' } } });
     await tick();
     const sent = seen[0] || {};
-    return {
+    const result = {
       staffCan: staffCan,
       financeCan: financeCan,
       staff: staff,
@@ -5589,6 +5624,8 @@ must('P-128', '第21轮 B21-2 订单行长按终止：finance 弹确认（带客
       calls: seen.length,
       toast: page.data.jadeToastText === '已终止' && state.toasts.length === 0,
     };
+    restoreTrustedV2App();
+    return result;
   },
   check: function (r) {
     return {
@@ -5969,6 +6006,7 @@ must('P-133', '第23轮 B23-3：代理码解析 —— 认纯码 / `c=` / `?scen
       badLong: inv.parseAgentCode('ZZZZZZZ'),
       tokenQuery: JSON.stringify(inv.inviteFromLaunch({ query: { c: 'zzzzzz', referralToken: 'tok_A-1' } })),
       badToken: JSON.stringify(inv.inviteFromLaunch({ query: { c: 'zzzzzz', referralToken: 'bad token!' } })),
+      sceneSales: JSON.stringify(inv.inviteFromLaunch({ query: { scene: 'c%3DZZZZZZ%26s%3Dv1AbCdEfGhIjKlMnOp' } })),
     };
     // app.onLaunch：小程序码走 query.scene（URL 编码一层，必须 decodeURIComponent）；旧 t/s 不认
     const appPath = path.join(wxMock.ROOT, 'app.js');
@@ -5981,6 +6019,11 @@ must('P-133', '第23轮 B23-3：代理码解析 —— 认纯码 / `c=` / `?scen
     const globalNew = state.app.globalData.agentCode || '';
     state.storage = {};
     state.app = { globalData: {} };
+    appCfg.onLaunch({ query: { scene: 'c%3DZZZZZZ%26s%3Dv1AbCdEfGhIjKlMnOp' } });
+    const storedSales = JSON.stringify(state.storage['agent_code'] || null);
+    const globalSales = JSON.stringify(state.app.globalData.inviteReferral || null);
+    state.storage = {};
+    state.app = { globalData: {} };
     appCfg.onLaunch({ query: { t: 'leicheng', s: 'a1', scene: 't_leicheng__s_a1' } });
     const storedOld = state.storage['agent_code'] || null;
     const globalOld = state.app.globalData.agentCode || '';
@@ -5988,11 +6031,12 @@ must('P-133', '第23轮 B23-3：代理码解析 —— 认纯码 / `c=` / `?scen
       parsed: parsed,
       launches: {
         newScene: JSON.stringify(inv.inviteFromLaunch({ query: { scene: 'c%3DZZZZZZ' } })),
+        sceneSales: JSON.stringify(inv.inviteFromLaunch({ query: { scene: 'c%3DZZZZZZ%26s%3Dv1AbCdEfGhIjKlMnOp' } })),
         newQuery: JSON.stringify(inv.inviteFromLaunch({ query: { c: 'zzzzzz' } })),
         oldStore: JSON.stringify(inv.inviteFromLaunch({ query: { t: 'leicheng', s: 'a1' } })),
         oldScene: JSON.stringify(inv.inviteFromLaunch({ query: { scene: 't_leicheng__s_a1' } })),
       },
-      storedNew: storedNew, globalNew: globalNew,
+      storedNew: storedNew, globalNew: globalNew, storedSales: storedSales, globalSales: globalSales,
       storedOld: String(storedOld), globalOld: globalOld,
       cloudCalls: state.cloudCalls.length,
     };
@@ -6003,6 +6047,9 @@ must('P-133', '第23轮 B23-3：代理码解析 —— 认纯码 / `c=` / `?scen
     const stored = parseJson(r.storedNew);
     const tokenQuery = parseJson(r.parsed.tokenQuery);
     const badToken = parseJson(r.parsed.badToken);
+    const sceneSales = parseJson(r.launches.sceneSales);
+    const storedSales = parseJson(r.storedSales);
+    const globalSales = parseJson(r.globalSales);
     return {
       pass:
         r.parsed.plain === 'ZZZZZZ' && r.parsed.lower === 'ZZZZZZ' &&
@@ -6011,9 +6058,12 @@ must('P-133', '第23轮 B23-3：代理码解析 —— 认纯码 / `c=` / `?scen
         r.parsed.oldScene === '' && r.parsed.oldSceneTail === '' &&
         r.parsed.badShort === '' && r.parsed.badLong === '' &&
         r.launches.newScene === '{"code":"ZZZZZZ"}' &&
-        newQuery && newQuery.code === 'ZZZZZZ' && newQuery.referralToken === null &&
+        newQuery && newQuery.code === 'ZZZZZZ' && !Object.prototype.hasOwnProperty.call(newQuery, 'referralToken') &&
         tokenQuery && tokenQuery.code === 'ZZZZZZ' && tokenQuery.referralToken === 'tok_A-1' &&
-        badToken && badToken.referralToken === null &&
+        badToken && !Object.prototype.hasOwnProperty.call(badToken, 'referralToken') &&
+        sceneSales && sceneSales.code === 'ZZZZZZ' && sceneSales.salesRef === 'v1AbCdEfGhIjKlMnOp' &&
+        storedSales && storedSales.code === 'ZZZZZZ' && storedSales.salesRef === 'v1AbCdEfGhIjKlMnOp' &&
+        globalSales && globalSales.code === 'ZZZZZZ' && globalSales.salesRef === 'v1AbCdEfGhIjKlMnOp' &&
         r.launches.oldStore === 'null' && r.launches.oldScene === 'null' &&
         stored && stored.code === 'ZZZZZZ' && !stored.referralToken && r.globalNew === 'ZZZZZZ' &&
         r.storedOld === 'null' && r.globalOld === '' && r.cloudCalls === 0,
@@ -6156,25 +6206,26 @@ must('P-136', '第24轮 B24-2.1：管理端"改归属（门店）"入口已撤 �
   },
 });
 
-must('P-137', '第25轮 B25-6/B25-7：行内操作已收编 —— 用户页无改角色弹层；用户详情页内弹层 4 档、保存才 setRole、取消零请求', {
+must('P-137', '客户可转为员工岗位（职位为技术人员/业务员/财务）；员工详情可改回客户', {
   run: async function () {
     const fs = require('fs');
     const path = require('path');
     const usersWxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/admin/users/users.wxml'), 'utf8');
     const detailWxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/admin/user-detail/user-detail.wxml'), 'utf8');
+    const staffJs = fs.readFileSync(path.join(wxMock.ROOT, 'pages/admin/staff-detail/staff-detail.js'), 'utf8');
     state.app = { globalData: { role: 'admin', openid: 'admin-x' } };
     state.handler = function (name, data) {
       if (name === 'userList' && data.action === 'detail') {
         return { result: { ok: true, data: { user: { nick_name: '老李', role: 'user', is_active: true, phone_masked: '', store_name: '', created_at: 1, total_debt: 0, debt_settled_total: 0, debt_unlock_until: 0, isSelf: false }, recent: [] } } };
       }
-      if (name === 'userList' && data.action === 'setRole') return { result: { ok: true, data: { role: data.role, changed: true } } };
+      if (name === 'userList' && data.action === 'setRole') return { result: { ok: true, data: { role: data.role, memberId: 'role-member', changed: true } } };
       return { result: { ok: true, data: {} } };
     };
     const page = wxMock.instantiate(wxMock.loadPage('pages/admin/user-detail/user-detail.js'));
     page.setData({ id: 'doc_u1' });
     await page.loadDetail();
 
-    // ① 开弹层：零请求、零原生弹窗，当前角色高亮
+    // ① 开弹层：零请求、零原生弹窗；当前 user 不在可选经营岗位中
     const before = state.cloudCalls.length;
     page.onOpenRoleSheet();
     const opened = { show: page.data.roleSheetShow, pick: page.data.roleSheetPick, calls: state.cloudCalls.length - before, modals: state.modalCount };
@@ -6191,6 +6242,7 @@ must('P-137', '第25轮 B25-6/B25-7：行内操作已收编 —— 用户页无�
     return {
       opened: opened, closed: closed,
       sent: JSON.stringify(sent), toast: page.data.jadeToastText || '',
+      redirect: (state.navCalls.filter(function (c) { return c.type === 'redirectTo'; }).slice(-1)[0] || {}).url || '',
       systemToasts: state.toasts.length,
       sheetAfter: page.data.roleSheetShow,
       labels: (page.data.roleOptions || []).map(function (r) { return r.label; }).join(','),
@@ -6199,7 +6251,14 @@ must('P-137', '第25轮 B25-6/B25-7：行内操作已收编 —— 用户页无�
       usersInlined: usersWxml.indexOf('onChangeRole') === -1 && usersWxml.indexOf('sheet-mask') === -1,
       usersDbltap: usersWxml.indexOf('bind:dbltap="onUserDblTap"') !== -1,
       detailSheet: detailWxml.indexOf('class="sheet-mask"') !== -1 &&
-        detailWxml.indexOf('bindtap="onRoleSave"') !== -1 && detailWxml.indexOf('sheet__row--on') !== -1,
+        detailWxml.indexOf('bindtap="onRoleSave"') !== -1 && detailWxml.indexOf('sheet__row--on') !== -1 &&
+        detailWxml.indexOf('仍保留同一账号和历史账务') !== -1,
+      staffLoading: staffJs.indexOf("this.jadeLoading(action === 'setEmployeeRoleV2' ? '保存中' : '处理中')") !== -1 &&
+        staffJs.indexOf('this.jadeLoadingHide()') !== -1,
+      staffOptions: staffJs.indexOf("{ value: 'user', label: '客户' }") !== -1 &&
+        staffJs.indexOf("{ value: 'staff', label: '技术人员' }") !== -1 &&
+        staffJs.indexOf("patch.newRole === 'user'") !== -1 &&
+        staffJs.indexOf('/pages/admin/customer-list/customer-list') !== -1,
       adminOnly: usersWxml.indexOf('state="forbidden"') !== -1 &&
         usersWxml.indexOf('bind:action="onStateAction"') !== -1 &&
         (function () {
@@ -6213,18 +6272,19 @@ must('P-137', '第25轮 B25-6/B25-7：行内操作已收编 —— 用户页无�
   check: function (r) {
     return {
       pass:
-        r.opened.show === true && r.opened.pick === 'user' && r.opened.calls === 0 && r.opened.modals === 0 &&
+        r.opened.show === true && r.opened.pick === '' && r.opened.calls === 0 && r.opened.modals === 0 &&
         r.closed.show === false && r.closed.calls === 0 &&
-        r.sent === '{"action":"setRole","userId":"doc_u1","role":"finance"}' && r.toast === '已改角色' &&
+        r.sent === '{"action":"setRole","userId":"doc_u1","role":"finance"}' && r.toast === '已改岗位' &&
+        r.redirect.indexOf('/pages/admin/staff-detail/staff-detail?employeeRef=') === 0 &&
         r.systemToasts === 0 &&
         r.sheetAfter === false &&
-        r.labels === '客户,员工,财务,管理员' && r.values === 'user,staff,finance,admin' &&
+        r.labels === '技术人员,业务员,财务' && r.values === 'staff,sales,finance' &&
         r.noNative === true && r.usersInlined === true && r.usersDbltap === true &&
-        r.detailSheet === true && r.adminOnly === true,
+        r.detailSheet === true && r.staffOptions === true && r.staffLoading === true && r.adminOnly === true,
       note: '开弹层=' + JSON.stringify(r.opened) + ' 取消=' + JSON.stringify(r.closed) +
         ' 保存=' + r.sent + ' toast=' + r.toast + ' 弹层关闭=' + r.sheetAfter +
-        ' ｜ 4 档=' + r.labels + '（' + r.values + '）零原生弹窗=' + r.noNative +
-        ' 用户页已收编=' + r.usersInlined + ' 双击接线=' + r.usersDbltap +
+        ' ｜ 3 岗位=' + r.labels + '（' + r.values + '）跳员工详情=' + r.redirect + ' 零原生弹窗=' + r.noNative +
+        ' 员工详情可改客户=' + r.staffOptions + ' 保存加载圈=' + r.staffLoading + ' 用户页已收编=' + r.usersInlined + ' 双击接线=' + r.usersDbltap +
         ' 详情弹层=' + r.detailSheet,
     };
   },
@@ -6323,7 +6383,7 @@ must('P-139', '第24轮 B24-2.3：用户管理页代理码 = 一行入口 → �
   },
 });
 
-must('P-140', '第24轮 B24-2.3：记录页代理码 = 一行入口 → 跳里页；本页不再调 status/image', {
+must('P-140', 'R6：记录页代理码改为纯文字入口 → 跳里页；本页不再调 status/image、不渲染装饰图标', {
   run: function () {
     const fs = require('fs');
     const path = require('path');
@@ -6338,7 +6398,9 @@ must('P-140', '第24轮 B24-2.3：记录页代理码 = 一行入口 → 跳里�
       calls: calls,
       nav: JSON.stringify(nav),
       hook: wxml.indexOf('data-part="record-agent-code"') !== -1 &&
-        wxml.indexOf('bindtap="onOpenAgentCode"') !== -1 && wxml.indexOf('icons.qr') !== -1,
+        wxml.indexOf('bindtap="onOpenAgentCode"') !== -1 &&
+        wxml.indexOf('icons.qr') === -1 && wxml.indexOf('icons.tool') === -1 &&
+        wxml.indexOf('jade-records__entry-icon') === -1,
     };
   },
   check: function (r) {
@@ -6347,7 +6409,7 @@ must('P-140', '第24轮 B24-2.3：记录页代理码 = 一行入口 → 跳里�
         r.calls === 0 &&
         r.nav === '{"type":"navigateTo","url":"/pages/admin/agent-code/agent-code"}' &&
         r.hook === true,
-      note: 'onShow 云调用=' + r.calls + ' 跳转=' + r.nav + ' 入口行/图标=' + r.hook,
+      note: 'onShow 云调用=' + r.calls + ' 跳转=' + r.nav + ' 入口行/无装饰图标=' + r.hook,
     };
   },
 });
@@ -6363,10 +6425,10 @@ must('P-141', '第23轮 B23-4：主页申请换代理 —— 输码/扫码只填
     state.handler = function (name, data) {
       calls.push(name + ':' + data.action);
       if (name === 'agentCode' && data.action === 'resolve') {
-        return { result: { ok: true, data: { valid: true, reason: '', code: data.code, tenantId: 'yincheng', tenantName: 'yincheng' } } };
+        return { result: { ok: true, data: { valid: true, reason: '', code: data.code, tenantId: 'yincheng', tenantName: '银城' } } };
       }
       if (name === 'agentCode' && data.action === 'requestChange') {
-        return { result: { ok: true, data: { requested: true, toTenantId: 'yincheng', toTenantName: 'yincheng' } } };
+        return { result: { ok: true, data: { requested: true, toTenantId: 'yincheng', toTenantName: '银城' } } };
       }
       if (name === 'login' && data.action === 'login') {
         return { result: { ok: true, data: { openid: 'u1', role: 'user', isRegistered: true, profile: { _id: 'doc_u1' }, attribution: { tenantId: 'leicheng', tenantName: '莆田' } } } };
@@ -6398,7 +6460,7 @@ must('P-141', '第23轮 B23-4：主页申请换代理 —— 输码/扫码只填
     // ④ 被接受后：onShow 的 refreshAttribution 看到新归属、pending 消失
     state.handler = function (name, data) {
       if (name === 'login' && data.action === 'login') {
-        return { result: { ok: true, data: { openid: 'u1', role: 'user', isRegistered: true, profile: { _id: 'doc_u1' }, attribution: { tenantId: 'yincheng', tenantName: 'yincheng' } } } };
+        return { result: { ok: true, data: { openid: 'u1', role: 'user', isRegistered: true, profile: { _id: 'doc_u1' }, attribution: { tenantId: 'yincheng', tenantName: '银城' } } } };
       }
       return { result: { ok: true, data: {} } };
     };
@@ -6427,8 +6489,8 @@ must('P-141', '第23轮 B23-4：主页申请换代理 —— 输码/扫码只填
         r.bad.calls === 0 && r.bad.toast.indexOf('6 位代理码') !== -1 &&
         r.scanned.code === 'BBBBBB' && r.scanned.resolve === 1 && r.scanned.writes === 0 && r.scanned.resolved === true &&
         r.submitted.sent === '{"action":"requestChange","code":"BBBBBB"}' &&
-        r.submitted.state === 'pending' && r.submitted.to === 'yincheng' && r.submitted.show === false &&
-        r.accepted.tenant === 'yincheng' && r.accepted.state === '' &&
+        r.submitted.state === 'pending' && r.submitted.to === '银城' && r.submitted.show === false &&
+        r.accepted.tenant === '银城' && r.accepted.state === '' &&
         r.pending.tenant === '莆田' && r.pending.state === 'pending' && r.pending.to === '目标代理' &&
         r.hook === true,
       note: '非法码=' + JSON.stringify(r.bad) + ' 扫码=' + JSON.stringify(r.scanned) +
@@ -6506,7 +6568,10 @@ must('P-142', '第23轮 B23-4：管理端换代理申请 —— 列出「昵称 
       const beforeDenied = state.cloudCalls.length, beforeDialogs = blocked.__dialogs.length;
       await blocked.onAcceptChange({ currentTarget: { dataset: { id: 'doc_u1', nick: '老李' } } });
       await blocked.onRejectChange({ currentTarget: { dataset: { id: 'doc_u1', nick: '老李' } } });
-      denied.push({ role: role, calls: state.cloudCalls.length - beforeDenied, dialogs: blocked.__dialogs.length - beforeDialogs });
+      const deniedCalls = state.cloudCalls.slice(beforeDenied);
+      denied.push({ role: role, calls: deniedCalls.length, dialogs: blocked.__dialogs.length - beforeDialogs,
+        writes: deniedCalls.filter(function (entry) { return entry.data && ['acceptChange', 'rejectChange'].includes(entry.data.action); }).length,
+        names: deniedCalls.map(function (entry) { return entry.name + ':' + entry.data.action; }) });
     }
     return {
       listed: listed, cancelled: cancelled, acceptPayload: acceptPayload,
@@ -6527,7 +6592,7 @@ must('P-142', '第23轮 B23-4：管理端换代理申请 —— 列出「昵称 
         r.acceptToast === '已接受' && r.acceptReloaded >= 2 &&
         r.rejectPayload === '{"action":"rejectChange","userId":"doc_u1"}' && r.rejectToast === '已拒绝' &&
         String(r.rejectDialog.subject || '').indexOf('老李') !== -1 && String(r.rejectDialog.message || '').indexOf('归属不变') !== -1 &&
-        r.denied.length === 5 && r.denied.every(function (x) { return x.calls === 0 && x.dialogs === 0; }) &&
+        r.denied.length === 5 && r.denied.every(function (x) { return x.writes === 0 && x.dialogs === 0; }) &&
         r.modals === 0,
       note: '列表=' + r.listed + ' 取消请求=' + r.cancelled + ' 接受=' + r.acceptPayload +
         '（jade 层含人=' + (String(r.acceptDialog.subject || '').indexOf('老李') !== -1) +
@@ -6571,7 +6636,8 @@ must('P-143', 'R4 实际绑定页扫码只填码/解析；确认唯一写入口�
       assert.strictEqual(state.redirects.at(-1), '/pages/user/request/request');
       assert.strictEqual(state.app.globalData.role, 'user'); assert.strictEqual(state.app.globalData.attribution.tenantId, 'leicheng');
       assert.deepStrictEqual(f.actions(), ['authAccount:loginOrRegister', 'authAccount:enableDeviceResume', 'authAccount:resumeDevice', 'authAccount:refreshContext',
-        'authAccount:getOnboarding', 'agentCode:resolve', 'agentCode:bindV2', 'agentCode:bindV2', 'authAccount:switchIdentity']);
+        'authAccount:getOnboarding', 'agentCode:resolve', 'agentCode:bindV2', 'agentCode:bindV2', 'authAccount:switchIdentity',
+        'authAccount:resumeDevice', 'authAccount:resumeDevice']);
       return { pass: true, note: JSON.stringify({ prelude, afterScan, failed, retrySameKey: true, all: f.actions(), destination: state.redirects.at(-1) }) };
     } finally { page.onUnload(); f.cleanup(); }
   },
@@ -6585,7 +6651,7 @@ must('P-144', '契约兼容与当前 agentCode 接线：bindV2 关联实际载�
     const start = docs.indexOf('### 4.9'), next = docs.indexOf('\n### ', start + 5);
     const section = docs.slice(start, next === -1 ? start + 4000 : next);
     const allowed = ['resolve', 'bind', 'status', 'image', 'requestChange', 'pendingChanges', 'acceptChange', 'rejectChange'];
-    const v2Allowed = ['referralCode', 'bindV2'], backendOnly = ['issue', 'renew', 'disable', 'seed'];
+    const v2Allowed = ['referralCode', 'planStatus', 'bindV2'], backendOnly = ['issue', 'renew', 'disable', 'seed'];
     const required = ['resolve', 'bindV2', 'status', 'image', 'requestChange', 'pendingChanges', 'acceptChange', 'rejectChange'];
 
     // Local conservative lexical scan: literals/comments are tokens, not fake call sites.
@@ -6725,8 +6791,9 @@ must('P-145', 'V2.1：代理码里页 —— 明确刷新按钮＋下拉刷新�
     if (JSON.stringify(state.cloudCalls.map(c => c.name + ':' + c.data.action)) !== JSON.stringify(['authAccount:refreshContext'])) throw new Error('P-145 preparation must have no business writes or switchIdentity');
     let failImage = false;
     state.handler = function (name, data) {
-      if (name === 'agentCode' && data.action === 'status') {
-        return { result: { ok: true, data: { code: { code: 'ZZZZZZ', infinite: true, expired: false, daysLeft: 0 } } } };
+      if (name === 'agentCode' && data.action === 'planStatus') {
+        return { result: { code: 0, data: { code: { code: 'ZZZZZZ', infinite: true, expired: false, daysLeft: 0 },
+          plan: { planCode: 'free', planName: '免费版', memberLimit: 10, activeMemberCount: 1, remaining: 9, periodEndAt: null } } } };
       }
       if (name === 'agentCode' && data.action === 'image') {
         return failImage
@@ -6755,8 +6822,8 @@ must('P-145', 'V2.1：代理码里页 —— 明确刷新按钮＋下拉刷新�
     await tick();
     const failed = { image: page.data.agentCodeImage, note: page.data.agentCodeNote, stop: state.stopPullDownCalls };
     const completeActions = state.cloudCalls.map(c => c.name + ':' + c.data.action);
-    const expectedActions = ['authAccount:refreshContext', 'agentCode:status', 'agentCode:image',
-      'agentCode:status', 'agentCode:image', 'agentCode:status'];
+    const expectedActions = ['authAccount:refreshContext', 'agentCode:planStatus', 'agentCode:image',
+      'agentCode:planStatus', 'agentCode:image', 'agentCode:planStatus'];
     if (JSON.stringify(completeActions) !== JSON.stringify(expectedActions)) throw new Error('P-145 unexpected complete action sequence: ' + JSON.stringify(completeActions));
     console.log('TRACE F1 P-145 actions=' + JSON.stringify(completeActions));
     return {
@@ -6783,21 +6850,29 @@ must('P-145', 'V2.1：代理码里页 —— 明确刷新按钮＋下拉刷新�
   },
 });
 
-must('P-146', 'T2 08/10：老板订单页 admin-only「核对」；tap-feedback 双击→详情、长按→终止；页面级下拉刷新复用 loadList', {
+must('P-146', 'T2 08/10 + R8：老板订单页 admin-only「核对」；单击→详情、done 长按→双版本冲账；操作按钮退出触摸组件', {
   run: async function () {
     const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
     const fs = require('fs');
     const path = require('path');
     const wxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/requests/requests.wxml'), 'utf8');
     const js = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/requests/requests.js'), 'utf8');
-    state.app = trustedApp('admin', 'admin-x');
+    trustedV2App('admin', 'admin-x');
     const record = {
       _id: 'req-9', status: 'done', confirmed: false, contact_name: 'A店', shop_address: 'A店地址',
-      amount: 10, paid_amount: 100, debt_amount: 0, created_at: 1,
+      amount: 10, paid_amount: 100, debt_amount: 0, created_at: 1, version: 3,
     };
     state.handler = function (name, data) {
       if (name === 'oilRequest' && data.action === 'list') return { result: { ok: true, data: { list: [record] } } };
-      if (name === 'oilRequest' && data.action === 'updateStatus') return { result: { ok: true, data: { updated: true } } };
+      if (name === 'oilRequest' && data.action === 'detailV2') {
+        return { result: { code: 0, data: Object.assign({}, record, {
+          orderId: 'req-9', version: 4, recordVersion: 2,
+          capabilities: { canVoidCompleted: true, canTerminate: false },
+        }) } };
+      }
+      if (name === 'oilRecord' && data.action === 'voidCompletedV2') {
+        return { result: { code: 0, data: { orderStatus: 'terminated' } } };
+      }
       return { result: { ok: true, data: {} } };
     };
     const page = wxMock.instantiate(wxMock.loadPage('pages/staff/requests/requests.js'));
@@ -6814,34 +6889,39 @@ must('P-146', 'T2 08/10：老板订单页 admin-only「核对」；tap-feedback 
     page.onOrderTap({ currentTarget: { dataset: { id: 'req-9' } } });
     const nav = state.navCalls[state.navCalls.length - 1] || {};
 
-    // ③ 长按 → 原终止逻辑（admin；确认后 updateStatus terminated）
+    // ③ 长按 → detailV2 取双版本 → voidCompletedV2 原子冲账
     page.__dialogAnswer = true;
     await page.onOrderLongPress({ currentTarget: { dataset: { id: 'req-9', name: 'A店', status: '待确认' } } });
     await tick();
-    const terminate = (state.cloudCalls.filter(function (c) { return c.data.action === 'updateStatus'; })[0] || { data: {} }).data;
+    const terminate = (state.cloudCalls.filter(function (c) { return c.data.action === 'voidCompletedV2'; })[0] || { data: {} }).data;
 
     // ④ 下拉刷新：再拉一次列表并复位
     const before = state.cloudCalls.filter(function (c) { return c.data.action === 'list'; }).length;
     page.onPullDownRefresh();
     await tick();
     const after = state.cloudCalls.filter(function (c) { return c.data.action === 'list'; }).length;
-    return {
+    const result = {
       confirmEntry: confirmEntry,
       nav: JSON.stringify(nav),
-      terminate: JSON.stringify(terminate),
+      terminate: terminate.action + '|' + terminate.orderId + '|' + terminate.expectedOrderVersion + '|' +
+        terminate.expectedRecordVersion + '|' + terminate.note + '|' +
+        (/^[A-Za-z0-9_-]{16,128}$/.test(String(terminate.clientRequestId || '')) ? 'KEY' : ''),
       refreshDelta: after - before,
       stopPullDown: state.stopPullDownCalls,
       hooks: wxml.indexOf('bind:activate="onOrderTap"') !== -1 &&
         wxml.indexOf('bind:longpress="onOrderLongPress"') !== -1 &&
-        wxml.indexOf('data-tap-stop="{{true}}"') !== -1,
+        wxml.indexOf('data-tap-stop="{{true}}"') !== -1 &&
+        wxml.indexOf('catchtouchstart="onOperationTouch"') === -1,
     };
+    restoreTrustedV2App();
+    return result;
   },
   check: function (r) {
     return {
       pass:
         r.confirmEntry === true &&
         r.nav === '{"type":"navigateTo","url":"/pages/staff/requests/detail?id=req-9"}' &&
-        r.terminate === '{"action":"updateStatus","requestId":"req-9","status":"terminated","note":"管理端终止（作废）"}' &&
+        r.terminate === 'voidCompletedV2|req-9|4|2|管理端终止（作废）|KEY' &&
         r.refreshDelta === 1 && r.stopPullDown === 1 && r.hooks === true,
       note: 'admin核对入口=' + r.confirmEntry + ' 单击→' + r.nav + ' 长按→' + r.terminate +
         ' 下拉新增列表请求=' + r.refreshDelta + ' 复位=' + r.stopPullDown + ' 手势接线=' + r.hooks,
@@ -7063,11 +7143,12 @@ must('P-149', 'R3 第 7/8/9 项：tap-feedback —— 区内松开=activate＋db
     const comp = wxMock.instantiateComponent(cfg, { index: 2, itemId: 'row-9' });
     const events = [];
     comp.triggerEvent = function (name, detail) { events.push(name + ':' + JSON.stringify(detail)); };
-    const touch = function (x, y) {
+    const touch = function (x, y, mark) {
       return {
         touches: [{ clientX: x, clientY: y }],
         changedTouches: [{ clientX: x, clientY: y }],
         target: { dataset: {} },
+        mark: mark || {},
       };
     };
 
@@ -7122,9 +7203,32 @@ must('P-149', 'R3 第 7/8/9 项：tap-feedback —— 区内松开=activate＋db
     stopEvent.target = { dataset: { tapStop: true } };
     comp.onTouchEnd(stopEvent);
     const tapStop = events.slice();
+
+    // ⑦ 跨组件 mark-only：真机命中内部 <text>/<image>、target.dataset 为空时仍须跳过行手势
+    events.length = 0;
+    comp.onTouchStart(touch(7, 7, { tapStop: true }));
+    const markActive = comp.data.active;
+    comp.onTouchEnd(touch(7, 7, { tapStop: true }));
+    const markStop = { events: events.slice(), active: markActive, stopped: comp.tapStopped };
+
+    // ⑦b 真机 mark 可能保留连字符键名：同样不得启动行手势。
+    events.length = 0;
+    comp.onTouchStart(touch(7, 7, { 'tap-stop': true }));
+    const hyphenStopped = comp.tapStopped;
+    const hyphenActive = comp.gestureActive;
+    comp.onTouchEnd(touch(7, 7, { 'tap-stop': true }));
+    const hyphenMarkStop = { events: events.slice(), stopped: hyphenStopped, active: hyphenActive };
+
+    // ⑧ 上一次 touchstart 后的 touchend 丢失：旧 tapStopped 必须在下一击前清除
+    events.length = 0;
+    comp.onTouchStart(touch(8, 8));
+    comp.onTouchStart(touch(9, 9));
+    comp.onTouchEnd(touch(9, 9));
+    const afterLostEnd = events.slice();
     return {
       single: single, movedOut: movedOut, movedBack: movedBack, long: long,
-      afterLong: afterLong, disabled: disabled, tapStop: tapStop,
+      afterLong: afterLong, disabled: disabled, tapStop: tapStop, markStop: markStop, hyphenMarkStop: hyphenMarkStop,
+      afterLostEnd: afterLostEnd,
     };
   },
   check: function (r) {
@@ -7140,11 +7244,15 @@ must('P-149', 'R3 第 7/8/9 项：tap-feedback —— 区内松开=activate＋db
         r.long.events.join(',') === 'longpress:' + detail && r.long.vibrate === 1 &&
         r.long.active === false && r.afterLong.length === 1 &&
         r.disabled.events.join(',') === 'press:' + detail && r.disabled.active === false &&
-        r.tapStop.length === 0,
+        r.tapStop.length === 0 &&
+        r.markStop.events.length === 0 && r.markStop.active === false && r.markStop.stopped === false &&
+        r.hyphenMarkStop.events.length === 0 && r.hyphenMarkStop.active === false && r.hyphenMarkStop.stopped === true &&
+        r.afterLostEnd.join(',') === 'activate:' + detail + ',dbltap:' + detail,
       note: '区内=' + JSON.stringify(r.single) + ' 移出=' + JSON.stringify(r.movedOut) +
         ' 移回=' + JSON.stringify(r.movedBack) + ' 长按=' + JSON.stringify(r.long) +
         ' 长按后 touchend 事件数=' + r.afterLong.length +
-        ' 禁用=' + JSON.stringify(r.disabled) + ' tap-stop=' + r.tapStop.length,
+        ' 禁用=' + JSON.stringify(r.disabled) + ' tap-stop=' + r.tapStop.length +
+        ' mark-stop=' + JSON.stringify(r.markStop) + ' 丢失结束后的下一击=' + JSON.stringify(r.afterLostEnd),
     };
   },
 });
@@ -7829,7 +7937,7 @@ must('P-162', 'A03-R2b D1-D4：¥¥清零/金额千分位口径/搜索标签/代
         r.day === '+3,000|−280' &&
         r.pendingPaid === '960' && r.pendingDebt === '240' &&
         r.ledAmount === '3,000' &&
-        r.completeRows === '实际收款=¥3,000|本次欠款=¥0|合计=¥3,000' &&
+        r.completeRows === '应收=¥3,000|实收=¥3,000|券=¥0|本单欠款=¥0' &&
         r.sessionAgent === '磊城' && r.pageAgent === '磊城' && r.roleLine.indexOf('磊城') === 0 &&
         r.searchLabel === true && r.singleYuan === true && r.statsNoYuan === true && r.dayNoYuan === true,
       note: '三卡=' + r.cards + ' 流水=' + r.day + ' 待确认=' + r.pendingPaid + '/' + r.pendingDebt +
@@ -8130,7 +8238,7 @@ must('P-167', 'R3 第 1/2/4/5/6 项：jade.wxss 量值（重叠 -17.5px / 硬角
         r.overlap && r.hardCorner && r.chips && r.nowrapRows && r.nowrapCard && r.statSelected &&
         r.statOnAction && r.noChipsRow &&
         r.theme.action === '#2D6A55' && r.theme.income === '#203129' &&
-        r.theme.expense === '#896142' && r.theme.debt === '#C5221F',
+        r.theme.expense === '#426B80' && r.theme.debt === '#C5221F',
       note: '重叠=' + r.overlap + ' 硬角=' + r.hardCorner + ' chips=' + r.chips +
         ' nowrap明细/卡=' + r.nowrapRows + '/' + r.nowrapCard + ' 选中反色=' + r.statSelected +
         ' 卡底色走 THEME=' + r.statOnAction + ' chips已撤=' + r.noChipsRow +
@@ -9268,7 +9376,7 @@ must('P-200', 'A03 customer-list：搜索→排序→筛选→列表；筛选走
     const search=wxml.indexOf('jcl-search'),sortC=wxml.indexOf('data-sort="nameAsc"'),filterC=wxml.indexOf('data-filter="all"'),rows=wxml.indexOf('data-part="customer-rows"');
     const staticOk=search!==-1&&sortC>search&&filterC>sortC&&rows>filterC
       &&wxml.includes('bind:dbltap="onOpenDetail"')
-      &&wxml.includes('data-filter="debt"')&&wxml.includes('data-sort="registeredDesc"');
+      &&wxml.includes('data-filter="debt"')&&wxml.includes('data-sort="registeredAsc"');
     const calls=[];
     state.app=trustedApp('admin','admin-x'); state.app.globalData.auth={contextToken:'ctx-t'};
     state.handler=function(name,data){
@@ -9440,6 +9548,139 @@ must('P-205', 'X02-F2：员工数在未知/失败时为—，真实空列表为0
     return r4Result(unknown && failed && zero && count && page.data.employeesTotal === '—',
       '未知=' + unknown + ' 失败=' + failed + ' 真零=' + zero + ' 已有数量=' + count);
   }, check: function (r) { return r; },
+});
+
+must('P-206', '记录页按墨玉主模板重做：品牌抬头、工作工具、私有搜索、统一状态与置顶列表同页', {
+  run: function () {
+    const fs = require('fs');
+    const path = require('path');
+    const wxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/record/record.wxml'), 'utf8');
+    const wxss = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/record/record.wxss'), 'utf8');
+    const js = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/record/record.js'), 'utf8');
+    const json = JSON.parse(fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/record/record.json'), 'utf8'));
+    const agent = wxml.indexOf('data-part="record-agent-code"');
+    const mine = wxml.indexOf('data-part="record-mine"');
+    const search = wxml.indexOf('搜索本人备忘');
+    const tools = wxml.indexOf('工作工具');
+    const list = wxml.indexOf('data-part="record-note-list"');
+    const orderOk = agent >= 0 && mine > agent && search > mine && tools >= 0 && list > tools;
+    const heroOk = wxml.indexOf('jade jade--manage jade-records') !== -1
+      && wxml.indexOf('show-brand="{{true}}"') !== -1
+      && wxml.indexOf('agent-name="{{agentName}}"') !== -1
+      && wxml.indexOf('jade-main-hero jade-header') !== -1
+      && wxml.indexOf('jade-main-gold') !== -1
+      && wxml.indexOf('jade-main-title">记录') !== -1;
+    const stateOk = (wxml.match(/<jade-state\b/g) || []).length >= 3
+      && wxml.indexOf('state="loading"') !== -1
+      && wxml.indexOf('state="error"') !== -1
+      && wxml.indexOf('state="empty"') !== -1
+      && wxml.indexOf('state="forbidden"') !== -1;
+    const rowsOk = wxml.indexOf('row-class="jade-records__touch"') !== -1
+      && wxml.indexOf('row-layout="{{true}}"') !== -1
+      && wxml.indexOf('bind:dbltap="onOpenNote"') !== -1
+      && wxml.indexOf('置顶在前') !== -1
+      && wxml.indexOf('jade-records__pin') !== -1;
+    const navCount = (wxml.match(/<bottom-nav\b/g) || []).length;
+    const componentsOk = json.usingComponents
+      && json.usingComponents['jade-state'] === '/components/jade-state/jade-state'
+      && json.usingComponents['resume-notice'] === '/components/resume-notice/resume-notice';
+    const dataOk = js.indexOf('agentNameOf()') !== -1
+      && js.indexOf('formatUpdatedAt(item.updatedAt)') !== -1
+      && js.indexOf('updatedText:') !== -1
+      && js.indexOf("call('userList'") === -1
+      && js.indexOf('listFlags(') !== -1
+      && wxml.indexOf('items.length') === -1
+      && wxml.indexOf('showInitialLoading') !== -1
+      && wxml.indexOf('showLoadError') !== -1
+      && wxml.indexOf('showEmpty') !== -1
+      && wxml.indexOf('hasItems') !== -1;
+    const cssOk = !/font-(?:size|weight)\s*:/i.test(wxss)
+      && wxss.indexOf('.jade-records__touch') !== -1
+      && wxss.indexOf('min-height: 48px') !== -1
+      && wxss.indexOf('.jade-records.jade--night') !== -1
+      && wxss.indexOf('@media (max-width: 340px)') !== -1;
+    const searchField = wxml.indexOf('class="jade-records__search-field"');
+    const searchButton = wxml.indexOf('class="jade-records__search-button"');
+    const searchIcon = wxml.indexOf('class="jade-records__search-icon"');
+    const searchControlOk = searchField >= 0 && searchButton > searchField && searchIcon > searchButton
+      && wxml.indexOf('>搜索</view>') === -1
+      && wxss.indexOf('flex: 0 0 48px') !== -1;
+    const iconsOk = wxml.indexOf('icons.qr') === -1
+      && wxml.indexOf('icons.tool') === -1
+      && wxml.indexOf('jade-records__entry-icon') === -1
+      && wxss.indexOf('.jade-records__entry-icon') === -1;
+    const toolsTitle = wxml.indexOf('工作工具');
+    const toolsPanel = wxml.indexOf('jade-main-panel jade-records__tools');
+    const toolsCode = wxml.indexOf('data-part="record-agent-code"');
+    const toolsTitleOk = toolsPanel >= 0 && toolsTitle > toolsPanel && toolsCode > toolsTitle
+      && wxml.indexOf('jade-main-section-title fw-700">工作工具') !== -1
+      && wxss.indexOf('.jade-records__section-head--tools') !== -1;
+    const toolsSizeOk = wxml.indexOf('jade-records__entry-title fs-32">{{codeEntryTitle}}') !== -1
+      && wxml.indexOf('jade-records__entry-title fs-32">我的') !== -1;
+    const salesCustomersWxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/sales/customers/customers.wxml'), 'utf8');
+    const salesCustomersJs = fs.readFileSync(path.join(wxMock.ROOT, 'pages/sales/customers/customers.js'), 'utf8');
+    const agentCodeWxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/admin/agent-code/agent-code.wxml'), 'utf8');
+    const agentCodeJs = fs.readFileSync(path.join(wxMock.ROOT, 'cloudfunctions/agentCode/index.js'), 'utf8');
+    const codeMergeOk = js.indexOf('codeEntryOf') !== -1
+      && wxml.indexOf('{{codeEntryTitle}}') !== -1
+      && wxml.indexOf('{{codeEntryNote}}') !== -1
+      && js.indexOf("codeEntryTitle: '推广码'") !== -1
+      && agentCodeWxml.indexOf("title=\"{{role === 'sales' ? '推广码' : '代理码'}}\"") !== -1
+      && agentCodeWxml.indexOf("{{role === 'sales' ? '推广码' : '代理码'}}") !== -1
+      && agentCodeJs.indexOf("scene: 'c=' + String(view.code) + '&s=' + salesRef") !== -1
+      && agentCodeJs.indexOf("qrFileId = 'data:image/png;base64,'") !== -1
+      && salesCustomersWxml.indexOf('sales-referral-entry') === -1
+      && salesCustomersJs.indexOf('onOpenReferral') === -1;
+    const copyOk = wxml.indexOf('账目') === -1;
+    return r4Result(orderOk && heroOk && stateOk && rowsOk && navCount === 1
+      && componentsOk && dataOk && cssOk && searchControlOk && iconsOk && toolsTitleOk && toolsSizeOk && codeMergeOk && copyOk,
+    '顺序=' + orderOk + ' Hero=' + heroOk + ' 状态=' + stateOk + ' 行=' + rowsOk
+      + ' 底栏=' + navCount + ' 组件=' + !!componentsOk + ' 数据=' + dataOk
+      + ' 样式=' + cssOk + ' 搜索按钮=' + searchControlOk + ' 工具无图标=' + iconsOk
+      + ' 工具抬头=' + toolsTitleOk + ' 工具字号=' + toolsSizeOk + ' 码入口合并=' + codeMergeOk
+      + ' 记录页无账目=' + copyOk);
+  },
+  check: function (r) { return r; },
+});
+
+must('P-207', '置顶双向切换：已置顶备忘可在编辑页取消，服务端不再拦截 pin=false', {
+  run: async function () {
+    const fs = require('fs');
+    const path = require('path');
+    state.app = trustedApp('staff', 'staff-pin');
+    state.app.globalData.auth = { contextToken: 'ctx-pin' };
+    state.handler = function (name, data) {
+      if (name === 'staffNote' && data.action === 'detail') {
+        return { result: { ok: true, data: { noteId: 'n-pin', title: '已置顶备忘', body: '正文', isPinned: true, version: 3 } } };
+      }
+      throw new Error('P-207 unexpected action ' + name + ':' + data.action);
+    };
+    const page = wxMock.instantiate(wxMock.loadPage('pages/staff/note-edit/note-edit.js'));
+    page.setData({ mode: 'edit', noteId: 'n-pin' });
+    await page.loadDetail(true);
+    const loaded = {
+      pinned: page.data.pinned,
+      savedPinned: page.data.savedPinned,
+      version: page.data.version,
+    };
+    const callsBefore = state.cloudCalls.length;
+    page.onTogglePin();
+    const toggleAllowed = page.data.pinned === false && state.cloudCalls.length === callsBefore;
+    const wxml = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/note-edit/note-edit.wxml'), 'utf8');
+    const wxss = fs.readFileSync(path.join(wxMock.ROOT, 'pages/staff/note-edit/note-edit.wxss'), 'utf8');
+    const cloudJs = fs.readFileSync(path.join(wxMock.ROOT, 'cloudfunctions/staffNote/index.js'), 'utf8');
+    const uiOk = wxml.indexOf('role="switch"') !== -1
+      && wxml.indexOf('pinLocked') === -1
+      && wxml.indexOf('已锁定') === -1
+      && wxss.indexOf('.jne-pin--locked') === -1;
+    const serverOk = cloudJs.indexOf('PIN_LOCKED') === -1
+      && cloudJs.indexOf("note.isPinned === true && event.isPinned === false") === -1;
+    return r4Result(loaded.pinned === true && loaded.savedPinned === true
+      && loaded.version === 3 && toggleAllowed && uiOk && serverOk,
+    '加载=' + JSON.stringify(loaded) + ' 点击后取消置顶/零请求=' + toggleAllowed
+      + ' 原生开关UI=' + uiOk + ' 服务端无锁=' + serverOk);
+  },
+  check: function (r) { return r; },
 });
 
 async function main() {

@@ -105,30 +105,29 @@ test('R3-F03/N25-L', '记录页无有效上下文回登录入口，不渲染伪�
   assert.strictEqual(p.data.items.length, 0);
 });
 
-test('R3-F11/F12/N25-N26-L', '“我的”恰五项个人菜单；资料底部才有切身份/退出，单位设置不进入个人菜单', async () => {
+test('R3-F11/F12/N25-N26-L', '“我的”四项个人菜单；账号安全入口删除，资料底部才有切身份/退出', async () => {
   const mineWxml = read('pages/common/mine/mine.wxml');
-  for (const label of ['个人资料', '夜间模式', '账号安全', '联系我们', '推荐程序']) assert(mineWxml.includes(label), '缺少个人菜单 ' + label);
+  for (const label of ['个人资料', '夜间模式', '联系我们', '推荐程序']) assert(mineWxml.includes(label), '缺少个人菜单 ' + label);
+  assert(!mineWxml.includes('账号安全') && !mineWxml.includes('迁移账号映射'), '退役入口不得出现');
   assert(mineWxml.includes('bindchange="onNightChange"'), '第五项夜间模式必须是独立开关');
   assert(!mineWxml.includes('unit-settings'), '代理单位不得进入个人菜单');
   assert(!mineWxml.includes('onOpenIdentity') && !mineWxml.includes('onLogout'), '切身份/退出只能放在个人资料页底部');
   const profile = read('pages/common/profile/profile.wxml');
-  assert(profile.includes('用于登录的手机号'), 'V07 登录手机号说明必须存在');
+  assert(profile.includes('登录手机号'), '登录手机号说明必须存在');
   assert(profile.indexOf('bindtap="onOpenIdentity"') < profile.indexOf('bindtap="onLogout"'));
 });
 
-test('R3-F11-L', '五岗位共用我的可打开五项真实目的页；错误读面有可见重试', async () => {
+test('R3-F11-L', '五岗位共用我的可打开四项真实目的页；错误读面有可见重试', async () => {
   const s = fixture('staff');
   const p = page(s, 'pages/common/mine/mine.js');
   await p.ready;
   assert.strictEqual(p.data.loading, false);
   const start = s.nav.length;
   p.onOpenProfile();
-  p.onOpenSecurity();
   p.onOpenContact();
   p.onOpenRecommend();
   assert.deepStrictEqual(s.nav.slice(start).map(item => item.url), [
     '/pages/common/profile/profile',
-    '/pages/account/security/security',
     '/pages/common/contact/contact',
     '/pages/common/recommend/recommend',
   ]);
@@ -162,7 +161,7 @@ test('R3-F12-L', '登录状态与切身份/退出只在资料底部；记录/我
   }
   assert.strictEqual((profile.match(/bindtap="onOpenIdentity"/g) || []).length, 1);
   assert.strictEqual((profile.match(/bindtap="onLogout"/g) || []).length, 1);
-  const credentialIndex = profile.indexOf('用于登录的手机号');
+  const credentialIndex = profile.indexOf('登录手机号');
   const identityIndex = profile.indexOf('bindtap="onOpenIdentity"');
   assert(credentialIndex >= 0 && identityIndex >= 0 && credentialIndex < identityIndex, '登录手机号说明必须存在且在切换身份之前');
   assert(profile.indexOf('bindtap="onOpenIdentity"') < profile.indexOf('bindtap="onLogout"'));

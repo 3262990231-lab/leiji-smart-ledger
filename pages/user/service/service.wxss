@@ -1,1 +1,44 @@
 /* 页面视觉由受作用域限制的styles/jade.wxss统一提供，保留app.wxss旧刻度。 */
+.about-capsules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.about-capsule {
+  width: 100%;
+  min-height: 82px;
+  flex: none;
+  box-sizing: border-box;
+}
+
+.about-capsule__value {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.about-capsule__label {
+  color: #5D7066;
+}
+
+.jade--night .about-capsule__label {
+  color: #B4C6BB;
+}
+
+.about-capsule--summary {
+  min-height: 132px;
+}
+
+.about-capsule__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #D7E2DA;
+}
+
+.jade--night .about-capsule__row {
+  border-top-color: #425D4F;
+}

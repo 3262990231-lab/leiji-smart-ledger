@@ -18,8 +18,8 @@
       </view>
       <view class="r4-profile__card" wx:if="{{identity === 'user'}}">
         <view class="r4-profile__section">客户服务资料</view>
-        <label>门店 / 姓名 · 必填</label>
-        <input value="{{shopName}}" aria-label="门店或姓名，必填，1至30个字" data-field="shopName" bindinput="onInput" maxlength="60" placeholder="1—30 个字" disabled="{{saving}}" />
+        <label>门店名称 · 必填</label>
+        <input value="{{shopName}}" aria-label="门店名称，必填，1至30个字" data-field="shopName" bindinput="onInput" maxlength="60" placeholder="1—30 个字" disabled="{{saving}}" />
         <label>门店地址 · 选填</label>
         <textarea value="{{shopAddress}}" aria-label="门店地址，选填，不超过60个字" data-field="shopAddress" bindinput="onInput" maxlength="120" placeholder="不超过 60 个字" disabled="{{saving}}" />
       </view>

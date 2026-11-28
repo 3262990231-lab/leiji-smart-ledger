@@ -1,12 +1,17 @@
 <page-container show="{{visible}}" position="bottom" overlay="{{true}}" close-on-slide-down="{{false}}" custom-style="background:transparent;bottom:{{keyboardHeight}}px;" bindbeforeleave="onContainerLeave" bindclickoverlay="close">
   <view class="login-sheet {{theme === 'night' ? 'login-sheet--night' : ''}} {{a04NightClass}}" catchtap="stopTouch" catchtouchmove="stopTouch">
     <view class="login-sheet__head {{a04NightClass}}">
-      <view class="login-sheet__title {{a04NightClass}}">{{mode === 'sms' ? '手机号验证' : (mode === 'password' ? '密码登录' : '微信授权')}}</view>
+      <view class="login-sheet__title {{a04NightClass}}">{{mode === 'sms' ? '验证码登录' : '手机号快捷登录'}}</view>
       <button class="login-sheet__close" bindtap="close" aria-label="关闭登录浮层">关闭</button>
     </view>
     <scroll-view class="login-sheet__scroll" scroll-y="{{true}}" style="max-height:{{scrollHeight}}px;height:{{scrollHeight}}px;" enhanced="{{true}}" show-scrollbar="{{true}}">
       <view class="login-sheet__body {{a04NightClass}}">
-        <block wx:if="{{mode === 'sms'}}">
+        <block wx:if="{{mode === 'wechatPhone'}}">
+          <view class="login-sheet__note {{a04NightClass}}">使用当前微信绑定的手机号验证身份。未注册账号会在同意条款后自动创建基础账号，不会自动取得经营权限。</view>
+          <view wx:if="{{!quickPhoneAvailable}}" class="login-sheet__error">手机号快捷验证暂不可用，请切换验证码登录。</view>
+          <view wx:if="{{quickPhoneAvailable && !consentAccepted}}" class="login-sheet__note {{a04NightClass}}">请先勾选下方服务条款与隐私政策，再授权手机号。</view>
+        </block>
+        <block wx:elif="{{mode === 'sms'}}">
           <label class="login-sheet__label">手机号</label>
           <input class="login-sheet__input" data-field="phone" type="number" maxlength="11" value="{{phone}}" placeholder="请输入 11 位手机号" disabled="{{submitting || sending}}" bindinput="onPhoneInput" bindfocus="onInputFocus" bindblur="onInputBlur" adjust-position="{{false}}" />
           <label class="login-sheet__label">验证码</label>
@@ -15,34 +20,21 @@
             <button class="login-sheet__send" disabled="{{sending || submitting || retrySeconds > 0}}" bindtap="onSendCode">{{sending ? '发送中…' : (retrySeconds > 0 ? retrySeconds + '秒后重试' : '获取验证码')}}</button>
           </view>
         </block>
-        <block wx:elif="{{mode === 'password'}}">
-          <label class="login-sheet__label">用户名或已验证手机号</label>
-          <input class="login-sheet__input" data-field="loginId" type="text" maxlength="24" value="{{loginId}}" placeholder="请输入用户名或手机号" disabled="{{submitting}}" bindinput="onLoginIdInput" bindfocus="onInputFocus" bindblur="onInputBlur" adjust-position="{{false}}" />
-          <label class="login-sheet__label">密码</label>
-          <block wx:for="{{secretEpochs}}" wx:key="*this"><input class="login-sheet__input" data-field="password" password="{{true}}" maxlength="128" placeholder="请输入密码" disabled="{{submitting}}" bindinput="onPasswordInput" bindfocus="onInputFocus" bindblur="onInputBlur" adjust-position="{{false}}" /></block>
-          <button class="login-sheet__recover" bindtap="onRecover" disabled="{{submitting || sending}}">找回密码</button>
-        </block>
-        <block wx:else>
-          <label class="login-sheet__label">联系手机 · 选填</label>
-          <input class="login-sheet__input" data-field="phone" type="number" maxlength="11" value="{{phone}}" placeholder="填写后会带入注册资料" disabled="{{submitting}}" bindinput="onPhoneInput" bindfocus="onInputFocus" bindblur="onInputBlur" adjust-position="{{false}}" />
-          <view class="login-sheet__note {{a04NightClass}}">仅用于验证当前微信身份；联系手机只作资料，不强制授权，也不作登录凭证。</view>
-        </block>
+        <view wx:if="{{registrationLoading}}" class="login-sheet__info {{a04NightClass}}">正在读取注册配置…</view>
         <view wx:if="{{notice}}" class="login-sheet__info {{a04NightClass}}">{{notice}}</view>
         <view wx:if="{{errorMessage}}" class="login-sheet__error {{a04NightClass}}" role="alert">{{errorMessage}}</view>
-        <button class="login-sheet__primary" disabled="{{submitting || sending}}" loading="{{submitting}}" bindtap="onSubmit">{{submitting ? '验证中…' : (mode === 'sms' ? '验证并继续' : (mode === 'password' ? '登录' : '继续微信授权'))}}</button>
+        <button wx:if="{{mode === 'wechatPhone'}}" class="login-sheet__primary" open-type="getPhoneNumber" phone-number-no-quota-toast="{{false}}" bindgetphonenumber="onQuickPhone" disabled="{{submitting || sending || quickPhoneBusy || !quickPhoneAvailable || !termsAvailable || !consentAccepted}}" loading="{{submitting}}">{{submitting || quickPhoneBusy ? '验证中…' : '手机号快捷登录'}}</button>
+        <button wx:else class="login-sheet__primary" disabled="{{submitting || sending}}" loading="{{submitting}}" bindtap="onSubmit">{{submitting ? '验证中…' : '验证并继续'}}</button>
         <view class="login-sheet__links {{a04NightClass}}">
-          <button wx:if="{{mode !== 'wechat'}}" data-mode="wechat" bindtap="onMode">微信授权</button>
+          <button wx:if="{{quickPhoneAvailable && mode !== 'wechatPhone'}}" data-mode="wechatPhone" bindtap="onMode">手机号快捷登录</button>
           <button wx:if="{{smsAvailable && mode !== 'sms'}}" data-mode="sms" bindtap="onMode">验证码登录</button>
-          <button wx:if="{{mode !== 'password'}}" data-mode="password" bindtap="onMode">密码登录</button>
-          <button class="login-sheet__register" bindtap="onRegister" disabled="{{submitting || sending}}">注册账号</button>
         </view>
-        <block wx:if="{{mode !== 'password'}}">
-          <checkbox-group class="login-sheet__consent {{a04NightClass}}" bindchange="onConsent">
-            <label><checkbox value="accepted" checked="{{consentAccepted}}" disabled="{{submitting || sending || !termsAvailable}}" color="#2D6A55" />我已阅读并同意服务条款与隐私政策</label>
-          </checkbox-group>
-          <button wx:if="{{!termsAvailable}}" class="login-sheet__terms" bindtap="onTerms">正式服务条款暂不可用 · 新账号注册关闭</button>
-          <view class="login-sheet__note {{a04NightClass}}">未注册账号在明确同意后创建基础账号；不会自动取得业务权限。</view>
-        </block>
+        <checkbox-group class="login-sheet__consent {{a04NightClass}}" bindchange="onConsent">
+          <label><checkbox value="accepted" checked="{{consentAccepted}}" disabled="{{submitting || sending || !termsAvailable}}" color="#2D6A55" />我已阅读并同意服务条款与隐私政策</label>
+        </checkbox-group>
+        <button wx:if="{{registrationLoaded && !termsAvailable}}" class="login-sheet__terms" bindtap="onTerms">正式服务条款暂不可用 · 新账号注册关闭</button>
+        <button wx:if="{{registrationFailed}}" class="login-sheet__terms" bindtap="retryRegistrationOptions">注册配置读取失败 · 点击重试</button>
+        <view class="login-sheet__note {{a04NightClass}}">手机号是唯一登录凭证；新账号不会自动获得代理绑定或老板资格。</view>
       </view>
     </scroll-view>
   </view>

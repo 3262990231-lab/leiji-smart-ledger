@@ -12,7 +12,7 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
   const scoped21 = new Set(['oil_records', 'ledger_entries', 'ledger_amendments']);
   const writes21 = new Set(['add', 'completeV2', 'updateLedgerMeta', 'updateRecord', 'addManual', 'updateManual',
     'confirmManual', 'remove', 'settleDebt', 'confirmRecord', 'confirmRecordV2', 'updatePendingV2',
-    'createAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment']);
+    'correctRecord', 'createAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment']);
   async function get21(database, collection, id) {
     try { return (await database.collection(collection).doc(String(id)).get()).data || null; }
     catch (e) {
@@ -47,6 +47,8 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
       const entitlement = actor.entitlement ? await read('owner_entitlements', actor.entitlement._id) : null;
       const verdict = context.verifyContextRecord({ record: session, account, membership, entitlement, now: Date.now() });
       if (!verdict.ok || verdict.tenantId !== actor.tenant || verdict.role !== actor.role) throw error21('CONTEXT_EXPIRED');
+      actor.actorName = account && account.personalProfile && account.personalProfile.displayName
+        ? String(account.personalProfile.displayName) : (actor.role === 'admin' ? '老板' : '财务');
       if (session.grantId) {
         const grant = await read('account_device_grants', session.grantId);
         if (!grant || grant.status !== 'active' || grant.accountId !== actor.accountId ||
@@ -60,6 +62,7 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
         const account = await read('accounts', user.accountId);
         if (!account || account.status !== 'active' || account.deleted === true) throw error21('FORBIDDEN');
       }
+      actor.actorName = String(user.nick_name || (actor.role === 'admin' ? '老板' : actor.role || '内部人员'));
     }
     if ((functionName === 'ledgerList' && !['admin', 'finance'].includes(actor.role)) ||
       (functionName === 'userList' && !['admin', 'finance'].includes(actor.role)) ||
@@ -101,7 +104,9 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
       if (prior) { if (!baseline) throw error21('VERSION_CONFLICT'); return; }
       const record = { tenantId: state.actor.tenant, bookId: row.bookId || 'work:' + state.actor.tenant,
         recordRef: { source, id }, version: version21(row), scopeVersion, snapshot: data21(row), baseline: !!baseline,
-        appliedAt: Date.now(), actorAccountId: state.actor.accountId || null, action: state.event.action,
+        appliedAt: Date.now(), actorAccountId: state.actor.accountId || null,
+        actorName: state.actor.actorName || (state.actor.role === 'admin' ? '老板' : '财务'),
+        actorRole: state.actor.role || '', action: state.event.action,
         clientRequestId: state.event.clientRequestId || null };
       if (Buffer.byteLength(JSON.stringify(record)) > 512 * 1024) throw error21('AGGREGATION_INCOMPLETE');
       count(); await tx.collection('ledger_revisions').doc(key).set({ data: record });
@@ -148,7 +153,7 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
               if (tenant !== state.actor.tenant || (before && (before.tenant_id || before.tenantId) !== tenant)) throw error21('NOT_FOUND');
               if (financial21.has(name)) {
                 if (before && before.confirmed !== false && ['updateManual', 'updateLedgerMeta', 'updateRecord'].includes(state.event.action)) throw error21('CORRECTION_REQUIRED');
-                if (before && before.source_type === 'coupon' && !['confirmRecordV2', 'confirmAmendment'].includes(state.event.action)) throw error21('LINKED_ENTRY_READ_ONLY');
+                if (before && before.source_type === 'coupon' && !['confirmRecordV2', 'confirmAmendment', 'correctRecord'].includes(state.event.action)) throw error21('LINKED_ENTRY_READ_ONLY');
                 if (after.deleted === true && ((after.couponAmountCents || 0) > 0 || after.source_type === 'coupon' || after.source_type === 'debt_settlement')) throw error21('LINKED_ENTRY_READ_ONLY');
                 const next = before ? version21(before) + 1 : 1;
                 if (patch.version !== undefined && patch.version !== next) throw error21('VERSION_CONFLICT');
@@ -229,7 +234,8 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
 
 const context21 = require('./context-v2');
 const crypto = require('crypto');
-const ACTIONS = ['updatePendingV2', 'createAmendment', 'getAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment'];
+const ACTIONS = ['correctRecord', 'updatePendingV2', 'createAmendment', 'getAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment'];
+const CORRECTION_LOG_MAX = 200;
 let failpoint21 = null;
 let paperVerifier21 = null; // Trusted server adapter only; never read a verifier or authority from a request.
 const err21 = code => Object.assign(new Error(code), { code, __code: code, ledger21: true });
@@ -265,15 +271,22 @@ function view21(ref, row) {
   const paid = oil ? cents21(row.paid_amount) : 0;
   const debt = oil ? cents21(row.debt_amount) : 0;
   const coupon = oil ? amount21(row.couponAmountCents || 0, false) : row.source_type === 'coupon' ? money21(row) : 0;
+  const splitReceivable = sum21([paid, debt, coupon]);
+  const storedReceivable = Number(row.receivableAmountCents);
+  const receivable = oil
+    ? (Number.isSafeInteger(storedReceivable) && storedReceivable > 0 && storedReceivable >= splitReceivable
+      ? storedReceivable : splitReceivable)
+    : 0;
   const amount = oil ? sum21([paid, coupon]) : money21(row);
   return { recordRef: ref, version: version21(row), confirmed: confirmed21(ref.source, row),
     direction: oil ? 'income' : row.direction, category: { key: row.category_key || 'fuel', text: row.category_text || '加油' },
     amountCents: amount, paidAmountCents: paid, debtAmountCents: debt, couponAmountCents: coupon,
-    consumptionCents: oil ? sum21([paid, debt, coupon]) : 0,
+    receivableAmountCents: receivable, consumptionCents: oil ? receivable : 0,
     incomeCents: oil || row.direction !== 'expense' ? amount : 0, expenseCents: !oil && row.direction === 'expense' ? amount : 0,
     actualLitres: oil ? (row.actualLitres == null ? (row.amount == null ? null : row.amount) : row.actualLitres) : null,
     actualPaymentMethods: row.actualPaymentMethods || (row.pay_method && row.pay_method !== 'credit' ? [row.pay_method] : []),
     occurredAt: new Date(row.recorded_at || row.occurred_at).toISOString(), remark: row.remark || '',
+    remarkFileIds: Array.isArray(row.remarkFileIds) ? row.remarkFileIds.map(String).slice(0, 5) : [],
     couponType: row.couponType || null, couponId: row.couponId || null,
     paperEvidence: row.paperEvidence ? { fileIds: row.paperEvidence.fileIds || [], faceValueCents: row.paperEvidence.faceValueCents, remark: row.paperEvidence.remark || '' } : null };
 }
@@ -281,11 +294,11 @@ function fields21(ref, row) {
   if (ref.source === 'oil_record') {
     if (!row.request_id && !row.operator_openid && !row.operator_account_id && !row.operatorAccountId &&
       !cents21(row.paid_amount) && !cents21(row.debt_amount) && !row.couponType) return [];
-    return ['paidAmountCents', 'debtAmountCents', 'actualLitres', 'actualPaymentMethods', 'occurredAt', 'remark']
+    return ['receivableAmountCents', 'paidAmountCents', 'debtAmountCents', 'actualLitres', 'actualPaymentMethods', 'occurredAt', 'category', 'remark', 'remarkFileIds']
       .concat(row.couponType === 'paper' ? ['paperEvidence'] : []);
   }
-  if (row.source_type === 'manual') return ['direction', 'category', 'amountCents', 'occurredAt', 'remark'];
-  if (row.source_type === 'debt_settlement') return ['amountCents', 'occurredAt', 'remark', 'actualPaymentMethods'];
+  if (row.source_type === 'manual') return ['direction', 'category', 'amountCents', 'occurredAt', 'remark', 'remarkFileIds'];
+  if (row.source_type === 'debt_settlement') return ['amountCents', 'occurredAt', 'remark', 'actualPaymentMethods', 'remarkFileIds'];
   return [];
 }
 function paper21(raw) {
@@ -301,21 +314,46 @@ function proposed21(ref, row, base, patch) {
   if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length || Object.keys(patch).some(k => !fields.includes(k))) throw err21('INVALID_PARAM');
   const next = Object.assign({}, base);
   for (const [key, value] of Object.entries(patch)) {
-    if (['paidAmountCents','debtAmountCents','amountCents'].includes(key)) amount21(value, key === 'amountCents');
+    if (['receivableAmountCents','paidAmountCents','debtAmountCents','amountCents'].includes(key)) {
+      amount21(value, key === 'amountCents' || key === 'receivableAmountCents');
+    }
     if (key === 'direction' && !['income','expense'].includes(value)) throw err21('INVALID_PARAM');
     if (key === 'remark' && (typeof value !== 'string' || Array.from(value).length > 200)) throw err21('INVALID_PARAM');
+    if (key === 'remarkFileIds' && (!Array.isArray(value) || value.length > 5 ||
+      value.some(x => typeof x !== 'string' || !/^cloud:\/\//.test(x)) || new Set(value).size !== value.length)) throw err21('INVALID_PARAM');
     if (key === 'occurredAt' && (typeof value !== 'string' || !Number.isFinite(new Date(value).getTime()))) throw err21('INVALID_PARAM');
     if (key === 'actualLitres' && (typeof value !== 'number' || !(value > 0) || value > 1000000 || !Number.isInteger(value * 1000))) throw err21('INVALID_PARAM');
     if (key === 'actualPaymentMethods' && (!Array.isArray(value) || value.some(x => !['cash','wechat','bank','transfer'].includes(x)) || new Set(value).size !== value.length)) throw err21('INVALID_PARAM');
     if (key === 'category') {
       if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(k => !['key','text'].includes(k)) ||
-        !['fuel','stove','reimbursement','other'].includes(value.key) || typeof value.text !== 'string' || !value.text.trim() || Array.from(value.text).length > 50) throw err21('INVALID_PARAM');
+        !['transport','purchase','fuel','loss','reimbursement','travel','stove','deposit','oil_barrel','other'].includes(value.key) ||
+        typeof value.text !== 'string' || !value.text.trim() || Array.from(value.text).length > 20) throw err21('INVALID_PARAM');
     }
     next[key] = key === 'paperEvidence' ? paper21(value) : value;
   }
   if (ref.source === 'oil_record') {
     next.couponAmountCents = row.couponType === 'paper' ? paper21(next.paperEvidence).faceValueCents : row.couponAmountCents || 0;
-    next.consumptionCents = sum21([next.paidAmountCents, next.debtAmountCents, next.couponAmountCents]);
+    const hasReceivable = Object.prototype.hasOwnProperty.call(patch, 'receivableAmountCents');
+    const hasPaid = Object.prototype.hasOwnProperty.call(patch, 'paidAmountCents');
+    const hasDebt = Object.prototype.hasOwnProperty.call(patch, 'debtAmountCents');
+    const hasPaper = Object.prototype.hasOwnProperty.call(patch, 'paperEvidence');
+    if (hasReceivable) {
+      const paidAndCoupon = sum21([next.paidAmountCents, next.couponAmountCents]);
+      if (paidAndCoupon > next.receivableAmountCents) throw err21('INVALID_PARAM');
+      next.debtAmountCents = next.receivableAmountCents - paidAndCoupon;
+      if (hasDebt && patch.debtAmountCents !== next.debtAmountCents) throw err21('INVALID_PARAM');
+    } else if (hasDebt) {
+      // 旧客户端的 paid+debt 兼容路径：把原欠款视为手工输入，再派生应收。
+      next.receivableAmountCents = sum21([next.paidAmountCents, next.debtAmountCents, next.couponAmountCents]);
+      if (!next.receivableAmountCents) throw err21('INVALID_PARAM');
+    } else if (hasPaid || hasPaper) {
+      // R5：只改实收/券时，应收保持原值，欠款由服务端重新计算。
+      amount21(next.receivableAmountCents, true);
+      const paidAndCoupon = sum21([next.paidAmountCents, next.couponAmountCents]);
+      if (paidAndCoupon > next.receivableAmountCents) throw err21('INVALID_PARAM');
+      next.debtAmountCents = next.receivableAmountCents - paidAndCoupon;
+    }
+    next.consumptionCents = next.receivableAmountCents;
     next.incomeCents = sum21([next.paidAmountCents, next.couponAmountCents]);
     next.amountCents = next.incomeCents;
     if (!next.consumptionCents || (next.paidAmountCents > 0 && !next.actualPaymentMethods.length)) throw err21('INVALID_PARAM');
@@ -324,15 +362,45 @@ function proposed21(ref, row, base, patch) {
 }
 function patch21(ref, proposed) {
   const patch = { occurred_at: new Date(proposed.occurredAt), remark: proposed.remark,
-    actualPaymentMethods: proposed.actualPaymentMethods, updated_at: new Date() };
+    remarkFileIds: proposed.remarkFileIds, actualPaymentMethods: proposed.actualPaymentMethods, updated_at: new Date() };
   if (ref.source === 'oil_record') {
     delete patch.occurred_at;
     Object.assign(patch, { paid_amount: proposed.paidAmountCents / 100, debt_amount: proposed.debtAmountCents / 100,
+      receivableAmountCents: proposed.receivableAmountCents, receivable_amount: proposed.receivableAmountCents / 100,
       recorded_at: new Date(proposed.occurredAt), couponAmountCents: proposed.couponAmountCents,
-      actualLitres: proposed.actualLitres, amount: proposed.actualLitres, paperEvidence: proposed.paperEvidence });
+      actualLitres: proposed.actualLitres, amount: proposed.actualLitres, paperEvidence: proposed.paperEvidence,
+      category_key: proposed.category.key, category_text: proposed.category.text });
   } else Object.assign(patch, { amountCents: proposed.amountCents, amount: proposed.amountCents / 100,
     direction: proposed.direction, category_key: proposed.category.key, category_text: proposed.category.text });
   return patch;
+}
+function auditFields21(ref, row) {
+  if (ref.source === 'oil_record') {
+    return ['receivableAmountCents', 'paidAmountCents', 'couponAmountCents', 'debtAmountCents',
+      'actualLitres', 'actualPaymentMethods', 'occurredAt', 'category', 'remark', 'remarkFileIds', 'paperEvidence'];
+  }
+  if (row.source_type === 'debt_settlement') return ['amountCents', 'occurredAt', 'remark', 'actualPaymentMethods', 'remarkFileIds'];
+  return ['direction', 'category', 'amountCents', 'occurredAt', 'remark', 'remarkFileIds'];
+}
+function roleText21(role) {
+  return role === 'admin' ? '老板' : role === 'finance' ? '财务' : String(role || '内部人员');
+}
+function auditChanges21(ref, row, before, after, ctx, event) {
+  const at = new Date();
+  const actorName = ctx.actorName || roleText21(ctx.role);
+  return auditFields21(ref, row).filter(field => context21.stable(before[field]) !== context21.stable(after[field]))
+    .map(field => ({
+      field,
+      from: before[field] === undefined ? null : before[field],
+      to: after[field] === undefined ? null : after[field],
+      at,
+      by_name: actorName,
+      by_role: ctx.role,
+      by_account_id: ctx.accountId || '',
+      by_member_id: ctx.memberId || '',
+      request_id: event.clientRequestId || '',
+      action: event.action || 'correctRecord',
+    }));
 }
 function checkpoint21(stage) { if (failpoint21 === stage) throw err21('RETRYABLE'); }
 async function scan21(db, collection, where, max = 20000) {
@@ -365,14 +433,12 @@ function service21(db, ctx) {
       if (id) { const main = await load({ source: 'oil_record', id }, bookId); if (main) linkedMainRef = { source: 'oil_record', id }; }
     }
     const confirmed = confirmed21(ref.source, row);
-    const active = row.activeAmendmentId ? await get('ledger_amendments', row.activeAmendmentId) : null;
     const editable = allowedFields.length > 0;
     return { contractRevision: '2.1', recordRef: ref, version: version21(row), confirmed, allowedFields,
-      view: view21(ref, row), linkedMainRef, activeAmendment: active && active.status === 'draft' ?
-        { amendmentId: active.amendmentId, draftVersion: active.draftVersion, status: active.status } : null,
-      capabilities: { canEditPending: editable && !confirmed, canCreateAmendment: editable && confirmed && !(active && active.status === 'draft'),
-        canConfirm: editable && !confirmed, canConfirmAmendment: editable && !!(active && active.status === 'draft'),
-        canWithdrawAmendment: !!(active && active.status === 'draft'), editViaMain: !!linkedMainRef,
+      view: view21(ref, row), linkedMainRef, activeAmendment: null,
+      capabilities: { canCorrect: editable, canEditPending: editable && !confirmed,
+        canCreateAmendment: false, canConfirm: editable && !confirmed,
+        canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: !!linkedMainRef,
         reason: editable ? null : linkedMainRef ? 'LINKED_ENTRY_READ_ONLY' : 'RELATED_DEBT_CONFLICT' } };
   }
   async function debtPlan(ref, row, proposed) {
@@ -396,7 +462,7 @@ function service21(db, ctx) {
       sum21(repayments.filter(x => x.relatedRecordId === ref.id).map(money21)) > proposed.debtAmountCents) throw err21('RELATED_DEBT_CONFLICT');
     return { customer, settled, nextSettled, relatedIds: repayments.map(x => x._id) };
   }
-  async function apply(tx, ref, row, proposed, expected, plan) {
+  async function apply(tx, ref, row, proposed, expected, plan, options) {
     const current = await load(ref, book21(row, ctx.tenantId), tx);
     if (version21(current) !== expected) throw err21('AMENDMENT_STALE');
     if (plan) {
@@ -408,10 +474,17 @@ function service21(db, ctx) {
     }
     checkpoint21('after-debt');
     const patch = patch21(ref, proposed);
+    const before = view21(ref, current);
+    const changes = auditChanges21(ref, current, before, proposed, ctx, { clientRequestId: options && options.clientRequestId });
+    if (!changes.length) throw err21('INVALID_PARAM');
+    const logField = ref.source === 'oil_record' ? 'ledger_change_logs' : 'change_logs';
+    patch[logField] = (current[logField] || []).concat(changes).slice(-CORRECTION_LOG_MAX);
+    if (options && options.clearActiveAmendment && current.activeAmendmentId) patch.activeAmendmentId = null;
     if (ref.source === 'oil_record' && current.request_id) {
       const request = await get('requests', current.request_id, tx);
       if (!request || request.tenant_id !== ctx.tenantId || request.user_openid !== current.user_openid) throw err21('NOT_FOUND');
       await tx.collection('requests').doc(request._id).update({ data: { paid_amount: patch.paid_amount, debt_amount: patch.debt_amount,
+        receivableAmountCents: proposed.receivableAmountCents, receivable_amount: proposed.receivableAmountCents / 100,
         couponAmountCents: proposed.couponAmountCents, actualLitres: proposed.actualLitres, confirmed: current.confirmed !== false,
         version: version21(request) + 1, updated_at: new Date() } });
     }
@@ -427,11 +500,16 @@ function service21(db, ctx) {
     checkpoint21('after-entry');
     await tx.collection(collection21(ref.source)).doc(ref.id).update({ data: patch });
     checkpoint21('after-record'); checkpoint21('after-revision'); checkpoint21('after-invalidation');
-    return { recordVersion: expected + 1, relatedIds: plan ? plan.relatedIds : [] };
+    return { recordVersion: expected + 1, relatedIds: plan ? plan.relatedIds : [],
+      changedFields: changes.map(change => change.field) };
   }
   async function execute(action, event) {
+    if (['createAmendment', 'getAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment'].includes(action)) {
+      throw err21('FEATURE_RETIRED');
+    }
     const common = ['contextToken','clientRequestId'];
-    const allowed = { updatePendingV2: ['bookId','recordRef','expectedVersion','patch'], createAmendment: ['bookId','recordRef','expectedRecordVersion','patch','reason'],
+    const allowed = { correctRecord: ['bookId','recordRef','expectedVersion','patch','paperChecked'],
+      updatePendingV2: ['bookId','recordRef','expectedVersion','patch'], createAmendment: ['bookId','recordRef','expectedRecordVersion','patch','reason'],
       getAmendment: ['amendmentId'], updateAmendment: ['amendmentId','expectedDraftVersion','patch','reason'],
       confirmAmendment: ['amendmentId','expectedDraftVersion','expectedRecordVersion','paperChecked'], withdrawAmendment: ['amendmentId','expectedDraftVersion'] };
     if (context21.invalidFields(event, common.concat(allowed[action] || [])).length) throw err21('INVALID_PARAM');
@@ -439,6 +517,7 @@ function service21(db, ctx) {
     for (const key of ['expectedVersion','expectedRecordVersion','expectedDraftVersion']) {
       if ((allowed[action] || []).includes(key) && (!Number.isSafeInteger(event[key]) || event[key] < 1)) throw err21('INVALID_PARAM');
     }
+    if (action === 'correctRecord' && event.paperChecked !== undefined && typeof event.paperChecked !== 'boolean') throw err21('INVALID_PARAM');
     if (['createAmendment','updateAmendment'].includes(action) &&
       (typeof event.reason !== 'string' || !event.reason.trim() || Array.from(event.reason).length > 200)) throw err21('INVALID_PARAM');
     const payload = Object.fromEntries((allowed[action] || []).filter(k => event[k] !== undefined).map(k => [k, event[k]]));
@@ -457,12 +536,21 @@ function service21(db, ctx) {
     if (action === 'getAmendment') return Object.assign({ contractRevision: '2.1' }, draft, { createdBy: undefined, updatedBy: undefined, confirmedBy: undefined });
     const base = draft ? draft.proposed : view21(ref, row);
     const proposed = event.patch ? proposed21(ref, row, base, event.patch) : base;
-    const expected = action === 'updatePendingV2' ? event.expectedVersion : draft ? draft.baseRecordVersion : event.expectedRecordVersion;
+    const expected = ['correctRecord','updatePendingV2'].includes(action) ? event.expectedVersion : draft ? draft.baseRecordVersion : event.expectedRecordVersion;
     if (version21(row) !== expected || (action === 'confirmAmendment' && event.expectedRecordVersion !== expected)) throw err21('AMENDMENT_STALE');
     if (action === 'updatePendingV2' && confirmed21(ref.source, row)) throw err21('CORRECTION_REQUIRED');
     if (action === 'createAmendment' && !confirmed21(ref.source, row)) throw err21('CORRECTION_REQUIRED');
     if (draft && (draft.status !== 'draft' || draft.draftVersion !== event.expectedDraftVersion)) throw err21('VERSION_CONFLICT');
-    const plan = ['confirmAmendment','updatePendingV2'].includes(action) ? await debtPlan(ref, row, proposed) : null;
+    if (action === 'correctRecord' &&
+      !auditChanges21(ref, row, view21(ref, row), proposed, ctx, event).length) throw err21('INVALID_PARAM');
+    const plan = ['correctRecord','confirmAmendment','updatePendingV2'].includes(action) ? await debtPlan(ref, row, proposed) : null;
+    if (action === 'correctRecord' && row.couponType === 'paper' &&
+      context21.stable(row.paperEvidence) !== context21.stable(proposed.paperEvidence)) {
+      if (event.paperChecked !== true) throw err21('PAPER_RECHECK_REQUIRED');
+      paper21(proposed.paperEvidence);
+      if (paperVerifier21 && !(await paperVerifier21(proposed.paperEvidence,
+        { tenantId: ctx.tenantId, actorAccountId: ctx.accountId, recordRef: ref })).ok) throw err21('PAPER_RECHECK_REQUIRED');
+    }
     if (action === 'confirmAmendment' && row.couponType === 'paper') {
       if (event.paperChecked !== true) throw err21('PAPER_RECHECK_REQUIRED');
       paper21(proposed.paperEvidence);
@@ -478,9 +566,28 @@ function service21(db, ctx) {
         if (!current || current.status !== 'draft' || current.draftVersion !== event.expectedDraftVersion || latest.activeAmendmentId !== draft.amendmentId) throw err21('VERSION_CONFLICT');
       }
       let result;
-      if (action === 'updatePendingV2') {
+      if (action === 'correctRecord') {
+        if (latest.activeAmendmentId) {
+          const legacy = await get('ledger_amendments', latest.activeAmendmentId, tx);
+          if (legacy && legacy.status === 'draft') {
+            await tx.collection('ledger_amendments').doc(legacy.amendmentId).update({ data: {
+              status: 'superseded', supersededAt: Date.now(), supersededBy: ctx.accountId,
+              supersededByName: ctx.actorName || roleText21(ctx.role), supersededRole: ctx.role,
+              updatedAt: Date.now(),
+            } });
+          }
+        }
+        checkpoint21('after-draft');
+        const applied = await apply(tx, ref, latest, proposed, expected, plan, {
+          clearActiveAmendment: true, clientRequestId: event.clientRequestId, action: event.action,
+        });
+        result = Object.assign({ recordRef: ref, confirmed: confirmed21(ref.source, latest),
+          appliedAt: Date.now() }, applied);
+      } else if (action === 'updatePendingV2') {
         if (confirmed21(ref.source, latest)) throw err21('CORRECTION_REQUIRED');
-        await apply(tx, ref, latest, proposed, expected, plan);
+        await apply(tx, ref, latest, proposed, expected, plan, {
+          clientRequestId: event.clientRequestId, action: event.action,
+        });
         result = { recordRef: ref, version: expected + 1, confirmed: false };
       } else if (action === 'createAmendment') {
         if (latest.activeAmendmentId) throw err21('VERSION_CONFLICT');
@@ -500,7 +607,9 @@ function service21(db, ctx) {
           draftVersion: draft.draftVersion + 1, updatedBy: ctx.accountId, updatedAt: Date.now() } });
         result = { amendmentId: draft.amendmentId, draftVersion: draft.draftVersion + 1, effectiveUnchanged: true };
       } else {
-        const applied = action === 'confirmAmendment' ? await apply(tx, ref, latest, proposed, expected, plan) : null;
+        const applied = action === 'confirmAmendment' ? await apply(tx, ref, latest, proposed, expected, plan, {
+          clientRequestId: event.clientRequestId, action: event.action,
+        }) : null;
         const status = applied ? 'confirmed' : 'withdrawn';
         await tx.collection('ledger_amendments').doc(draft.amendmentId).update({ data: { status, draftVersion: draft.draftVersion + 1,
           updatedAt: Date.now(), confirmedBy: applied ? ctx.accountId : null, appliedAt: applied ? Date.now() : null } });

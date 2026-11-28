@@ -39,7 +39,7 @@
 .jade--manage .jade-row { padding: 12px 0; }
 .jade .jade-money { font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 .jade .jade-income { color: #2D6A55; }
-.jade .jade-expense { color: #896142; }
+.jade .jade-expense { color: #426B80; }
 .jade .jade-debt { color: #C5221F; }
 .jade .jade-debt-warning { background: #FCEBEA; color: #C5221F; }
 .jade .jade-pending { background: #FFF1D9; color: #936321; border-left: 4px solid #936321; }
@@ -352,7 +352,7 @@
 .jade .jade-stats-legend__name { font-size: 15px; font-weight: 600; line-height: 1.55; color: #203129; }
 .jade .jade-stats-legend__amount { font-size: 15px; font-weight: 400; line-height: 1.55; color: #203129; font-variant-numeric: tabular-nums; }
 .jade .jade-stats-rank__amount { font-size: 16px; font-weight: 500; line-height: 1.55; color: #203129; font-variant-numeric: tabular-nums; }
-.jade .jade-stats-donut-share { font-size: 22px; font-weight: 400; line-height: 1.3; color: #203129; }
+.jade .jade-stats-donut-share { font-size: 17px; font-weight: 400; line-height: 1.3; color: #203129; }
 .jade .jade-stats-donut-label { font-size: 12px; font-weight: 400; line-height: 1.55; color: #5D7066; }
 .jade .jade-stats-rank__name { font-size: 17px; font-weight: 600; line-height: 1.55; color: #203129; }
 .jade .jade-stats-rank__no { font-size: 13px; font-weight: 500; color: #5D7066; }
@@ -584,7 +584,7 @@
 .jade.jade--night .jade-kpi__value--debt,
 .jade.jade--night .jade-order-row__debt { color: #FFABA3; }
 .jade.jade--night .jade-item-row .jade-order-link { color: #FFABA3; }
-.jade.jade--night .jade-expense { color: #DBAF8A; }
+.jade.jade--night .jade-expense { color: #A6CDDF; }
 
 /* 焦点（夜色主操作描边；同样是 outline，不挤布局） */
 .jade.jade--night .jade-input:focus,
@@ -654,7 +654,7 @@
 .jade--night .jade .jade-income,
 .jade.jade--night .jade-income { color: #8EC8A8; }
 .jade--night .jade .jade-expense,
-.jade.jade--night .jade-expense { color: #DBAF8A; }
+.jade.jade--night .jade-expense { color: #A6CDDF; }
 .jade--night .jade .jade-debt,
 .jade.jade--night .jade-debt { color: #FFABA3; }
 .jade--night .jade .jade-debt-warning,
@@ -1015,7 +1015,7 @@
 .jade.jade--night .jade-input--error,
 .jade--night .jade .jade-main-input--error,
 .jade.jade--night .jade-main-input--error { border-color: #FFABA3; background: #493A24; }
-.jade--night { --a04-auto-173e32:#10221B; --a04-auto-103027:#102A20; --a04-auto-2d6a55:#8EC8A8; --a04-auto-f1f5f2:#10221B; --a04-auto-ffffff:#1B342A; --a04-auto-dfebe4:#29473A; --a04-auto-203129:#EAF2EC; --a04-auto-5d7066:#B4C6BB; --a04-auto-c3d6ca:#B4C6BB; --a04-auto-d7e2da:#425D4F; --a04-auto-84988c:#8CA597; --a04-auto-b79a63:#E2C189; --a04-auto-80612f:#E2C189; --a04-auto-f4ecdd:#443B27; --a04-auto-936321:#F0C886; --a04-auto-fff1d9:#493A24; --a04-auto-426b80:#A6CDDF; --a04-auto-e9f1f5:#243F4A; --a04-auto-896142:#DBAF8A; --a04-auto-c5221f:#FFABA3; --a04-auto-fcebea:#4C2B2A; --a04-auto-54665b:#BDCDC2; --a04-auto-e9edeb:#31453A; --a04-action-ink:#102A20; }
+.jade--night { --a04-auto-173e32:#10221B; --a04-auto-103027:#102A20; --a04-auto-2d6a55:#8EC8A8; --a04-auto-f1f5f2:#10221B; --a04-auto-ffffff:#1B342A; --a04-auto-dfebe4:#29473A; --a04-auto-203129:#EAF2EC; --a04-auto-5d7066:#B4C6BB; --a04-auto-c3d6ca:#B4C6BB; --a04-auto-d7e2da:#425D4F; --a04-auto-84988c:#8CA597; --a04-auto-b79a63:#E2C189; --a04-auto-80612f:#E2C189; --a04-auto-f4ecdd:#443B27; --a04-auto-936321:#F0C886; --a04-auto-fff1d9:#493A24; --a04-auto-426b80:#A6CDDF; --a04-auto-e9f1f5:#243F4A; --a04-auto-896142:#A6CDDF; --a04-auto-c5221f:#FFABA3; --a04-auto-fcebea:#4C2B2A; --a04-auto-54665b:#BDCDC2; --a04-auto-e9edeb:#31453A; --a04-action-ink:#102A20; }
 
 .jade--night { --a04-night-10221b:#10221B; --a04-night-1b342a:#1B342A; --a04-night-29473a:#29473A; --a04-night-425d4f:#425D4F; --a04-night-8ec8a8:#8EC8A8; --a04-night-dbaf8a:#DBAF8A; --a04-night-443b27:#443B27; --a04-night-eaf2ec:#EAF2EC; --a04-night-102a20:#102A20; --a04-night-b4c6bb:#B4C6BB; --a04-night-8ca597:#8CA597; --a04-night-a6cddf:#A6CDDF; }
 

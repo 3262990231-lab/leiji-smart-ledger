@@ -28,13 +28,54 @@
         </picker>
       </view>
       <view class="jade-field">
-        <view class="jade-main-field-label">期间</view>
-        <picker mode="date" fields="month" value="{{period}}" bindchange="onPickPeriod">
-          <view class="jade-picker-row">
-            <text>{{periodText}}</text>
-            <image class="jade-order-link__icon" src="/images/jade/default/chevron-right.png" mode="aspectFit" aria-hidden="{{true}}" />
-          </view>
-        </picker>
+        <view class="jade-main-field-label">日期范围</view>
+        <view class="jade-export-presets">
+          <view
+            wx:for="{{presets}}"
+            wx:key="key"
+            class="jade-export-preset {{presetKey === item.key ? 'jade-export-preset--on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onPickPreset"
+            role="button"
+          >{{item.label}}</view>
+        </view>
+        <view class="jade-export-date">
+          <picker
+            class="jade-export-date__picker"
+            mode="date"
+            start="2000-01-01"
+            end="{{endDate}}"
+            value="{{startDate}}"
+            bindchange="onPickStartDate"
+          >
+            <view class="jade-export-date__box">
+              <text class="jade-export-date__label">开始日期</text>
+              <text class="jade-export-date__value">{{startDate}}</text>
+            </view>
+          </picker>
+          <picker
+            class="jade-export-date__picker"
+            mode="date"
+            start="{{startDate}}"
+            end="{{todayDate}}"
+            value="{{endDate}}"
+            bindchange="onPickEndDate"
+          >
+            <view class="jade-export-date__box">
+              <text class="jade-export-date__label">结束日期（含当天）</text>
+              <text class="jade-export-date__value">{{endDate}}</text>
+            </view>
+          </picker>
+        </view>
+        <view class="jade-export-range {{rangeError ? 'jade-export-range--error' : ''}}">
+          <text wx:if="{{rangeError}}">{{rangeError}}</text>
+          <block wx:else>
+            <text class="jade-export-range__text">{{rangeText}}</text>
+            <text class="jade-export-range__days">共 {{rangeDays}} 个自然日</text>
+          </block>
+        </view>
+        <view class="jade-note-line">结束日当天 23:59:59 之前入账的记录也会导出；一次最多 366 天。</view>
+        <view class="jade-note-line">电脑端下载标准 Excel 文件，可用 Microsoft Excel 或 WPS 打开；每笔账单均保留为独立明细行。</view>
       </view>
       <view class="jade-field">
         <view class="jade-main-field-label">确认范围</view>
@@ -42,9 +83,13 @@
           <text class="jade-detail-label">包含待确认</text>
           <text class="jade-detail-value">是 · 独立工作表 · 不进汇总</text>
         </view>
-        <view class="jade-note-line">已确认与待确认分工作表；汇总只统计已确认业务行。</view>
+        <view class="jade-detail-row">
+          <text class="jade-detail-label">图片与统计</text>
+          <text class="jade-detail-value">备注图片 · 收支统计图</text>
+        </view>
+        <view class="jade-note-line">Excel 含汇总、统计明细、已确认、待确认原单和图片附件；金额汇总只统计已确认业务行。</view>
       </view>
-      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onGenerate" disabled="{{phase === 'working'}}">
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onGenerate" disabled="{{phase === 'working' || !canGenerate}}">
         {{phase === 'working' ? '生成中…' : (phase === 'succeeded' ? '重新生成' : (phase === 'failed' ? '重试生成' : '生成导出文件'))}}
       </view>
     </view>
@@ -63,11 +108,12 @@
     <view class="jade-main-panel" wx:elif="{{phase === 'succeeded'}}">
       <view class="jade-section-title">导出结果</view>
       <view class="jade-detail-row"><text class="jade-detail-label">文件</text><text class="jade-detail-value">{{fileName || '—'}}</text></view>
+      <view class="jade-detail-row" wx:if="{{rangeText}}"><text class="jade-detail-label">范围</text><text class="jade-detail-value">{{rangeText}}</text></view>
       <view class="jade-detail-row" wx:if="{{countsText}}"><text class="jade-detail-label">行数</text><text class="jade-detail-value">{{countsText}}</text></view>
       <view class="jade-detail-row" wx:if="{{totalsText}}"><text class="jade-detail-label">汇总</text><text class="jade-detail-value">{{totalsText}}</text></view>
       <view class="jade-detail-row" wx:if="{{shaText}}"><text class="jade-detail-label">文件指纹</text><text class="jade-detail-value">{{shaText}}…</text></view>
       <view class="jade-detail-row" wx:if="{{expiresText}}"><text class="jade-detail-label">下载授权</text><text class="jade-detail-value">有效至 {{expiresText}}</text></view>
-      <view class="jade-primary-btn jade-primary-btn--block" wx:if="{{hasFile}}" bindtap="onDownload">{{downloading ? '下载中…' : '下载文件'}}</view>
+      <view class="jade-primary-btn jade-primary-btn--block" wx:if="{{hasFile}}" bindtap="onDownload">{{downloading ? '下载中…' : (isDesktop ? '下载 Excel 到电脑' : '下载文件')}}</view>
       <view class="jade-note-line" wx:if="{{downloadNotice}}">{{downloadNotice}}</view>
     </view>
 

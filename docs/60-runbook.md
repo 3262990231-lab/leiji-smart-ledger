@@ -1,5 +1,12 @@
 # 从零到跑通 · 操作手册
 
+> **2026-11-28 当前覆盖**：当前唯一项目是`C:\Users\180423\WeChatProjects\miniprogram-9`，AppID`wx18411c8100c8cf95`，环境`cloud1-d0g54l5o1508c879f`。本文下方凡写`miniprogram-7`、旧AppID或旧环境，均只作历史步骤；实际部署请用项目9路径和上述环境。
+>
+> R7五函数增量部署命令模板：
+> `cli.bat cloud functions deploy --env cloud1-d0g54l5o1508c879f --names paymentService paymentCallback serviceList shiftList ledgerList --remote-npm-install --project C:\Users\180423\WeChatProjects\miniprogram-9`
+>
+> 会员虚拟支付不是普通CloudPay：需先开通微信虚拟支付、创建两个商品、配置`xpay_goods_deliver_notify`和iOS IAP，再把OfferID/AppKey/AppSecret/商品ID写入云函数环境变量。完整变量见[运行配置](migration/runtime-config.md)；未配置时固定返回`PAYMENT_NOT_ENABLED`，不得用10分钱测试单冒充会员购买。
+
 > **这份文档只讲"你必须亲自动手的事"。** 凡是 AI 能做的，已经做完了。
 > 你现在的状态：代码和文档都在仓库里，离线自检全绿，但**没编译过、没部署过、没跑过一条用例**。
 > 预计总耗时：**约 1 小时**（不含等审核）。做完 1~9 步，你就有一个真能跑的小程序。

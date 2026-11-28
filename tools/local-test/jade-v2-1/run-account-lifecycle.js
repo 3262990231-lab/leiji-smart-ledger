@@ -8,6 +8,7 @@ const settings = require(path.join(ROOT, 'cloudfunctions/tenantSettings'));
 const grantLib = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/device-grant'));
 const accountMap = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/account-map'));
 const phoneCode = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/phone-code'));
+const legacyBridge = require(path.join(ROOT, 'cloudfunctions/authAccount/lib/legacy-bridge'));
 const T = Date.parse('2026-10-13T12:00:00+08:00');
 const AE_CONFIG = {
   appId: 'v21test:app', environmentId: 'offline-only',
@@ -15,7 +16,7 @@ const AE_CONFIG = {
   termsText: '本地测试条款', privacyText: '本地测试隐私',
 };
 const AE_CONSENT = { termsVersion: AE_CONFIG.termsVersion, privacyVersion: AE_CONFIG.privacyVersion };
-const AE_REVISION = 'ae-20261029-v1';
+const AE_REVISION = 'ae-20261108-v1';
 auth._test.setEntryConfig(AE_CONFIG);
 auth._test.setHmacKey(crypto.randomBytes(32).toString('hex'));
 const secrets = new Set();
@@ -37,7 +38,7 @@ async function call(action, fields = {}) {
   if (r.code === 0 && r.data.sessionToken && ['register', 'wechatRegister', 'registerUsername', 'loginOrRegister', 'passwordLogin', 'wechatLogin', 'resumeDevice', 'switchIdentity'].includes(action)) {
     const stored = mock.snapshot('account_sessions').find((row) => row.kind === 'session' && row.tokenHash === rules.hashToken(r.data.sessionToken));
     check(stored && Number.isSafeInteger(r.data.sessionExpiresAt) && r.data.sessionExpiresAt === stored.expiresAt && r.data.expiresAt === stored.expiresAt, 'R2_SESSION_RESPONSE_COMPATIBILITY');
-    check(action === 'loginOrRegister' && r.data.nextStep === 'registerAccount'
+    check(action === 'loginOrRegister' && ['registerAccount', 'chooseIdentity'].includes(r.data.nextStep)
       ? stored.identityScope === null
       : stored.identityScope && ['user', 'owner'].includes(stored.identityScope.selectedIdentity), 'R2_NEW_SESSION_SCOPE');
     const context = r.data.contextToken && mock.snapshot('account_sessions').find((row) => row.kind === 'context' && row.tokenHash === rules.hashToken(r.data.contextToken));
@@ -72,17 +73,21 @@ async function entryChallenge(phoneE164, purpose = 'entry') {
   return { phoneE164, challengeId, code };
 }
 async function completeNewAccount(sessionToken, identity, label, extra = {}) {
-  return call('completeRegistration', {
+  const selected = await call('selectEntryIdentity', {
     sessionToken,
-    username: extra.username || aeUsername(label),
-    password: extra.password || aePassword(),
+    identity,
+    expectedOnboardingVersion: 1,
+    clientRequestId: key('select-' + label),
+  });
+  if (selected.code !== 0) return selected;
+  return call('completeIdentityProfile', {
+    sessionToken,
     identity,
     personalProfile: { displayName: '新版本人', contactPhone: '' },
     identityProfile: identity === 'owner'
       ? { tenantDisplayName: '新版代理' }
       : { shopName: '新版门店', shopAddress: '' },
-    registrationConsent: AE_CONSENT,
-    expectedOnboardingVersion: 1,
+    expectedOnboardingVersion: 2,
     expectedPersonalVersion: 1,
     clientRequestId: key('complete-' + label),
   });
@@ -167,13 +172,15 @@ async function main() {
     const switched = await call('switchIdentity', { sessionToken: r.data.sessionToken, identity: 'user', clientRequestId: key('base') });
     check(switched.code === 0 && switched.data.identity === 'account', 'BASE_CONTEXT');
     const other = account('v21test:other-account'); await db.collection('accounts').doc(other._id).set({ data: other });
-    const b = session.buildSessionRecord({ accountId: other._id, authVersion: 1, transportOpenId: f.trusted.OPENID, now: T }); remember(b.token);
+    const otherTrusted = { ...f.trusted, OPENID: remember('runtime-other-account-' + crypto.randomBytes(24).toString('hex')) };
+    const b = session.buildSessionRecord({ accountId: other._id, authVersion: 1, transportOpenId: otherTrusted.OPENID, now: T }); remember(b.token);
     await db.collection('account_sessions').doc('v21test:other-session').set({ data: b.record });
-    const otherGrant = await enable(b.token);
+    setWX(otherTrusted); const otherGrant = await enable(b.token);
     setWX({ ...f.trusted, OPENID: remember('runtime-next-account-' + crypto.randomBytes(24).toString('hex')) });
     check((await revoke(g)).code === 0 && (await revoke(g)).code === 0, 'REVOKE_EXACT_IDEMPOTENT');
     check((await call('getContext', { contextToken: switched.data.contextToken })).code === 'CONTEXT_EXPIRED', 'BASE_REVOKED_NOW');
-    setWX(f.trusted); check((await resume(otherGrant)).code === 0 && (await resume(g)).code === 'DEVICE_GRANT_REVOKED', 'OTHER_ACCOUNT_ISOLATION');
+    setWX(otherTrusted); const otherResumed = await resume(otherGrant);
+    setWX(f.trusted); check(otherResumed.code === 0 && (await resume(g)).code === 'DEVICE_GRANT_REVOKED', 'OTHER_ACCOUNT_ISOLATION');
     for (const fields of [{ grantId: 'missing' }, { revokeSecret: remember(crypto.randomBytes(32).toString('hex')) }]) check((await revoke(g, fields)).code === 'DEVICE_REVOKE_FAILED', 'UNIFORM_REVOKE_ERROR');
   });
   await test('N12-CAPACITY-SAME-WX-DISTINCT-SOURCE', async () => {
@@ -203,12 +210,14 @@ async function main() {
   });
   await test('N09-N13-N14-REGISTRATION-ROUTE-BASE-PROFILE', async () => {
     setTime(T); mock.reset({}); const trusted = wx(); setWX(trusted);
-    const unknown = await call('wechatLogin'); check(unknown.code === 0 && unknown.data.needsRegistration, 'WECHAT_UNKNOWN');
+    const unknown = await call('wechatLogin'); check(unknown.code === 'SERVICE_UNAVAILABLE', 'WECHAT_LOGIN_DISABLED');
+    const ownerPhone = remember('+861' + crypto.randomBytes(8).toString('hex').replace(/[a-f]/g, '2').slice(0, 10));
+    const ownerProof = await entryChallenge(ownerPhone);
     const entered = await call('loginOrRegister', {
-      method: 'wechat', registrationConsent: AE_CONSENT,
-      clientRequestId: key('wechat-owner-entry'), entryRevision: AE_REVISION,
+      method: 'phoneCode', ...ownerProof, registrationConsent: AE_CONSENT,
+      clientRequestId: key('phone-owner-entry'), entryRevision: AE_REVISION,
     });
-    check(entered.code === 0 && entered.data.nextStep === 'registerAccount' && !entered.data.contextToken &&
+    check(entered.code === 0 && entered.data.nextStep === 'chooseIdentity' && !entered.data.contextToken &&
       mock.snapshot('account_device_grants').length === 0, 'OWNER_PENDING');
     const completed = await completeNewAccount(entered.data.sessionToken, 'owner', 'owner');
     const owner = { ...entered.data, ...completed.data, sessionToken: entered.data.sessionToken };
@@ -222,14 +231,14 @@ async function main() {
         completedIdentity: completed.data && completed.data.selectedIdentity,
         completedMessage: completed.message,
       }));
-    const knownWechat = await call('wechatLogin');
-    check(knownWechat.code === 0 && knownWechat.data.nextIdentity === 'owner' && knownWechat.data.routeState === 'needsActivation', 'R2_WECHAT_LOGIN_SCOPE');
+    const knownPhone = await call('loginOrRegister', { method: 'phoneCode', ...await entryChallenge(ownerPhone), registrationConsent: AE_CONSENT, clientRequestId: key('phone-known'), entryRevision: AE_REVISION });
+    check(knownPhone.code === 0 && knownPhone.data.nextIdentity === 'owner' && knownPhone.data.routeState === 'needsActivation', 'R2_PHONE_LOGIN_SCOPE');
     check(mock.snapshot('tenant_memberships').length === 0 && mock.snapshot('owner_entitlements').length === 0, 'AUTO_PRIVILEGE');
-    check((await call('wechatRegister', { initialIdentity: 'owner', clientRequestId: key('wechat-owner-duplicate') })).code === 'ACCOUNT_EXISTS', 'UNIQUE_WECHAT');
+    check((await call('wechatRegister', { initialIdentity: 'owner', clientRequestId: key('wechat-owner-disabled') })).code === 'SERVICE_UNAVAILABLE', 'WECHAT_REGISTER_DISABLED');
     const sw = await call('switchIdentity', { sessionToken: owner.sessionToken, identity: 'owner', clientRequestId: key('owner-switch') });
     const base = await call('getContext', { contextToken: sw.data.contextToken }); check(base.code === 0 && base.data.identity === 'account' && base.data.role === null && base.data.capabilities.length === 0 && base.data.bindingVersion === 1 && base.data.tenantDisplayName === null, 'OWNER_BASE');
     const basePersonalVersion = mock.snapshot('accounts')[0].personalProfileVersion;
-    const personal = { contextToken: sw.data.contextToken, displayName: '本人姓名', contactPhone: '', expectedVersion: basePersonalVersion, clientRequestId: key('personal') };
+    const personal = { contextToken: sw.data.contextToken, displayName: '本人姓名', expectedVersion: basePersonalVersion, clientRequestId: key('personal') };
     check((await call('updatePersonalProfile', personal)).code === 0 && (await call('updatePersonalProfile', personal)).code === 0, 'PERSONAL_CAS_IDEM');
     check((await call('updatePersonalProfile', { ...personal, displayName: '不同' })).code === 'IDEMPOTENCY_CONFLICT', 'PERSONAL_CONFLICT');
     const profile = await call('getProfile', { contextToken: sw.data.contextToken }); check(profile.code === 0 && profile.data.personalProfileVersion === basePersonalVersion + 1 && profile.data.bindingVersion === 1 && profile.data.serviceProfile === null, 'PERSONAL_ONLY');
@@ -241,36 +250,35 @@ async function main() {
   await test('N06-N07-FOUR-ROUTES-REGISTRATION-CONCURRENCY', async () => {
     for (const identity of ['user', 'owner']) {
       setTime(T); mock.reset({}); setWX(wx());
+      const phone = remember('+861' + crypto.randomBytes(8).toString('hex').replace(/[a-f]/g, '2').slice(0, 10));
+      const proofA = await entryChallenge(phone), proofB = await entryChallenge(phone);
       const pair = await Promise.all([
-        call('loginOrRegister', { method: 'wechat', registrationConsent: AE_CONSENT, clientRequestId: key('parallel-a'), entryRevision: AE_REVISION }),
-        call('loginOrRegister', { method: 'wechat', registrationConsent: AE_CONSENT, clientRequestId: key('parallel-b'), entryRevision: AE_REVISION }),
+        call('loginOrRegister', { method: 'phoneCode', ...proofA, registrationConsent: AE_CONSENT, clientRequestId: key('parallel-a'), entryRevision: AE_REVISION }),
+        call('loginOrRegister', { method: 'phoneCode', ...proofB, registrationConsent: AE_CONSENT, clientRequestId: key('parallel-b'), entryRevision: AE_REVISION }),
       ]);
-      check(pair.every((r) => r.code === 0 && r.data.nextStep === 'registerAccount') &&
+      check(pair.every((r) => r.code === 0 && r.data.nextStep === 'chooseIdentity') &&
         pair[0].data.accountId === pair[1].data.accountId && mock.snapshot('accounts').length === 1 &&
-        mock.snapshot('account_credentials').length === 1, 'WECHAT_PENDING_UNIQUE');
+        mock.snapshot('account_credentials').length === 1, 'PHONE_PENDING_UNIQUE');
       const completions = await Promise.all(pair.map((entry, index) => completeNewAccount(entry.data.sessionToken, identity, 'parallel-' + index)));
       const winner = completions.findIndex((r) => r.code === 0);
       check(completions.filter((r) => r.code === 0).length === 1 && mock.snapshot('accounts').length === 1 &&
-        mock.snapshot('account_credentials').filter((r) => ['username', 'password'].includes(r.kind)).length === 2, 'WECHAT_COMPLETE_ONCE');
+        mock.snapshot('account_credentials').filter((r) => ['username', 'password'].includes(r.kind)).length === 0, 'PHONE_COMPLETE_ONCE');
       check(completions[winner].data.nextStep === (identity === 'user' ? 'bindAgent' : 'activateOwner') &&
         mock.snapshot('accounts')[0].onboarding.selectedIdentity === identity, 'WECHAT_INITIAL_ROUTE');
       setTime(T); mock.reset({}); setWX(wx());
-      const phone = remember('+86' + '1' + crypto.randomBytes(8).toString('hex').replace(/[a-f]/g, '2').slice(0, 10));
-      const password = remember(aePassword());
       const proof = await entryChallenge(phone);
       const mobileEntry = await call('loginOrRegister', {
         method: 'phoneCode', phoneE164: phone, challengeId: proof.challengeId, code: proof.code,
         registrationConsent: AE_CONSENT, clientRequestId: key('phone-entry'), entryRevision: AE_REVISION,
       });
-      check(mobileEntry.code === 0 && mobileEntry.data.nextStep === 'registerAccount' && mock.snapshot('accounts').length === 1, 'PHONE_PENDING');
-      const mobileComplete = await completeNewAccount(mobileEntry.data.sessionToken, identity, 'phone-' + identity, { password });
+      check(mobileEntry.code === 0 && mobileEntry.data.nextStep === 'chooseIdentity' && mock.snapshot('accounts').length === 1, 'PHONE_PENDING');
+      const mobileComplete = await completeNewAccount(mobileEntry.data.sessionToken, identity, 'phone-' + identity);
       check(mobileComplete.code === 0 && mobileComplete.data.nextStep === (identity === 'user' ? 'bindAgent' : 'activateOwner') &&
         mock.snapshot('tenant_memberships').length === 0 && mock.snapshot('owner_entitlements').length === 0, 'PHONE_INITIAL_ROUTE');
-      const login = await call('passwordLogin', { phoneE164: phone, password }); check(login.code === 0, 'PHONE_LOGIN');
-      const g = await enable(login.data.sessionToken);
-      const recoverProof = await entryChallenge(phone, 'recover');
-      const reset = await call('recoverPassword', { phoneE164: phone, newPassword: remember(aePassword()), challengeId: recoverProof.challengeId, code: recoverProof.code, clientRequestId: key('recover') });
-      check(reset.code === 0 && mock.snapshot('accounts')[0].securityVersion === 2 && mock.snapshot('account_sessions').every((r) => !!r.revokedAt) && mock.snapshot('account_device_grants').every((r) => r.status === 'revoked') && (await resume(g)).code === 'DEVICE_GRANT_REVOKED', 'PASSWORD_REVOKES_ALL');
+      const login = await call('loginOrRegister', { method: 'phoneCode', ...await entryChallenge(phone), registrationConsent: AE_CONSENT, clientRequestId: key('phone-login'), entryRevision: AE_REVISION });
+      check(login.code === 0 && login.data.accountId === mobileEntry.data.accountId, 'PHONE_LOGIN');
+      check((await call('passwordLogin', { phoneE164: phone, password: 'disabled' })).code === 'SERVICE_UNAVAILABLE', 'PASSWORD_DISABLED');
+      check((await call('recoverPassword', { phoneE164: phone, newPassword: 'disabled', challengeId: 'x', code: '123456', clientRequestId: key('recover') })).code === 'SERVICE_UNAVAILABLE', 'RECOVER_DISABLED');
     }
     setTime(T); mock.reset({}); setWX(wx());
     const direct = await call('registerUsername', {
@@ -282,10 +290,10 @@ async function main() {
       registrationConsent: AE_CONSENT,
       clientRequestId: key('direct-register'),
     });
-    check(direct.code === 0 && direct.data.completed === true && direct.data.nextStep === 'bindAgent', 'DIRECT_REGISTER_ACTION');
+    check(direct.code === 'SERVICE_UNAVAILABLE', 'DIRECT_REGISTER_DISABLED');
     const f = fresh(); setWX({ ...f.trusted, OPENID: '' }); const before = snapshot();
-    check((await call('loginOrRegister', { method: 'wechat', registrationConsent: AE_CONSENT, clientRequestId: key('declined'), entryRevision: AE_REVISION })).code === 'AUTH_FAILED' && snapshot() === before, 'DECLINED_CREATES_ZERO');
-    check((await call('wechatRegister', { clientRequestId: key('missing-choice') })).code === 'INVALID_PARAM', 'NO_INITIAL_IDENTITY');
+    check((await call('loginOrRegister', { method: 'wechat', registrationConsent: AE_CONSENT, clientRequestId: key('declined'), entryRevision: AE_REVISION })).code === 'INVALID_PARAM' && snapshot() === before, 'WECHAT_DECLINED_CREATES_ZERO');
+    check((await call('wechatRegister', { clientRequestId: key('missing-choice') })).code === 'SERVICE_UNAVAILABLE', 'WECHAT_REGISTER_DISABLED');
     auth._test.setSmsSender(null);
     check((await call('sendCode', { phoneE164: remember('+861' + crypto.randomBytes(8).toString('hex').replace(/[a-f]/g, '2').slice(0, 10)), purpose: 'register', clientRequestId: key('no-provider') })).code === 'SERVICE_UNAVAILABLE', 'NO_REAL_SMS');
   });
@@ -304,12 +312,17 @@ async function main() {
       if (role === 'owner') await db.collection('owner_entitlements').doc('v21test:profile-owner').set({ data: { accountId: f.account._id, tenantId, state: 'active', version: 1 } });
       else {
         await db.collection('tenant_memberships').doc(memberId).set({ data: { memberId, accountId: f.account._id, tenantId, role, isActive: true, version: 1 } });
-        await db.collection('users').doc('v21test:profile-user').set({ data: { accountId: f.account._id, tenant_id: tenantId, role, is_active: true, nick_name: '服务资料', profile_version: 1, phone: '' } });
+        await db.collection('users').doc(legacyBridge.bridgeId(f.account._id)).set({ data: {
+          legacyBridge: true, bridgeVersion: 1, accountId: f.account._id, activeIdentity: 'user',
+          tenant_id: tenantId, role, active: true, is_active: true, deleted: false,
+          nick_name: '服务资料', phone: '', shop_address: '', profile_status: 'active',
+          profile_version: 1, version: 1, created_at: T, updated_at: T, source: 'v21test',
+        } });
       }
       await db.collection('tenant_settings').doc(tenantId).set({ data: { tenantDisplayName: '测试代理', version: 1 } });
       const sw = await call('switchIdentity', { sessionToken: f.token, identity: role === 'owner' ? 'owner' : 'user', clientRequestId: key('profile-switch') });
       const untouched = snapshot(['users', 'account_credentials', 'tenant_settings']);
-      const fields = { contextToken: sw.data.contextToken, displayName: '本人-' + role, contactPhone: '', expectedVersion: 1, clientRequestId: key('role-personal') };
+      const fields = { contextToken: sw.data.contextToken, displayName: '本人-' + role, expectedVersion: 1, clientRequestId: key('role-personal') };
       check((await call('updatePersonalProfile', fields)).code === 0, 'ROLE_PERSONAL_SAVE');
       const p = await call('getProfile', { contextToken: sw.data.contextToken }); check(p.data.personalProfile.displayName === '本人-' + role && p.data.tenantDisplayName === '测试代理' && p.data.personalProfileVersion === 2 && untouched === snapshot(['users', 'account_credentials', 'tenant_settings']), 'PERSONAL_READBACK_ISOLATION');
       check((await call('updatePersonalProfile', { ...fields, clientRequestId: key('stale') })).code === 'VERSION_CONFLICT', 'PERSONAL_STALE');
@@ -321,9 +334,14 @@ async function main() {
     const f = fresh(), sw = await call('switchIdentity', { sessionToken: f.token, identity: 'user', clientRequestId: key('bind-base') });
     await db.collection('tenant_settings').doc('v21test:tenant:isolated').set({ data: { tenantDisplayName: '隔离代理', version: 1 } });
     await db.collection('agent_codes').doc('v21test:code').set({ data: { tenant_id: 'v21test:tenant:isolated', code: 'TEST01', active: true } });
+    await db.collection('tenant_subscriptions').doc('v21test:tenant:isolated').set({ data: { tenantId: 'v21test:tenant:isolated', planCode: 'free', planName: '免费版', memberLimit: 10, activeMemberCount: 0, usageVersion: 1, status: 'active', periodStartAt: null, periodEndAt: null, version: 1 } });
     const e = { schemaVersion: 2, action: 'bindV2', contextToken: sw.data.contextToken, publicCode: 'TEST01', referralToken: null, expectedBindingVersion: 1, clientRequestId: key('bind') };
     const before = snapshot(); h.failNext('request_keys'); check((await agent.main(e)).code === 'RETRYABLE' && before === snapshot(), 'BIND_ROLLBACK');
     const bound = await agent.main(e); check(bound.code === 0 && bound.data.bindingVersion === 2 && mock.snapshot('users').length === 1 && mock.snapshot('tenant_memberships').length === 1, 'ATOMIC_BIND');
+    const boundBridge = mock.snapshot('users')[0];
+    check(boundBridge._id === legacyBridge.bridgeId(f.account._id) && boundBridge.legacyBridge === true &&
+      boundBridge.activeIdentity === 'user' && boundBridge.role === 'user' &&
+      boundBridge.tenant_id === 'v21test:tenant:isolated' && boundBridge.is_active === true, 'BIND_BRIDGE_PROJECTION');
     check((await agent.main(e)).code === 0, 'BIND_REPLAY');
     const route = await call('switchIdentity', { sessionToken: sw.data.sessionToken, identity: 'user', clientRequestId: key('bound-switch') });
     check(route.code === 0 && route.data.routeState === 'ready' && route.data.tenantDisplayName === '隔离代理', 'BOUND_ROUTE');
@@ -339,12 +357,18 @@ async function main() {
     const ownership = JSON.parse(fs.readFileSync(path.join(ROOT, 'tasks/jade-v2-1/file-ownership.json'), 'utf8'));
     const files = ownership.packages.B01.files.filter((p) => p.endsWith('/lib/context-v2.js'));
     check(files.length === 14 && new Set(files.map((p) => rules.hashToken(fs.readFileSync(path.join(ROOT, p), 'utf8')))).size === 1, 'COPY_DRIFT');
+    const bridgeFiles = [
+      'cloudfunctions/authAccount/lib/legacy-bridge.js',
+      'cloudfunctions/activationService/lib/legacy-bridge.js',
+      'cloudfunctions/agentCode/lib/legacy-bridge.js',
+    ];
+    check(new Set(bridgeFiles.map((p) => rules.hashToken(fs.readFileSync(path.join(ROOT, p), 'utf8')))).size === 1, 'BRIDGE_COPY_DRIFT');
   });
   await test('S10-SENSITIVE-VALUE-SCAN', async () => {
     check(sensitiveHits(JSON.stringify(captured)) === 0, 'SECRET_LOGGED');
     const persistent = ['tools/local-test/jade-v2-1/fixtures/accounts.json', 'tools/local-test/jade-v2-1/fixtures/members.json', 'tools/jade-v2-1/fixtures/base.json'];
     const evidenceRoot = path.join(ROOT, 'output/jade-v2-1/B01');
-    for (const name of fs.readdirSync(evidenceRoot)) if (/\.(json|md|log)$/.test(name)) persistent.push('output/jade-v2-1/B01/' + name);
+    if (fs.existsSync(evidenceRoot)) for (const name of fs.readdirSync(evidenceRoot)) if (/\.(json|md|log)$/.test(name)) persistent.push('output/jade-v2-1/B01/' + name);
     check(persistent.every((p) => sensitiveHits(fs.readFileSync(path.join(ROOT, p), 'utf8')) === 0), 'SECRET_FIXTURE');
     const probe = crypto.randomBytes(32).toString('hex'); remember(probe);
     check(sensitiveHits(JSON.stringify({ intentionalInMemoryLeak: probe })) >= 1, 'SCANNER_NO_DETECTION');
@@ -356,11 +380,11 @@ async function main() {
     check(constants.purposes.includes('login'), 'LOGIN_PURPOSE_MISSING');
     check(constants.codeTtlMs === 300000 && constants.codeMaxAttempts === 5, 'CODE_TTL_OR_ATTEMPTS_DRIFT');
     check(constants.sendIntervalMs === 60000 && constants.sendDailyMax === 10, 'SEND_LIMIT_DRIFT');
-    check(smsConfig.configured === false && smsConfig.realSendImplemented === false, 'UNEXPECTED_REAL_SMS_CONFIG');
+    check(smsConfig.configured === false && smsConfig.realSendImplemented === true, 'UNEXPECTED_REAL_SMS_CONFIG');
     originalLog('R3_B02_COMPAT ' + JSON.stringify({ purposes: constants.purposes, ttlMs: constants.codeTtlMs, maxAttempts: constants.codeMaxAttempts, intervalMs: constants.sendIntervalMs, dailyMax: constants.sendDailyMax, smsConfigured: smsConfig.configured, realSendImplemented: smsConfig.realSendImplemented }));
   });
   await test('R2-SIX-ISSUING-ACTIONS-DEADLINE-MATRIX', async () => {
-    check(['registerUsername', 'loginOrRegister', 'passwordLogin', 'wechatLogin', 'resumeDevice', 'switchIdentity'].every((action) => issuingActions.has(action)),
+    check(['loginOrRegister', 'resumeDevice', 'switchIdentity'].every((action) => issuingActions.has(action)),
       'MISSING_ISSUANCE_RESPONSE_EVIDENCE:' + JSON.stringify([...issuingActions].sort()));
     originalLog('R2_RESPONSE_ACTIONS ' + JSON.stringify({ actions: [...issuingActions].sort(), sessionExpiresAt: 'safe integer equals stored session expiry', contextExpiresAt: 'stored context expiry or null', legacyExpiresAt: 'unchanged numeric session expiry', identityScope: 'present on all new sessions' }));
   });

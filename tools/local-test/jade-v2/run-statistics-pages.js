@@ -269,7 +269,16 @@ function resetWorld(role) {
 
 function test(id, title, fn) { return { id: id, title: title, fn: async function () {
   fixtureCaseId = id;
-  try { return await fn(); } finally { clockTrace('case-end'); }
+  let bodyError = null;
+  try { return await fn(); }
+  catch (error) { bodyError = error; throw error; }
+  finally {
+    try { clockTrace('case-end'); }
+    catch (traceError) {
+      if (bodyError) traceError.message += '; case body: ' + ((bodyError && bodyError.message) || bodyError);
+      throw traceError;
+    }
+  }
 } }; }
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 function assertEq(actual, expected, msg) {
@@ -441,9 +450,9 @@ function customerOverviewFixture(periodType, period, over) {
   });
 }
 
-function rankingFixture(over) {
+function rankingFixture(periodType, period, over) {
   const conf = over || {};
-  return v2Base('month', '2026-10', {
+  return v2Base(periodType || 'month', period || '2026-10', {
     items: conf.items || [
       { rank: 1, customerId: 'cust-a', displayName: '老李饭店', internalCode: null, consumptionCents: 70000, orderCount: 2, detailAvailable: true },
       { rank: 2, customerId: 'cust-b', displayName: '老李饭店', internalCode: 'VIP-1', consumptionCents: 60000, orderCount: 1, detailAvailable: true },
@@ -523,7 +532,9 @@ function defaultHandler(over) {
     if (name === 'statistics' && data.action === 'customerOverview') {
       return ok(customerOverviewFixture(data.periodType, data.period, conf.customers || {}));
     }
-    if (name === 'statistics' && data.action === 'customerRanking') return ok(rankingFixture(conf.ranking || {}));
+    if (name === 'statistics' && data.action === 'customerRanking') {
+      return ok(rankingFixture(data.periodType, data.period, conf.ranking || {}));
+    }
     if (name === 'statistics' && data.action === 'customerDetail') {
       return ok(customerDetailFixture(data.periodType, data.period, conf.detail || {}));
     }
@@ -589,7 +600,7 @@ tests.push(test('VIS-05', '抬头：246.3±2 规则不变＋39/500＋¥两小数
   assertEq(statistics.plainMoney(60000), '600', '胶囊无¥且整数不补.00');
   assertEq(statistics.plainMoney(0), '0', '0 照常显示');
   state.handler = defaultHandler({ money: { incomeCents: 60000, actualReceiptsCents: 40000, couponIncomeCents: 10000, expenseCents: 15000, couponExpenseCents: 10000, fuelExpenseCents: 5000 } });
-  const page = instantiatePage('pages/finance/ledger-stats/ledger-stats.js', {});
+  const page = instantiatePage('pages/finance/ledger-stats/ledger-stats.js', { periodType: 'month', period: '2026-10' });
   await flush();
   assertEq(page.data.heroLabel, '已确认收支结余 · 工作账本', 'hero 显示账本');
   assertEq(page.data.heroValue, '¥450.00', 'hero=结余');
@@ -678,21 +689,26 @@ tests.push(test('CHART-02', '时间桶：28/29/31/12；过去0/未来null/当前
   assertEq(statistics.currentPeriod('year', Date.parse('2026-12-31T23:59:59+08:00')), '2026', '年末');
   assertEq(statistics.currentPeriod('year', Date.parse('2027-01-01T00:00:01+08:00')), '2027', '年初');
   state.handler = defaultHandler({ money: { incomeCents: 60000, expenseCents: 15000, couponExpenseCents: 10000, fuelExpenseCents: 5000, actualReceiptsCents: 40000, couponIncomeCents: 10000 } });
-  const page = instantiatePage('pages/finance/ledger-stats/ledger-stats.js', {});
+  const page = instantiatePage('pages/finance/ledger-stats/ledger-stats.js', { periodType: 'month', period: '2026-10' });
   await flush();
+  const settleMoney = async function () {
+    for (let i = 0; i < 40 && page.data.money.loading; i += 1) await flush(2);
+    assert(!page.data.money.loading, '金额统计请求未收敛');
+  };
+  await settleMoney();
   assertEq(page.data.barSlots.length, 31, '页面 10 月 31 桶');
   page.setupPeriod('month', '2026-02');
   await page.loadMoney();
-  await flush(4);
+  await settleMoney();
   assertEq(page.data.barSlots.length, 28, '页面 2026-02 = 28 桶');
   page.setupPeriod('month', '2028-02');
   await page.loadMoney();
-  await flush(4);
+  await settleMoney();
   assertEq(page.data.barSlots.length, 29, '页面 2028-02 = 29 桶');
   page.lastMonths = { '2026': '10' };
   page.setupPeriod('year', '2026');
   await page.loadMoney();
-  await flush(6);
+  await settleMoney();
   assertEq(page.data.barSlots.length, 6, '年模式先取 6 桶（12 桶整年数据在适配层）');
   return '28/29/31/12；过去0/未来null/当前partial；上海边界四例';
 }));
@@ -827,12 +843,21 @@ tests.push(test('CHART-07', '排行→详情传 customerId（同名不串）；�
   assertEq(page.data.navRole, 'finance');
   page.onPickMode({ currentTarget: { dataset: { mode: 'customer' } } });
   await flush();
+  for (let i = 0; i < 40 && (!page.data.rankVisible || page.data.rankVisible.length < 2); i += 1) await flush(2);
+  assert(page.data.rankVisible && page.data.rankVisible.length >= 2,
+    '客户排行夹具未收敛 ' + JSON.stringify({ rankVisible: page.data.rankVisible, ranking: page.data.ranking }));
   const second = page.data.rankVisible[1];
   assertEq(second.customerId, 'cust-b');
   page.onRankTap({ currentTarget: { dataset: { customerId: second.customerId, canOpen: second.canOpen } } });
   const nav = state.navCalls[state.navCalls.length - 1] || {};
   assert(nav.url.indexOf('id=cust-b') !== -1, '传对应 customerId（不串同名）：' + nav.url);
   assertEq(nav.url.indexOf('cust-a'), -1);
+  let navCount = state.navCalls.length;
+  page.onRankTap({ currentTarget: { dataset: { customerId: second.customerId, canOpen: 'true' } } });
+  assertEq(state.navCalls.length, navCount + 1, 'dataset 字符串 true 仍可进入详情');
+  navCount = state.navCalls.length;
+  page.onRankTap({ currentTarget: { dataset: { customerId: second.customerId, canOpen: 'false' } } });
+  assertEq(state.navCalls.length, navCount, 'dataset 字符串 false 不越权进入详情');
   let expired = true;
   state.handler = defaultHandler({
     handler: function (name, data) {
@@ -908,7 +933,7 @@ tests.push(test('CHART-08', '金额图：柱宽10＋内部横滚；环98/70、�
   assertEq(arcs[0].args[2], 49, '外半径 49（直径 98）');
   assertEq(arcs[1].args[2], 35, '内半径 35（直径 70）');
   const jade = read('styles/jade.wxss');
-  assert(/\.jade \.jade-stats-donut-share \{ font-size: 22px/.test(jade), '中心 22');
+  assert(/\.jade \.jade-stats-donut-share \{ font-size: 17px/.test(jade), '中心 17');
   assert(/\.jade \.jade-stats-donut-label \{ font-size: 12px/.test(jade), '标签 12');
   assert(/\.jade \.jade-stats-legend__amount \{ font-size: 15px/.test(jade), '读数 15');
   assert(statsWxml.indexOf('入账＝实际收款＋券入账＋回款与其它') !== -1, '口径说明在案');

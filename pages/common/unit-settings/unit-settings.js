@@ -99,7 +99,9 @@ Page({
         ? data.defaultRequestUnit : null;
       this._version = Number(data && data.version) >= 0 ? Number(data.version) : 0;
       const g = getApp().globalData;
-      const tenantName = g && g.attribution && g.attribution.tenantName ? String(g.attribution.tenantName) : '';
+      const tenantName = session.usableAgentName(data && data.tenantDisplayName, data && data.publicAgentCode) ||
+        session.usableAgentName(g && g.attribution && g.attribution.tenantName, g && g.attribution && g.attribution.publicAgentCode) ||
+        session.agentName();
       this.setData({
         loading: false, storedUnit: stored, unit: stored || 'yuan', unitRows: unitRowsOf(stored || 'yuan'),
         configured: stored !== null, tenantName: tenantName,

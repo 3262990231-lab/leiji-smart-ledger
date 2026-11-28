@@ -25,6 +25,8 @@
     "statistics",
     "tenantSettings",
     "userList"
+    ,"paymentService"
+    ,"paymentCallback"
   ],
   "temporaryMigrationFunctions": [
     "migrationAdmin"
@@ -70,7 +72,8 @@
   ],
   "migrationCollections": [
     "migration_audit",
-    "migration_storage_map"
+    "migration_storage_map",
+    "payment_orders"
   ],
   "storageReferenceFields": [
     "paperEvidence.fileIds",

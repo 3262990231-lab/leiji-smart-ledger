@@ -20,6 +20,100 @@
   box-sizing: border-box;
 }
 
+.jade-export-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.jade-export-preset {
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #B8C6BE;
+  border-radius: 20px;
+  color: #365448;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.jade-export-preset--on {
+  border-color: #2D6A55;
+  color: #FFFFFF;
+  background: #2D6A55;
+}
+
+.jade-export-date {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jade-export-date__picker {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.jade-export-date__box {
+  min-width: 0;
+  min-height: 68px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border: 1px solid #84988C;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.jade-export-date__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5D7066;
+}
+
+.jade-export-date__value {
+  display: block;
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1D3027;
+  white-space: nowrap;
+}
+
+.jade-export-range {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: #28483C;
+  background: #EEF5F1;
+  line-height: 1.5;
+}
+
+.jade-export-range__text {
+  display: block;
+}
+
+.jade-export-range__days {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #5D7066;
+}
+
+.jade-export-range--error {
+  color: #9B2C2C;
+  background: #FFF0F0;
+}
+
 .jade-export .jade-detail-row {
   align-items: flex-start;
 }
@@ -33,4 +127,18 @@
 
 /* AF-A04: scoped night colors; original day rules and geometry preserved. */
 .jade--night .jade-export .jade-picker-row,
-.jade-export.jade--night .jade-picker-row { border-color: #8CA597; background: #1B342A; }
+.jade-export.jade--night .jade-picker-row,
+.jade--night .jade-export .jade-export-date__box,
+.jade-export.jade--night .jade-export-date__box { border-color: #8CA597; background: #1B342A; }
+
+.jade--night .jade-export .jade-export-preset,
+.jade-export.jade--night .jade-export-preset { border-color: #557064; color: #DCE9E3; background: #1B342A; }
+
+.jade--night .jade-export .jade-export-preset--on,
+.jade-export.jade--night .jade-export-preset--on { border-color: #79B89E; color: #10231B; background: #79B89E; }
+
+.jade--night .jade-export .jade-export-range,
+.jade-export.jade--night .jade-export-range { color: #DCE9E3; background: #24463A; }
+
+.jade--night .jade-export .jade-export-range--error,
+.jade-export.jade--night .jade-export-range--error { color: #FFB4B4; background: #4A2525; }

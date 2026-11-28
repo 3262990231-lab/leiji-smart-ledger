@@ -90,6 +90,7 @@ function clearLocalState(data, oldIdentity) {
  * 只读写本地偏好，不碰布局与字号；切换账号各自保留自己的偏好，互不可见。
  */
 const THEME_KEY_PREFIX = 'theme:v2:';
+const themeListeners = new Set();
 
 function themeOwner(openid) {
   if (typeof openid === 'string' && openid) return openid;
@@ -97,25 +98,46 @@ function themeOwner(openid) {
   return data && typeof data.openid === 'string' ? data.openid : '';
 }
 
-function themeOf(openid) {
+function normalizeThemePreference(mode) {
+  const value = String(mode || '').toLowerCase();
+  if (value === 'night' || value === 'dark') return 'dark';
+  return 'light';
+}
+
+function themePreferenceOf(openid) {
   const owner = themeOwner(openid);
-  if (!owner) return '';
+  if (!owner) return 'light';
   try {
-    if (typeof wx === 'undefined' || typeof wx.getStorageSync !== 'function') return '';
+    if (typeof wx === 'undefined' || typeof wx.getStorageSync !== 'function') return 'light';
     const value = wx.getStorageSync(THEME_KEY_PREFIX + owner);
-    return value === 'night' ? 'night' : '';
+    return normalizeThemePreference(value);
   } catch (err) {
-    return '';
+    return 'light';
   }
+}
+
+function themeOf(openid) {
+  const preference = themePreferenceOf(openid);
+  return preference === 'dark' ? 'night' : '';
 }
 
 function setTheme(mode, openid) {
   const owner = themeOwner(openid);
   if (!owner) return;
+  const preference = normalizeThemePreference(mode);
   try {
     if (typeof wx === 'undefined' || typeof wx.setStorageSync !== 'function') return;
-    wx.setStorageSync(THEME_KEY_PREFIX + owner, mode === 'night' ? 'night' : 'light');
+    wx.setStorageSync(THEME_KEY_PREFIX + owner, preference);
+    const resolved = themeOf(owner);
+    themeListeners.forEach(function (fn) {
+      try { fn(resolved); } catch (err) { /* theme refresh is cosmetic */ }
+    });
   } catch (err) { /* 存不下就保持默认日间，不阻断页面 */ }
+}
+
+function subscribeTheme(fn) {
+  themeListeners.add(fn);
+  return function () { themeListeners.delete(fn); };
 }
 
 function currentIdentity() {
@@ -218,10 +240,18 @@ function updateSession(payload) {
   const data = appData();
   if (!data) return null;
   const next = payload || {};
+  const rawAttribution = next.attribution && typeof next.attribution === 'object'
+    ? Object.assign({}, next.attribution) : null;
+  if (rawAttribution) {
+    const display = usableAgentName(rawAttribution.tenantDisplayName, rawAttribution.publicAgentCode, rawAttribution.tenantId) ||
+      usableAgentName(rawAttribution.tenantName, rawAttribution.publicAgentCode, rawAttribution.tenantId);
+    rawAttribution.tenantDisplayName = display;
+    rawAttribution.tenantName = display;
+  }
   data.openid = typeof next.openid === 'string' ? next.openid : '';
   data.role = typeof next.role === 'string' ? next.role : '';
   data.profile = next.profile || null;
-  data.attribution = next.attribution || null;
+  data.attribution = rawAttribution;
   return currentIdentity();
 }
 
@@ -300,17 +330,73 @@ function pick(page, fields) {
   return out;
 }
 
-/** 页面订阅立即抹去旧身份内容，不代替云端授权。 */
+/**
+ * 页面订阅立即抹去旧身份内容，不代替云端授权。
+ * 自动续登录完成时先清旧内容，再在下一轮事件循环通知页面自行回载；
+ * 这样设备恢复不会把“空 -> 有效身份”误报成“请重新进入”。
+ */
 function watchPage(page, reset) {
-  currentIdentity();
+  let lastValid = !!currentIdentity();
   page._unloaded = false;
-  return subscribe(function () {
-    if (!page._unloaded) { page.pageScrollTop = 0; reset(); }
+  const offIdentity = subscribe(function (identity) {
+    if (page._unloaded) return;
+    page.pageScrollTop = 0;
+    reset();
+    const valid = !!identity;
+    // Only a cold-start/device-resume transition (empty -> valid) auto-loads.
+    // A valid scope change stays fail-closed: the page is reset and must route
+    // through the normal identity/entry flow instead of reading the new scope blindly.
+    if (!valid) { lastValid = false; return; }
+    if (lastValid) return;
+    lastValid = true;
+    // applyContext/applyRefreshedContext is still unwinding synchronously.
+    // Defer page reads until auth + context timing anchors are fully installed.
+    setTimeout(function () {
+      if (page._unloaded) return;
+      const handler = typeof page.onSessionReady === 'function' ? page.onSessionReady
+        : typeof page.refreshIdentity === 'function' ? page.refreshIdentity : null;
+      if (handler) Promise.resolve(handler.call(page, identity)).catch(function () { /* page owns its error UI */ });
+    }, 0);
   });
+  const offTheme = subscribeTheme(function () {
+    if (page._unloaded) return;
+    const nightClass = themeOf() ? 'jade--night' : '';
+    const patch = {};
+    if (Object.prototype.hasOwnProperty.call(page.data || {}, 'nightClass')) patch.nightClass = nightClass;
+    if (Object.prototype.hasOwnProperty.call(page.data || {}, 'theme')) patch.theme = themeOf();
+    if (Object.keys(patch).length) page.setData(patch);
+    if (typeof page.refreshTheme === 'function') page.refreshTheme();
+    if (typeof page.selectAllComponents === 'function') {
+      ['top-nav','bottom-nav','brand-mark','jade-state','jade-dialog','jade-feedback','tap-feedback',
+        'complete-sheet','customer-trend','login-sheet','resume-notice','pull-ball'].forEach(function (name) {
+        for (const component of page.selectAllComponents(name)) {
+          if (component && typeof component.refreshTheme === 'function') component.refreshTheme();
+        }
+      });
+    }
+  });
+  return function () {
+    offIdentity();
+    offTheme();
+  };
 }
 function userReady() {
   const identity = currentIdentity();
   return !!identity && identity.role === CONFIG.ROLE.USER;
+}
+function looksLikeAgentCode(value, publicAgentCode, tenantId) {
+  const text = String(value || '').trim().toUpperCase();
+  if (!text) return false;
+  if (tenantId && text === String(tenantId || '').trim().toUpperCase()) return true;
+  if (publicAgentCode && text === String(publicAgentCode || '').trim().toUpperCase()) return true;
+  return /^[A-Z0-9]{6}$/.test(text) ||
+    /^[A-Z0-9]{6}-[A-Z0-9]{6}$/.test(text) ||
+    /^(?:T|S)_[A-Z0-9_-]+$/.test(text);
+}
+function usableAgentName(value, publicAgentCode, tenantId) {
+  const text = String(value || '').trim();
+  if (!text || text === '代理名称未设置' || text === '尚未绑定代理' || text === '尚未开通代理') return '';
+  return looksLikeAgentCode(text, publicAgentCode, tenantId) ? '' : text;
 }
 function agentName() {
   const data = appData();
@@ -319,7 +405,20 @@ function agentName() {
   if (auth.routeState === 'needsActivation') return '尚未开通代理';
   if (isBrowsing() || auth.routeState === 'needsBinding') return '尚未绑定代理';
   const attr = data.attribution;
-  return attr && attr.tenantId ? attr.tenantDisplayName || attr.tenantName || '代理名称未设置' : '';
+  if (!attr || !attr.tenantId) return '';
+  return usableAgentName(attr.tenantDisplayName, attr.publicAgentCode, attr.tenantId) ||
+    usableAgentName(attr.tenantName, attr.publicAgentCode, attr.tenantId) || '代理名称未设置';
+}
+function setAgentDisplayName(value, publicAgentCode) {
+  const data = appData();
+  const tenantId = data && data.attribution && data.attribution.tenantId;
+  const name = usableAgentName(value, publicAgentCode, tenantId);
+  if (!name || !data || !data.attribution || !data.attribution.tenantId) return '';
+  data.attribution.tenantDisplayName = name;
+  data.attribution.tenantName = name;
+  if (publicAgentCode) data.attribution.publicAgentCode = String(publicAgentCode);
+  emitStateChange();
+  return name;
 }
 function alive(page, ticket) { return !page._unloaded && isCurrent(ticket); }
 /** 三个离开入口共用同一弹窗；提交中和身份变化不能继续旧导航。 */
@@ -516,7 +615,7 @@ function scopeSignature() {
 function contextUrl(a) {
   if (isBrowsing()) return '/pages/user/request/request';
   if (a.routeState === 'needsBinding') return '/pages/account/bind/bind';
-  if (a.routeState === 'needsActivation') return '/pages/account/activation/activation';
+  if (a.routeState === 'needsActivation') return '/pages/account/activation/activation?setup=1';
   return require('./nav').landingUrl(a.role || (appData() || {}).role);
 }
 function assertReadyRole(data) {
@@ -591,7 +690,7 @@ function contextStatus() {
   return Object.assign(base, { contextReady: ready, routeState: a.routeState || null,
     url: ready ? contextUrl(a) : '', persistenceState: p.state, persistenceError: p.error });
 }
-function ensureContext(options) {
+async function ensureContext(options) {
   const opts = options || {}, g = appData();
   if (!g) return Promise.resolve(null); // 保留启动时getApp不可用的安全兜底。
   g.restoreAttempted = true; // 仅保留旧诊断字段，协调依据始终是世代状态机。
@@ -609,13 +708,32 @@ function ensureContext(options) {
   } catch (e) { c.state = 'failedRetryable'; c.error = e; return Promise.reject(e); }
   const identity = identityIntentStatus();
   const current = authState();
-  if (identity.present && (!identity.intent || !current.sessionToken || current.accountId !== identity.intent.accountId)) {
+  if (identity.present && (!identity.intent ||
+      current.accountId && current.accountId !== identity.intent.accountId)) {
     const outcome = identityPendingOutcome(identity.error);
     c.state = 'reauthRequired';
     c.result = outcome;
     c.error = null;
     emitStateChange();
     return Promise.resolve(outcome);
+  }
+  if (identity.present && identity.intent) {
+    try {
+      const outcome = await recoverPendingIdentity(epoch, identity.intent, { retrySwitch: true });
+      checkGeneration(epoch);
+      c.state = outcome && outcome.contextReady === false ? 'profilePending' : 'ready';
+      c.result = outcome || null;
+      c.error = null;
+      emitStateChange();
+      return outcome;
+    } catch (error) {
+      const outcome = identityPendingOutcome(error);
+      c.state = 'reauthRequired';
+      c.result = outcome;
+      c.error = null;
+      emitStateChange();
+      return outcome;
+    }
   }
   if (contextTimingHidden) return Promise.reject(timingError(true));
   if (c.flight) {
@@ -643,9 +761,17 @@ function ensureContext(options) {
   if (c.error && !opts.retry) return Promise.reject(c.error);
   if (opts.retry) { c.error = null; c.result = null; }
   const a = authState();
-  let reusable;
-  try { reusable = reusableContext(g, epoch); }
-  catch (e) { c.state = 'failedRetryable'; c.error = e; c.result = null; return Promise.reject(e); }
+  let reusable = false;
+  // force explicitly replaces the coordinator sample. Do not evaluate the
+  // old cache first: a rotated context token or a discarded timing anchor is
+  // expected here and must lead to one fresh refresh, not CONTEXT_TIMING_INVALID.
+  if (!opts.force) {
+    try { reusable = reusableContext(g, epoch); }
+    catch (e) {
+      if (!opts.retry) { c.state = 'failedRetryable'; c.error = e; c.result = null; return Promise.reject(e); }
+      reusable = false;
+    }
+  }
   if (!opts.force && a.contextToken && reusable) {
     c.state = 'ready';
     const p = persistenceStatus();
@@ -755,11 +881,15 @@ function validateIdentityResume(sw, identity, accountId) {
   }
   if (resume.state === 'synchronized') {
     if (typeof resume.grantId !== 'string' || !resume.grantId) throw switchContractError('同步状态缺少 grantId');
+  } else if (resume.state === 'profilePending') {
+    if (!(resume.grantId === null || typeof resume.grantId === 'string' && resume.grantId)) {
+      throw switchContractError('待补资料身份携带了无效 grantId');
+    }
   } else if (resume.grantId !== null) {
-    throw switchContractError('身份切换状态不能携带 grantId');
+    throw switchContractError('待重新签发状态不能携带 grantId');
   }
   if (resume.state === 'profilePending') {
-    if (sw.contractRevision !== '2.1-r4' || sw.contextToken || sw.contextExpiresAt !== null) {
+    if (!['2.1-r4', '2.1-r5'].includes(sw.contractRevision) || sw.contextToken || sw.contextExpiresAt !== null) {
       throw switchContractError('待补资料响应不能产生业务上下文');
     }
   } else if (!sw.contextToken || !['ready', 'needsBinding', 'needsActivation'].includes(sw.routeState)) {
@@ -770,12 +900,106 @@ function validateIdentityResume(sw, identity, accountId) {
 function applySwitchResult(sw, identity, previousIdentity, epoch, sentLocalMs) {
   const data = Object.assign({}, sw);
   delete data.identityResume;
-  if (data.contractRevision === '2.1-r4' && !data.contextToken) {
+  if (['2.1-r4', '2.1-r5'].includes(data.contractRevision) && !data.contextToken) {
     adoptEntrySession(data, epoch, sentLocalMs);
     appData().entryReturnIdentity = previousIdentity && previousIdentity !== identity ? previousIdentity : null;
     return entryOutcome().url;
   }
   return applyContext(data);
+}
+function adoptResumedEntry(source, epoch, sentLocalMs) {
+  const data = Object.assign({}, source, {
+    selectedIdentity: source.selectedIdentity || source.nextIdentity,
+    expiresAt: source.sessionExpiresAt,
+    contextToken: null,
+    contextExpiresAt: null,
+    tenant: null,
+    persistentEnabled: false,
+  });
+  adoptEntrySession(data, epoch, sentLocalMs);
+  const g = appData();
+  if (g) {
+    g.deviceResumeEnabled = true;
+    g.pendingLogin = null;
+  }
+  emitStateChange();
+  return Object.assign(entryOutcome(), { deviceResumeEnabled: true, resumedFromGrant: true });
+}
+async function resumeForPendingIdentity(epoch, intent) {
+  let material;
+  try { material = privateRead(PRIVATE.resume); } catch (error) { throw error; }
+  if (!validResumeMaterial(material) ||
+      intent.priorGrantId && material.grantId !== intent.priorGrantId) {
+    throw authError('REAUTH_REQUIRED', '身份切换凭证不可用，请重新验证');
+  }
+  const sent = { value: 0 };
+  const resume = function () {
+    sent.value = Date.now();
+    return authCall('resumeDevice', {
+      grantId: material.grantId,
+      deviceToken: material.deviceToken,
+      clientRequestId: requestId(),
+    });
+  };
+  let source;
+  try { source = await resume(); }
+  catch (error) {
+    if (error.code !== 'NETWORK_ERROR') throw error;
+    source = await resume();
+  }
+  checkGeneration(epoch);
+  if (!source || source.accountId !== intent.accountId || !source.sessionToken ||
+      !['user', 'owner'].includes(source.nextIdentity) ||
+      !Number.isSafeInteger(source.sessionExpiresAt) || source.sessionExpiresAt <= 0) {
+    throw authError('CONTRACT_MISSING', '身份恢复响应不完整，请重新验证');
+  }
+  return { source: source, sentLocalMs: sent.value };
+}
+async function recoverPendingIdentity(epoch, intent, options) {
+  const opts = options || {};
+  checkGeneration(epoch);
+  let resumed;
+  try { resumed = await resumeForPendingIdentity(epoch, intent); }
+  catch (error) {
+    if (['DEVICE_GRANT_REVOKED', 'REAUTH_REQUIRED', 'UNAUTHORIZED', 'CONTRACT_MISSING'].includes(error.code)) {
+      try { clearIdentityIntent(); } catch (ignored) { /* Reauthentication still starts from a clean intent. */ }
+      throw authError('REAUTH_REQUIRED', '身份切换未能确认，请重新验证后继续');
+    }
+    throw error;
+  }
+  const source = resumed.source, current = authState(), g = appData();
+  if (source.r4ProfileRequired === true) {
+    if (source.nextIdentity !== intent.targetIdentity) {
+      throw authError('REAUTH_REQUIRED', '身份仍在资料阶段，请重新验证后继续');
+    }
+    clearIdentityIntent();
+    return adoptResumedEntry(source, epoch, resumed.sentLocalMs);
+  }
+  Object.assign(current, {
+    sessionToken: source.sessionToken,
+    sessionExpiresAt: source.sessionExpiresAt,
+    expiresAt: source.sessionExpiresAt,
+    accountId: source.accountId,
+    accountRef: source.accountId,
+    nextIdentity: source.nextIdentity,
+    routeState: source.routeState || '',
+    contextToken: '',
+    contextExpiresAt: 0,
+  });
+  if (g) {
+    g.deviceResumeEnabled = true;
+    g.pendingLogin = null;
+    g.localLogoutIntent = false;
+  }
+  if (source.nextIdentity === intent.targetIdentity) {
+    clearIdentityIntent();
+    return ensureContext({ force: true, retry: true });
+  }
+  if (opts.retrySwitch === false) {
+    throw authError('REAUTH_REQUIRED', '身份切换状态需要重新核对');
+  }
+  const url = await switchAccountIdentity(intent.targetIdentity, current, epoch, false);
+  return { url: url, contextReady: contextReady(), recoveredIdentityRetry: true };
 }
 async function activateIdentityResume(epoch, accountId, identity, fallbackUrl) {
   const g = appData();
@@ -794,7 +1018,7 @@ async function activateIdentityResume(epoch, accountId, identity, fallbackUrl) {
   emitStateChange();
   return outcome;
 }
-async function switchAccountIdentity(identity, source, generation) {
+async function switchAccountIdentity(identity, source, generation, allowRecovery = true) {
   if (!['user', 'owner'].includes(identity)) throw authError('INVALID_PARAM', '请核对切换身份');
   const a = source || authState();
   if (!a.sessionToken || !a.accountId) throw authError('UNAUTHORIZED', '登录状态已失效，请重新验证');
@@ -825,11 +1049,20 @@ async function switchAccountIdentity(identity, source, generation) {
     sw = await authCall('switchIdentity', { sessionToken: a.sessionToken, identity, clientRequestId: requestId() });
   } catch (error) {
     restoreIdentitySwitch(snapshot);
-    appData().identityResumeError = error;
-    if (DEFINITE_SWITCH_REJECTIONS.has(error && error.code)) {
+    let failure = error;
+    if (allowRecovery && ['NETWORK_ERROR', 'AUTH_RESULT_UNKNOWN', 'SERVICE_UNAVAILABLE'].includes(error && error.code)) {
+      try {
+        const recovered = await recoverPendingIdentity(snapshot.epoch, intent, { retrySwitch: true });
+        if (recovered && recovered.url) return recovered.url;
+      } catch (recoveryError) {
+        failure = recoveryError;
+      }
+    }
+    appData().identityResumeError = failure;
+    if (DEFINITE_SWITCH_REJECTIONS.has(failure && failure.code)) {
       try { clearIdentityIntent(); } catch (ignored) { /* Keep the marker pending when removal cannot be verified. */ }
     }
-    throw error;
+    throw failure;
   }
   checkGeneration(snapshot.epoch);
   let resume;
@@ -841,6 +1074,21 @@ async function switchAccountIdentity(identity, source, generation) {
   }
   if (resume.state === 'synchronized') {
     const materialMatches = validResumeMaterial(material) && material.grantId === resume.grantId;
+    let clearError = null;
+    if (!materialMatches) {
+      try { privateRemove(PRIVATE.resume); } catch (error) { clearError = error; }
+    }
+    const url = applySwitchResult(sw, identity, previousIdentity, snapshot.epoch, sentLocalMs);
+    appData().deviceResumeEnabled = materialMatches;
+    if (clearError) appData().identityResumeError = clearError;
+    else {
+      try { clearIdentityIntent(); } catch (error) { appData().identityResumeError = error; }
+    }
+    return url;
+  }
+  if (resume.state === 'profilePending') {
+    const materialMatches = validResumeMaterial(material) &&
+      typeof resume.grantId === 'string' && material.grantId === resume.grantId;
     let clearError = null;
     if (!materialMatches) {
       try { privateRemove(PRIVATE.resume); } catch (error) { clearError = error; }
@@ -890,13 +1138,29 @@ async function activatePersistentLogin(epoch, options) {
       try { privateWrite(PRIVATE.resume, grant); pending.grantSaved = true; }
       catch (e) { try { privateRemove(PRIVATE.resume); } catch (ignored) {} throw e; }
     }
-    const resume = () => authCall('resumeDevice', { grantId: grant.grantId, deviceToken: grant.deviceToken, clientRequestId: requestId() });
+    let resumeSentLocalMs = 0;
+    const resume = () => {
+      resumeSentLocalMs = Date.now();
+      return authCall('resumeDevice', { grantId: grant.grantId, deviceToken: grant.deviceToken, clientRequestId: requestId() });
+    };
     let source;
     try { source = await resume(); }
     catch (e) { if (e.code !== 'NETWORK_ERROR') throw e; source = await resume(); } // 激活丢响应仅原材料再试一次。
     checkGeneration(epoch);
     if (!source || !source.sessionToken || source.accountId !== authState().accountId || source.nextIdentity !== authState().nextIdentity) throw authError('CONTRACT_MISSING', '激活响应范围不完整');
     contextTimingAnchor = null;
+    if (source.r4ProfileRequired === true) {
+      const outcome = adoptResumedEntry(source, epoch, resumeSentLocalMs);
+      const identity = identityIntentStatus(), current = authState();
+      if (identity.intent && current.accountId === identity.intent.accountId && current.nextIdentity === identity.intent.targetIdentity) {
+        try { clearIdentityIntent(); } catch (error) { g.identityResumeError = error; }
+      }
+      g.pendingLogin = null;
+      g.deviceResumeEnabled = true;
+      g.localLogoutIntent = false;
+      privateRemove(PRIVATE.intent);
+      return outcome;
+    }
     Object.assign(authState(), { sessionToken: source.sessionToken, sessionExpiresAt: source.sessionExpiresAt });
     g.pendingLogin = null; g.deviceResumeEnabled = true; g.localLogoutIntent = false; privateRemove(PRIVATE.intent);
     const outcome = await ensureContext({ retry: true, force: true });
@@ -942,7 +1206,7 @@ async function completeLogin(result, generation, sentLocalMs) {
   privateRemove(PRIVATE.resume);
   privateRemove(PRIVATE.identityResume);
   if (appData()) appData().identityResumeError = null;
-  if (result && result.contractRevision === '2.1-r4' && !result.contextToken) {
+  if (result && ['2.1-r4', '2.1-r5'].includes(result.contractRevision) && !result.contextToken) {
     adoptEntrySession(result, epoch, sentLocalMs);
     return continueEntry();
   }
@@ -985,7 +1249,7 @@ async function authenticate(action, fields, options) {
   const sentLocalMs = Date.now();
   const result = await authCall(action, fields || {}); checkGeneration(epoch);
   if (options && options.isActive && !options.isActive()) throw authError('SESSION_CHANGED', '入口已关闭');
-  if (action === 'loginOrRegister' && (!result || result.contractRevision !== '2.1-r4' || result.contextToken)) {
+  if (action === 'loginOrRegister' && (!result || !['2.1-r4', '2.1-r5'].includes(result.contractRevision) || result.contextToken)) {
     throw authError('CONTRACT_MISSING', '当前认证服务暂不支持新入口，请稍后重试');
   }
   if (result && (result.needsRegistration || result.needsProfile)) return { needsRegistration: true };
@@ -1008,12 +1272,42 @@ async function authenticate(action, fields, options) {
 let entryTiming = null;
 const ENTRY_STEPS = ['registerAccount', 'chooseIdentity', 'customerProfile', 'ownerProfile', 'bindAgent', 'activateOwner', 'ready'];
 function entryProfilePending(a) {
-  return a && a.entryFoundation === true && a.contractRevision === '2.1-r4'
+  return a && a.entryFoundation === true && ['2.1-r4', '2.1-r5'].includes(a.contractRevision)
     && ['registerAccount', 'chooseIdentity', 'customerProfile', 'ownerProfile'].includes(a.nextStep);
 }
+
+function ownerAgentCodeUrl() { return '/pages/admin/agent-code/agent-code?setup=1'; }
+
+async function bootstrapEntryOwner(current) {
+  if (!current || current.nextIdentity !== 'owner' || !current.contextToken) throw authError('ONBOARDING_REQUIRED', '老板身份尚未就绪');
+  const data = await require('./cloud').call('activationService', {
+    schemaVersion: 2,
+    action: 'bootstrapOwner',
+    contextToken: current.contextToken,
+    clientRequestId: requestId(),
+  });
+  if (!data || !data.tenantId || data.nextIdentity !== 'owner' || !data.entitlement || data.entitlement.state !== 'active' ||
+      !['free', 'premium', 'supreme'].includes(data.planCode) || !Number.isSafeInteger(data.memberLimit) || data.memberLimit < 1 ||
+      !(data.publicCode === null || typeof data.publicCode === 'string' && /^[A-Z0-9]{6}$/.test(data.publicCode))) {
+    throw authError('CONTRACT_MISSING', '代理初始化响应不完整');
+  }
+  await switchAccountIdentity('owner');
+  const after = authState();
+  if (after.routeState !== 'ready' || after.role !== 'admin' || !after.contextToken) {
+    throw authError('CONTRACT_MISSING', '代理初始化后经营身份未就绪');
+  }
+  return ownerAgentCodeUrl();
+}
 function validateEntryView(v, full) {
-  if (!v || v.contractRevision !== '2.1-r4' || !ENTRY_STEPS.includes(v.nextStep)
+  if (!v || !['2.1-r4', '2.1-r5'].includes(v.contractRevision) || !ENTRY_STEPS.includes(v.nextStep)
       || !Number.isSafeInteger(v.onboardingVersion) || v.onboardingVersion < 1) throw authError('CONTRACT_MISSING', '首次资料服务响应不完整');
+  if (v.contractRevision === '2.1-r5' && (typeof v.profileReady !== 'boolean' || typeof v.profileDeferred !== 'boolean' || !Array.isArray(v.missingFields) ||
+      v.missingFields.some(field => !['displayName', 'shopName', 'tenantDisplayName'].includes(field)))) throw authError('CONTRACT_MISSING', '资料完成状态不完整');
+  if (v.contractRevision === '2.1-r4') {
+    if (typeof v.profileReady !== 'boolean') v.profileReady = !!(v.identities && v.selectedIdentity && v.identities[v.selectedIdentity] && v.identities[v.selectedIdentity].profileComplete);
+    if (typeof v.profileDeferred !== 'boolean') v.profileDeferred = false;
+    if (!Array.isArray(v.missingFields)) v.missingFields = [];
+  }
   const chosen = v.selectedIdentity;
   if (v.nextStep === 'registerAccount') {
     if (chosen !== null || v.nextIdentity !== null || v.routeState !== null || v.identityProfile !== null) {
@@ -1060,11 +1354,23 @@ function entryOutcome() {
 async function continueEntry() {
   const a = authState(), g = appData();
   if (!a.entryFoundation) return ensureContext({ retry: true });
+  const wasOwnerEntry = a.selectedIdentity === 'owner';
   assertEntryTiming();
   if (entryProfilePending(a)) return entryOutcome();
   g.pendingLogin = g.pendingLogin || { enableKey: requestId(), grantSaved: false, error: null };
   // 资料完成也必须由原 CLOCK 刷新核实，nextStep=ready 不会直接落地。
-  return activatePersistentLogin(g.authGeneration);
+  const outcome = await activatePersistentLogin(g.authGeneration);
+  const current = authState();
+  if (wasOwnerEntry && current.nextIdentity === 'owner' && current.routeState === 'needsActivation' && current.contextToken) {
+    return Object.assign({}, outcome, { url: await bootstrapEntryOwner(current), ownerSetup: true });
+  }
+  if (wasOwnerEntry && current.nextIdentity === 'owner' && current.routeState === 'ready' && current.role === 'admin') {
+    return Object.assign({}, outcome, { url: ownerAgentCodeUrl(), ownerSetup: true });
+  }
+  if (current.profileDeferred && current.contextToken && ['needsBinding', 'needsActivation'].includes(current.routeState)) {
+    return Object.assign({}, outcome, { url: browseUnbound(), restrictedBrowse: true });
+  }
+  return outcome;
 }
 async function entryRequest(action, fields) {
   const a = authState(), epoch = appData().authGeneration, token = a.sessionToken;
@@ -1076,7 +1382,7 @@ async function entryRequest(action, fields) {
   validateEntryView(result, true);
   if (result.onboardingVersion < a.onboardingVersion) throw authError('SESSION_CHANGED', '旧资料响应已失效');
   for (const key of ['contractRevision', 'selectedIdentity', 'nextIdentity', 'nextStep', 'routeState', 'personalProfile',
-    'personalProfileVersion', 'onboardingVersion', 'identities', 'identityProfile']) a[key] = result[key];
+    'personalProfileVersion', 'onboardingVersion', 'identities', 'identityProfile', 'profileReady', 'profileDeferred', 'missingFields']) a[key] = result[key];
   appData().contextCoordinator = null;
   return result;
 }
@@ -1233,14 +1539,15 @@ async function applyCompletedRegistration(result, generation) {
   return outcome;
 }
 function getEntryOnboarding() { return entryRequest('getOnboarding'); }
-function selectEntryIdentity(identity, expectedVersion, clientRequestId) {
+function selectEntryIdentity(identity, expectedVersion, clientRequestId, profileMode) {
   if (!['user', 'owner'].includes(identity) || authState().selectedIdentity !== null) return Promise.reject(authError('INVALID_PARAM', '请核对首次身份'));
-  return entryRequest('selectEntryIdentity', { identity, expectedOnboardingVersion: expectedVersion, clientRequestId });
+  if (profileMode !== undefined && !['fill', 'defer'].includes(profileMode)) return Promise.reject(authError('INVALID_PARAM', '请核对资料填写方式'));
+  return entryRequest('selectEntryIdentity', { identity, profileMode: profileMode || 'fill', expectedOnboardingVersion: expectedVersion, clientRequestId });
 }
 function saveEntryProfile(fields) { return entryRequest('completeIdentityProfile', fields); }
 function entryPhone() {
   const a = authState();
-  if (!a.entryFoundation || a.nextStep !== 'registerAccount') return '';
+  if (!a.entryFoundation) return '';
   return entryMobilePhone(a.entryPhone);
 }
 function entryDraft(value) {
@@ -1309,10 +1616,11 @@ function beginRuntime(app) {
   g.viewMode = ''; g.bindingPrompted = false; g.restoreFlight = null; g.restoreAttempted = false;
 }
 function restoreLogin(retry) { return ensureContext({ retry: retry === true }); }
-function browseUnbound() {
+function browseUnbound(preserveGeneration) {
   const a = authState();
-  if (a.routeState !== 'needsBinding' || !a.contextToken) throw authError('BINDING_REQUIRED', '请先登录未绑定账号');
-  invalidate(); appData().viewMode = 'browse-unbound'; appData().bindingPrompted = false;
+  if (!['needsBinding', 'needsActivation'].includes(a.routeState) || !a.contextToken) throw authError('BINDING_REQUIRED', '请先登录未绑定账号');
+  if (!preserveGeneration) invalidate();
+  appData().viewMode = 'browse-unbound'; appData().bindingPrompted = false;
   updateSession({ openid: a.accountRef || '', role: '', profile: null, attribution: null });
   return '/pages/user/request/request';
 }
@@ -1387,7 +1695,12 @@ module.exports = {
   watchPage: watchPage,
   userReady: userReady,
   agentName: agentName,
+  looksLikeAgentCode: looksLikeAgentCode,
+  usableAgentName: usableAgentName,
+  setAgentDisplayName: setAgentDisplayName,
+  themePreferenceOf: themePreferenceOf,
   themeOf: themeOf,
+  subscribeTheme: subscribeTheme,
   setTheme: setTheme,
   alive: alive,
   confirmLeave: confirmLeave,

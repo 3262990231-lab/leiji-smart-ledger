@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const Module = require('module');
+const childProcess = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const MOCK = path.join(ROOT, 'tools', 'local-test', 'mock-cloud.js');
@@ -29,8 +30,15 @@ Module._resolveFilename = function (request, parent, isMain, options) {
 const mock = require(MOCK).__mock;
 // B02：exceljs@4.4.0 本地运行时装在本包 runtime（云上由 ledgerExport/package.json 依赖解析）；
 // 离线读回与生产代码走同一解析（NODE_PATH 注入 + Module._initPaths）。
-const RUNTIME_NODE_MODULES = path.join(ROOT, 'output', 'jade-v2-1', 'B02', 'runtime', 'node_modules');
-if (fs.existsSync(path.join(RUNTIME_NODE_MODULES, 'exceljs'))) {
+const RUNTIME_CANDIDATES = [
+  path.join(ROOT, 'output', 'jade-v2-1', 'B02', 'runtime', 'node_modules'),
+  path.join(ROOT, 'output', 'jade-v2-1', 'r6-client-ledger-reminder-20261124',
+    'deploy-20261124-name-debt', 'readback', 'ledgerExport', 'node_modules'),
+];
+const RUNTIME_NODE_MODULES = RUNTIME_CANDIDATES.filter(function (candidate) {
+  return fs.existsSync(path.join(candidate, 'exceljs')) && fs.existsSync(path.join(candidate, 'jszip'));
+})[0];
+if (RUNTIME_NODE_MODULES) {
   process.env.NODE_PATH = (process.env.NODE_PATH ? process.env.NODE_PATH + path.delimiter : '') + RUNTIME_NODE_MODULES;
   Module._initPaths();
 }
@@ -40,9 +48,19 @@ const contextV2 = require(path.join(ROOT, 'cloudfunctions', 'ledgerBook', 'lib',
 const xlsxExport = require(path.join(ROOT, 'cloudfunctions', 'ledgerExport', 'lib', 'xlsx-export.js'));
 
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'books.json'), 'utf8'));
-const HEAD = JSON.parse(fs.readFileSync(
-  path.join(ROOT, 'output', 'jade-v2-delivery', 'X00', 'baseline-B05.json'), 'utf8'
-)).head;
+let HEAD = 'working-tree';
+const BASELINE_B05 = path.join(ROOT, 'output', 'jade-v2-delivery', 'X00', 'baseline-B05.json');
+if (fs.existsSync(BASELINE_B05)) {
+  HEAD = JSON.parse(fs.readFileSync(BASELINE_B05, 'utf8')).head;
+} else {
+  try {
+    HEAD = childProcess.execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch (err) {
+    HEAD = 'working-tree';
+  }
+}
 const MONTH = F.meta.period;
 
 function sha256(text) {
@@ -163,13 +181,18 @@ function v2(action, token, extra) {
 
 /**
  * B02：真实 XLSX 读回（exceljs 4.4.0）。subject JSON 承接 rowCounts/uniqueIds/idDigest 元数据；
- * 工作簿分区名：已确认* / 待确认原单* / 待确认更正* / 汇总。
+ * 工作簿分区名：全部账单明细* / 财务摘要 / 统计图 / 已确认* / 待确认原单* / 待确认更正*。
  */
 function sheetKindOf(name) {
-  if (name === '汇总') return 'summary';
+  if (name === '财务摘要') return 'summary';
+  if (name === '统计图') return 'stats';
+  if (String(name).indexOf('全部账单明细') === 0) return 'all';
+  if (name === '图片附件') return 'images';
+  if (['月度汇总', '客户往来', '业务员业绩', '用途分类汇总', '数据说明'].indexOf(name) !== -1) return 'report';
   if (String(name).indexOf('待确认更正') === 0) return 'amendment';
   if (String(name).indexOf('待确认原单') === 0) return 'pending';
-  return 'confirmed';
+  if (String(name).indexOf('已确认') === 0) return 'confirmed';
+  return 'other';
 }
 
 function workbookRows(wb) {
@@ -202,6 +225,7 @@ function rowCountsByKind(wb) {
   const counts = { confirmed: 0, pending: 0, amendment: 0, summary: 0 };
   workbookRows(wb).forEach(function (r) {
     if (!isDataRow(r)) return;
+    if (!Object.prototype.hasOwnProperty.call(counts, r.kind)) return;
     counts[r.kind] += 1;
   });
   return counts;
@@ -212,7 +236,7 @@ function rowsByKind(wb, kind) {
 }
 
 function rowByKey(wb, key) {
-  const rows = workbookRows(wb);
+  const rows = rowsByKind(wb, 'confirmed');
   for (let i = 0; i < rows.length; i += 1) {
     if (rows[i].cells[1] && String(rows[i].cells[1].value) === key) return rows[i].cells;
   }
@@ -650,6 +674,7 @@ const SOURCE_FILES = {
   ledgerList: 'cloudfunctions/ledgerList/index.js',
   ledgerExport: 'cloudfunctions/ledgerExport/index.js',
   xlsxExport: 'cloudfunctions/ledgerExport/lib/xlsx-export.js',
+  chartInjector: 'cloudfunctions/ledgerExport/lib/chart-injector.js',
   exportJobs: 'cloudfunctions/ledgerExport/lib/export-jobs.js',
   runBooks: 'tools/local-test/jade-v2/run-books.js',
   runExport: 'tools/local-test/jade-v2/run-export.js',

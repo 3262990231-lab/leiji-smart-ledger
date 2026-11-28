@@ -94,6 +94,7 @@ function toPublicItem(item) {
 }
 
 exports.main = async (event = {}) => {
+  return { ok: false, code: 'FEATURE_RETIRED', message: '服务目录已退役，了解我们页面使用静态内容' };
   const { OPENID } = cloud.getWXContext();
   if (!OPENID) {
     return fail(C.CODE.UNAUTHORIZED, '无法识别身份，请重新进入小程序');

@@ -11,11 +11,22 @@ const session = require('../../../utils/session-state');
 const statistics = require('../../../utils/statistics');
 const CONFIG = require('../../../utils/config');
 const { roleOf, landingUrl } = require('../../../utils/nav');
+const feedback = require('../../../components/jade-feedback/feedback-mixin');
+const dialog = require('../../../components/jade-feedback/dialog-mixin');
 
 const VIEW_ROUTE = '/pages/admin/customer-list/customer-list';
 const HANDOFF_ROUTE = '/pages/admin/customer-assign/customer-assign#selection';
 const SORTS = ['nameAsc', 'registeredAsc', 'registeredDesc'];
 const FILTERS = ['all', 'debt', 'new'];
+const INDEX_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('#');
+
+function parsePriceFen(text) {
+  const value = String(text === undefined || text === null ? '' : text).trim();
+  if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(value)) return null;
+  const parts = value.split('.');
+  const fen = Number(parts[0]) * 100 + Number(((parts[1] || '') + '00').slice(0, 2));
+  return Number.isInteger(fen) && fen >= 0 && fen <= 1000000 ? fen : null;
+}
 
 function conditionOf(data) {
   return {
@@ -54,7 +65,7 @@ function toLogin() {
 
 const a04Theme = require('../../../utils/jade-theme');
 const a04Session = require('../../../utils/session-state');
-Page({
+Page(feedback.mix(dialog.mix({
   data: {
     navRole: '',
     navActive: 'user',
@@ -77,9 +88,12 @@ Page({
     selectMode: false,
     selected: {},
     selectedCount: 0,
-    canAssign: false, selectionMode: 'explicit', selectionId: '',
+    canAssign: false, canDeactivate: false, bulkBusy: false,
+    selectionMode: 'explicit', selectionId: '',
     selectionExpiresAt: '', selectionBusy: false, selectionNotice: '',
     included: {}, excluded: {}, selectionConfirmed: false,
+    indexLetters: INDEX_LETTERS.map(function (letter) { return { letter: letter, enabled: false, active: false }; }),
+    indexBubble: '',
   },
 
   onLoad() {
@@ -100,6 +114,14 @@ Page({
     this.loadFirst();
   },
 
+  onSessionReady() {
+    this.refreshChips();
+    this.refreshNav();
+    const role = roleOf('');
+    if (role !== CONFIG.ROLE.ADMIN && role !== CONFIG.ROLE.FINANCE && role !== 'sales') return Promise.resolve(false);
+    this.setData({ forbidden: false, loading: true });
+    return this.loadFirst();
+  },
   onUnload() {
     this.saveViewState();
     this._selectionGeneration = (this._selectionGeneration || 0) + 1;
@@ -146,7 +168,8 @@ Page({
     this.setData({
       forbidden: true, loading: false, failed: false, errorText: '',
       items: [], total: 0, nextCursor: null, hasMore: false,
-      selected: {}, selectedCount: 0, selectMode: false, canAssign: false, pageErrorText: '', pageErrorCursor: null,
+      selected: {}, selectedCount: 0, selectMode: false, canAssign: false, canDeactivate: false, bulkBusy: false,
+      pageErrorText: '', pageErrorCursor: null,
     });
   },
 
@@ -161,7 +184,11 @@ Page({
 
   refreshNav() {
     const role = roleOf('');
-    this.setData({ navRole: role, canAssign: role === CONFIG.ROLE.ADMIN || role === CONFIG.ROLE.FINANCE });
+    this.setData({
+      navRole: role,
+      canAssign: role === CONFIG.ROLE.ADMIN || role === CONFIG.ROLE.FINANCE,
+      canDeactivate: role === CONFIG.ROLE.ADMIN,
+    });
     if (role !== CONFIG.ROLE.ADMIN && role !== CONFIG.ROLE.FINANCE && role !== 'sales') {
       this.setData({ forbidden: true, loading: false });
     }
@@ -173,6 +200,81 @@ Page({
       sortSelected: { nameAsc: s === 'nameAsc', registeredAsc: s === 'registeredAsc', registeredDesc: s === 'registeredDesc' },
       filterSelected: { all: f === 'all', debt: f === 'debt', new: f === 'new' },
     });
+  },
+
+  refreshIndex(items) {
+    const rows = items || this.data.items || [];
+    const available = {};
+    rows.forEach(function (item) { available[item.sortLetter || '#'] = true; });
+    const active = this.data.indexBubble || '';
+    this.setData({
+      indexLetters: INDEX_LETTERS.map(function (letter) {
+        return { letter: letter, enabled: !!available[letter], active: letter === active };
+      }),
+    });
+  },
+
+  indexRect(callback) {
+    if (this._indexRect) { callback(this._indexRect); return; }
+    this.createSelectorQuery().select('.jcl-index').boundingClientRect(function (rect) {
+      if (!rect) return;
+      this._indexRect = rect;
+      callback(rect);
+    }.bind(this)).exec();
+  },
+
+  async selectIndexLetter(letter) {
+    if (this.data.sort !== 'nameAsc' || INDEX_LETTERS.indexOf(letter) === -1) return;
+    this.setData({
+      indexBubble: letter,
+      indexLetters: this.data.indexLetters.map(function (item) {
+        return Object.assign({}, item, { active: item.letter === letter });
+      }),
+    });
+    let itemIndex = (this.data.items || []).findIndex(function (item) { return item.sortLetter === letter; });
+    for (let page = 0; itemIndex === -1 && this.data.hasMore && page < 50; page += 1) {
+      const cursor = this.data.nextCursor;
+      if (!cursor) break;
+      await this.loadPage(cursor, false);
+      itemIndex = (this.data.items || []).findIndex(function (item) { return item.sortLetter === letter; });
+    }
+    if (itemIndex >= 0) {
+      wx.pageScrollTo({ selector: '#customer-row-' + itemIndex, offsetTop: -12, duration: 180 });
+    } else if (letter !== '#') {
+      wx.showToast({ title: '该字母暂无可加载客户', icon: 'none' });
+    }
+    clearTimeout(this._indexBubbleTimer);
+    this._indexBubbleTimer = setTimeout(function () {
+      if (!this._unloaded) this.setData({ indexBubble: '' });
+    }.bind(this), 650);
+  },
+
+  onIndexTap(e) {
+    return this.selectIndexLetter(String(e.currentTarget.dataset.letter || ''));
+  },
+
+  onIndexTouchStart(e) {
+    const letter = String(e.currentTarget.dataset.letter || '');
+    this.indexRect(function () {});
+    if (letter) this.selectIndexLetter(letter);
+  },
+
+  onIndexTouchMove(e) {
+    const touch = (e.touches && e.touches[0]) || {};
+    this.indexRect(function (rect) {
+      const height = Number(rect.height) || 1;
+      const relative = Math.max(0, Math.min(height - 1, Number(touch.clientY) - Number(rect.top)));
+      const index = Math.max(0, Math.min(INDEX_LETTERS.length - 1, Math.floor(relative / height * INDEX_LETTERS.length)));
+      const letter = INDEX_LETTERS[index];
+      if (letter !== this._indexTouchingLetter) {
+        this._indexTouchingLetter = letter;
+        this.selectIndexLetter(letter);
+      }
+    }.bind(this));
+  },
+
+  onIndexTouchEnd() {
+    this._indexTouchingLetter = '';
   },
 
   onStateAction() {
@@ -227,20 +329,34 @@ Page({
           conditionKey(conditionOf(this.data)) !== conditionKey(condition)) return;
       const items = ((data && data.items) || []).map(function (item) {
         const cents = Number(item.currentDebtCents) || 0;
+        const remark = String(item.remark || '').trim();
+        const displayName = String(item.displayName || '').trim();
+        const displayTitle = remark || displayName || '未填客户名称';
         return Object.assign({}, item, {
           registeredAtText: item.registeredAt ? formatDateTime(item.registeredAt) : '',
           debtText: cents > 0 ? (cents / 100).toFixed(2) : '',
+          displayTitle: displayTitle,
+          secondaryText: remark && displayName
+            ? displayName + (item.registeredAt ? ' · ' + formatDateTime(item.registeredAt) : '')
+            : (item.registeredAt ? formatDateTime(item.registeredAt) : ''),
+          sortLetter: /^[A-Z#]$/.test(String(item.sortLetter || '')) ? String(item.sortLetter) : '#',
         });
+      });
+      const nextItems = reset ? items : mergeRows(this.data.items, items);
+      nextItems.forEach(function (item, index) {
+        item.letterHeader = index === 0 || nextItems[index - 1].sortLetter !== item.sortLetter
+          ? item.sortLetter : '';
       });
       this.setData({
         loading: false,
-        items: reset ? items : mergeRows(this.data.items, items),
+        items: nextItems,
         total: Number(data && data.total) || 0,
         nextCursor: (data && data.nextCursor) || null,
         hasMore: !!(data && data.nextCursor),
         pageErrorText: '',
         pageErrorCursor: null,
       });
+      this.refreshIndex(nextItems);
       this.refreshSelectionRows();
       if (reset) session.restorePageScroll(this.pageScrollTop);
     } catch (err) {
@@ -287,11 +403,18 @@ Page({
 
   onSortTap(e) {
     const sort = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.sort;
-    if (SORTS.indexOf(sort) === -1 || sort === this.data.sort) return;
-    this.setData({ sort: sort });
+    if (SORTS.indexOf(sort) === -1) return;
+    const nextSort = sort === 'nameAsc' ? 'nameAsc'
+      : (this.data.sort === 'registeredAsc' ? 'registeredDesc' : 'registeredAsc');
+    if (nextSort === this.data.sort) return;
+    this.setData({ sort: nextSort });
     this.refreshChips();
     this.saveViewState();
     this.loadFirst();
+  },
+
+  onSelectTouch() {
+    // 只用于隔离复选框触摸，避免父级 tap-feedback 抢成整行勾选。
   },
 
   onFilterTap(e) {
@@ -325,11 +448,20 @@ Page({
   },
 
   onOpenDetail(e) {
-    if (this.data.selectMode) { this.onToggleSelect(e); return; }
-    const id = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || '');
+    if (this.data.selectMode) { return this.onToggleSelect(e); }
+    const id = String((e && e.detail && e.detail.itemId) ||
+      (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || '');
     if (!id) return;
     this.saveViewState();
     wx.navigateTo({ url: '/pages/admin/user-detail/user-detail?id=' + encodeURIComponent(id) });
+  },
+
+  onRowPress(e) {
+    if (!this.data.selectMode) return;
+    const id = String((e && e.detail && e.detail.itemId) ||
+      (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || '');
+    if (!id) return;
+    return this.onToggleSelect({ currentTarget: { dataset: { id: id } } });
   },
 
   managerAllowed() {
@@ -472,10 +604,107 @@ Page({
     this.saveViewState();
   },
 
+  currentSelectionSource() {
+    if (!this.data.selectMode || this.data.selectionBusy || this.data.bulkBusy) return null;
+    if (this.data.selectionMode === 'snapshot') {
+      if (!this.snapshotUsable()) return null;
+      return {
+        selectionId: this.data.selectionId,
+        count: this.data.selectedCount,
+        expiresAt: this.data.selectionExpiresAt,
+      };
+    }
+    const customerIds = Object.keys(this.data.selected);
+    if (!customerIds.length || this.data.selectionId) return null;
+    return { customerIds: customerIds, count: customerIds.length };
+  },
+
+  async submitBulkAction(operation, referenceOilPriceFenPerLitre) {
+    if (!this.managerAllowed() || this.data.bulkBusy) return;
+    this.checkSelectionCondition();
+    const source = this.currentSelectionSource();
+    if (!source) { this.jadeToast('请先选择客户，或重新获取当前筛选范围', 'info'); return; }
+    const ticket = session.capture();
+    const payload = {
+      action: 'bulkCustomerAction',
+      schemaVersion: 2,
+      contextToken: auth().contextToken,
+      clientRequestId: session.requestId(),
+      operation: operation,
+    };
+    if (source.selectionId) payload.selectionId = source.selectionId;
+    else payload.customerIds = source.customerIds;
+    if (operation === 'referenceOilPrice') payload.referenceOilPriceFenPerLitre = referenceOilPriceFenPerLitre;
+    this.setData({ bulkBusy: true });
+    try {
+      const result = await this.withJadeLoading('处理中', function () {
+        return call('userList', payload);
+      });
+      if (!session.alive(this, ticket)) return;
+      const succeeded = Number(result && result.succeeded) || 0;
+      const failed = Number(result && result.failed) || 0;
+      const notice = operation === 'deactivate'
+        ? '停用完成 ' + succeeded + ' 位，失败 ' + failed + ' 位'
+        : '参考油价设置完成 ' + succeeded + ' 位，失败 ' + failed + ' 位';
+      this.setData({ selectionNotice: notice });
+      this.jadeToast(notice, failed ? 'error' : 'success');
+      if (!failed) {
+        this.invalidateSelection('批量操作已完成', false);
+        this.setData({ selectMode: false, bulkBusy: false });
+        this.saveViewState();
+      }
+      await this.loadFirst();
+    } catch (err) {
+      if (session.alive(this, ticket)) {
+        const code = statistics.codeOf(err);
+        if (code === 'CONTEXT_EXPIRED') { toLogin(); return; }
+        if (code === 'FORBIDDEN' || code === 'UNAUTHENTICATED') this.setData({ forbidden: true });
+        this.jadeToast(statistics.messageOf(err), 'error');
+      }
+    } finally {
+      if (session.alive(this, ticket)) this.setData({ bulkBusy: false });
+    }
+  },
+
+  async onBulkReferencePrice() {
+    if (!this.managerAllowed() || this.data.bulkBusy) return;
+    if (!this.currentSelectionSource()) { this.jadeToast('请先选择客户', 'info'); return; }
+    const answer = await this.openDialog({
+      title: '统一设置参考油价',
+      subject: '将应用到已选 ' + this.data.selectedCount + ' 位客户',
+      message: '填写每升参考价，空值或格式不正确不会提交。',
+      mode: 'input',
+      value: '',
+      placeholder: '例如 7.85',
+      confirmText: '立即设置',
+      cancelText: '先不设置',
+      maxlength: 8,
+    });
+    if (!answer.confirm) return;
+    const fen = parsePriceFen(answer.content);
+    if (fen === null) { this.jadeToast('请输入每升金额，最多两位小数', 'error'); return; }
+    return this.submitBulkAction('referenceOilPrice', fen);
+  },
+
+  async onBulkDeactivate() {
+    if (!this.data.canDeactivate || this.data.bulkBusy) return;
+    if (!this.currentSelectionSource()) { this.jadeToast('请先选择客户', 'info'); return; }
+    const answer = await this.openDialog({
+      title: '确认批量停用客户？',
+      subject: '已选 ' + this.data.selectedCount + ' 位客户',
+      message: '停用后客户现有会话会被撤销，下次进入将无法继续使用。历史订单、账目和欠款全部保留。',
+      confirmText: '确认停用',
+      cancelText: '先不停用',
+      danger: true,
+    });
+    if (!answer.confirm) return;
+    return this.submitBulkAction('deactivate');
+  },
+
   onAssignSelected() {
     if (!this.managerAllowed()) return;
     this.checkSelectionCondition();
-    if (!this.data.selectMode || this.data.selectionBusy) return;
+    if (!this.data.selectMode || this.data.selectionBusy || this.data.bulkBusy) return;
     const ticket = session.capture();
     let source;
     if (this.data.selectionMode === 'snapshot') {
@@ -493,4 +722,4 @@ Page({
     this.saveViewState();
     wx.navigateTo({ url: '/pages/admin/customer-assign/customer-assign?selection=1' });
   },
-});
+})));

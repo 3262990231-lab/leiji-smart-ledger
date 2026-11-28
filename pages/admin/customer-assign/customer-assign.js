@@ -163,6 +163,15 @@ Page(feedback.mix({
     }
   },
 
+  onSessionReady() {
+    if (!managerAllowed()) {
+      this.setData({ forbidden: true, loading: false });
+      return Promise.resolve(false);
+    }
+    this.setData({ forbidden: false, loading: true, failed: false, errorText: '' });
+    return this.restorePending() || this.loadSales(null, true);
+  },
+
   onUnload() {
     this._unloaded = true;
     this._salesGeneration = (Number(this._salesGeneration) || 0) + 1;

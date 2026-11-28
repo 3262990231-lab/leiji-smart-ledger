@@ -1,0 +1,21 @@
+{
+  "collection": "payment_orders",
+  "acl": "ADMINONLY",
+  "indexes": [
+    {
+      "name": "payment_orders_out_trade_no",
+      "unique": true,
+      "fields": [
+        { "field": "outTradeNo", "order": "asc" }
+      ]
+    },
+    {
+      "name": "payment_orders_account_created",
+      "unique": false,
+      "fields": [
+        { "field": "accountId", "order": "asc" },
+        { "field": "createdAt", "order": "desc" }
+      ]
+    }
+  ]
+}

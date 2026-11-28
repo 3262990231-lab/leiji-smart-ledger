@@ -1,0 +1,49 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "cloud1-d0g54l5o1508c879f",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "oilRecord",
+      "timeout": 20,
+      "installDependency": true
+    },
+    {
+      "name": "oilRequest",
+      "timeout": 20,
+      "installDependency": true
+    },
+    {
+      "name": "userList",
+      "timeout": 20,
+      "installDependency": true
+    },
+    {
+      "name": "oilReminder",
+      "timeout": 20,
+      "installDependency": true,
+      "triggers": [
+        {
+          "name": "oilReminderEvery10Min",
+          "type": "timer",
+          "config": "0 */10 9 * * * *"
+        }
+      ]
+    },
+    {
+      "name": "ledgerExport",
+      "timeout": 20,
+      "installDependency": true
+    },
+    {
+      "name": "paymentService",
+      "timeout": 20,
+      "installDependency": true
+    },
+    {
+      "name": "paymentCallback",
+      "timeout": 20,
+      "installDependency": true
+    }
+  ]
+}

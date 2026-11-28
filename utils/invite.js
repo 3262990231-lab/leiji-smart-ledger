@@ -3,7 +3,8 @@
  *
  * 口径（需求方 2026-10-02，`docs/76` §十四）：
  *   · 一个代理一个码；磊城 = `ZZZZZZ`（**永不过期**），其余代理由后端随机发 6 位数字、默认 30 天；
- *   · 小程序码的 `scene` = `c=<code>`（官方限制：≤32 可见字符、只允许数字/大小写英文与
+ *   · 小程序码的 `scene` = `c=<code>`；业务员推广码为 `c=<code>&s=<18位签名>`
+ *     （官方限制：≤32 可见字符、只允许数字/大小写英文与
  *     `!#$&'()*+,/:;=?@-._~`、**不支持 `%`**；小程序端从 `query.scene` 取到后**必须 decodeURIComponent**）；
  *   · 扫码/手输**只自动填码 + `agentCode.resolve`（只读）**；写库（`agentCode.bind`）**必须用户点「确认绑定」**。
  *   · ⚠️ **第 23 轮起停用旧的"门店码 / `?t=&s=`"** —— 本模块**不再解析 `s`/门店**，旧参数一律忽略。
@@ -19,8 +20,9 @@ const CONFIG = require('./config');
 const STORAGE_KEY = 'agent_code';
 const CODE_RE = /^[A-Z0-9]{6}$/;
 const CODE_MAX = 6;
-/** 小程序码 scene 的**严格**形状：`c=<6 位码>`（可被 URL 编码一层） */
-const SCENE_CODE_RE = /^(?:scene=)?c=([A-Za-z0-9]{6})$/;
+const SALES_REF_RE = /^v1[A-Za-z0-9_-]{16}$/;
+/** 小程序码 scene：`c=<6 位码>`，业务员推广码可追加 `&s=<18位签名>`。 */
+const SCENE_CODE_RE = /^(?:scene=)?c=([A-Za-z0-9]{6})(?:&s=(v1[A-Za-z0-9_-]{16}))?$/;
 
 /** 统一大写 + 去空白；非 [A-Z0-9] 一律不认 */
 function normalizeCode(raw) {
@@ -68,23 +70,31 @@ function parseAgentCode(raw) {
 }
 
 /**
- * 小程序码 scene → 码：**严格**只认 `c=<6 位码>`（允许被 URL 编码一层）。
+ * 小程序码 scene → 码：只认 `c=<6 位码>` 或 `c=<码>&s=<业务员签名>`（允许 URL 编码一层）。
  * 旧门店码 scene（`t_…__s_…`）在这里返回 '' —— 第 23 轮起一律忽略。
  */
 function parseSceneCode(raw) {
+  const parsed = parseSceneInvite(raw);
+  return parsed ? parsed.code : '';
+}
+
+function parseSceneInvite(raw) {
   let text = String(raw === undefined || raw === null ? '' : raw).trim();
-  if (!text) return '';
+  if (!text) return null;
   try {
     text = decodeURIComponent(text);
   } catch (err) {
     /* 不是合法编码串就按原文匹配 */
   }
   const hit = SCENE_CODE_RE.exec(text.trim());
-  return hit ? normalizeCode(hit[1]) : '';
+  if (!hit) return null;
+  const invite = { code: normalizeCode(hit[1]) };
+  if (hit[2]) invite.salesRef = hit[2];
+  return invite;
 }
 
 /**
- * 启动参数 → 码：优先 `query.code` / `query.c`，其次 `query.scene`（严格 `c=<code>`）。
+ * 启动参数 → 码：优先 `query.code` / `query.c`，其次 `query.scene`（可带业务员签名）。
  * **旧的 `t` / `s`（门店码）在这里被有意忽略**。
  */
 function inviteFromLaunch(options) {
@@ -93,10 +103,18 @@ function inviteFromLaunch(options) {
   const candidates = [query.code, query.c];
   for (let i = 0; i < candidates.length; i += 1) {
     const code = parseAgentCode(candidates[i]);
-    if (code) return { code: code, referralToken: typeof query.referralToken === 'string' && /^[A-Za-z0-9_.-]{1,4096}$/.test(query.referralToken) ? query.referralToken : null };
+    if (code) {
+      const invite = { code: code };
+      if (typeof query.referralToken === 'string' && /^[A-Za-z0-9_.-]{1,4096}$/.test(query.referralToken)) {
+        invite.referralToken = query.referralToken;
+      }
+      if (typeof query.salesRef === 'string' && SALES_REF_RE.test(query.salesRef)) {
+        invite.salesRef = query.salesRef;
+      }
+      return invite;
+    }
   }
-  const sceneCode = parseSceneCode(query.scene);
-  return sceneCode ? { code: sceneCode } : null;
+  return parseSceneInvite(query.scene);
 }
 
 /** 暂存（全局 + 本地各一份：全局够本次会话用，本地让"扫了码没注册就退出"还能记住） */
@@ -104,11 +122,17 @@ function saveInvite(invite) {
   const code = parseAgentCode(invite && invite.code ? invite.code : invite);
   if (!code) return null;
   const value = { code: code };
+  if (invite && typeof invite.salesRef === 'string' && SALES_REF_RE.test(invite.salesRef)) {
+    value.salesRef = invite.salesRef;
+  }
   try {
     const app = typeof getApp === 'function' ? getApp() : null;
     if (app && app.globalData) {
       app.globalData.agentCode = code;
-      app.globalData.inviteReferral = invite && invite.referralToken ? { code, referralToken: invite.referralToken } : null;
+      app.globalData.inviteReferral = invite && (invite.referralToken || value.salesRef)
+        ? Object.assign({ code: code }, invite.referralToken ? { referralToken: invite.referralToken } : {},
+          value.salesRef ? { salesRef: value.salesRef } : {})
+        : null;
     }
   } catch (err) { /* 拿不到 App 就只写本地 */ }
   try {
@@ -124,12 +148,24 @@ function readInvite() {
     if (app && app.globalData && isAgentCode(app.globalData.agentCode)) {
       const code = normalizeCode(app.globalData.agentCode);
       const ref = app.globalData.inviteReferral;
-      return { code, referralToken: ref && ref.code === code ? ref.referralToken : null };
+      if (ref && ref.code === code) {
+        const invite = { code: code };
+        if (ref.referralToken) invite.referralToken = ref.referralToken;
+        if (ref.salesRef) invite.salesRef = ref.salesRef;
+        return invite;
+      }
+      return { code: code };
     }
   } catch (err) { /* 继续看本地 */ }
   try {
     const value = wx.getStorageSync ? wx.getStorageSync(STORAGE_KEY) : null;
-    if (value && isAgentCode(value.code)) return { code: normalizeCode(value.code) };
+    if (value && isAgentCode(value.code)) {
+      const invite = { code: normalizeCode(value.code) };
+      if (typeof value.salesRef === 'string' && SALES_REF_RE.test(value.salesRef)) {
+        invite.salesRef = value.salesRef;
+      }
+      return invite;
+    }
   } catch (err) { /* 读不到就是没有 */ }
   return null;
 }
@@ -138,7 +174,10 @@ function readInvite() {
 function clearInvite() {
   try {
     const app = typeof getApp === 'function' ? getApp() : null;
-    if (app && app.globalData) app.globalData.agentCode = '';
+    if (app && app.globalData) {
+      app.globalData.agentCode = '';
+      app.globalData.inviteReferral = null;
+    }
   } catch (err) { /* 忽略 */ }
   try {
     if (typeof wx !== 'undefined' && wx.removeStorageSync) wx.removeStorageSync(STORAGE_KEY);
@@ -202,6 +241,7 @@ module.exports = {
   isAgentCode: isAgentCode,
   parseAgentCode: parseAgentCode,
   parseSceneCode: parseSceneCode,
+  parseSceneInvite: parseSceneInvite,
   inviteFromLaunch: inviteFromLaunch,
   saveInvite: saveInvite,
   readInvite: readInvite,

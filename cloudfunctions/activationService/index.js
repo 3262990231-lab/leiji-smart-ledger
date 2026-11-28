@@ -17,6 +17,7 @@ const cloud = require('wx-server-sdk');
 const contextV2 = require('./lib/context-v2');
 const redeem = require('./lib/redeem');
 const migrationGate = require('./lib/migration-gate');
+const legacyBridge = require('./lib/legacy-bridge');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -30,6 +31,7 @@ const C = {
     tenantSettings: 'tenant_settings',
     activationCodes: 'activation_codes',
     agentCodes: 'agent_codes',
+    tenantSubscriptions: 'tenant_subscriptions',
     ledgerBooks: 'ledger_books',
     requestKeys: 'request_keys',
   },
@@ -42,6 +44,7 @@ const C = {
     ACTIVATION_CODE_INVALID: 'ACTIVATION_CODE_INVALID',
     ACTIVATION_CODE_USED: 'ACTIVATION_CODE_USED',
     AGENT_CODE_TAKEN: 'AGENT_CODE_TAKEN',
+    AGENT_SUBSCRIPTION_REQUIRED: 'AGENT_SUBSCRIPTION_REQUIRED',
     OWNER_ALREADY_ACTIVE: 'OWNER_ALREADY_ACTIVE',
     PAYMENT_NOT_ENABLED: 'PAYMENT_NOT_ENABLED',
     IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY_CONFLICT',
@@ -56,6 +59,7 @@ const MESSAGES = {
   ACTIVATION_CODE_INVALID: '开通码无效',
   ACTIVATION_CODE_USED: '开通码已被使用',
   AGENT_CODE_TAKEN: '该公开码已被占用',
+  AGENT_SUBSCRIPTION_REQUIRED: '代理套餐尚未初始化，请稍后重试',
   OWNER_ALREADY_ACTIVE: '该账号已开通',
   PAYMENT_NOT_ENABLED: '真实支付未开通',
   IDEMPOTENCY_CONFLICT: '同一请求编号的载荷不一致',
@@ -118,8 +122,9 @@ function profileFlow(a, c) { return a.onboardingRevision === 1 || !!a.onboarding
   !!(c && c.identityScope && c.identityScope.selectedIdentity === 'user'); }
 function ownerDraft(a) {
   const o = a.onboarding && a.onboarding.owner;
-  if (!o || !Number.isSafeInteger(o.profileCompletedAt) || o.profileCompletedAt <= 0 || !o.agentDraft ||
-      typeof o.agentDraft.tenantDisplayName !== 'string' || !redeem.normalizeTenantName(o.agentDraft.tenantDisplayName)) throw contextV2.error('FORBIDDEN');
+  const completed = !!o && Number.isSafeInteger(o.profileCompletedAt) && o.profileCompletedAt > 0;
+  const deferred = !!o && Number.isSafeInteger(o.profileDeferredAt) && o.profileDeferredAt > 0;
+  if (!o || !completed && !deferred || !o.agentDraft || typeof o.agentDraft.tenantDisplayName !== 'string') throw contextV2.error('FORBIDDEN');
   return o;
 }
 async function redeemProfile(event, loaded, tenantName, publicCode) {
@@ -127,6 +132,7 @@ async function redeemProfile(event, loaded, tenantName, publicCode) {
   const accountId = loaded.account._id, codeId = redeem.activationCodeHash(event.activationCode);
   const key = 'rk_' + sha256Hex(['', accountId, 'redeemActivation', event.clientRequestId].join('|')).slice(0, 40);
   const requestHash = sha256Hex('redeemActivation:r4|' + contextV2.stable({ codeId, tenantName, publicCode, expectedOnboardingVersion: event.expectedOnboardingVersion }));
+  await db.createCollection(C.V2_COLLECTIONS.tenantSubscriptions).catch(function () {});
   const active = await getFirst('owner_entitlements', { accountId, state: 'active' });
   const taken = await getFirst('agent_codes', { code: publicCode });
   return db.runTransaction(async tx => {
@@ -157,9 +163,13 @@ async function redeemProfile(event, loaded, tenantName, publicCode) {
       book = redeem.buildWorkBookRow(tenantId, now);
       if (await contextV2.readDoc(tx, 'tenant_settings', tenantId) || await contextV2.readDoc(tx, 'ledger_books', book.bookId)) throw contextV2.error('AGENT_CODE_TAKEN');
     }
-    const changed = owner.agentDraft.tenantDisplayName !== tenantName, version = event.expectedOnboardingVersion + (changed ? 1 : 0);
+    const changed = owner.agentDraft.tenantDisplayName !== tenantName;
+    const profileReady = !!String(a.personalProfile && a.personalProfile.displayName || '').trim();
+    const completionChanged = profileReady && !(Number.isSafeInteger(owner.profileCompletedAt) && owner.profileCompletedAt > 0);
+    const version = event.expectedOnboardingVersion + (changed || completionChanged ? 1 : 0);
     const patch = { permissionRevision: contextV2.version(a.permissionRevision) + 1 };
-    if (changed) patch.onboarding = { ...a.onboarding, version, owner: { ...owner, agentDraft: { tenantDisplayName: tenantName } } };
+    if (changed || completionChanged) patch.onboarding = { ...a.onboarding, version,
+      owner: { ...owner, ...(completionChanged ? { profileCompletedAt: now, profileDeferredAt: null } : {}), agentDraft: { tenantDisplayName: tenantName } } };
     await tx.collection('accounts').doc(accountId).update({ data: patch });
     await tx.collection('activation_codes').doc(codeId).update({ data: { state: 'used', usedBy: accountId, tenantId, usedAt: now } });
     await tx.collection('owner_entitlements').doc('ent_' + accountId).set({ data: redeem.buildEntitlementRow(accountId, tenantId, codeId, now) });
@@ -167,13 +177,162 @@ async function redeemProfile(event, loaded, tenantName, publicCode) {
       await tx.collection('tenant_settings').doc(tenantId).set({ data: { ...redeem.buildTenantSettingsRow(tenantId, now), tenantDisplayName: tenantName, agentProfileVersion: 1 } });
       await tx.collection('ledger_books').doc(book.bookId).set({ data: book });
       await tx.collection('agent_codes').doc('public_' + publicCode).set({ data: redeem.buildAgentCodeRow(tenantId, publicCode, now) });
+      await tx.collection(C.V2_COLLECTIONS.tenantSubscriptions).doc(tenantId).set({ data: redeem.buildSubscriptionRow(tenantId, 'free', now) });
     }
-    const resultData = { tenantId, entitlement: { state: 'active' }, publicCode, workBookId: book.bookId, nextIdentity: 'owner', onboardingVersion: version };
+    const resultData = { tenantId, entitlement: { state: 'active' }, publicCode, workBookId: book.bookId, nextIdentity: 'owner', onboardingVersion: version,
+      profileReady: completionChanged || Number.isSafeInteger(owner.profileCompletedAt) && owner.profileCompletedAt > 0,
+      profileDeferred: !profileReady || !(completionChanged || Number.isSafeInteger(owner.profileCompletedAt) && owner.profileCompletedAt > 0) };
     await tx.collection('request_keys').doc(key).set({ data: { action: 'redeemActivation', accountId, tenantId, requestHash, resultData, createdAt: now, expiresAt: now + C.REQUEST_KEY_TTL_MS } });
     if (failNextTransaction) { failNextTransaction = false; throw new Error('INJECTED_TX_FAILURE'); }
     return resultData;
   });
 }
+
+async function currentCodeDoc(tenantId) {
+  const res = await db.collection(C.V2_COLLECTIONS.agentCodes)
+    .where({ tenant_id: tenantId, active: true })
+    .limit(20)
+    .get()
+    .catch(function () { return null; });
+  const rows = (res && res.data) || [];
+  return rows.find(function (row) { return row.active !== false; }) || null;
+}
+
+async function existingOwnerBootstrap(loaded) {
+  const accountId = loaded.account._id;
+  const entitlement = await getFirst(C.V2_COLLECTIONS.entitlements, { accountId: accountId, state: 'active' });
+  if (!entitlement) return null;
+  await legacyBridge.assertNoConflict(db, contextV2, accountId, loaded.record.transportOpenId);
+  await db.runTransaction(async function (tx) {
+    const account = await contextV2.readDoc(tx, C.V2_COLLECTIONS.accounts, accountId);
+    const activeEntitlement = await contextV2.readDoc(tx, C.V2_COLLECTIONS.entitlements, entitlement._id);
+    if (!account || account.deleted || account.status !== 'active' ||
+        !activeEntitlement || activeEntitlement.deleted || activeEntitlement.state !== 'active' ||
+        activeEntitlement.accountId !== accountId || activeEntitlement.tenantId !== entitlement.tenantId) {
+      throw contextV2.error('CONTEXT_EXPIRED');
+    }
+    const personal = account.personalProfile || {};
+    const ownerDraft = account.onboarding && account.onboarding.owner && account.onboarding.owner.agentDraft || {};
+    await legacyBridge.sync(tx, contextV2, {
+      accountId: accountId,
+      openid: loaded.record.transportOpenId,
+      activeIdentity: 'owner',
+      tenantId: activeEntitlement.tenantId,
+      role: 'admin',
+      active: true,
+      nickName: personal.displayName || ownerDraft.tenantDisplayName || '',
+      phone: personal.contactPhone || '',
+      shopAddress: ownerDraft.tenantDisplayName || '',
+      profileVersion: contextV2.version(account.personalProfileVersion),
+      now: Date.now(),
+    });
+  });
+  const code = await currentCodeDoc(entitlement.tenantId);
+  const subscription = await getDoc(C.V2_COLLECTIONS.tenantSubscriptions, entitlement.tenantId);
+  return {
+    contractRevision: '2.1-r6',
+    tenantId: entitlement.tenantId,
+    entitlement: { state: 'active' },
+    publicCode: code && code.code || null,
+    planCode: subscription && subscription.planCode || 'free',
+    planName: subscription && subscription.planName || '免费版',
+    memberLimit: subscription && subscription.memberLimit || 10,
+    activeMemberCount: subscription && Number.isSafeInteger(subscription.activeMemberCount) ? subscription.activeMemberCount : 0,
+    workBookId: 'work:' + entitlement.tenantId,
+    nextIdentity: 'owner',
+    alreadyActive: true,
+  };
+}
+
+async function bootstrapOwner(event, loaded) {
+  const accountId = loaded.account._id;
+  const existing = await existingOwnerBootstrap(loaded);
+  if (existing) return existing;
+  const selected = loaded.account.onboarding && loaded.account.onboarding.selectedIdentity;
+  if (selected !== 'owner') throw contextV2.error('FORBIDDEN');
+  const owner = ownerDraft(loaded.account);
+  const tenantName = redeem.normalizeTenantName(owner.agentDraft.tenantDisplayName) || '我的代理';
+  const publicCode = redeem.generatePublicCode();
+  const tenantId = redeem.buildTenantId(publicCode);
+  const key = 'rk_' + sha256Hex(['', accountId, 'bootstrapOwner', event.clientRequestId].join('|')).slice(0, 40);
+  const requestHash = sha256Hex('bootstrapOwner:v1');
+  const nowForRows = Date.now();
+  const settingsRow = {
+    ...redeem.buildTenantSettingsRow(tenantId, nowForRows),
+    tenantDisplayName: tenantName,
+    agentProfileVersion: 1,
+  };
+  const workBook = redeem.buildWorkBookRow(tenantId, nowForRows);
+  const entitlementRow = redeem.buildEntitlementRow(accountId, tenantId, 'bootstrap_' + accountId, nowForRows);
+  const agentCodeRow = redeem.buildAgentCodeRow(tenantId, publicCode, nowForRows);
+  const subscriptionRow = redeem.buildSubscriptionRow(tenantId, 'free', nowForRows);
+  await legacyBridge.assertNoConflict(db, contextV2, accountId, loaded.record.transportOpenId);
+  await db.createCollection(C.V2_COLLECTIONS.tenantSubscriptions).catch(function () {});
+  return db.runTransaction(async function (tx) {
+    const now = Date.now();
+    const a = await contextV2.readDoc(tx, C.V2_COLLECTIONS.accounts, accountId);
+    const c = await contextV2.readDoc(tx, C.V2_COLLECTIONS.sessions, loaded.record._id);
+    const m = loaded.membership && await contextV2.readDoc(tx, C.V2_COLLECTIONS.memberships, loaded.membership._id);
+    const e = loaded.entitlement && await contextV2.readDoc(tx, C.V2_COLLECTIONS.entitlements, loaded.entitlement._id);
+    if (!contextV2.verifyContextRecord({ record: c, account: a, membership: m, entitlement: e, now }).ok) throw contextV2.error('CONTEXT_EXPIRED');
+    const grant = c.grantId && await contextV2.readDoc(tx, 'account_device_grants', c.grantId);
+    if (c.grantId && (!grant || grant.status !== 'active' || grant.accountId !== accountId ||
+        contextV2.version(grant.securityVersion) !== contextV2.version(a.securityVersion))) throw contextV2.error('CONTEXT_EXPIRED');
+    if (!a.onboarding || a.onboarding.selectedIdentity !== 'owner') throw contextV2.error('FORBIDDEN');
+    ownerDraft(a);
+    const old = await contextV2.readDoc(tx, C.V2_COLLECTIONS.requestKeys, key);
+    if (old) {
+      if (old.requestHash !== requestHash) throw contextV2.error('IDEMPOTENCY_CONFLICT');
+      return old.resultData;
+    }
+    if (await contextV2.readDoc(tx, C.V2_COLLECTIONS.entitlements, 'ent_' + accountId)) throw contextV2.error('OWNER_ALREADY_ACTIVE');
+    if (await contextV2.readDoc(tx, C.V2_COLLECTIONS.agentCodes, 'public_' + publicCode)) throw contextV2.error('AGENT_CODE_TAKEN');
+    if (await contextV2.readDoc(tx, C.V2_COLLECTIONS.tenantSettings, tenantId) ||
+        await contextV2.readDoc(tx, C.V2_COLLECTIONS.tenantSubscriptions, tenantId) ||
+        await contextV2.readDoc(tx, C.V2_COLLECTIONS.ledgerBooks, workBook.bookId)) throw contextV2.error('RETRYABLE');
+    await tx.collection(C.V2_COLLECTIONS.entitlements).doc('ent_' + accountId).set({ data: entitlementRow });
+    await tx.collection(C.V2_COLLECTIONS.tenantSettings).doc(tenantId).set({ data: settingsRow });
+    await tx.collection(C.V2_COLLECTIONS.ledgerBooks).doc(workBook.bookId).set({ data: workBook });
+    await tx.collection(C.V2_COLLECTIONS.agentCodes).doc('public_' + publicCode).set({ data: agentCodeRow });
+    await tx.collection(C.V2_COLLECTIONS.tenantSubscriptions).doc(tenantId).set({ data: subscriptionRow });
+    const personal = a.personalProfile || {};
+    await legacyBridge.sync(tx, contextV2, {
+      accountId: accountId,
+      openid: loaded.record.transportOpenId,
+      activeIdentity: 'owner',
+      tenantId: tenantId,
+      role: 'admin',
+      active: true,
+      nickName: personal.displayName || owner.agentDraft.tenantDisplayName || tenantName,
+      phone: personal.contactPhone || '',
+      shopAddress: '',
+      profileVersion: contextV2.version(a.personalProfileVersion),
+      now: now,
+    });
+    await tx.collection(C.V2_COLLECTIONS.accounts).doc(accountId).update({
+      data: { permissionRevision: contextV2.version(a.permissionRevision) + 1 },
+    });
+    const resultData = {
+      contractRevision: '2.1-r6',
+      tenantId: tenantId,
+      entitlement: { state: 'active' },
+      publicCode: publicCode,
+      planCode: 'free',
+      planName: '免费版',
+      memberLimit: 10,
+      activeMemberCount: 0,
+      workBookId: workBook.bookId,
+      nextIdentity: 'owner',
+      alreadyActive: false,
+    };
+    await tx.collection(C.V2_COLLECTIONS.requestKeys).doc(key).set({
+      data: { action: 'bootstrapOwner', accountId: accountId, tenantId: tenantId, requestHash: requestHash,
+        clientRequestId: event.clientRequestId, resultData: resultData, createdAt: now, expiresAt: now + C.REQUEST_KEY_TTL_MS },
+    });
+    return resultData;
+  });
+}
+
 exports.main = async function (event) {
   const gate = migrationGate.guard('activationService', event);
   if (gate) return gate;
@@ -198,6 +357,16 @@ exports.main = async function (event) {
         purchaseMode: simulationEnabled ? 'simulation' : 'disabled',
         entitlement: entitlement ? { state: 'active', tenantId: entitlement.tenantId } : null,
       });
+    }
+
+    if (action === 'bootstrapOwner') {
+      if (!(typeof event.clientRequestId === 'string' && C.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
+        return fail(C.CODE.INVALID_PARAM, requestId, false);
+      }
+      const loaded = await loadContext(event.contextToken);
+      if (loaded.error) return fail(loaded.error, requestId, false);
+      if (!['account', 'owner'].includes(loaded.verdict.identity)) return fail(C.CODE.FORBIDDEN, requestId, false);
+      return ok(await bootstrapOwner(event, loaded));
     }
 
     if (action === 'redeemActivation') {
@@ -246,6 +415,7 @@ exports.main = async function (event) {
       if (settingsRow) settingsRow.tenantDisplayName = tenantName;
       const entitlementRow = redeem.buildEntitlementRow(accountId, tenantId, codeId, now);
       const agentCodeRow = bootstrapTenantId ? null : redeem.buildAgentCodeRow(tenantId, publicCode, now);
+      await db.createCollection(C.V2_COLLECTIONS.tenantSubscriptions).catch(function () {});
 
       try {
         await db.runTransaction(async function (transaction) {
@@ -274,6 +444,9 @@ exports.main = async function (event) {
               },
             });
             await transaction.collection(C.V2_COLLECTIONS.agentCodes).doc('public_' + publicCode).set({ data: agentCodeRow });
+            await transaction.collection(C.V2_COLLECTIONS.tenantSubscriptions).doc(tenantId).set({
+              data: redeem.buildSubscriptionRow(tenantId, 'free', now),
+            });
           }
           await transaction.collection(C.V2_COLLECTIONS.requestKeys).doc(keyId).set({
             data: {
@@ -281,6 +454,7 @@ exports.main = async function (event) {
               clientRequestId: event.clientRequestId, requestHash: requestHash,
               resultData: {
                 tenantId: tenantId, entitlement: { state: 'active' }, publicCode: publicCode,
+                planCode: 'free', memberLimit: 10, activeMemberCount: 0,
                 workBookId: workBook.bookId, nextIdentity: 'owner',
               },
               createdAt: now, expiresAt: now + C.REQUEST_KEY_TTL_MS,
@@ -300,6 +474,9 @@ exports.main = async function (event) {
         tenantId: tenantId,
         entitlement: { state: 'active' },
         publicCode: publicCode,
+        planCode: 'free',
+        memberLimit: 10,
+        activeMemberCount: 0,
         workBookId: workBook.bookId,
         nextIdentity: 'owner',
       };
@@ -308,7 +485,7 @@ exports.main = async function (event) {
 
     return fail(C.CODE.INVALID_PARAM, requestId, false);
   } catch (err) {
-    if (err && ['INVALID_PARAM', 'FORBIDDEN', 'CONTEXT_EXPIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'ACTIVATION_CODE_INVALID', 'ACTIVATION_CODE_USED', 'OWNER_ALREADY_ACTIVE', 'AGENT_CODE_TAKEN'].includes(err.code)) return fail(err.code, requestId, false);
+    if (err && ['INVALID_PARAM', 'FORBIDDEN', 'CONTEXT_EXPIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'ACTIVATION_CODE_INVALID', 'ACTIVATION_CODE_USED', 'OWNER_ALREADY_ACTIVE', 'AGENT_CODE_TAKEN', 'AGENT_SUBSCRIPTION_REQUIRED'].includes(err.code)) return fail(err.code, requestId, false);
     console.error('[activationService] 执行失败', { code: 'READ_FAILED', requestId: requestId });
     return fail(C.CODE.RETRYABLE, requestId, true);
   }

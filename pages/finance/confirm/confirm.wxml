@@ -21,6 +21,7 @@
         <block wx:if="{{record}}">
           <!-- A02-I05：recordId 直取读面（无客户名，契约如此）——订单号 + 金额拆分 + 券证据 + 版本为核对锚点 -->
           <view class="jade-confirm-row" wx:if="{{record.orderId}}"><text class="jade-main-note">订单</text><text class="jade-confirm-value">{{record.orderId}}</text></view>
+          <view class="jade-confirm-row" wx:if="{{record.receivableText}}"><text class="jade-main-note">应收</text><text class="jade-confirm-value">{{record.receivableText}}</text></view>
           <view class="jade-confirm-row"><text class="jade-main-note">实收</text><text class="jade-confirm-value">{{record.paidText}}</text></view>
           <view class="jade-confirm-row"><text class="jade-main-note">原始欠款</text><text class="jade-confirm-value">{{record.debtText}}</text></view>
           <view class="jade-confirm-row" wx:if="{{record.consumptionText}}"><text class="jade-main-note">消费（含券）</text><text class="jade-confirm-value">{{record.consumptionText}}</text></view>
@@ -29,9 +30,9 @@
           <view class="jade-confirm-row" wx:if="{{record.couponText}}"><text class="jade-main-note">券核验</text><text class="jade-confirm-value">{{record.couponText}}</text></view>
           <block wx:if="{{record.couponKind === 'paper'}}">
             <view class="jade-confirm-photos" wx:if="{{record.paperFiles.length}}">
-              <image class="jade-confirm-photo" wx:for="{{record.paperFiles}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPaper" aria-label="纸券照片，第{{index + 1}}张，点击查看完整原图" />
+              <image class="jade-confirm-photo" wx:for="{{record.paperFiles}}" wx:key="*this" src="{{item}}" mode="aspectFill" show-menu-by-longpress="{{true}}" data-index="{{index}}" bindtap="onPreviewPaper" aria-label="纸券照片，第{{index + 1}}张，点击查看完整原图" />
             </view>
-            <view class="jade-main-note" wx:if="{{record.paperFiles.length}}">共 {{record.paperFiles.length}} 张；点击缩略图查看完整原图与当前位置。</view>
+            <view class="jade-main-note" wx:if="{{record.paperFiles.length}}">共 {{record.paperFiles.length}} 张；点击查看大图，预览中可长按保存。</view>
             <view class="jade-main-note" wx:if="{{record.paperRemark}}">纸券备注：{{record.paperRemark}}</view>
             <view class="jade-confirm-check" bindtap="onTogglePaperChecked" role="switch" aria-checked="{{paperChecked}}">
               <view class="jade-confirm-check__box {{paperChecked ? 'jade-confirm-check__box--on' : ''}}">{{paperChecked ? '✓' : ''}}</view>

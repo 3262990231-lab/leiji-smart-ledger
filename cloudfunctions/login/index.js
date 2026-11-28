@@ -48,7 +48,7 @@ const C = {
   // 第 22 轮：默认租户（现有数据全部回填成它）；与 utils/config.js 的 TENANT.default 是两份副本，
   // 一致性套件 K-24 会对着核。
   DEFAULT_TENANT: 'leicheng',
-  TENANT_NAMES: { leicheng: '莆田' },
+  TENANT_NAMES: { leicheng: '莆田', yincheng: '银城' },
   // 门店归属留痕上限（只留最近 N 条）
   STORE_LOG_MAX: 50,
 };
@@ -56,7 +56,7 @@ const C = {
 /** 租户显示名（认不出就回 id 本身，绝不空着） */
 function tenantName(tenantId) {
   const key = String(tenantId || '');
-  return C.TENANT_NAMES[key] || key; // deprecated legacy field; V2.1 uses tenantDisplayName, never this fallback
+  return C.TENANT_NAMES[key] || ''; // deprecated field; never expose the internal tenant id
 }
 
 /** 调用者租户：只从 users 记录读；缺字段（未回填）按默认租户兜底 —— 前端传的一律不认 */

@@ -29,10 +29,17 @@
         <view class="jade-detail-row"><text class="jade-detail-label">账本</text><text class="jade-detail-value">{{bookName}}</text></view>
         <view class="jade-detail-row"><text class="jade-detail-label">状态</text><text class="jade-detail-value">{{entry.directionText}} · {{entry.confirmedText}}</text></view>
         <view class="jade-detail-row"><text class="jade-detail-label">发生时间</text><text class="jade-detail-value">{{entry.occurredText}}</text></view>
+        <view class="jade-detail-row" wx:if="{{entry.hasReceivable}}"><text class="jade-detail-label">本单应收</text><text class="jade-detail-value">¥{{entry.receivableText}}</text></view>
         <view class="jade-detail-row" wx:if="{{entry.hasCoupon}}"><text class="jade-detail-label">本次用券</text><text class="jade-detail-value">¥{{entry.couponText}}</text></view>
-        <view class="jade-detail-row" wx:if="{{entry.hasDebt}}"><text class="jade-detail-label">原始欠款</text><text class="jade-detail-value jade-debt">¥{{entry.debtText}}</text></view>
+        <view class="jade-detail-row" wx:if="{{entry.hasDebt}}"><text class="jade-detail-label">本单欠款</text><text class="jade-detail-value jade-debt">¥{{entry.debtText}}</text></view>
         <view class="jade-detail-row"><text class="jade-detail-label">来源</text><text class="jade-detail-value">{{entry.sourceText}}</text></view>
         <view class="jade-detail-row"><text class="jade-detail-label">备注</text><text class="jade-detail-value">{{entry.remark || '无'}}</text></view>
+        <view class="jade-field" wx:if="{{remarkFiles.length}}">
+          <view class="jade-main-field-label">备注图片</view>
+          <view class="jade-remark-media">
+            <image class="jade-remark-media__image" wx:for="{{remarkFiles}}" wx:key="fileId" src="{{item.preview || item.fileId}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewRemarkImage" show-menu-by-longpress="{{true}}" aria-label="备注图片，第{{index + 1}}张，点击查看原图" />
+          </view>
+        </view>
       </view>
     </block>
 
@@ -53,7 +60,10 @@
       </view>
       <view class="jade-field">
         <view class="jade-main-field-label">用途</view>
-        <input class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="例如：运输费" />
+        <view class="jade-chips">
+          <view class="jade-chip fs-36 {{form.categoryKey === item.key ? 'jade-chip--on' : ''}}" wx:for="{{categoryOptions}}" wx:key="key" data-key="{{item.key}}" bindtap="onCategory" role="button" aria-pressed="{{form.categoryKey === item.key}}">{{item.text}}</view>
+        </view>
+        <input wx:if="{{form.categoryKey === 'other'}}" class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="填写具体用途" />
       </view>
     </view>
 
@@ -89,26 +99,35 @@
         <view class="jade-main-field-label">备注<text class="jade-main-optional">选填</text></view>
         <textarea class="jade-input jade-main-input jade-main-textarea" maxlength="200" value="{{form.remark}}" data-field="remark" bindinput="onInput" placeholder="补充说明" />
       </view>
+      <view class="jade-field">
+        <view class="jade-main-field-label">备注图片<text class="jade-main-optional">选填，最多5张</text></view>
+        <view class="jade-remark-media" wx:if="{{remarkFiles.length}}">
+          <view class="jade-remark-media__item" wx:for="{{remarkFiles}}" wx:key="key">
+            <image class="jade-remark-media__image" src="{{item.preview || item.local || item.fileId}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewRemarkImage" aria-label="备注图片，第{{index + 1}}张" />
+            <view class="jade-remark-media__remove" data-index="{{index}}" bindtap="onRemoveRemarkImage" role="button" aria-label="删除第{{index + 1}}张图片">×</view>
+          </view>
+        </view>
+        <view class="jade-order-link" wx:if="{{remarkFiles.length < 5}}" bindtap="onChooseRemarkImages" role="button">＋ 添加图片</view>
+        <view class="jade-main-note" wx:if="{{remarkUploading}}">图片上传中…</view>
+      </view>
     </view>
     <view class="jade-main-panel" wx:if="{{mode === 'add'}}">
       <view class="jade-primary-btn jade-primary-btn--block" bindtap="onSave">{{saving ? '保存中…' : '保存账目'}}</view>
     </view>
 
-    <!-- ===== A02-I05：统一修改/更正/核对（view/edit/review 同一布局；能力驱动） ===== -->
-    <view class="jade-main-panel" wx:if="{{mode === 'detail' && !amendOpen && !reviewDiffs}}">
+    <!-- ===== 即时修改/更正（无草稿、无二次核对页；能力驱动） ===== -->
+    <view class="jade-main-panel" wx:if="{{mode === 'detail' && !amendOpen}}">
       <view class="jade-section-title">修改与更正</view>
       <view class="jade-note-line" wx:if="{{amendNotice}}">{{amendNotice}}</view>
-      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canEditPending}}" bindtap="onOpenAmend">修改（保存后仍待确认）</view>
-      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canCreateAmendment}}" bindtap="onOpenAmend">更正（生成草稿，原账仍生效）</view>
-      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canConfirmAmendment}}" bindtap="onOpenAmend">查看更正草稿并核对</view>
+      <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.canCorrect}}" bindtap="onOpenAmend">{{entry.confirmed ? '更正（立即生效）' : '修改（立即保存，仍待确认）'}}</view>
       <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{capabilities.editViaMain}}" bindtap="onOpenAmend">更正关联主单</view>
-      <view class="jade-agent-result" wx:if="{{capabilities && !capabilities.canEditPending && !capabilities.canCreateAmendment && !capabilities.canConfirmAmendment && !capabilities.editViaMain}}">{{capabilities.reason === 'RELATED_DEBT_CONFLICT' ? '关联欠款不满足更正条件；请先核对原单。' : '该账目当前不可修改或更正。'}}</view>
+      <view class="jade-agent-result" wx:if="{{capabilities && !capabilities.canCorrect && !capabilities.editViaMain}}">{{capabilities.reason === 'RELATED_DEBT_CONFLICT' ? '关联欠款不满足更正条件；请先核对原单。' : '该账目当前不可修改或更正。'}}</view>
       <view class="jade-ghost-btn jade-primary-btn--block" wx:if="{{entry.request_id}}" bindtap="onOpenOrder">打开关联订单</view>
     </view>
 
-    <!-- edit：可编辑字段由 allowedFields 控制；更正模式需原因 -->
+    <!-- edit：可编辑字段由 allowedFields 控制；保存即更正并由系统自动留痕 -->
     <view class="jade-main-panel" wx:if="{{mode === 'detail' && amendOpen}}">
-      <view class="jade-section-title">{{amendMode === 'pending' ? '修改（保存后仍待确认）' : '更正（草稿，原账仍生效）'}}</view>
+      <view class="jade-section-title">{{entry.confirmed ? '更正（保存后立即生效）' : '修改（保存后仍待确认）'}}</view>
       <block wx:if="{{!isOrder}}">
         <view class="jade-field">
           <view class="jade-main-field-label">收支</view>
@@ -117,21 +136,31 @@
         </view>
         <view class="jade-field" wx:if="{{allowedFieldsHas.category}}">
           <view class="jade-main-field-label">用途</view>
-          <input class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="例如：运输费" />
+          <view class="jade-chips">
+            <view class="jade-chip fs-36 {{form.categoryKey === item.key ? 'jade-chip--on' : ''}}" wx:for="{{categoryOptions}}" wx:key="key" data-key="{{item.key}}" bindtap="onCategory" role="button" aria-pressed="{{form.categoryKey === item.key}}">{{item.text}}</view>
+          </view>
+          <input wx:if="{{form.categoryKey === 'other'}}" class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="填写具体用途" />
         </view>
         <view class="jade-field" wx:if="{{allowedFieldsHas.amountCents}}">
           <view class="jade-main-field-label">金额（元）</view>
           <input class="jade-input jade-main-input" type="digit" value="{{form.amount}}" data-field="amount" bindinput="onInput" />
         </view>
       </block>
+      <view class="jade-field" wx:if="{{isOrder && allowedFieldsHas.category}}">
+        <view class="jade-main-field-label">用途</view>
+        <view class="jade-chips">
+          <view class="jade-chip fs-36 {{form.categoryKey === item.key ? 'jade-chip--on' : ''}}" wx:for="{{categoryOptions}}" wx:key="key" data-key="{{item.key}}" bindtap="onCategory" role="button" aria-pressed="{{form.categoryKey === item.key}}">{{item.text}}</view>
+        </view>
+        <input wx:if="{{form.categoryKey === 'other'}}" class="jade-input jade-main-input" maxlength="20" value="{{form.categoryText}}" data-field="categoryText" bindinput="onInput" placeholder="填写具体用途" />
+      </view>
       <block wx:if="{{isOrder}}">
+        <view class="jade-field" wx:if="{{allowedFieldsHas.receivableAmountCents}}">
+          <view class="jade-main-field-label">本单应收（元）</view>
+          <input class="jade-input jade-main-input" type="digit" value="{{form.receivableYuan}}" data-field="receivableYuan" bindinput="onInput" />
+        </view>
         <view class="jade-field" wx:if="{{allowedFieldsHas.paidAmountCents}}">
           <view class="jade-main-field-label">实收（元）</view>
           <input class="jade-input jade-main-input" type="digit" value="{{form.paidYuan}}" data-field="paidYuan" bindinput="onInput" />
-        </view>
-        <view class="jade-field" wx:if="{{allowedFieldsHas.debtAmountCents}}">
-          <view class="jade-main-field-label">原始欠款（元）</view>
-          <input class="jade-input jade-main-input" type="digit" value="{{form.debtYuan}}" data-field="debtYuan" bindinput="onInput" />
         </view>
         <view class="jade-field" wx:if="{{allowedFieldsHas.actualLitres}}">
           <view class="jade-main-field-label">实际加油量（升）</view>
@@ -149,27 +178,20 @@
         <view class="jade-main-field-label">备注<text class="jade-main-optional">选填</text></view>
         <textarea class="jade-input jade-main-input jade-main-textarea" maxlength="200" value="{{form.remark}}" data-field="remark" bindinput="onInput" placeholder="补充说明" />
       </view>
-      <view class="jade-field" wx:if="{{amendMode === 'amend'}}">
-        <view class="jade-main-field-label">更正原因<text class="jade-main-optional">必填</text></view>
-        <input class="jade-input jade-main-input" maxlength="200" value="{{amendReason}}" bindinput="onAmendReason" placeholder="例如：核对实际收款" />
+      <view class="jade-field" wx:if="{{allowedFieldsHas.remarkFileIds}}">
+        <view class="jade-main-field-label">备注图片<text class="jade-main-optional">选填，最多5张</text></view>
+        <view class="jade-remark-media" wx:if="{{remarkFiles.length}}">
+          <view class="jade-remark-media__item" wx:for="{{remarkFiles}}" wx:key="key">
+            <image class="jade-remark-media__image" src="{{item.preview || item.local || item.fileId}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewRemarkImage" aria-label="备注图片，第{{index + 1}}张" />
+            <view class="jade-remark-media__remove" data-index="{{index}}" bindtap="onRemoveRemarkImage" role="button" aria-label="删除第{{index + 1}}张图片">×</view>
+          </view>
+        </view>
+        <view class="jade-order-link" wx:if="{{remarkFiles.length < 5}}" bindtap="onChooseRemarkImages" role="button">＋ 添加图片</view>
+        <view class="jade-main-note" wx:if="{{remarkUploading}}">图片上传中…</view>
       </view>
       <view class="jade-error" wx:if="{{amendError}}">{{amendError}}</view>
-      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onSaveAmend" disabled="{{amendBusy}}">{{amendBusy ? '保存中…' : '保存'}}</view>
+      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onSaveAmend" disabled="{{amendBusy}}">{{amendBusy ? '保存中…' : (entry.confirmed ? '保存并立即生效' : '保存修改')}}</view>
       <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onCloseAmend" disabled="{{amendBusy}}">取消</view>
-    </view>
-
-    <!-- review：旧 → 新逐字段；纸券重核；确认 / 撤回 -->
-    <view class="jade-main-panel" wx:if="{{mode === 'detail' && reviewDiffs}}">
-      <view class="jade-section-title">核对更正（旧 → 新）</view>
-      <view class="jade-note-line">草稿 v{{reviewMeta.draftVersion}} · 原因：{{reviewMeta.reason}}</view>
-      <view class="jade-note-line" wx:for="{{reviewDiffs}}" wx:key="field">{{item.fieldText}}：{{item.beforeText}} → {{item.afterText}}</view>
-      <view class="jade-field" wx:if="{{reviewMeta.paperRecheckRequired}}">
-        <view class="jade-chip" style="{{amendPaperChecked ? chipOn : chipOff}}" bindtap="onAmendPaperToggle">{{amendPaperChecked ? '已重核并收回纸券' : '完成纸券重核（勾选）'}}</view>
-      </view>
-      <view class="jade-error" wx:if="{{amendError}}">{{amendError}}</view>
-      <view class="jade-primary-btn jade-primary-btn--block" bindtap="onConfirmAmend" disabled="{{amendBusy}}">确认生效</view>
-      <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onWithdrawAmend" disabled="{{amendBusy}}">撤回草稿</view>
-      <view class="jade-ghost-btn jade-primary-btn--block" bindtap="onCloseAmend" disabled="{{amendBusy}}">返回</view>
     </view>
 
     <!-- UI-20：确认入账（admin，权限由云函数判） -->

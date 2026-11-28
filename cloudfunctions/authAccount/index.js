@@ -79,6 +79,8 @@ const C = {
     LOGIN_CODE_USED: 'LOGIN_CODE_USED',
     REGISTRATION_REQUIRED: 'REGISTRATION_REQUIRED',
     WECHAT_BOUND_CONFLICT: 'WECHAT_BOUND_CONFLICT',
+    ACCOUNT_LINK_CONFLICT: 'ACCOUNT_LINK_CONFLICT',
+    PROFILE_REQUIRED: 'PROFILE_REQUIRED',
     SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
     VERSION_CONFLICT: 'VERSION_CONFLICT',
     IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY_CONFLICT',
@@ -99,7 +101,7 @@ const C = {
   LOGIN_IP_MAX: 30,
   LOCK_MS: 15 * 60 * 1000,
   REQUEST_KEY_TTL_MS: 48 * 60 * 60 * 1000, // D1：保留 ≥24h
-  THEMES: ['light', 'dark'],
+  THEMES: ['light', 'dark', 'system'],
   TENANT_NAME_MIN: 1,
   TENANT_NAME_MAX: 50,
 };
@@ -134,6 +136,8 @@ const MESSAGES = {
   LOGIN_CODE_USED: '当前验证码已使用，请重新获取',
   REGISTRATION_REQUIRED: '该手机号尚未注册',
   WECHAT_BOUND_CONFLICT: '该微信已绑定其他账号',
+  ACCOUNT_LINK_CONFLICT: '手机号和微信已属于不同账号，不能自动合并',
+  PROFILE_REQUIRED: '请先完善本人资料',
   SERVICE_UNAVAILABLE: '验证服务未配置，请稍后重试',
   VERSION_CONFLICT: '数据已在其他设备修改，请刷新后重试',
   IDEMPOTENCY_CONFLICT: '同一请求编号的载荷不一致',
@@ -213,9 +217,25 @@ function validateClientRequestId(event, requestId) {
   return null;
 }
 
-// 短信发送器：本包只交付 mock 适配，真实供应商未实现/未授权 → null（SERVICE_UNAVAILABLE，不调用收费通道）。
+// 短信发送器：配置不完整 → null（SERVICE_UNAVAILABLE，不调用收费通道）。
 // 离线测试用 _test.setSmsSender(fn) 注入内存发送器；客户端开关一律无效。
 let smsSender = smsSenderLib.loadSender();
+let quickPhoneApi = null;
+try {
+  quickPhoneApi = cloud.openapi && cloud.openapi.phonenumber;
+} catch (_) {
+  quickPhoneApi = null;
+}
+entryAuth.setQuickPhoneResolver(
+  quickPhoneApi && typeof quickPhoneApi.getPhoneNumber === 'function'
+    ? async function (phoneToken, wx) {
+      return quickPhoneApi.getPhoneNumber({
+        code: phoneToken,
+        openid: wx.transportOpenId,
+      });
+    }
+    : null
+);
 
 // 云函数单实例内的短临界区：保证本地替身下发送预留在并发调用间仍串行；
 // 跨实例的最终一致性仍由数据库事务 + 同一 throttle/request_keys 文档写冲突保证。
@@ -492,6 +512,15 @@ async function serviceRow(loaded) {
   if (rows.length !== 1 || rows[0].deleted) throw contextV2.error('MEMBERSHIP_SYNC_REQUIRED');
   return rows[0];
 }
+async function activePhoneCredential(accountId) {
+  const rows = await contextV2.scan(db, 'account_credentials', { accountId, kind: 'phone' });
+  const active = rows.filter(function (row) {
+    return row && row.accountId === accountId && row.kind === 'phone' && row.deleted !== true &&
+      (!row.status || row.status === 'active') && /^\+86\d{11}$/.test(row.phoneE164 || '');
+  });
+  if (active.length > 1) throw contextV2.error('RETRYABLE');
+  return active[0] || null;
+}
 async function getProfile(event) {
   const loaded = await profileAuth(event);
   const a = loaded.account;
@@ -501,25 +530,34 @@ async function getProfile(event) {
       tenantId: selected.member ? selected.member.tenantId : selected.entitlement ? selected.entitlement.tenantId : null, role: selected.member ? selected.member.role : selected.entitlement ? 'admin' : null };
   }
   const user = await serviceRow(loaded);
-  const cred = await getFirst('account_credentials', { accountId: a._id, kind: 'phone' });
+  const cred = await activePhoneCredential(a._id);
   const tenantId = loaded.verdict && loaded.verdict.tenantId;
   const settings = tenantId && await contextV2.readDoc(db, 'tenant_settings', tenantId);
+  const selected = onboarding.selectedIdentity(a);
+  const profileReady = selected ? onboarding.completed(a, selected, user || loaded.entitlement) : false;
+  const phoneText = cred ? String(cred.phoneE164).replace(/^\+86/, '') : '';
+  const storedPersonal = a.personalProfile || { displayName: '', contactPhone: '' };
+  const personalProfile = { ...storedPersonal, contactPhone: phoneText || storedPersonal.contactPhone || '' };
   return { contractRevision: '2.1', bindingVersion: contextV2.version(a.bindingVersion),
-    personalProfile: a.personalProfile || { displayName: '', contactPhone: '' }, personalProfileVersion: contextV2.version(a.personalProfileVersion),
+    personalProfile: personalProfile, personalProfileVersion: contextV2.version(a.personalProfileVersion),
     serviceProfile: user ? { shopName: user.nick_name || '', shopAddress: user.shop_address || '', contactPhone: user.phone || '' } : null,
     serviceProfileVersion: user ? contextV2.version(user.profile_version) : null,
-    maskedCredentialPhone: cred && cred.phoneE164 ? String(cred.phoneE164).replace(/(\d{3})\d+(\d{4})$/, '$1****$2') : null,
-    tenantDisplayName: contextV2.tenantDisplayName(settings, tenantId) };
+    maskedCredentialPhone: phoneText.length === 11 ? phoneText.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2') : null,
+    tenantDisplayName: contextV2.tenantDisplayName(settings, tenantId),
+    profileReady, profileDeferred: selected ? onboarding.deferred(a, selected) : false,
+    missingFields: selected ? onboarding.missingFields(a, selected) : [] };
 }
 async function updateProfileV21(event) {
   const personal = event.action === 'updatePersonalProfile', legacy = event.action === 'updateProfile';
   const loaded = await profileAuth(event);
-  const user = personal ? null : await serviceRow(loaded);
+  if (onboarding.isR4(loaded.account) && onboarding.selectedIdentity(loaded.account) === null) throw contextV2.error('FORBIDDEN');
+  if (personal && event.contactPhone !== undefined) throw contextV2.error('INVALID_PARAM');
+  const user = await serviceRow(loaded);
   if (!personal && !user) throw contextV2.error('FORBIDDEN');
   const expected = legacy ? event.version : event.expectedVersion;
   if (!contextV2.validRequestId(event.clientRequestId) || !Number.isSafeInteger(expected) || expected < 1) throw contextV2.error('INVALID_PARAM');
   const patch = {};
-  const fields = personal ? [['displayName', 50, true], ['contactPhone', 11, false]] : [[legacy ? 'nickName' : 'shopName', 30, true], ['shopAddress', 60, false], ['contactPhone', 11, false]];
+  const fields = personal ? [['displayName', 50, true]] : [[legacy ? 'nickName' : 'shopName', 30, true], ['shopAddress', 60, false], ['contactPhone', 11, false]];
   for (const [key, max, required] of fields) {
     if (legacy && event[key] === undefined) continue;
     if (typeof event[key] !== 'string') throw contextV2.error('INVALID_PARAM');
@@ -536,7 +574,8 @@ async function updateProfileV21(event) {
     let result;
     if (personal) {
       if (contextV2.version(a.personalProfileVersion) !== expected) throw contextV2.error('VERSION_CONFLICT');
-      const personalProfile = { displayName: patch.displayName, contactPhone: patch.contactPhone };
+      const currentPersonal = a.personalProfile || { displayName: '', contactPhone: '' };
+      const personalProfile = { ...currentPersonal, displayName: patch.displayName };
       await tx.collection('accounts').doc(a._id).update({ data: { personalProfile, personalProfileVersion: expected + 1, updatedAt: nowMs() } });
       result = { contractRevision: '2.1', personalProfile, personalProfileVersion: expected + 1, version: expected + 1 };
     } else {
@@ -550,6 +589,22 @@ async function updateProfileV21(event) {
       await tx.collection('users').doc(u._id).update({ data });
       const profile = { nick_name: data.nick_name === undefined ? u.nick_name || '' : data.nick_name, shop_address: data.shop_address === undefined ? u.shop_address || '' : data.shop_address, contactPhone: data.phone === undefined ? u.phone || '' : data.phone };
       result = { contractRevision: '2.1', serviceProfile: { shopName: profile.nick_name, shopAddress: profile.shop_address, contactPhone: profile.contactPhone }, serviceProfileVersion: expected + 1, profile, version: expected + 1 };
+    }
+    const selected = onboarding.selectedIdentity(a), currentUser = user ? await contextV2.readDoc(tx, 'users', user._id) : null;
+    const personalNow = personal ? result.personalProfile : a.personalProfile || {};
+    const ownerDraft = a.onboarding && a.onboarding.owner && a.onboarding.owner.agentDraft || {};
+    const serviceReady = selected === 'user' ? !!(currentUser && !currentUser.deleted && String(currentUser.nick_name || '').trim())
+      : selected === 'owner' && !!String(ownerDraft.tenantDisplayName || '').trim();
+    if ((selected === 'user' || selected === 'owner') && String(personalNow.displayName || '').trim() && serviceReady) {
+      const currentOnboarding = a.onboarding || onboarding.freshOnboarding();
+      const nextOnboarding = { ...currentOnboarding, version: contextV2.version(currentOnboarding.version) + 1,
+        [selected]: { ...currentOnboarding[selected], profileCompletedAt: nowMs(), profileDeferredAt: null } };
+      await tx.collection('accounts').doc(a._id).update({ data: { onboarding: nextOnboarding, updatedAt: nowMs() } });
+      if (selected === 'user') await tx.collection('users').doc(currentUser._id).update({ data: { profile_status: 'active', updated_at: nowMs() } });
+      result.profileReady = true; result.profileDeferred = false; result.missingFields = [];
+    } else if (selected === 'user' || selected === 'owner') {
+      result.profileReady = false; result.profileDeferred = onboarding.deferred(a, selected);
+      result.missingFields = onboarding.missingFields(a, selected);
     }
     await tx.collection('request_keys').doc(key).set({ data: { action: event.action, accountId: a._id, requestHash, resultData: result, createdAt: nowMs() } });
     return result;
@@ -578,7 +633,7 @@ async function getSecurityState(event) {
     }
     if (effective.length > 1) throw contextV2.error('RETRYABLE');
     const cred = effective[0];
-    return { contractRevision: '2.1-r4', phoneCredentialBound: !!cred, passwordSet: !!cred && hasPasswordVerifier(cred.password),
+    return { contractRevision: '2.1-r5', phoneCredentialBound: !!cred, passwordSet: !!cred && hasPasswordVerifier(cred.password),
       maskedCredentialPhone: cred ? cred.phoneE164.replace(/^(\+86\d{3})\d{4}(\d{4})$/, '$1****$2') : null };
   });
 }
@@ -624,10 +679,11 @@ exports.main = async function (event) {
       replaceLoginPhone: ['sessionToken', 'newPhoneE164', 'proofId', 'proofToken', 'challengeId', 'code', 'clientRequestId'],
       sendCode: ['phoneE164', 'purpose', 'clientRequestId', 'sessionToken', 'newPhoneE164', 'proofId', 'proofToken'],
       bindPhoneCredential: ['sessionToken', 'phoneE164', 'challengeId', 'code', 'clientRequestId'],
+      changeLoginPhone: ['sessionToken', 'phoneToken', 'clientRequestId'],
       refreshContext: ['sessionToken', 'clientRequestId'],
-      loginOrRegister: ['method', 'phoneE164', 'challengeId', 'code', 'registrationConsent', 'clientRequestId', 'entryRevision'],
+      loginOrRegister: ['method', 'phoneE164', 'challengeId', 'code', 'phoneToken', 'registrationConsent', 'clientRequestId', 'entryRevision'],
       getOnboarding: ['sessionToken'], getSecurityState: ['sessionToken'],
-      selectEntryIdentity: ['sessionToken', 'identity', 'expectedOnboardingVersion', 'clientRequestId'],
+      selectEntryIdentity: ['sessionToken', 'identity', 'profileMode', 'expectedOnboardingVersion', 'clientRequestId'],
       completeIdentityProfile: ['sessionToken', 'identity', 'personalProfile', 'identityProfile', 'expectedPersonalVersion', 'expectedOnboardingVersion', 'clientRequestId'],
       register: ['phoneE164', 'challengeId', 'code', 'password', 'initialIdentity', 'clientRequestId'],
       phoneCodeLogin: ['phoneE164', 'challengeId', 'code', 'clientRequestId'],
@@ -645,7 +701,14 @@ exports.main = async function (event) {
     };
     const identitySelectors = ['switchIdentity', 'selectEntryIdentity', 'completeIdentityProfile', 'registerUsername', 'completeRegistration'];
     if (!fields[action] || contextV2.invalidFields(event, fields[action], identitySelectors.includes(action) ? ['identity'] : []).length) return fail(action === 'logout' ? 'INVALID_ARGUMENT' : 'INVALID_PARAM', requestId, false);
-    if (action === 'getRegistrationOptions') return ok(registration.getRegistrationOptions(cloud.getWXContext()));
+    if ([
+      'registerUsername', 'completeRegistration', 'passwordLogin', 'wechatLogin', 'recoverPassword',
+      'register', 'wechatRegister', 'bindWechat'
+    ].includes(action)) return fail(C.CODE.SERVICE_UNAVAILABLE, requestId, false);
+    if (action === 'getRegistrationOptions') return ok(registration.getRegistrationOptions(cloud.getWXContext(), {
+      phoneCode: !!smsSender,
+      wechatPhone: entryAuth.quickPhoneConfig().configured,
+    }));
     if (action === 'registerUsername') return ok(await registration.registerUsername(db, event, cloud.getWXContext()));
     if (action === 'completeRegistration') return ok(await registration.completeRegistration(db, event, cloud.getWXContext()));
     if (action === 'getAccountSecurityState') return ok(await accountSecurity.getAccountSecurityState(db, event, cloud.getWXContext()));
@@ -655,6 +718,7 @@ exports.main = async function (event) {
     if (action === 'replaceLoginPhone') return ok(await accountSecurity.replaceLoginPhone(db, event, cloud.getWXContext()));
     if (action === 'loginOrRegister') return ok(await entryAuth.login(db, event, cloud.getWXContext()));
     if (action === 'bindPhoneCredential') return ok(await entryAuth.bindPhone(db, event, cloud.getWXContext()));
+    if (action === 'changeLoginPhone') return ok(await entryAuth.changeLoginPhone(db, event, cloud.getWXContext()));
     if (action === 'getOnboarding') return ok(await onboarding.get(db, event, cloud.getWXContext()));
     if (action === 'getSecurityState') return ok(await getSecurityState(event));
     if (action === 'selectEntryIdentity') return ok(await onboarding.select(db, event, cloud.getWXContext()));
@@ -1276,12 +1340,12 @@ exports.main = async function (event) {
 
     return fail(C.CODE.INVALID_PARAM, requestId, false);
   } catch (err) {
-    if (err && ['UNAUTHORIZED', 'CONTEXT_EXPIRED', 'CONTEXT_SCOPE_MISSING', 'INVALID_PARAM', 'INVALID_ARGUMENT', 'ACCOUNT_EXISTS', 'SOURCE_ACCOUNT_EXISTS', 'CONTACT_PHONE_TAKEN', 'LOGIN_FAILED', 'LOGIN_CODE_USED', 'REGISTRATION_REQUIRED', 'WECHAT_BOUND_CONFLICT', 'DEVICE_TOKEN_DELIVERY_LOST', 'DEVICE_GRANT_REVOKED', 'DEVICE_REVOKE_FAILED', 'RATE_LIMITED', 'MEMBERSHIP_SYNC_REQUIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'FORBIDDEN', 'NOT_FOUND', 'AUTH_FAILED', 'CODE_USED', 'CODE_EXPIRED', 'AUTH_RESULT_UNKNOWN', 'REGISTRATION_UNAVAILABLE', 'CONSENT_REQUIRED', 'SESSION_CHANGED', 'USERNAME_INVALID', 'USERNAME_TAKEN', 'UPGRADE_REQUIRED', 'ALREADY_COMPLETED', 'PASSWORD_ALREADY_SET', 'PASSWORD_NOT_SET', 'REAUTH_REQUIRED', 'PROOF_EXPIRED', 'SERVICE_UNAVAILABLE'].includes(err.code)) return fail(err.code, requestId, err.code === 'RATE_LIMITED', err.retryAfterSeconds ? { retryAfterSeconds: err.retryAfterSeconds } : null);
+    if (err && ['UNAUTHORIZED', 'CONTEXT_EXPIRED', 'CONTEXT_SCOPE_MISSING', 'INVALID_PARAM', 'INVALID_ARGUMENT', 'ACCOUNT_EXISTS', 'SOURCE_ACCOUNT_EXISTS', 'CONTACT_PHONE_TAKEN', 'LOGIN_FAILED', 'LOGIN_CODE_USED', 'REGISTRATION_REQUIRED', 'WECHAT_BOUND_CONFLICT', 'ACCOUNT_LINK_CONFLICT', 'DEVICE_TOKEN_DELIVERY_LOST', 'DEVICE_GRANT_REVOKED', 'DEVICE_REVOKE_FAILED', 'RATE_LIMITED', 'MEMBERSHIP_SYNC_REQUIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'FORBIDDEN', 'NOT_FOUND', 'AUTH_FAILED', 'CODE_USED', 'CODE_EXPIRED', 'AUTH_RESULT_UNKNOWN', 'REGISTRATION_UNAVAILABLE', 'CONSENT_REQUIRED', 'SESSION_CHANGED', 'USERNAME_INVALID', 'USERNAME_TAKEN', 'UPGRADE_REQUIRED', 'ALREADY_COMPLETED', 'PASSWORD_ALREADY_SET', 'PASSWORD_NOT_SET', 'REAUTH_REQUIRED', 'PROOF_EXPIRED', 'SERVICE_UNAVAILABLE', 'PROFILE_REQUIRED'].includes(err.code)) return fail(err.code, requestId, err.code === 'RATE_LIMITED', err.retryAfterSeconds ? { retryAfterSeconds: err.retryAfterSeconds } : null);
     if (err && err.code === 'PHONE_ALREADY_BOUND') return fail(err.code, requestId, false);
     // 固定诊断码 + 公开 requestId；不打异常细节、不打身份/数据（JH-11）。
     if (err && err.statCode) {
       console.error('[authAccount] 执行失败', { code: err.statCode, requestId: requestId });
-      return fail(err.statCode, requestId, false);
+      return fail(C.CODE.RETRYABLE, requestId, true, { diagnostic: err.statCode });
     }
     console.error('[authAccount] 执行失败', { code: 'READ_FAILED', requestId: requestId });
     return fail(C.CODE.RETRYABLE, requestId, true);
@@ -1291,6 +1355,7 @@ exports.main = async function (event) {
 // 本地用例专用：仅暴露只读常量，供离线测试核对冻结门限；不改变生产行为。
 exports._test = {
   setEntryConfig: entryAuth.setTestConfig,
+  setQuickPhoneResolver: entryAuth.setQuickPhoneResolver,
   setHmacKey: requestProof.setTestKey,
   constants: {
     schemaVersion: C.SCHEMA_VERSION,

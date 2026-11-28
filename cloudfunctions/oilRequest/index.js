@@ -659,10 +659,13 @@ const V2_MESSAGES = {
   FORBIDDEN: '当前身份无权执行该操作',
   NOT_FOUND: '对象不存在或不可见',
   IDEMPOTENCY_CONFLICT: '同一请求编号的载荷不一致',
+  VERSION_CONFLICT: '订单已在其他设备更新，请刷新后重试',
+  CORRECTION_REQUIRED: '完成单作废必须走完成单冲账，不能只修改状态',
   COUPON_UNAVAILABLE: '券不可用',
   COUPON_RESERVED: '该券已被占用',
   COUPON_OWNER_MISMATCH: '该券不属于当前客户',
   COUPON_FACE_EXCEEDS_ORDER: '券面额超过订单金额',
+  PROFILE_REQUIRED: '请先完善个人称呼和门店资料',
   RETRYABLE: '服务暂时不可用，请稍后重试',
 };
 
@@ -689,7 +692,9 @@ function v2Hash(text) {
 
 function v2ExtraParams(event, allowed) {
   return Object.keys(event).filter(function (key) {
-    return key !== 'schemaVersion' && key !== 'action' && key !== 'contextToken' && allowed.indexOf(key) === -1;
+    // WeChat injects these transport objects; identity still comes only from verified contextToken.
+    return key !== 'userInfo' && key !== 'tcbContext' &&
+      key !== 'schemaVersion' && key !== 'action' && key !== 'contextToken' && allowed.indexOf(key) === -1;
   });
 }
 
@@ -720,7 +725,18 @@ async function v2LoadContext(token) {
     record: record, account: account, membership: membership, entitlement: entitlement, now: Date.now(),
   });
   if (!verdict.ok) return { error: verdict.code };
-  return { record: record, verdict: verdict };
+  return { record: record, account: account, verdict: verdict };
+}
+
+function v2ProfilePending(account) {
+  if (!account || account.onboardingRevision !== 1 || !account.onboarding) return false;
+  if (account.onboarding.selectedIdentity !== 'user') return false;
+  const user = account.onboarding.user || {};
+  const completed = Number.isSafeInteger(user.profileCompletedAt) && user.profileCompletedAt > 0;
+  if (completed) return false;
+  const personal = account.personalProfile || {};
+  const draft = user.serviceDraft || {};
+  return !String(personal.displayName || '').trim() || !String(draft.shopName || '').trim();
 }
 
 function v2OperatorOf(loaded) {
@@ -743,7 +759,23 @@ function v2UserSelfOf(loaded) {
 }
 
 async function v2OwnCustomerOf(self) {
-  return await v2GetFirst(C.COLLECTION_USERS, { tenant_id: self.tenantId, accountId: self.accountId, role: 'user' });
+  const res = await db.collection(C.COLLECTION_USERS).where({
+    tenant_id: self.tenantId,
+    accountId: self.accountId,
+    role: 'user',
+    deleted: db.command.neq(true),
+  }).limit(20).get();
+  const rows = (res.data || []).filter(function (row) {
+    return row && row.deleted !== true && String(row.tenant_id || '') === self.tenantId;
+  });
+  if (!rows.length) return null;
+  const canonical = rows[0];
+  const settled = rows.filter(function (row) {
+    return String(row._openid || '') === String(canonical._openid || '');
+  }).reduce(function (sum, row) {
+    return sum + (Number(row.debt_settled_total) || 0);
+  }, 0);
+  return Object.assign({}, canonical, { debt_settled_total: settled });
 }
 
 async function v2OperatorName(operator) {
@@ -773,6 +805,7 @@ async function v2CreateV2(event, loaded, requestId) {
   if (!(typeof event.clientRequestId === 'string' && V2B.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
     return v2Fail('INVALID_PARAM', requestId, false);
   }
+  if (v2ProfilePending(loaded.account)) return v2Fail('PROFILE_REQUIRED', requestId, false);
   const unitRaw = event.requestUnit === undefined || event.requestUnit === null || event.requestUnit === ''
     ? null : String(event.requestUnit);
   if (unitRaw !== null && unitRaw !== 'yuan' && unitRaw !== 'litre') return v2Fail('INVALID_PARAM', requestId, false);
@@ -818,6 +851,15 @@ async function v2CreateV2(event, loaded, requestId) {
   let resultData = null;
   try {
     await db.runTransaction(async function (transaction) {
+      // R8：幂等键必须在业务事务内首读。并发同键请求在事务提交后只能看到
+      // 第一次结果，不能再读券或覆盖订单。
+      const keyGot = await transaction.collection(V2C.requestKeys).doc(keyId).get().catch(function () { return null; });
+      const keyRow = keyGot && keyGot.data;
+      if (keyRow && Number(keyRow.expiresAt) > nowMs) {
+        if (String(keyRow.requestHash) !== requestHash) throw v2TxError('IDEMPOTENCY_CONFLICT');
+        resultData = keyRow.resultData;
+        return;
+      }
       let couponState = 'none';
       let remainingCents = null;
       if (couponId) {
@@ -894,7 +936,7 @@ async function v2CreateV2(event, loaded, requestId) {
 }
 
 async function v2UpdateStatus(event, loaded, requestId) {
-  const extra = v2ExtraParams(event, ['requestId', 'status', 'note', 'clientRequestId']);
+  const extra = v2ExtraParams(event, ['requestId', 'status', 'note', 'expectedVersion', 'clientRequestId']);
   if (extra.length) return v2Fail('INVALID_PARAM', requestId, false);
   if (!(typeof event.clientRequestId === 'string' && V2B.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
     return v2Fail('INVALID_PARAM', requestId, false);
@@ -903,12 +945,19 @@ async function v2UpdateStatus(event, loaded, requestId) {
   const status = String(event.status || '');
   if (!reqId) return v2Fail('INVALID_PARAM', requestId, false);
   if (ALL_STATUS.indexOf(status) === -1) return v2Fail('INVALID_PARAM', requestId, false);
+  const expectedVersion = Number(event.expectedVersion);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) return v2Fail('INVALID_PARAM', requestId, false);
+  if (status === C.STATUS.DONE) {
+    return v2Fail('INVALID_PARAM', requestId, false, '完成必须使用完成并记账');
+  }
   const note = event.note ? String(event.note).slice(0, 50) : '';
   const operator = v2OperatorOf(loaded);
   const self = v2UserSelfOf(loaded);
   const tenantId = (operator && operator.tenantId) || (self && self.tenantId) || String(loaded.verdict.tenantId);
   const accountId = String(loaded.record.accountId);
-  const requestHash = v2Hash('oilRequest.updateStatus|' + JSON.stringify({ requestId: reqId, status: status, note: note }));
+  const requestHash = v2Hash('oilRequest.updateStatus|' + JSON.stringify({
+    requestId: reqId, status: status, note: note, expectedVersion: expectedVersion,
+  }));
   const keyId = 'rk_' + v2Hash([tenantId, accountId, 'oilRequest.updateStatusV2', event.clientRequestId].join('|')).slice(0, 40);
   const existing = await v2GetDoc(V2C.requestKeys, keyId);
   if (existing && Number(existing.expiresAt) > Date.now()) {
@@ -917,15 +966,20 @@ async function v2UpdateStatus(event, loaded, requestId) {
   }
   const req = await v2GetDoc(C.COLLECTION_REQUESTS, reqId);
   if (!req || String(req.tenant_id || '') !== tenantId) return v2Fail('NOT_FOUND', requestId, false);
+  if (req.status === C.STATUS.DONE && status === C.STATUS.TERMINATED) {
+    return v2Fail('CORRECTION_REQUIRED', requestId, false);
+  }
   const allowed = TRANSITIONS[req.status] || [];
   if (allowed.indexOf(status) === -1) {
     return v2Fail('INVALID_PARAM', requestId, false, '不能从「' + req.status + '」改到「' + status + '」');
   }
   let isOwner = false;
+  let ownOpenid = '';
   if (self) {
     const own = await v2OwnCustomerOf(self);
+    ownOpenid = own && own._openid ? String(own._openid) : '';
     isOwner = (req.accountId && String(req.accountId) === self.accountId) ||
-      !!(own && req.user_openid && String(req.user_openid) === String(own._openid));
+      !!(ownOpenid && req.user_openid && String(req.user_openid) === ownOpenid);
   }
   const ownerCancel = isOwner && status === C.STATUS.CANCELLED && req.status === C.STATUS.PENDING;
   if (!operator && !ownerCancel) return v2Fail('FORBIDDEN', requestId, false);
@@ -936,60 +990,112 @@ async function v2UpdateStatus(event, loaded, requestId) {
   const nowIso = new Date().toISOString();
   const nowMs = Date.now();
   let resultData = null;
-  await db.runTransaction(async function (transaction) {
-    const nextLogs = (req.status_logs || []).concat([{ status: status, at: nowIso, by: accountId, note: note }]);
-    // B07：订单 version 链（每次状态变更 +1；旧订单缺字段按 1）——completeV2 的 expectedVersion 依据。
-    const nextOrderVersion = (Number(req.version) || 1) + 1;
-    const patch = { status: status, status_logs: nextLogs, version: nextOrderVersion, updated_at: new Date(nowMs) };
-    if (operator && !req.handler_account_id && status !== C.STATUS.TERMINATED) {
-      patch.handler_account_id = accountId;
-      patch.handler_name = handlerName;
-    }
-    await transaction.collection(C.COLLECTION_REQUESTS).doc(reqId).update({ data: patch });
-    let couponState = 'none';
-    if (req.couponId && (status === C.STATUS.CANCELLED || status === C.STATUS.TERMINATED)) {
-      const got = await transaction.collection(V2C.coupons).doc(String(req.couponId)).get().catch(function () { return null; });
-      const coupon = got && got.data;
-      if (coupon && String(coupon.reservedOrderId) === reqId) {
-        const target = v2ReleaseTarget(coupon, nowMs);
-        const newVersion = (Number(coupon.version) || 1) + 1;
-        await transaction.collection(V2C.coupons).doc(String(req.couponId)).update({
-          data: { status: target, reservedOrderId: null, releasedAt: nowIso, version: newVersion, updatedAt: nowIso },
-        });
-        // 事件类型跟释放目标走：回 available → released；已过期 → expired（裁定 3 事件集四类全有来源）。
-        const releaseEvent = target === 'expired' ? 'expired' : 'released';
-        const eventKey = v2EventKey(String(req.couponId), releaseEvent, newVersion);
-        await transaction.collection(V2C.events).doc(eventKey).set({
-          data: {
-            tenantId: tenantId, couponId: String(req.couponId), orderId: reqId, eventType: releaseEvent,
-            actorAccountId: accountId, at: nowIso, idempotencyKey: eventKey,
-          },
-        });
-        couponState = target;
-      } else if (coupon) {
-        couponState = String(coupon.status || 'none');
+  const live = operator ? await realtimeCustomerMap({ tenantId: tenantId, platformAdmin: false }) : null;
+  try {
+    await db.runTransaction(async function (transaction) {
+      // R8：先读幂等键。同键同载荷直接返回第一次 data；异载荷冲突；
+      // 不再继续读券、订单或推进状态。
+      const keyGot = await transaction.collection(V2C.requestKeys).doc(keyId).get().catch(function () { return null; });
+      const keyRow = keyGot && keyGot.data;
+      if (keyRow && Number(keyRow.expiresAt) > nowMs) {
+        if (String(keyRow.requestHash) !== requestHash) throw v2TxError('IDEMPOTENCY_CONFLICT');
+        resultData = keyRow.resultData;
+        return;
       }
-    }
-    const next = Object.assign({}, req, patch);
-    let extras;
-    if (operator) {
-      const live = await realtimeCustomerMap({ tenantId: tenantId, platformAdmin: false });
-      extras = {
-        shop_address: ((live.info || {})[next.user_openid] || {}).address || '',
-        alert: alertOf(next, live),
-        ownerDebt: Number((live.debt || {})[next.user_openid]) || 0,
-      };
-    }
-    resultData = { request: toPublicRequest(next, operator, extras), couponState: couponState, version: nextOrderVersion };
-    await transaction.collection(V2C.requestKeys).doc(keyId).set({
-      data: {
-        key: keyId, action: 'oilRequest.updateStatusV2', tenantId: tenantId, accountId: accountId,
-        clientRequestId: event.clientRequestId, requestHash: requestHash, resultData: resultData,
-        createdAt: nowMs, expiresAt: nowMs + V2B.REQUEST_KEY_TTL_MS,
-      },
+
+      const currentGot = await transaction.collection(C.COLLECTION_REQUESTS).doc(reqId).get().catch(function () { return null; });
+      const current = currentGot && currentGot.data;
+      if (!current || String(current.tenant_id || '') !== tenantId) throw v2TxError('NOT_FOUND');
+      if (current.status === C.STATUS.DONE && status === C.STATUS.TERMINATED) {
+        throw v2TxError('CORRECTION_REQUIRED');
+      }
+      const currentVersion = Number(current.version) || 1;
+      if (currentVersion !== expectedVersion) throw v2TxError('VERSION_CONFLICT');
+      const currentAllowed = TRANSITIONS[current.status] || [];
+      if (currentAllowed.indexOf(status) === -1) throw v2TxError('INVALID_PARAM');
+
+      const currentOwner = self && (
+        (current.accountId && String(current.accountId) === self.accountId) ||
+        (ownOpenid && current.user_openid && String(current.user_openid) === ownOpenid)
+      );
+      const currentOwnerCancel = currentOwner && status === C.STATUS.CANCELLED && current.status === C.STATUS.PENDING;
+      if (!operator && !currentOwnerCancel) throw v2TxError('FORBIDDEN');
+      if (status === C.STATUS.TERMINATED && (!operator ||
+        (operator.role !== 'admin' && operator.role !== 'finance'))) throw v2TxError('FORBIDDEN');
+
+      const nextLogs = (current.status_logs || []).concat([{ status: status, at: nowIso, by: accountId, note: note }]);
+      // B07：订单 version 链（每次状态变更 +1；旧订单缺字段按 1）——completeV2 的 expectedVersion 依据。
+      const nextOrderVersion = currentVersion + 1;
+      const patch = { status: status, status_logs: nextLogs, version: nextOrderVersion, updated_at: new Date(nowMs) };
+      if (operator && !current.handler_account_id && status !== C.STATUS.TERMINATED) {
+        patch.handler_account_id = accountId;
+        patch.handler_name = handlerName;
+      }
+      await transaction.collection(C.COLLECTION_REQUESTS).doc(reqId).update({ data: patch });
+      let couponState = 'none';
+      if (current.couponId && (status === C.STATUS.CANCELLED || status === C.STATUS.TERMINATED)) {
+        const got = await transaction.collection(V2C.coupons).doc(String(current.couponId)).get().catch(function () { return null; });
+        const coupon = got && got.data;
+        if (coupon && String(coupon.reservedOrderId) === reqId) {
+          const target = v2ReleaseTarget(coupon, nowMs);
+          const newVersion = (Number(coupon.version) || 1) + 1;
+          await transaction.collection(V2C.coupons).doc(String(current.couponId)).update({
+            data: { status: target, reservedOrderId: null, releasedAt: nowIso, version: newVersion, updatedAt: nowIso },
+          });
+          // 事件类型跟释放目标走：回 available → released；已过期 → expired（裁定 3 事件集四类全有来源）。
+          const releaseEvent = target === 'expired' ? 'expired' : 'released';
+          const eventKey = v2EventKey(String(current.couponId), releaseEvent, newVersion);
+          await transaction.collection(V2C.events).doc(eventKey).set({
+            data: {
+              tenantId: tenantId, couponId: String(current.couponId), orderId: reqId, eventType: releaseEvent,
+              actorAccountId: accountId, at: nowIso, idempotencyKey: eventKey,
+            },
+          });
+          couponState = target;
+        } else if (coupon) {
+          couponState = String(coupon.status || 'none');
+        }
+      }
+      const next = Object.assign({}, current, patch);
+      let extras;
+      if (operator) {
+        extras = {
+          shop_address: ((live.info || {})[next.user_openid] || {}).address || '',
+          alert: alertOf(next, live),
+          ownerDebt: Number((live.debt || {})[next.user_openid]) || 0,
+        };
+      }
+      resultData = { request: toPublicRequest(next, operator, extras), couponState: couponState, version: nextOrderVersion };
+      await transaction.collection(V2C.requestKeys).doc(keyId).set({
+        data: {
+          key: keyId, action: 'oilRequest.updateStatusV2', tenantId: tenantId, accountId: accountId,
+          clientRequestId: event.clientRequestId, requestHash: requestHash, resultData: resultData,
+          createdAt: nowMs, expiresAt: nowMs + V2B.REQUEST_KEY_TTL_MS,
+        },
+      });
     });
-  });
+  } catch (err) {
+    if (err && err.__code) return v2Fail(err.__code, requestId, false);
+    throw err;
+  }
   return v2Ok(resultData);
+}
+
+/** 经营岗位的完成表单参考价：按订单客户读取；客户身份永不调用。 */
+async function v2ReferencePriceOfOrder(order, tenantId) {
+  let customer = null;
+  if (order && order.customerId) {
+    customer = await v2GetDoc(C.COLLECTION_USERS, String(order.customerId));
+  }
+  if (!customer && order && order.user_openid) {
+    const res = await db.collection(C.COLLECTION_USERS)
+      .where({ tenant_id: tenantId, _openid: order.user_openid, deleted: db.command.neq(true) })
+      .limit(1).get();
+    customer = (res.data && res.data[0]) || null;
+  }
+  if (!customer || customer.deleted === true || String(customer.tenant_id || '') !== tenantId) return null;
+  const fen = Number(customer.referenceOilPriceFenPerLitre);
+  return Number.isInteger(fen) && fen >= 0 && fen <= 1000000 ? fen : null;
 }
 
 async function handleOilRequestV2(event) {
@@ -1026,17 +1132,62 @@ async function handleOilRequestV2(event) {
       const confirmed = record ? record.confirmed !== false : null;
       const paid = record ? Math.round(Number(record.paid_amount || 0) * 100) : null;
       const debt = record ? Math.round(Number(record.debt_amount || 0) * 100) : null;
-      const coupon = record ? Number(record.couponAmountCents || 0) : null;
-      return v2Ok(Object.assign(toPublicRequest(order, !!operator), { contractRevision: '2.1', orderId: order._id,
+      let coupon = record ? Number(record.couponAmountCents || 0) : null;
+      if (!record && order.couponId && order.couponState === 'reserved') {
+        const couponDoc = await v2GetDoc(V2C.coupons, String(order.couponId));
+        if (couponDoc && String(couponDoc.tenantId || '') === tenant &&
+            String(couponDoc.reservedOrderId || '') === String(order._id) &&
+            String(couponDoc.status) === 'reserved') {
+          coupon = Math.max(0, Math.round(Number(couponDoc.faceValueCents) || 0));
+        }
+      }
+      const splitReceivable = record ? paid + debt + coupon : null;
+      const storedReceivable = record ? Number(record.receivableAmountCents) : null;
+      const receivable = record
+        ? (Number.isSafeInteger(storedReceivable) && storedReceivable > 0 && storedReceivable >= splitReceivable
+          ? storedReceivable : splitReceivable)
+        : null;
+      const referenceOilPriceFenPerLitre = operator ? await v2ReferencePriceOfOrder(order, tenant) : null;
+      let customerRef = null;
+      let customerUnitPriceYuan = null;
+      if (manager) {
+        let customerId = order.customerId ? String(order.customerId) : '';
+        if (!customerId && order.user_openid) {
+          const matches = await db.collection(C.COLLECTION_USERS)
+            .where({ tenant_id: tenant, _openid: String(order.user_openid), deleted: db.command.neq(true) })
+            .limit(2)
+            .get();
+          if ((matches.data || []).length === 1) customerId = String(matches.data[0]._id);
+        }
+        if (customerId) {
+          const customer = await v2GetDoc(C.COLLECTION_USERS, customerId);
+          if (customer && customer.deleted !== true && String(customer.tenant_id || '') === tenant) {
+            customerRef = { source: 'customer', id: customerId };
+            const unitPrice = Number(customer.unit_price);
+            if (Number.isFinite(unitPrice) && unitPrice > 0) customerUnitPriceYuan = unitPrice;
+          }
+        }
+      }
+      return v2Ok(Object.assign(toPublicRequest(order, !!operator), { contractRevision: '2.2', orderId: order._id,
         recordRef: record ? { source: 'oil_record', id: record._id } : null, recordVersion: record ? contextV2.version(record.version) : null,
         actualLitres: record ? (record.actualLitres == null ? record.amount == null ? null : record.amount : record.actualLitres) : null,
-        paidAmountCents: paid, debtAmountCents: debt, couponAmountCents: coupon, consumptionCents: record ? paid + debt + coupon : null,
+        receivableAmountCents: receivable,
+        referenceOilPriceFenPerLitre: referenceOilPriceFenPerLitre,
+        customerUnitPriceYuan: customerUnitPriceYuan,
+        paidAmountCents: paid, debtAmountCents: debt, couponAmountCents: coupon, consumptionCents: receivable,
+        customerRef: customerRef,
         paperEvidence: record && record.paperEvidence || null,
         capabilities: { canAccept: !!operator && order.status === 'pending', canComplete: !!operator && order.status === 'accepted',
-          canTerminate: manager && !ended && order.status !== 'done', canEditPending: manager && !!record && !confirmed,
-          canCreateAmendment: manager && !!record && confirmed && !record.activeAmendmentId,
-          canConfirm: manager && !!record && !confirmed, canConfirmAmendment: manager && !!(record && record.activeAmendmentId),
-          canWithdrawAmendment: manager && !!(record && record.activeAmendmentId), editViaMain: false,
+          canTerminate: manager && (order.status === 'pending' || order.status === 'accepted'),
+          canVoidCompleted: manager && order.status === 'done',
+          canEditPending: manager && !!record && !confirmed,
+          canCorrect: manager && !!record,
+          canCreateAmendment: false,
+          canConfirm: manager && !!record && !confirmed,
+          canConfirmAmendment: false,
+          canWithdrawAmendment: false,
+          canOpenCustomer: manager && !!customerRef,
+          editViaMain: false,
           reason: manager ? null : 'FORBIDDEN' } }));
     }
     if (action === 'createV2') return await v2CreateV2(event, loaded, requestId);
@@ -1390,6 +1541,12 @@ exports.main = async (event = {}) => {
         return fail(C.CODE.NOT_FOUND, '申报单不存在');
       }
 
+      // R8：所有路径都不得只改状态终止完成单。完成单作废会同步冲账，
+      // 唯一入口是 oilRecord.voidCompletedV2。
+      if (req.status === C.STATUS.DONE && status === C.STATUS.TERMINATED) {
+        return fail('CORRECTION_REQUIRED', '完成单作废必须使用完成单冲账');
+      }
+
       const allowed = TRANSITIONS[req.status] || [];
       if (allowed.indexOf(status) === -1) {
         // 终态与跳级都走这里：这是"业务上不允许"，不是"你没权限"
@@ -1669,4 +1826,5 @@ exports._test = {
     return { unit: 'litre', litres: Number(r.amount) || 0 };
   },
   v2Constants: { actions: ['createV2', 'updateStatus'], requestKeyTtlMs: V2B.REQUEST_KEY_TTL_MS },
+  extraParams: v2ExtraParams,
 };

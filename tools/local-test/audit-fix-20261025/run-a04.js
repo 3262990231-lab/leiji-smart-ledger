@@ -46,7 +46,7 @@ function assertNightPressedForeground(css) {
 }
 test('AF-A04-01','L',()=>{
   assertNightPressedForeground(read('styles/jade.wxss'));
-  const app=JSON.parse(read('app.json'));assert.equal(app.pages.length,42);
+  const app=JSON.parse(read('app.json'));assert.equal(app.pages.length,44);
   const current=coverage.coverage.filter(r=>r.roleOrKind!=='兼容');assert.equal(current.length,36);
   for(const r of current)assert(/\{\{[^{}]*(?:night|theme)[^{}]*\}\}/.test(read(r.page+'.wxml')),r.page);
   for(const p of coverage.activeNoThemeBinding)assert(read(p+'.js').includes('a04Theme.pageClass(a04Session.themeOf())'),p);

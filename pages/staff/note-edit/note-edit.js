@@ -41,6 +41,7 @@ Page(feedback.mix(dialog.mix({
     title: '',
     body: '',
     pinned: false,
+    savedPinned: false,
     version: 0,
     loading: false,
     saving: false,
@@ -110,8 +111,8 @@ Page(feedback.mix(dialog.mix({
       const use = draft && (draft.title !== cloud.title || draft.body !== cloud.body || !!draft.pinned !== cloud.pinned) ? draft : cloud;
       this.setData({
         loading: false,
-        title: use.title, body: use.body, pinned: !!use.pinned, version: cloud.version,
-        savedTitle: cloud.title, savedBody: cloud.body,
+        title: use.title, body: use.body, pinned: cloud.pinned ? true : !!use.pinned, version: cloud.version,
+        savedTitle: cloud.title, savedBody: cloud.body, savedPinned: cloud.pinned,
         conflict: false, conflictText: '',
         notice: draft && use === draft ? '已恢复本地未提交草稿（云端有更新，冲突时请选择重新载入）' : '',
       });
@@ -144,6 +145,7 @@ Page(feedback.mix(dialog.mix({
 
   beforeLeave() {
     const dirty = this.data.title !== this.data.savedTitle || this.data.body !== this.data.savedBody
+      || !!this.data.pinned !== !!this.data.savedPinned
       || (this.data.mode === 'create' && (!!this.data.title || !!this.data.body));
     return session.confirmLeave(this, dirty, this.data.saving || this.data.removing);
   },

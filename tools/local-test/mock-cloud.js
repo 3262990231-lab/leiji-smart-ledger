@@ -31,6 +31,7 @@ const state = {
   openid: '',
   seq: 0,
   broken: new Map(),
+  files: new Map(),
 };
 
 function reset(seed) {
@@ -38,6 +39,7 @@ function reset(seed) {
   state.openid = '';
   state.seq = 0;
   state.broken = new Map();
+  state.files = new Map();
   Object.keys(seed || {}).forEach((name) => {
     state.data.set(name, (seed[name] || []).map((doc) => Object.assign({}, doc)));
   });
@@ -50,6 +52,10 @@ function reset(seed) {
  */
 function breakCollection(name, error) {
   state.broken.set(name, error || { errCode: -502005, message: 'Db or Table not exist' });
+}
+
+function setFile(fileId, content) {
+  state.files.set(String(fileId), Buffer.isBuffer(content) ? Buffer.from(content) : Buffer.from(String(content)));
 }
 
 function snapshot(name) {
@@ -100,6 +106,9 @@ function isMatch(doc, cond) {
     // for "no operator" just because the expected value itself is falsy.
     if (expected && expected.__neq !== undefined) {
       return actual !== expected.__neq;
+    }
+    if (expected && expected.__in !== undefined) {
+      return (expected.__in || []).indexOf(actual) !== -1;
     }
     // gte: used by the monthly "paid this month" aggregation (recorded_at >= 月初)
     if (expected && expected.__gte !== undefined) {
@@ -392,6 +401,9 @@ const db = {
     neq(value) {
       return { __neq: value };
     },
+    in(list) {
+      return { __in: Array.isArray(list) ? list.slice() : [] };
+    },
     gte(value) {
       return { __gte: value };
     },
@@ -446,10 +458,16 @@ module.exports = {
   getWXContext() {
     return { OPENID: state.openid };
   },
+  async downloadFile(options) {
+    const fileId = String((options && options.fileID) || '');
+    if (!state.files.has(fileId)) throw new Error('file does not exist');
+    return { fileContent: Buffer.from(state.files.get(fileId)) };
+  },
   __mock: {
     reset: reset,
     snapshot: snapshot,
     setOpenid: setOpenid,
     breakCollection: breakCollection,
+    setFile: setFile,
   },
 };

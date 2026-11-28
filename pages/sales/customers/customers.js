@@ -2,7 +2,7 @@
  * P-clients · sales 客户主界面（JADE-V2-A03）。
  *
  * sales 只读当前归属本人的客户（服务端 customersV2 强制 assignedTo=self）；搜索/排序/筛选/分页全服务端。
- * 推广码入口→ agent-code（sales 身份显示本人推广码）；无全量管理与分配入口。
+ * 客户页只保留本人客户列表；推广码统一从记录页工作工具进入，不重复放置入口。
  */
 const { call } = require('../../../utils/cloud');
 const session = require('../../../utils/session-state');
@@ -86,6 +86,13 @@ Page({
     this.loadFirst();
   },
 
+  onSessionReady() {
+    const role = roleOf('');
+    this.refreshChips();
+    this.setData({ navRole: role, forbidden: role !== 'sales', loading: role === 'sales' });
+    if (role !== 'sales') return Promise.resolve(false);
+    return this.loadFirst();
+  },
   onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });
     if (this._wasHidden) {
       this._wasHidden = false;
@@ -189,9 +196,16 @@ Page({
           conditionKey(conditionOf(this.data)) !== conditionKey(condition)) return;
       const items = ((data && data.items) || []).map(function (item) {
         const cents = Number(item.currentDebtCents) || 0;
+        const remark = String(item.remark || '').trim();
+        const displayName = String(item.displayName || '').trim();
+        const displayTitle = remark || displayName || '未填客户名称';
         return Object.assign({}, item, {
           registeredAtText: item.registeredAt ? formatDateTime(item.registeredAt) : '',
           debtText: cents > 0 ? (cents / 100).toFixed(2) : '',
+          displayTitle: displayTitle,
+          secondaryText: remark && displayName
+            ? displayName + (item.registeredAt ? ' · ' + formatDateTime(item.registeredAt) : '')
+            : (item.registeredAt ? formatDateTime(item.registeredAt) : ''),
         });
       });
       this.setData({
@@ -242,8 +256,11 @@ Page({
 
   onSortTap(e) {
     const sort = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.sort;
-    if (SORTS.indexOf(sort) === -1 || sort === this.data.sort) return;
-    this.setData({ sort: sort });
+    if (SORTS.indexOf(sort) === -1) return;
+    const nextSort = sort === 'nameAsc' ? 'nameAsc'
+      : (this.data.sort === 'registeredAsc' ? 'registeredDesc' : 'registeredAsc');
+    if (nextSort === this.data.sort) return;
+    this.setData({ sort: nextSort });
     this.refreshChips();
     this.saveViewState();
     this.loadFirst();
@@ -285,7 +302,4 @@ Page({
     wx.navigateTo({ url: '/pages/admin/user-detail/user-detail?id=' + encodeURIComponent(id) });
   },
 
-  onOpenReferral() {
-    wx.navigateTo({ url: '/pages/admin/agent-code/agent-code' });
-  },
 });

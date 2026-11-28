@@ -6,7 +6,7 @@ const NIGHT = Object.freeze(Object.assign({}, DAY, {
   surface: '#1B342A', celadon: '#29473A', text: '#EAF2EC', muted: '#B4C6BB',
   inverseMuted: '#B4C6BB', divider: '#425D4F', inputBorder: '#8CA597', gold: '#E2C189', goldInk: '#E2C189', goldBg: '#443B27',
   pending: '#F0C886', pendingBg: '#493A24', info: '#A6CDDF', infoBg: '#243F4A',
-  expense: '#DBAF8A', debt: '#FFABA3', debtBg: '#4C2B2A', closed: '#BDCDC2', closedBg: '#31453A',
+  expense: '#A6CDDF', debt: '#FFABA3', debtBg: '#4C2B2A', closed: '#BDCDC2', closedBg: '#31453A',
 }));
 function isNight(mode) { return mode === 'night' || mode === 'dark'; }
 function getTokens(mode) { return isNight(mode) ? NIGHT : DAY; }

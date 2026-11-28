@@ -4,6 +4,8 @@
 .jade.jade--manage.jade-sales-customers .jade-main-work { padding: 0 18px 20px; margin-top: -17.5px; }
 
 .jsc-card { background: #FFFFFF; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+.jsc-list-card { padding: 8px 0; }
+.jsc-list-card > jade-state, .jsc-list-card > .jsc-row__meta, .jsc-list-card > .jsc-more { margin-left: 18px; margin-right: 18px; }
 
 .jsc-search { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .jsc-search__input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid #84988C; border-radius: 10px; box-sizing: border-box; color: #203129; background: #FFFFFF; }
@@ -16,14 +18,20 @@
 .jsc-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #2D6A55; background: #DFEBE4; box-sizing: border-box; }
 .jsc-chip--on { background: #2D6A55; color: #FFFFFF; }
 
-.jsc-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 0; border-bottom: 1px solid #D7E2DA; background: #FFFFFF; }
-.jsc-row--last { border-bottom: 0; }
+.jsc-sort { display: flex; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 13px; background: #F1F5F2; }
+.jsc-sort__item { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; color: #2D6A55; box-sizing: border-box; }
+.jsc-sort__item--on { background: #173E32; color: #FFFFFF; }
+.jsc-sort__arrow { color: inherit; }
+
+.jsc-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 0 4px 0 18px; margin-top: 8px; border: 1px solid #84988C; border-radius: 12px; background: #FFFFFF; box-sizing: border-box; }
+.jsc-list-card > .jsc-row:first-child { margin-top: 0; }
+.jsc-row--last { margin-bottom: 0; }
 .jsc-row__main { flex: 1; min-width: 0; }
 .jsc-row__name { color: #203129; overflow-wrap: anywhere; }
 .jsc-row__meta { margin-top: 2px; color: #5D7066; }
-.jsc-row__end { display: flex; align-items: center; gap: 12px; flex: none; }
+.jsc-row__end { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; flex: none; }
 .jsc-row__debt { color: #C5221F; }
-.jsc-row__arrow { color: #5D7066; }
+.jsc-row__arrow { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #5D7066; }
 
 .jsc-more { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 12px; color: #2D6A55; }
 
@@ -46,8 +54,14 @@
 .jsc-chip.jade--night { color: #8EC8A8; background: #29473A; }
 .jade--night .jsc-chip--on,
 .jsc-chip--on.jade--night { background: #8EC8A8; color: #102A20; }
+.jade--night .jsc-sort,
+.jsc-sort.jade--night { background: #10221B; }
+.jade--night .jsc-sort__item,
+.jsc-sort__item.jade--night { color: #8EC8A8; }
+.jade--night .jsc-sort__item--on,
+.jsc-sort__item--on.jade--night { background: #8EC8A8; color: #102A20; }
 .jade--night .jsc-row,
-.jsc-row.jade--night { border-bottom-color: #425D4F; background: #1B342A; }
+.jsc-row.jade--night { border-color: #8CA597; background: #1B342A; }
 .jade--night .jsc-row__name,
 .jsc-row__name.jade--night { color: #EAF2EC; }
 .jade--night .jsc-row__meta,

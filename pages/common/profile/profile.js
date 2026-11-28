@@ -25,37 +25,92 @@ function remoteTextOf(profile, agent, local) {
   const service = profile && profile.serviceProfile;
   const localPersonal = local && local.personal || emptyPersonal();
   const localService = local && local.service || emptyService();
-  const localAgent = local && local.agent || { tenantDisplayName: '' };
+  const localAgent = local && local.agent || { tenantDisplayName: '', agentContactText: '' };
   lines.push('个人资料');
   lines.push(compareText('个人称呼', localPersonal.displayName, profile && profile.personalProfile && profile.personalProfile.displayName));
-  lines.push(compareText('联系手机号', localPersonal.contactPhone, profile && profile.personalProfile && profile.personalProfile.contactPhone));
+  lines.push(compareText('登录手机号', localPersonal.contactPhone, profile && profile.personalProfile && profile.personalProfile.contactPhone));
   if (service) {
     lines.push('门店服务资料');
     lines.push(compareText('门店名称', localService.shopName, service.shopName));
     lines.push(compareText('门店地址', localService.shopAddress, service.shopAddress));
     lines.push(compareText('服务联系手机', localService.contactPhone, service.contactPhone));
   }
-  if (agent) lines.push(compareText('代理名称', localAgent.tenantDisplayName, agent.tenantDisplayName));
+  if (agent) {
+    lines.push(compareText('代理名称',
+      session.usableAgentName(localAgent.tenantDisplayName),
+      session.usableAgentName(agent.tenantDisplayName, agent.publicAgentCode)));
+    lines.push(compareText('代理联系方式（公开）', localAgent.agentContactText, agent.agentContactText));
+  }
   return lines.join('\n');
 }
 Page({
   data: { nightClass: '', form: emptyPersonal(), serviceForm: emptyService(), hasService: false, loaded: false, loading: true,
-    busy: false, logoutBusy: false, errorMessage: '', savedMessage: '', maskedCredentialPhone: '', tenantText: '',
-    hasAgent: false, agentLoaded: false, agentForm: { tenantDisplayName: '' }, publicAgentCode: '', agentError: '',
+    busy: false, logoutBusy: false, changingPhone: false, errorMessage: '', phoneError: '', savedMessage: '', maskedCredentialPhone: '', tenantText: '',
+    hasAgent: false, agentLoaded: false, agentForm: { tenantDisplayName: '', agentContactText: '' }, publicAgentCode: '', agentError: '',
     personalLoaded: false, serviceLoaded: false, agentLoading: false,
-    sectionErrors: { personal: '', service: '', agent: '' },
+    profileSections: { personal: true, business: true, security: false },
+    oilReminder: null, reminderBusy: false,
+    sectionErrors: { personal: '', service: '', agent: '' }, profileReady: false, profileRequired: false, profileDeferred: false,
     identityText: '', ownerDraft: '', needsActivation: false, conflicts: {}, pending: {}, remoteText: '', checking: false },
-  onLoad() {
+  onLoad(options) {
+    this._required = !!(options && options.required);
     this._unwatch = session.watchPage(this, () => {
       this._personalVersion = null; this._serviceVersion = null; this._pending = {};
-      this.setData({ form: emptyPersonal(), serviceForm: emptyService(), hasService: false, loaded: false, savedMessage: '', maskedCredentialPhone: '', tenantText: '',
-        hasAgent: false, agentLoaded: false, agentLoading: false, agentForm: { tenantDisplayName: '' }, publicAgentCode: '', ownerDraft: '', conflicts: {}, pending: {}, remoteText: '',
+      this.setData({ form: emptyPersonal(), serviceForm: emptyService(), hasService: false, loaded: false, changingPhone: false, phoneError: '', savedMessage: '', maskedCredentialPhone: '', tenantText: '',
+        hasAgent: false, agentLoaded: false, agentLoading: false, agentForm: { tenantDisplayName: '', agentContactText: '' }, publicAgentCode: '', ownerDraft: '', conflicts: {}, pending: {}, remoteText: '',
         personalLoaded: false, serviceLoaded: false, sectionErrors: { personal: '', service: '', agent: '' } });
       this.loadProfile();
     });
     this._pending = {}; return this.loadProfile();
   },
   onShow() { this.setData({ nightClass: session.themeOf() ? 'jade--night' : '' }); },
+  onToggleProfileSection(e) {
+    const section = String(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.section || '');
+    if (['personal', 'business', 'security'].indexOf(section) === -1) return;
+    const opening = !this.data.profileSections[section];
+    this.setData({ ['profileSections.' + section]: opening });
+    if (section === 'security' && opening && !this.data.oilReminder) return this.loadOilReminder(session.capture());
+  },
+  async loadOilReminder(ticket) {
+    if (!session.userReady()) return;
+    try {
+      const data = await call('oilRecord', { action: 'list' });
+      if (session.alive(this, ticket)) this.setData({ oilReminder: data && data.oilReminder || null });
+    } catch (err) {
+      if (session.alive(this, ticket)) this.setData({ oilReminder: null });
+    }
+  },
+  async requestOilReminderSubscription() {
+    const templateId = String(this.data.oilReminder && this.data.oilReminder.templateId || '');
+    if (!templateId || typeof wx.requestSubscribeMessage !== 'function') return false;
+    const result = await wx.requestSubscribeMessage({ tmplIds: [templateId] });
+    return !!result && result[templateId] === 'accept';
+  },
+  async updateOilReminder(patch) {
+    if (this.data.reminderBusy) return;
+    this.setData({ reminderBusy: true });
+    try {
+      const data = await call('oilRecord', Object.assign({ action: 'updateOilReminder' }, patch));
+      if (data && data.oilReminder) this.setData({ oilReminder: data.oilReminder });
+    } catch (err) {
+      this.setData({ errorMessage: err.message || '提醒设置保存失败' });
+    } finally {
+      if (!this._unloaded) this.setData({ reminderBusy: false });
+    }
+  },
+  async onOilReminderToggle(e) {
+    if (this.data.reminderBusy) return;
+    const reminder = this.data.oilReminder || {};
+    const next = !!(e && e.detail && e.detail.value);
+    if (next && (!reminder.promptReached || !reminder.templateConfigured)) {
+      this.setData({ 'oilReminder.enabled': false });
+      return;
+    }
+    if (!next) return this.updateOilReminder({ enabled: false });
+    const accepted = await this.requestOilReminderSubscription();
+    return this.updateOilReminder({ prompted: true, enabled: accepted, authorizationState: accepted ? 'accepted' : 'rejected' });
+  },
+  onSessionReady() { return this.loadProfile(); },
   onUnload() { this._unloaded = true; if (this._unwatch) this._unwatch(); },
   async loadProfile() {
     if (this._loading || this.data.busy) return;
@@ -68,7 +123,7 @@ Page({
     const auth = authentication();
     if (!auth) { this._loading = false; this.setData({ loaded: false, loading: false, errorMessage: '请先登录' }); return; }
     const ticket = session.capture();
-    this.setData({ loading: true, loaded: false, personalLoaded: false, serviceLoaded: false, errorMessage: '',
+    this.setData({ loading: true, loaded: false, personalLoaded: false, serviceLoaded: false, errorMessage: '', phoneError: '',
       sectionErrors: { personal: '', service: '', agent: '' } });
     try {
       const data = await call('authAccount', Object.assign({ action: 'getProfile', schemaVersion: 2 }, auth));
@@ -80,8 +135,16 @@ Page({
       this._initialService = data.serviceProfile && Object.assign({}, data.serviceProfile);
       this.setData({ form: Object.assign({}, data.personalProfile), serviceForm: data.serviceProfile || emptyService(),
         hasService: !!data.serviceProfile && session.authState().identity === 'user' && session.authState().role === 'user', loaded: true, loading: false, maskedCredentialPhone: data.maskedCredentialPhone || '未绑定手机号凭证',
-        tenantText: data.tenantDisplayName || session.agentName() || '尚未绑定代理', pending: {}, conflicts: {}, remoteText: '',
+        tenantText: session.usableAgentName(data.tenantDisplayName) || session.agentName() || '尚未绑定代理', pending: {}, conflicts: {}, remoteText: '',
         personalLoaded: true, serviceLoaded: true,
+        profileReady: typeof data.profileReady === 'boolean' ? data.profileReady : true,
+        profileRequired: this._required || data.profileReady === false,
+        profileDeferred: data.profileDeferred === true,
+        profileSections: {
+          personal: true,
+          business: true,
+          security: false,
+        },
         identityText: roleHeader(session.authState().nextIdentity, session.authState().role),
         needsActivation: session.authState().routeState === 'needsActivation' });
       this._pending = {};
@@ -118,10 +181,13 @@ Page({
       const v = await call('tenantSettings', { action: 'get', schemaVersion: 2, contextToken: a.contextToken });
       if (!session.alive(this, ticket)) return;
       if (!v || v.canEditAgentProfile !== true || !Number.isSafeInteger(v.agentProfileVersion) || v.agentProfileVersion < 1 || typeof v.tenantDisplayName !== 'string'
+        || !(v.agentContactText === undefined || typeof v.agentContactText === 'string')
         || !(v.publicAgentCode === null || typeof v.publicAgentCode === 'string' && /^[A-Z0-9]{6}$/.test(v.publicAgentCode))) throw new Error('代理资料协议暂不可用，不能保存');
-      this._agentVersion = v.agentProfileVersion; this._initialAgent = { tenantDisplayName: v.tenantDisplayName };
-      this.setData({ agentLoaded: true, agentForm: { tenantDisplayName: v.tenantDisplayName }, publicAgentCode: v.publicAgentCode || '未配置',
-        agentError: '', 'sectionErrors.agent': '' });
+      const safeAgentName = session.usableAgentName(v.tenantDisplayName, v.publicAgentCode);
+      const agentForm = { tenantDisplayName: safeAgentName, agentContactText: String(v.agentContactText || '') };
+      this._agentVersion = v.agentProfileVersion; this._initialAgent = Object.assign({}, agentForm);
+      this.setData({ agentLoaded: true, agentForm: agentForm, publicAgentCode: v.publicAgentCode || '未配置',
+        agentError: safeAgentName ? '' : '当前代理名称未设置，请填写真实名称。', 'sectionErrors.agent': '' });
     } catch (e) {
       if (session.alive(this, ticket)) this.setData({ agentLoaded: false, agentError: '代理资料暂时无法加载，请重试读取。',
         'sectionErrors.agent': '代理资料暂时无法加载，保存已禁用。' });
@@ -135,7 +201,7 @@ Page({
     const area = section === 'agent' ? 'agentForm' : section === 'service' ? 'serviceForm' : 'form';
     if (!this.data.loaded || area === 'agentForm' && !this.data.agentLoaded
       || area === 'serviceForm' && !this.data.serviceLoaded || area === 'form' && !this.data.personalLoaded) return;
-    const allowed = area === 'agentForm' ? ['tenantDisplayName'] : area === 'form' ? ['displayName', 'contactPhone'] : ['shopName', 'shopAddress', 'contactPhone'];
+    const allowed = area === 'agentForm' ? ['tenantDisplayName', 'agentContactText'] : area === 'form' ? ['displayName'] : ['shopName', 'shopAddress', 'contactPhone'];
     if (allowed.includes(field)) this.setData({ [area + '.' + field]: e.detail.value });
   },
   beforeLeave() {
@@ -149,9 +215,11 @@ Page({
     const personal = section === 'personal', agent = section === 'agent';
     if (agent ? !this.data.agentLoaded : personal ? !this.data.personalLoaded : !this.data.serviceLoaded || !this.data.hasService) return;
     const input = agent ? this.data.agentForm : personal ? this.data.form : this.data.serviceForm, payload = {};
-    for (const k of Object.keys(input)) payload[k] = String(input[k] || '').trim();
+    const keys = personal ? ['displayName'] : Object.keys(input);
+    for (const k of keys) payload[k] = String(input[k] || '').trim();
     const title = agent ? payload.tenantDisplayName : personal ? payload.displayName : payload.shopName;
     if (!title || Array.from(title).length > (personal || agent ? 50 : 30)) { this.setData({ errorMessage: personal || agent ? '名称需1—50字' : '门店名称需1—30字' }); return; }
+    if (agent && Array.from(payload.agentContactText || '').length > 100) { this.setData({ errorMessage: '代理联系方式不超过100字' }); return; }
     if (payload.contactPhone && !/^\d{11}$/.test(payload.contactPhone)) { this.setData({ errorMessage: '手机号应为 11 位数字' }); return; }
     if (!personal && !agent && Array.from(payload.shopAddress).length > 60) { this.setData({ errorMessage: '门店地址不超过60字' }); return; }
     const signature = JSON.stringify(payload);
@@ -163,7 +231,8 @@ Page({
     const ticket = session.capture(); this.setData({ busy: true, errorMessage: '', savedMessage: '' });
     try {
       const data = agent ? await call('tenantSettings', { action: 'updateAgentProfile', schemaVersion: 2,
-        contextToken: session.authState().contextToken, tenantDisplayName: pending.payload.tenantDisplayName, expectedVersion: pending.version, clientRequestId: pending.key }) : personal
+        contextToken: session.authState().contextToken, tenantDisplayName: pending.payload.tenantDisplayName,
+        agentContactText: pending.payload.agentContactText, expectedVersion: pending.version, clientRequestId: pending.key }) : personal
         ? await call('authAccount', Object.assign({ action: 'updatePersonalProfile', schemaVersion: 2,
           expectedVersion: pending.version, clientRequestId: pending.key }, auth, pending.payload))
         : await call('authAccount', Object.assign({ action: 'updateServiceProfile', schemaVersion: 2,
@@ -172,10 +241,10 @@ Page({
       const next = agent ? data.agentProfileVersion : personal ? data.personalProfileVersion : data.serviceProfileVersion;
       if (!Number.isSafeInteger(next) || next !== pending.version + (agent && data.unchanged === true ? 0 : 1)) throw new Error('保存版本未确认，请核对后重试');
       if (agent) { this._agentVersion = next; this._initialAgent = Object.assign({}, pending.payload); }
-      else if (personal) { this._personalVersion = next; this._initialPersonal = Object.assign({}, pending.payload); }
+      else if (personal) { this._personalVersion = next; this._initialPersonal = Object.assign({}, this.data.form, pending.payload); }
       else { this._serviceVersion = next; this._initialService = Object.assign({}, pending.payload); }
       delete this._pending[section];
-      this.setData({ savedMessage: signature === pending.signature ? '已保存；登录凭证手机号不变。' : '原保存已确认；新输入尚未保存。' });
+      this.setData({ savedMessage: signature === pending.signature ? '已保存；登录手机号不变。' : '原保存已确认；新输入尚未保存。' });
       if (agent) {
         this.setData({ tenantText: '名称更新后正在重新核实' });
         try { await session.refreshAgentDisplay(); if (session.alive(this, ticket)) this.setData({ tenantText: session.agentName() }); }
@@ -215,7 +284,8 @@ Page({
         try {
           agent = await call('tenantSettings', { action: 'get', schemaVersion: 2, contextToken: session.authState().contextToken });
           if (!session.alive(this, ticket)) return;
-          if (!Number.isSafeInteger(agent.agentProfileVersion) || agent.agentProfileVersion < 1 || typeof agent.tenantDisplayName !== 'string' || agent.canEditAgentProfile !== true
+          if (!Number.isSafeInteger(agent.agentProfileVersion) || agent.agentProfileVersion < 1 || typeof agent.tenantDisplayName !== 'string' ||
+            !(agent.agentContactText === undefined || typeof agent.agentContactText === 'string') || agent.canEditAgentProfile !== true
             || !(agent.publicAgentCode === null || typeof agent.publicAgentCode === 'string' && /^[A-Z0-9]{6}$/.test(agent.publicAgentCode))) {
             throw new Error('代理核对失败，读取协议暂不可用');
           }
@@ -247,7 +317,12 @@ Page({
     const { v, agent } = this._remote;
     this._personalVersion = v.personalProfileVersion; this._serviceVersion = v.serviceProfileVersion;
     this._initialPersonal = v.personalProfile; this._initialService = v.serviceProfile;
-    if (agent) { this._agentVersion = agent.agentProfileVersion; this._initialAgent = { tenantDisplayName: agent.tenantDisplayName }; }
+    if (agent) {
+      const nextAgent = { tenantDisplayName: agent.tenantDisplayName, agentContactText: String(agent.agentContactText || '') };
+      this._agentVersion = agent.agentProfileVersion;
+      this._initialAgent = Object.assign({}, nextAgent);
+      this.setData({ agentForm: nextAgent });
+    }
     const conflicts = { personal: false, service: false, agent: !!this.data.conflicts.agent && !agent };
     const sectionErrors = Object.assign({}, this.data.sectionErrors, {
       personal: '', service: '', agent: agent ? '' : this.data.sectionErrors.agent,
@@ -256,7 +331,52 @@ Page({
     this.setData({ conflicts, pending: {}, remoteText: '', savedMessage: '', errorMessage: '版本已核对；本地输入尚未保存', sectionErrors });
   },
   async onReload() { if (await this.beforeLeave()) return this.loadProfile(); },
-  async onOpenSecurity() { if (await this.beforeLeave()) wx.navigateTo({ url: '/pages/account/security/security' }); },
+  async onChangePhone(e) {
+    if (this.data.busy || this.data.changingPhone || this.data.logoutBusy) return;
+    const detail = e && e.detail || {};
+    const token = String(detail.code || '');
+    if (Number(detail.errno) === 1400001) {
+      this.setData({ phoneError: '手机号快捷验证额度已用尽，请稍后再试。' });
+      return;
+    }
+    if (!token) {
+      this.setData({ phoneError: '未获得手机号授权，登录手机号未修改。' });
+      return;
+    }
+    const auth = session.authState();
+    if (!auth.sessionToken) {
+      this.setData({ phoneError: '登录状态已失效，请重新登录后再更换手机号。' });
+      return;
+    }
+    const ticket = session.capture();
+    this.setData({ changingPhone: true, phoneError: '', errorMessage: '' });
+    try {
+      const data = await call('authAccount', { action: 'changeLoginPhone', schemaVersion: 2,
+        sessionToken: auth.sessionToken, phoneToken: token, clientRequestId: session.requestId() });
+      if (!session.alive(this, ticket)) return;
+      if (!data || typeof data.changed !== 'boolean' || typeof data.requiresReauthentication !== 'boolean' ||
+          typeof data.maskedCredentialPhone !== 'string' || !Number.isSafeInteger(data.securityVersion)) {
+        throw Object.assign(new Error('手机号更换结果不完整，请重新登录后核对'), { code: 'CONTRACT_MISSING' });
+      }
+      this.setData({ maskedCredentialPhone: data.maskedCredentialPhone });
+      if (!data.changed) {
+        wx.showToast({ title: '该手机号已是当前登录手机号', icon: 'none' });
+        return;
+      }
+      await wx.showModal({ title: '手机号已更换', content: '请使用新手机号重新登录。旧手机号、旧会话和本机自动登录凭证均已失效。', showCancel: false, confirmText: '重新登录' });
+      session.forgetRevokedAuthentication();
+      wx.reLaunch({ url: '/pages/account/login/login?reason=phone-changed' });
+    } catch (error) {
+      if (!session.alive(this, ticket)) return;
+      const code = error && error.code;
+      this.setData({ phoneError: code === 'PHONE_ALREADY_BOUND' ? '该手机号已属于其他账号，不能合并或覆盖。'
+        : code === 'AUTH_FAILED' ? '微信手机号验证未通过，登录手机号未修改。'
+          : ['NETWORK_ERROR', 'RETRYABLE'].includes(code) ? '更换结果尚未确认，请重新登录后核对，不会自动重发。'
+            : error && error.message || '手机号更换失败，请重试。' });
+    } finally {
+      if (session.alive(this, ticket)) this.setData({ changingPhone: false });
+    }
+  },
   onContinueActivation() { wx.navigateTo({ url: '/pages/account/activation/activation' }); },
   async onOpenIdentity() { if (await this.beforeLeave()) wx.navigateTo({ url: '/pages/account/identity/identity' }); },
   async onLogout() {

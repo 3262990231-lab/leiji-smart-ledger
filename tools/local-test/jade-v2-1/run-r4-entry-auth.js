@@ -27,8 +27,11 @@ async function challenge(purpose = 'entry', fields = {}) {
   return { phoneE164: phone, challengeId: id, code };
 }
 const REVISION = 'ae-20261029-v1';
+const R5_REVISION = 'ae-20261108-v1';
 const wechat = (extra = {}) => call('loginOrRegister', { method: 'wechat', registrationConsent: consent, clientRequestId: key(), entryRevision: REVISION, ...extra });
 const entry = (proof, extra = {}) => call('loginOrRegister', { method: 'phoneCode', ...proof, registrationConsent: consent, clientRequestId: key(), entryRevision: REVISION, ...extra });
+const wechatR5 = (extra = {}) => call('loginOrRegister', { method: 'wechat', registrationConsent: consent, clientRequestId: key(), entryRevision: R5_REVISION, ...extra });
+const entryR5 = (proof, extra = {}) => call('loginOrRegister', { method: 'phoneCode', ...proof, registrationConsent: consent, clientRequestId: key(), entryRevision: R5_REVISION, ...extra });
 // Downstream R4 cases intentionally exercise the pre-AE legacy-R4 state
 // machine. They are synthetic legacy accounts, not products of the new entry
 // actions. New pending/old-client behavior is covered by AE-REG-02/03/10.
@@ -96,25 +99,51 @@ async function run() {
   let pass = 0, fail = 0;
   async function test(id, fn) { try { await fn(); pass++; console.log(id + ' PASS'); } catch (e) { fail++; console.log(id + ' FAIL ' + e.message); } }
   await test('R1-01-N09-N12-NEW-PHONE-WECHAT-NULL', async () => {
-    for (const method of ['phoneCode', 'wechat']) {
-      reset(); const r = method === 'phoneCode' ? await entry(await challenge()) : await wechat();
-      check(r.code === 0, 'NEW_ACCOUNT:' + r.code); const d = r.data; counts(); const a = rows('accounts')[0], s = rows('account_sessions')[0];
-      check(d.contractRevision === '2.1-r4' && d.nextStep === 'registerAccount' && d.selectedIdentity === null && d.nextIdentity === null && d.routeState === null, 'PENDING_RESPONSE');
-      check(d.tenant === null && d.tenantDisplayName === null && d.contextExpiresAt === null && !d.contextToken && !d.deviceToken && d.persistentEnabled === false, 'NO_FAKE_GRANT');
-      check(s.contractRevision === '2.1-r4' && s.identityScope === null && a.onboardingRevision === 1 && a.registrationRevision === 1 &&
-        a.registrationCompletedAt === null && a.onboarding.version === 1 && a.personalProfileVersion === 1, 'SERVER_MARKERS');
-      check(d.serverNowMs === NOW && d.sessionExpiresAt === NOW + 7200000 && s.slidingMaxAt === NOW + 43200000, 'CLOCK_TTLS');
-      check(!rows('account_credentials')[0].password, 'NO_DEFAULT_PASSWORD');
-      const persisted = JSON.stringify([rows('account_sessions'), rows('request_keys'), rows('auth_challenges')]);
-      check(!persisted.includes(d.sessionToken) && !persisted.includes('"code":') && !persisted.includes('"sessionToken":'), 'NO_SECRET_PERSISTENCE');
-    }
+    reset(); const r = await entry(await challenge());
+    check(r.code === 0, 'NEW_ACCOUNT:' + r.code); const d = r.data; counts(); const a = rows('accounts')[0], s = rows('account_sessions')[0];
+    check(d.contractRevision === '2.1-r4' && d.nextStep === 'registerAccount' && d.selectedIdentity === null && d.nextIdentity === null && d.routeState === null, 'PENDING_RESPONSE');
+    check(d.tenant === null && d.tenantDisplayName === null && d.contextExpiresAt === null && !d.contextToken && !d.deviceToken && d.persistentEnabled === false, 'NO_FAKE_GRANT');
+    check(s.contractRevision === '2.1-r4' && s.identityScope === null && a.onboardingRevision === 1 && a.registrationRevision === 1 &&
+      a.registrationCompletedAt === null && a.onboarding.version === 1 && a.personalProfileVersion === 1, 'SERVER_MARKERS');
+    check(d.serverNowMs === NOW && d.sessionExpiresAt === NOW + 7200000 && s.slidingMaxAt === NOW + 43200000, 'CLOCK_TTLS');
+    check(!rows('account_credentials')[0].password, 'NO_DEFAULT_PASSWORD');
+    const persisted = JSON.stringify([rows('account_sessions'), rows('request_keys'), rows('auth_challenges')]);
+    check(!persisted.includes(d.sessionToken) && !persisted.includes('"code":') && !persisted.includes('"sessionToken":'), 'NO_SECRET_PERSISTENCE');
+    reset(); check((await wechat()).code === 'INVALID_PARAM' && !rows('accounts').length, 'WECHAT_METHOD_DISABLED');
+  });
+  await test('RESET-REUSE-01-SOFT-DELETED-LOGIN-CREATES-NEW-ACCOUNT', async () => {
+      reset();
+      const first = await entryR5(await challenge());
+      check(first.code === 0, 'FIRST_REGISTER:' + first.code);
+      const oldAccountId = first.data.accountId, batchId = 'reset-test-phoneCode';
+      await db.collection('accounts').doc(oldAccountId).update({
+        data: { status: 'disabled', deleted: true, resetBatchId: batchId, deletionReason: 'manual_reset_test' },
+      });
+      const credentials = rows('account_credentials').filter(row => row.accountId === oldAccountId);
+      for (const credential of credentials) {
+        await db.collection('account_credentials').doc(credential._id).update({
+          data: { status: 'revoked', deleted: true, resetReusable: true, resetBatchId: batchId, revokeReason: 'manual_reset_test' },
+        });
+      }
+
+      const second = await entryR5(await challenge());
+      check(second.code === 0, 'SECOND_REGISTER:' + second.code);
+      check(second.data.accountId && second.data.accountId !== oldAccountId, 'NEW_ACCOUNT_ID');
+      const oldAccount = rows('accounts').find(row => row._id === oldAccountId);
+      const newAccount = rows('accounts').find(row => row._id === second.data.accountId);
+      check(oldAccount && oldAccount.deleted === true && oldAccount.status === 'disabled', 'OLD_ACCOUNT_RETAINED');
+      check(newAccount && newAccount.deleted !== true && newAccount.status === 'active', 'NEW_ACCOUNT_ACTIVE');
+      const rebound = rows('account_credentials').find(row => row._id === credentials[0]._id);
+      check(rebound.accountId === second.data.accountId && rebound.deleted === false && rebound.status === 'active', 'CREDENTIAL_REBOUND');
+      check(rebound.resetReusable === false && rebound.previousAccountIds.includes(oldAccountId), 'RESET_AUDIT_RETAINED');
+      check((await wechatR5()).code === 'INVALID_PARAM', 'WECHAT_DISABLED_AFTER_RESET');
   });
   await test('N17-CONSENT-CONFIG-AND-EXISTING-ACCOUNT', async () => {
     for (const missing of ['termsText', 'termsVersion', 'privacyText', 'privacyVersion']) {
-      reset(); auth._test.setEntryConfig({ ...CONFIG, [missing]: '' }); check((await wechat()).code === 'REGISTRATION_UNAVAILABLE', 'MISSING_FORMAL'); check(!rows('accounts').length, 'NO_CREATE');
+      reset(); auth._test.setEntryConfig({ ...CONFIG, [missing]: '' }); check((await entry(await challenge())).code === 'REGISTRATION_UNAVAILABLE', 'MISSING_FORMAL'); check(!rows('accounts').length, 'NO_CREATE');
     }
-    for (const c of [undefined, { ...consent, termsVersion: 'wrong' }]) { reset(); check((await wechat({ registrationConsent: c })).code === 'CONSENT_REQUIRED', 'CONSENT'); check(!rows('accounts').length, 'NO_CONSENT_CREATE'); }
-    reset(); await newAccount(); auth._test.setEntryConfig({ ...CONFIG, termsText: '' }); check((await wechat({ registrationConsent: undefined })).code === 0, 'EXISTING_NO_FORCE_CONSENT'); counts();
+    for (const c of [undefined, { ...consent, termsVersion: 'wrong' }]) { reset(); check((await entry(await challenge(), { registrationConsent: c })).code === 'CONSENT_REQUIRED', 'CONSENT'); check(!rows('accounts').length, 'NO_CONSENT_CREATE'); }
+    reset(); await newAccount('phoneCode'); auth._test.setEntryConfig({ ...CONFIG, termsText: '' }); check((await entry(await challenge(), { registrationConsent: undefined })).code === 0, 'EXISTING_NO_FORCE_CONSENT'); counts();
   });
   await test('N11-ATOMIC-ROLLBACK-EVERY-WRITE-FAMILY', async () => {
     for (const collection of ['accounts', 'account_credentials', 'account_sessions', 'auth_challenges', 'request_keys']) {
@@ -124,15 +153,13 @@ async function run() {
     }
   });
   await test('N11-N12-IDEMPOTENCY-AND-UNIQUE-CONCURRENT', async () => {
-    for (const method of ['phoneCode', 'wechat']) {
-      reset(); const proof = method === 'phoneCode' ? await challenge() : null, k = key(), invoke = extra => proof ? entry(proof, extra) : wechat(extra);
+      reset(); const proof = await challenge(), k = key(), invoke = extra => entry(proof, extra);
       const results = await Promise.all([invoke({ clientRequestId: k }), invoke({ clientRequestId: k })]);
       check(results.filter(r => r.code === 0).length === 1 && results.some(r => r.code === 'AUTH_RESULT_UNKNOWN'), 'SAME_KEY_AT_MOST_ONE'); counts();
       check((await invoke({ clientRequestId: k, registrationConsent: { ...consent, termsVersion: 'different' } })).code === 'IDEMPOTENCY_CONFLICT', 'PAYLOAD_CONFLICT');
       check((await invoke({ clientRequestId: k })).code === 'AUTH_RESULT_UNKNOWN', 'NO_TOKEN_REPLAY');
-      if (proof) { check((await entry(await challenge())).code === 0, 'FRESH_PROOF_SAME_ACCOUNT'); } else check((await wechat()).code === 0, 'FRESH_INTENT_SAME_ACCOUNT');
+      check((await entry(await challenge())).code === 0, 'FRESH_PROOF_SAME_ACCOUNT');
       counts(); check(rows('account_sessions').length === 2, 'ONLY_TWO_PROVEN_SESSIONS');
-    }
     reset(); const a = await challenge(), b = await challenge(); const r = await Promise.all([entry(a), entry(b)]);
     check(r.every(x => x.code === 0), 'TWO_VALID_PROOFS'); counts();
   });
@@ -149,10 +176,12 @@ async function run() {
     for (const field of ['OPENID', 'APPID', 'ENV']) {
       reset(); const p = await challenge(); setWX({ ...WX, [field]: 'different' }); check((await entry(p)).code === 'AUTH_FAILED', 'SOURCE:' + field); check(!rows('accounts').length && !rows('auth_challenges')[0].used, 'SOURCE_NO_CONSUME');
     }
-    reset(); setWX({ ...WX, OPENID: '' }); check((await wechat()).code === 'AUTH_FAILED', 'EMPTY_OPENID');
-    reset(); for (const extra of [{ openid: 'forged' }, { role: 'admin' }, { tenantId: 'x' }, { phoneE164: phone }, { code: '123456' }, { testMode: true }]) check((await wechat(extra)).code === 'INVALID_PARAM', 'STRICT_FIELDS');
-    for (let i = 0; i < 10; i++) check((await wechat()).code === 0, 'RATE_BEFORE_LIMIT');
-    const limited = await wechat(); check(limited.code === 'RATE_LIMITED' && limited.retryAfterSeconds > 0, 'WECHAT_RATE_LIMIT');
+    reset(); setWX({ ...WX, OPENID: '' }); check((await entry(await challenge())).code === 'AUTH_FAILED', 'EMPTY_OPENID');
+    for (const extra of [{ openid: 'forged' }, { role: 'admin' }, { tenantId: 'x' }, { testMode: true }]) {
+      reset(); check((await entry(await challenge(), extra)).code === 'INVALID_PARAM', 'STRICT_FIELDS');
+    }
+    reset(); for (let i = 0; i < 10; i++) check((await entry(await challenge())).code === 0, 'RATE_BEFORE_LIMIT');
+    const limited = await entry(await challenge()); check(limited.code === 'RATE_LIMITED' && limited.retryAfterSeconds > 0, 'PHONE_RATE_LIMIT');
   });
   await test('R1-06-N13-FULL-CROSS-PURPOSE-CONSUMER-MATRIX', async () => {
     for (const purpose of ['entry', 'login', 'register', 'recover', 'bind', 'bindPhone']) {
@@ -197,19 +226,17 @@ async function run() {
   await test('N13-N34-UNIFIED-DISABLED-NO-MERGE', async () => {
     reset(); const a = await newAccount('phoneCode');
     await db.collection('accounts').doc(a.accountId).update({ data: { status: 'disabled' } }); check((await entry(await challenge())).code === 'AUTH_FAILED', 'DISABLED_UNIFIED');
-    reset(); await newAccount('phoneCode'); check((await wechat()).code === 0 && rows('accounts').length === 2, 'METHODS_NOT_MERGED');
+    reset(); await newAccount('phoneCode'); check((await wechat()).code === 'INVALID_PARAM' && rows('accounts').length === 1, 'WECHAT_DISABLED_NO_SECOND_ACCOUNT');
     reset(); const d = await newAccount('phoneCode'), proof = await challenge();
     h.beforeNextTransaction(async () => { await db.collection('accounts').doc(d.accountId).update({ data: { status: 'disabled' } }); });
     check((await entry(proof)).code === 'AUTH_FAILED' && !rows('auth_challenges').find(c => c._id === proof.challengeId).used && rows('account_sessions').length === 1, 'LATE_DISABLE_NO_NEW_SESSION');
   });
   await test('N11-TWENTY-CONCURRENT-SAME-CREDENTIAL', async () => {
-    for (const method of ['phoneCode', 'wechat']) {
-      reset(); const proof = method === 'phoneCode' ? await challenge() : null;
-      const r = await Promise.all(Array.from({ length: 20 }, () => proof ? entry(proof) : wechat()));
-      check(r.some(x => x.code === 0) && rows('accounts').length === 1 && rows('account_credentials').length === 1, 'TWENTY_UNIQUE_ACCOUNT:' + method);
+      reset(); const proof = await challenge();
+      const r = await Promise.all(Array.from({ length: 20 }, () => entry(proof)));
+      check(r.some(x => x.code === 0) && rows('accounts').length === 1 && rows('account_credentials').length === 1, 'TWENTY_UNIQUE_ACCOUNT:phoneCode');
       check(rows('account_sessions').length === r.filter(x => x.code === 0).length, 'NO_HALF_SESSION'); counts();
-      if (proof) check(r.filter(x => x.code === 0).length === 1 && rows('auth_challenges')[0].used, 'ONE_CHALLENGE_ONE_SUCCESS');
-    }
+      check(r.filter(x => x.code === 0).length === 1 && rows('auth_challenges')[0].used, 'ONE_CHALLENGE_ONE_SUCCESS');
   });
   await test('CLOCK-SYNTHETIC-CALLBACK-RETRY-RESAMPLES-FINAL-TIME', async () => {
     reset(); const original = db.runTransaction, sentinel = Error('SYNTHETIC_RETRY'); let callbacks = 0;
@@ -218,12 +245,12 @@ async function run() {
       catch (e) { if (e !== sentinel) throw e; }
       setTime(NOW + 17); return original(async tx => { callbacks++; return fn(tx); });
     };
-    try { const r = await wechat(); check(r.code === 0 && r.data.serverNowMs === NOW + 17 && r.data.sessionExpiresAt === NOW + 17 + 7200000 && callbacks === 2, 'FINAL_CALLBACK_CLOCK'); counts(); check(rows('account_sessions').length === 1, 'RETRIED_WRITES_ROLLED_BACK'); }
+    try { const r = await entry(await challenge()); check(r.code === 0 && r.data.serverNowMs === NOW + 17 && r.data.sessionExpiresAt === NOW + 17 + 7200000 && callbacks === 2, 'FINAL_CALLBACK_CLOCK'); counts(); check(rows('account_sessions').length === 1, 'RETRIED_WRITES_ROLLED_BACK'); }
     finally { db.runTransaction = original; }
   });
   await test('N33-N39-NO-DEFAULT-PASSWORD-UNKNOWN-ACTION', async () => {
     reset(); await newAccount('phoneCode');
-    for (const password of ['', '123456', 'default', 'Offline!Password123']) check((await call('passwordLogin', { phoneE164: phone, password })).code === 'LOGIN_FAILED', 'PASSWORDLESS_NOT_PASSWORD');
+    for (const password of ['', '123456', 'default', 'Offline!Password123']) check((await call('passwordLogin', { phoneE164: phone, password })).code === 'SERVICE_UNAVAILABLE', 'PASSWORD_LOGIN_DISABLED');
     check((await call('noSuchR4Action')).code === 'INVALID_PARAM', 'UNKNOWN_ACTION_NOT_FAKE_SUCCESS');
   });
   console.log('PASS=' + pass + ' FAIL=' + fail + ' MOCK_ONLY; CLOUD/SMS/SDK/DEVICE/C-review NOT_RUN'); process.exitCode = fail ? 1 : 0;

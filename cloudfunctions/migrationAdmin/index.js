@@ -54,7 +54,9 @@ function fail(code, rid, retryable, message) {
 }
 
 function enabled() {
-  return process.env[C.ENABLED_ENV] === '1';
+  // The migration route was abandoned on 2026-11-16. Keep the deployed
+  // function fail-closed even if the old environment flag is still present.
+  return false;
 }
 
 function hash(value) {

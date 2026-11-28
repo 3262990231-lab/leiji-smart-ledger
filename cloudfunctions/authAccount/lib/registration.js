@@ -10,7 +10,7 @@ const entryAuth = require('./entry-auth');
 const passwordState = require('./password-state');
 const requestProof = require('./request-proof');
 
-const CONTRACT_REVISION = 'ae-20261029-v1';
+const CONTRACT_REVISION = 'ae-20261108-v1';
 const REQUEST_TTL_MS = 48 * 60 * 60 * 1000;
 const SOURCE_WINDOW_MS = 60 * 1000;
 const SOURCE_LIMIT = 10;
@@ -110,7 +110,7 @@ async function bindRegistrationGuards(tx, accountId, wx, contactPhone, now) {
   }
 }
 
-function options(wxContext) {
+function options(wxContext, availability) {
   const config = entryAuth.registrationConfig();
   const wx = device.trusted(wxContext, true);
   const sourceConfigured = typeof config.appId === 'string' && !!config.appId.trim() &&
@@ -121,8 +121,10 @@ function options(wxContext) {
   const termsAvailable = ['termsVersion', 'termsText', 'privacyVersion', 'privacyText'].every(function (key) {
     return typeof config[key] === 'string' && !!config[key].trim();
   });
-  const baseAvailable = sourceConfigured && requestProof.configured() && termsAvailable;
-  const reason = !sourceConfigured || !requestProof.configured() ? 'CONFIG_MISSING' : !termsAvailable ? 'TERMS_UNAVAILABLE' : null;
+  const entryAvailable = sourceConfigured && termsAvailable;
+  const reason = !sourceConfigured ? 'CONFIG_MISSING' : !termsAvailable ? 'TERMS_UNAVAILABLE' : null;
+  const smsConfigured = !!(availability && availability.phoneCode === true);
+  const quickPhoneConfigured = !!(availability && availability.wechatPhone === true);
   return {
     contractRevision: CONTRACT_REVISION,
     username: {
@@ -140,9 +142,13 @@ function options(wxContext) {
       privacyText: termsAvailable ? config.privacyText : null,
     },
     methods: {
-      username: { available: baseAvailable, reason },
-      phoneCode: { available: false, reason: baseAvailable ? 'PROVIDER_UNAVAILABLE' : reason },
-      wechat: { available: baseAvailable, reason },
+      wechatPhone: {
+        available: entryAvailable && quickPhoneConfigured,
+        reason: entryAvailable && !quickPhoneConfigured ? 'PROVIDER_UNAVAILABLE' : reason,
+      },
+      phoneCode: { available: entryAvailable && smsConfigured, reason: entryAvailable && !smsConfigured ? 'PROVIDER_UNAVAILABLE' : reason },
+      wechat: { available: false, reason: 'PHONE_ONLY' },
+      username: { available: false, reason: 'PHONE_ONLY' },
     },
   };
 }

@@ -1,5 +1,25 @@
 # 给 AI 代理的规则（本仓库）
 
+> **当前落地目标（2026-11-22）**：项目已迁到企业主体，唯一目标为
+> **当前项目只认 `C:\Users\180423\WeChatProjects\miniprogram-9`**（开发者工具项目
+> `leicheng-ledger-migration`，AppID `wx18411c8100c8cf95`，云环境
+> `cloud1-d0g54l5o1508c879f`）。R5 业务增量从 `miniprogram-7` 三方合入本项目，
+> 保留本项目既有登录、支付和迁移改造；项目 7 只作来源与对照，不再作为本次部署目标。
+> 旧 Markdown、任务书或 Skill 中出现的 `miniprogram-7` 路径默认视为历史记录，当前执行必须先落到本项目 9。
+> 迁移范围与边界见 [R5 业务增量迁移记录](docs/migration/r5-business-port-20261122.md)。
+
+> **2026-11-28 R8 当前增量（本地已实施）**：订单账务完整性与油量提醒批处理已完成本地产品修复和 R8 专项/回归：新V2禁止`accepted→done`，完成必须走`completeV2`；所有路径`done→terminated`都拒绝，完成单作废只允许`oilRecord.voidCompletedV2`原子冲账；`createV2/updateStatus/completeV2/voidCompletedV2`在事务内复核幂等键。油量提醒改为先领取后发送的at-most-once，100条分页续跑并避免1000条静默截断。详见[tasks/r8-order-ledger-reminder-integrity-20261128.md](tasks/r8-order-ledger-reminder-integrity-20261128.md)；本地通过不等于部署、真云或真机通过。实时状态只以`docs/76`为准。
+
+> **2026-11-28 R7 当前增量**：历史功能采用“可回滚软退役”：`workbench`、`staff/schedule`已从活动路由移除但源码保留；`serviceList`、`shiftList`公开入口固定返回`FEATURE_RETIRED`；旧更正草稿`create/get/update/confirm/withdrawAmendment`返回`FEATURE_RETIRED`且零写入，普通待确认改稿与已确认账的`correctRecord`即时更正继续有效。会员购买改用微信虚拟支付正式接口：服务端固定价格、`code2Session`、`paySig`、用户`signature`、下单/查单、发货推送二次查单、幂等发货、续费/升级/降额校验已实现。五个云函数已部署并回读`19/19 MATCH`；官方预览`1,213,625B`，二维码`47857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。真实扣款仍受OfferID/AppKey/AppSecret/道具ID/iOS IAP/发货推送配置阻塞；未配置时固定`PAYMENT_NOT_ENABLED`，不得宣称会员购买已上线。
+
+> **2026-11-28 功能与导出部署快照（历史段落）**：企业项目 9 当前是五岗位经营系统（客户、技术人员、业务员、财务、老板/管理员），不是 2026-09-27 的三工作台骨架。财务报表版 `ledgerExport` 已于本日部署到 `cloud1-d0g54l5o1508c879f`，部署后回下载排除 `node_modules` 为 `7/7 MATCH`，云端 `Active/Nodejs16.13/timeout=20`；当次官方预览包 `1,215,195B`。当前正式发布仍受油品类别/服务类目/主体资质/备案/隐私指引、真实短信与支付配置、订阅消息模板和双端真机证据阻塞。初始任务书与现行功能的核对、无法实现项和废案清单见 [2026-11-28范围审计](output/scope-audit-20261128/initial-taskbook-vs-current.md)。当前轮次、部署回读与最新预览以上方R7段落及 `docs/76` 为准。
+>
+> `cloudbaserc.json` 当前列 7 个需要特殊依赖/超时的函数，是**选择性部署配置，不是云端函数总表**。全量盘点以 `cloudfunctions/` 目录加云端 `info`/回读为准；禁止按该文件的条目数推断其他函数不存在。
+>
+> 14 份 `migration-gate.js` 中已有 13 份为 `guard() → null` 的 no-op 兼容层，不能据此宣称迁移写保护仍有效。旧账号迁移已改为清空重开和重新注册；退役这些门禁必须另开任务，不能在普通业务修复中顺手删除。
+
+> **当前增量 JADE-V2.1-R5-20261108**：[R5入口](docs/ui-redesign/v2.1/r5/README.md)、[认证契约](docs/ui-redesign/v2.1/r5/auth-contract.md)、[实施任务](tasks/jade-v2-1/r5/README.md)。本轮将登录默认改为微信手机号快捷验证，保留微信一键与短信验证码，移除新前端密码入口；身份选择支持暂不填写，客户资料待完善时业务写入由服务端返回 `PROFILE_REQUIRED`；新增固定 10 分钱支付链路测试且不授予老板资格。真实短信、真实支付、云部署和真机验收仍分别受配置/证据闸门控制。
+
 > **当前增量 JADE-V2.1-R4-20261023**：[R4规格](docs/ui-redesign/v2.1/r4/README.md)、[九包任务与写集](tasks/jade-v2-1/r4/README.md)。本阶段仅X规范、Skill与独立设计预览；登录浮层改为先认证/自动建基础账号，再按客户或老板补资料。新认证候选须C-S签明新SHA及X接收；预览须需求方确认，A/B生产锁仍关闭，旧A02批准不继承。R3已接收自动进入与CLOCK成果不重开，原件不改；下方“未部署/未实施”仅为当时历史，不覆盖当前docs/76。禁止自动派发、提交、部署、真实短信；PDF在新预览确认后生成。
 
 > **当前增量 JADE-V2.1-R3-20261019**：[R3规格](docs/ui-redesign/v2.1/r3/README.md)、[分阶段任务与准确写集](tasks/jade-v2-1/r3/README.md)。先核实进入故障并手机进入一项业务，再自动进入，再确认浮层预览并实施，最后验收入口。本轮替换“保持登录失败必须停留登录页”：有效业务上下文可自动进入，保持登录失败在目的页持续提示；无上下文不得放行。新认证须独立C-R3-S签明新SHA及X核对，旧R2批准不继承。当前X只规范/本地取证；A/B既有写权不自动重开。云端现状及手机出口尚未验证，部署、短信、建集合等另授权。唯一实时待办仍docs/76；禁止自动派发、提交、部署。下方R2及旧批次保留历史作用，未被R3替换的规则继续适用。
@@ -51,7 +71,7 @@
 | `80` | `docs/80-verification.md` 验证记录（**只写命令 + 输出；未验证必须写明**） |
 | `90` | 踩坑日志 |
 
-> **命名铁律**：品牌是 **绿创**（固定），**磊城**是区域代理（可替换）。
+> **命名铁律**：品牌是 **磊记**（固定），**磊城**是区域代理（可替换）。
 > 别搞反 —— 白标机制全靠这条。
 
 ---
@@ -64,7 +84,7 @@
 4. 删除一律**软删除**（`deleted: true`），不物理删除。
 5. 密钥、AppSecret、支付密钥**不得出现在小程序前端**，不得提交到 git。
 6. 日志不打印手机号、openid、密钥等敏感信息。
-7. **本项目不做在线交易**：范围不含商品列表、在线支付、在线售油。
+7. **本项目不做油品或订单在线交易**：范围不含商品列表、订单支付、在线售油。唯一允许的支付是会员虚拟商品购买，权益只能由微信发货推送或服务端查单确认后生效，前端支付成功不得直接发放。
 8. 不修改未被点名的文件；不删除他人产出。
 
 ---
@@ -74,15 +94,17 @@
 文件命名、目录结构、集合命名、云函数命名，一律以 `docs/10-tech-design.md` 为准绳，本文件不重复定义。
 
 **改完代码先跑自检**：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\selfcheck.ps1`
-（11 项离线检查，退出码 0 才算过。它**不能**验证编译与云端行为。）
+（当前 12 项离线检查，退出码 0 才算过。它**不能**验证编译与云端行为。）
 
-**改完云函数跑用例**（两个套件，都用内存替身，不需要云环境）：
+**改完云函数跑用例**（以下三个套件都用内存替身，不需要云环境）：
 
 - `node tools/local-test/run-cases.js` —— `docs/50` 的越权与边界用例
 - `node tools/local-test/run-features.js` —— 功能用例（登录注册、补油提醒、后台汇总、排班）
 - `node tools/local-test/run-pages.js` —— 页面层用例（角色分流、表单校验、按钮行为）
 
 `FAIL>0` 才是出错；`DEFECT` 是**已知待拍板**的缺陷，不是回归，别当新问题报。
+
+**云函数改动后的部署验收**：必须使用官方开发者工具 CLI 部署，保留部署前云端源码；部署后重新下载，比较 `index.js`、`package.json` 与 `lib/` 的字节数和 SHA256（排除 `node_modules`），并核对云端状态/超时。`success=true`、预览二维码或本地测试都不能替代回读 MATCH。
 
 > ⚠️ 写脚本读文件时不要用 `Get-Content -Raw`：Windows PowerShell 5.1 会把无 BOM 的 UTF-8 当 GBK 解码。
 > 用 `[IO.File]::ReadAllText($path, [Text.Encoding]::UTF8)`，并且两个解释器各跑一遍。见 `docs/90` 坑 8。

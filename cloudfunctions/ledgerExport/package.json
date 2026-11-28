@@ -5,6 +5,7 @@
   "main": "index.js",
   "dependencies": {
     "exceljs": "4.4.0",
+    "jszip": "3.10.2",
     "wx-server-sdk": "~2.6.3"
   }
 }

@@ -8,12 +8,23 @@ const a04Session = require('../../../utils/session-state');
 Page({
   onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) }); },
 
-  data: { role: '', agentName: '', loading: true, agentCode: null, agentCodeImage: '', agentCodeNote: '', referral: null, referralImage: '', referralNote: '', errorText: '' },
+  data: { role: '', agentName: '', loading: true, agentCode: null, agentCodeImage: '', agentCodeNote: '', plan: null, subscriptionRequired: false,
+    referral: null, referralImage: '', referralNote: '', errorText: '' },
   onLoad() {
     const role = roleOf('');
     this.setData({ role, agentName: session.agentName() });
-    this._unwatch = session.watchPage(this, () => { this._referralToken = ''; this.setData({ agentCode: null, agentCodeImage: '', referral: null, referralImage: '', errorText: '身份已变化，请重新进入', loading: false }); });
+    this._unwatch = session.watchPage(this, () => { this._referralToken = ''; this.setData({ agentCode: null, agentCodeImage: '', plan: null, subscriptionRequired: false,
+      referral: null, referralImage: '', errorText: '身份已变化，请重新进入', loading: false }); });
     if (!['staff', 'sales', 'finance', 'admin'].includes(role)) { this.setData({ loading: false, errorText: '当前身份无权查看代理码' }); return; }
+    return role === 'sales' ? this.loadReferral() : this.loadCode(true);
+  },
+  onSessionReady() {
+    const role = roleOf('');
+    this.setData({ role, agentName: session.agentName(), loading: true, errorText: '' });
+    if (!['staff', 'sales', 'finance', 'admin'].includes(role)) {
+      this.setData({ loading: false, errorText: '当前身份无权查看代理码' });
+      return Promise.resolve(false);
+    }
     return role === 'sales' ? this.loadReferral() : this.loadCode(true);
   },
   onUnload() { this._unloaded = true; this._referralToken = ''; if (this._unwatch) this._unwatch(); },
@@ -40,11 +51,14 @@ Page({
     const seq = this._loadSeq = (this._loadSeq || 0) + 1;
     this.setData({ loading: true, errorText: '', agentCodeImage: '', agentCodeNote: '' });
     try {
-      const data = await call('agentCode', { action: 'status' });
+      const data = this.data.role === 'admin'
+        ? await call('agentCode', { action: 'planStatus', schemaVersion: 2, contextToken: session.authState().contextToken })
+        : await call('agentCode', { action: 'status' });
       if (!session.alive(this, ticket) || seq !== this._loadSeq) return;
       const view = data && data.code;
       this.setData({ agentCode: { hasCode: !!view, code: view && view.code || '', tenantName: session.agentName(), expired: !!view && view.expired === true,
-        expiresText: !view ? '还没有发码' : view.expired ? '已过期，不可作为有效码' : view.infinite ? '无限期' : Number(view.daysLeft || 0) + ' 天后到期' } });
+        expiresText: !view ? '还没有发码' : view.expired ? '已过期，不可作为有效码' : view.infinite ? '无限期' : Number(view.daysLeft || 0) + ' 天后到期' },
+        plan: data && data.plan || null, subscriptionRequired: !!(data && data.subscriptionRequired) });
       if (withImage && view && view.code && !view.expired) await this.loadImage(view.code, seq);
       else if (!view || view.expired) this.setData({ agentCodeNote: '二维码暂不可用，请重试；旧图可能过期' });
     } catch (e) {
@@ -69,9 +83,13 @@ Page({
     const code = this.data.agentCode && this.data.agentCode.code;
     if (code) wx.setClipboardData({ data: code, success: () => wx.showToast({ title: '代理码已复制', icon: 'success' }) });
   },
+  onOpenPlan() {
+    if (this.data.role !== 'admin') return;
+    wx.navigateTo({ url: '/pages/admin/agent-plan/agent-plan' });
+  },
   onCopyReferral() { if (this.data.role === 'sales' && this.data.referral && this.data.referral.publicCode) wx.setClipboardData({ data: this.data.referral.publicCode }); },
   onShareAppMessage() {
-    if (this.data.role !== 'sales' || !this._referralToken || !this.data.referral) return { title: '绿创', path: '/pages/index/index' };
-    return { title: '绿创 · 专属推广', path: '/pages/index/index?c=' + encodeURIComponent(this.data.referral.publicCode) + '&referralToken=' + encodeURIComponent(this._referralToken) };
+    if (this.data.role !== 'sales' || !this._referralToken || !this.data.referral) return { title: '磊记', path: '/pages/index/index' };
+    return { title: '磊记 · 专属推广', path: '/pages/index/index?c=' + encodeURIComponent(this.data.referral.publicCode) + '&referralToken=' + encodeURIComponent(this._referralToken) };
   },
 });

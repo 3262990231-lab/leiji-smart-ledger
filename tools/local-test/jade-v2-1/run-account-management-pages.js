@@ -206,11 +206,11 @@ test('V21-N03', 'employeeRef 详情：按ID一次取对人、能力驱动、非�
   assert.strictEqual(q.data.notFound, true); assert.strictEqual(q.data.loading, false, '缺ID不冒充完成');
   assert.strictEqual(calls.filter(c => c.action === 'employeeDetailV2').length, detailsBefore.length + 1, '缺ID不多取');
 });
-test('V21-N06', '注册四路可区分（user/owner×手机/微信）；微信拒绝创建0；owner 无资格只开通', async () => {
+test('V21-N06', '手机号注册两身份可区分；微信单独入口禁用；owner 无资格只开通', async () => {
   // R4: 真实组件/身份页/首次资料页；服务端响应仅契约替身，不代表云端建号证据。
   const entry = require('./run-r4-entry-pages');
   const ledger = [];
-  for (const method of ['phoneCode', 'wechat']) for (const identity of ['user', 'owner']) {
+  for (const method of ['phoneCode']) for (const identity of ['user', 'owner']) {
     const s = entry.world(), c = entry.component(s);
     const device = crypto.randomBytes(32).toString('hex'), revoke = crypto.randomBytes(32).toString('hex');
     let created = 0;
@@ -242,37 +242,41 @@ test('V21-N06', '注册四路可区分（user/owner×手机/微信）；微信�
       if (d.action === 'resumeDevice') return s.ok(s.short(identity, s.current.nextStep));
       if (d.action === 'refreshContext') return s.ok(s.context('user', { identity: 'account', role: null, tenant: null,
         nextIdentity: identity, routeState: identity === 'user' ? 'needsBinding' : 'needsActivation' }));
+      if (d.action === 'bootstrapOwner') return s.ok({ contractRevision: '2.1-r6', tenantId: 'owner-tenant', entitlement: { state: 'active' },
+        publicCode: 'OWN123', planCode: 'free', planName: '免费版', memberLimit: 10, activeMemberCount: 0, nextIdentity: 'owner' });
+      if (d.action === 'switchIdentity') return s.ok(Object.assign(s.context('admin', { sessionToken: 'owner-session' }), {
+        identityResume: { state: 'synchronized', grantId: 'owner-grant', selectedIdentity: 'owner' } }));
       return s.fail('INVALID_PARAM');
     };
-    if (method === 'phoneCode') { await c.onSendCode(); c.onCodeInput({ detail: { value: '123456' } }); await c.onSubmit(); }
-    else await c.onWechatLogin();
+    c.setData({ smsAvailable: true }); c.setMode('sms'); await c.onSendCode(); c.onCodeInput({ detail: { value: '123456' } }); await c.onSubmit();
     assert.strictEqual(created, 1);
     assert.strictEqual(s.nav.at(-1).url, '/pages/account/identity/identity');
     assert(!s.session.authState().contextToken && !s.app.globalData.role, '认证只建基础账号，不授予经营资格');
     const pick = entry.page(s, 'pages/account/identity/identity.js'); await pick.ready;
-    if (identity === 'user') pick.onPickUser(); else pick.onPickOwner();
-    await pick.onContinue();
+    s.modal = { confirm: true };
+    await pick.pick(identity);
     assert.strictEqual(s.nav.at(-1).url, '/pages/account/onboarding/onboarding');
     assert(!s.session.authState().contextToken && !s.app.globalData.role);
     const profile = entry.page(s, 'pages/account/onboarding/onboarding.js'); await profile.ready;
     profile.setData({ displayName: '测试称呼', contactPhone: '', shopName: '测试门店', shopAddress: '', tenantDisplayName: '测试代理' });
     await profile.onSave();
-    const destination = identity === 'user' ? '/pages/account/bind/bind' : '/pages/account/activation/activation';
-    assert.strictEqual(s.nav.at(-1).url, destination, '无资格仅绑定/开通，不进入经营首页');
-    assert(!s.app.globalData.role && !s.session.authState().tenant);
+    const destination = identity === 'user' ? '/pages/account/bind/bind' : '/pages/admin/agent-code/agent-code?setup=1';
+    assert.strictEqual(s.nav.at(-1).url, destination, '客户进入绑定；老板自动建立免费代理并进入代理码页');
+    if (identity === 'user') assert(!s.app.globalData.role && !s.session.authState().tenant);
+    else assert.strictEqual(s.session.authState().role, 'admin');
     const actions = s.calls.map(x => x.data.action);
-    assert.deepStrictEqual(actions, (method === 'phoneCode' ? ['sendCode'] : []).concat([
-      'loginOrRegister', 'getOnboarding', 'selectEntryIdentity', 'getOnboarding', 'completeIdentityProfile', 'enableDeviceResume', 'resumeDevice', 'refreshContext']));
+    assert.deepStrictEqual(actions, ['sendCode'].concat([
+      'loginOrRegister', 'getOnboarding', 'selectEntryIdentity', 'getOnboarding', 'completeIdentityProfile', 'enableDeviceResume', 'resumeDevice', 'refreshContext',
+      ...(identity === 'owner' ? ['bootstrapOwner', 'switchIdentity'] : [])]));
     ledger.push({ method, identity, destination, actions }); c.close();
   }
-  assert.strictEqual(new Set(ledger.map(x => x.method + ':' + x.identity)).size, 4);
-  // 未主动授权只切方式零请求；微信认证拒绝后零建号、零后续资料写/导航。
+  assert.strictEqual(new Set(ledger.map(x => x.method + ':' + x.identity)).size, 2);
+  // 旧微信独立方式不再可切换、无回调入口且零请求。
   const refused = entry.world(), rc = entry.component(refused); let refusedCreates = 0;
-  rc.setMode('wechat'); assert.strictEqual(refused.calls.length, 0);
-  refused.handler = d => { if (d.action === 'loginOrRegister') return refused.fail('AUTH_FAILED', '微信授权未完成'); refusedCreates++; return refused.fail('INVALID_PARAM'); };
-  await rc.onWechatLogin();
-  assert.strictEqual(refusedCreates, 0); assert.strictEqual(refused.count('loginOrRegister'), 1);
-  assert(rc.data.errorMessage && !refused.session.authState().sessionToken);
+  rc.setMode('wechat');
+  assert.strictEqual(refused.calls.length, 0); assert.strictEqual(refusedCreates, 0);
+  assert.strictEqual(typeof rc.onWechatLogin, 'undefined');
+  assert.notStrictEqual(rc.data.mode, 'wechat');
   assert.strictEqual(refused.nav.length, 0); rc.close();
   const sms = entry.world(), sc = entry.component(sms);
   sms.handler = () => sms.fail('SERVICE_UNAVAILABLE', '验证服务未配置');
@@ -403,7 +407,8 @@ test('V21-N41/42', '代理码：工具行装饰QR 0；刷新先读权威状态�
   let serverCode = 'ZZZZZZ', expired = false, failImage = false;
   s.handler = async (n, d) => {
     acts.push(d.action);
-    if (d.action === 'status') return { code: serverCode ? { code: serverCode, infinite: true, expired } : null };
+    if (d.action === 'planStatus') return { code: serverCode ? { code: serverCode, infinite: true, expired } : null,
+      plan: { planCode: 'free', planName: '免费版', memberLimit: 10, activeMemberCount: 0, remaining: 10, periodEndAt: null } };
     if (d.action === 'image') {
       imageCodes.push(d.code);
       if (failImage) throw Object.assign(Error('synthetic image failure'), { code: 'NETWORK_ERROR' });
@@ -412,9 +417,9 @@ test('V21-N41/42', '代理码：工具行装饰QR 0；刷新先读权威状态�
     throw Object.assign(Error('Unexpected ' + d.action), { code: 'UNEXPECTED_ACTION' });
   };
   const p = s.page('pages/admin/agent-code/agent-code.js'); await p.onLoad();
-  assert.deepStrictEqual(acts, ['status', 'image']);
+  assert.deepStrictEqual(acts, ['planStatus', 'image']);
   await p.onRefresh();
-  assert.deepStrictEqual(acts, ['status', 'image', 'status', 'image'], '每次人工刷新先取权威状态');
+  assert.deepStrictEqual(acts, ['planStatus', 'image', 'planStatus', 'image'], '每次人工刷新先取权威状态');
   assert.strictEqual(acts.filter(a => a === 'image').length, 2, '明确刷新一次 1 请求');
   assert.strictEqual(p.data.agentCode.code, 'ZZZZZZ', '公开码不轮换');
   serverCode = 'NEW123'; await p.onRefresh();
@@ -429,7 +434,7 @@ test('V21-N41/42', '代理码：工具行装饰QR 0；刷新先读权威状态�
   serverCode = ''; await p.onRefresh();
   assert.strictEqual(imageCodes.length, images, '过期或无有效码不取图');
   assert.strictEqual(p.data.agentCodeImage, '', '无图不渲染假图');
-  assert(acts.every(action => action === 'status' || action === 'image'), '刷新不得签发/轮换/写码');
+  assert(acts.every(action => action === 'planStatus' || action === 'image'), '刷新不得签发/轮换/写码');
   p.onUnload();
 });
 test('V21-N44', '专属仅sales（带码+token）；普通分享无敏感参数', () => {

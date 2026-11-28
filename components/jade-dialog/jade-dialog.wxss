@@ -97,6 +97,11 @@
   margin-top: 16px;
 }
 
+.jade-dialog__actions--single .jade-dialog__btn {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
 .jade-dialog__btn {
   flex: 1 1 0;
   display: flex;

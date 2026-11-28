@@ -1,81 +1,14 @@
-<view class="jade jade--user jade--layer {{theme === 'night' ? 'jade--night' : ''}} ae-register">
-  <top-nav jade="{{true}}" tone="jade" title="注册账号" />
-  <view class="ae-register__page">
-    <button class="ae-register__back" bindtap="onBack" disabled="{{submitting}}">‹ 返回</button>
-    <brand-mark />
-    <view class="ae-register__title">注册账号</view>
-    <view class="ae-register__note">{{pendingRegistration ? '已完成本人验证；请补齐以下用户名、密码和资料后继续。' : '使用用户名和密码创建基础账号；不会自动取得绑定或经营权限。'}}</view>
-
-    <view wx:if="{{loading}}" class="ae-register__note">正在读取注册配置…</view>
-    <view wx:if="{{notice}}" class="ae-register__note" role="status">{{notice}}</view>
-    <button wx:if="{{pendingRegistration && !loading}}" class="ae-register__reload" bindtap="onReloadState" disabled="{{submitting}}">重新读取账号状态</button>
-
-    <block wx:if="{{!loading}}">
-      <view class="ae-register__card">
-        <view class="ae-register__section">登录凭证</view>
-        <label>用户名 · 必填</label>
-        <input value="{{username}}" aria-label="用户名，必填，2至24位，仅含中文、字母、数字和下划线" data-field="username" bindinput="onInput" maxlength="24" placeholder="2—24 位，仅中文、字母、数字和下划线" disabled="{{submitting || writePending}}" />
-        <view class="ae-register__hint">可使用中文、字母、数字和下划线；英文字母不区分大小写。</view>
-        <block wx:for="{{inputEpochs}}" wx:key="*this">
-          <label>密码 · 必填</label>
-          <input password="{{true}}" aria-label="密码，必填，6至64个字符" data-field="password" bindinput="onInput" maxlength="64" placeholder="6—64 个字符，不自动去除空格" disabled="{{submitting || writePending}}" />
-          <label>确认密码 · 必填</label>
-          <input password="{{true}}" aria-label="确认密码，必填，须与密码一致" data-field="passwordRepeat" bindinput="onInput" maxlength="64" placeholder="再次输入密码" disabled="{{submitting || writePending}}" />
-        </block>
-      </view>
-
-      <view class="ae-register__card">
-        <view class="ae-register__section">使用身份</view>
-        <view class="ae-register__identities" role="radiogroup" aria-label="选择使用身份">
-          <view class="ae-register__identity {{identity === 'user' ? 'ae-register__identity--on' : ''}}" data-identity="user" bindtap="onIdentity" role="radio" aria-checked="{{identity === 'user'}}" aria-disabled="{{submitting || writePending}}">
-            <view class="ae-register__identity-head"><text>客户</text><text>{{identity === 'user' ? '已选择' : '选择'}}</text></view>
-            <view class="ae-register__hint">用油申报与查看进度</view>
-          </view>
-          <view class="ae-register__identity {{identity === 'owner' ? 'ae-register__identity--on' : ''}}" data-identity="owner" bindtap="onIdentity" role="radio" aria-checked="{{identity === 'owner'}}" aria-disabled="{{submitting || writePending}}">
-            <view class="ae-register__identity-head"><text>老板</text><text>{{identity === 'owner' ? '已选择' : '选择'}}</text></view>
-            <view class="ae-register__hint">开通代理并管理业务；选择不等于已开通</view>
-          </view>
-        </view>
-      </view>
-
-      <view class="ae-register__card">
-        <view class="ae-register__section">个人资料</view>
-        <label>个人称呼 · 必填</label>
-        <input value="{{displayName}}" aria-label="个人称呼，必填，1至50个字" data-field="displayName" bindinput="onInput" maxlength="50" placeholder="1—50 个字" disabled="{{submitting || writePending}}" />
-        <label>联系手机 · 选填</label>
-        <input value="{{contactPhone}}" aria-label="联系手机，选填，留空或11位数字" data-field="contactPhone" bindinput="onInput" type="number" maxlength="11" placeholder="留空或填写 11 位数字" disabled="{{submitting || writePending}}" />
-        <view wx:if="{{entryPhone}}" class="ae-register__hint">已从本次登录入口带入，可直接修改。</view>
-        <view class="ae-register__hint">联系手机只作资料，不会自动成为登录手机号或验证凭证。</view>
-      </view>
-
-      <view class="ae-register__card" wx:if="{{identity === 'user'}}">
-        <view class="ae-register__section">客户资料</view>
-        <label>门店 / 姓名 · 必填</label>
-        <input value="{{shopName}}" aria-label="门店或姓名，必填，1至30个字" data-field="shopName" bindinput="onInput" maxlength="30" placeholder="1—30 个字" disabled="{{submitting || writePending}}" />
-        <label>门店地址 · 选填</label>
-        <textarea value="{{shopAddress}}" aria-label="门店地址，选填，不超过60个字" data-field="shopAddress" bindinput="onInput" maxlength="60" placeholder="不超过 60 个字" disabled="{{submitting || writePending}}" />
-      </view>
-      <view class="ae-register__card" wx:elif="{{identity === 'owner'}}">
-        <view class="ae-register__section">代理资料</view>
-        <label>代理名称 · 必填</label>
-        <input value="{{tenantDisplayName}}" aria-label="代理名称，必填，1至50个字" data-field="tenantDisplayName" bindinput="onInput" maxlength="50" placeholder="1—50 个字" disabled="{{submitting || writePending}}" />
-        <view class="ae-register__hint">这里只保存资料草稿，仍需在下一步核实开通资格。</view>
-      </view>
-
-      <view class="ae-register__card">
-        <view class="ae-register__section">正式条款</view>
-        <view wx:if="{{termsAvailable}}" class="ae-register__terms" selectable="{{true}}">{{termsText}}</view>
-        <view wx:if="{{termsAvailable}}" class="ae-register__terms ae-register__terms--privacy" selectable="{{true}}">{{privacyText}}</view>
-        <view wx:else class="ae-register__error">正式服务条款或隐私政策未配置，不能创建新账号。</view>
-        <checkbox-group bindchange="onConsent">
-          <label class="ae-register__consent"><checkbox value="accepted" checked="{{consentAccepted}}" disabled="{{submitting || writePending || !termsAvailable}}" color="#2D6A55" />我已阅读并同意以上正式服务条款与隐私政策</label>
-        </checkbox-group>
-      </view>
-
-      <button class="ae-register__submit" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting || writePending || !optionsReady || !termsAvailable}}">{{submitting ? '提交中…' : (writePending ? '结果待核实' : '创建基础账号')}}</button>
-      <view wx:if="{{errorMessage}}" class="ae-register__error" role="alert">{{errorMessage}}</view>
-      <view class="ae-register__hint">明确失败且未创建账号时会保留已填密码；成功或结果未知时会清除秘密。不会自动重发。</view>
-    </block>
-    <view class="ae-register__safe"></view>
+<view class="jade jade--user jade--layer {{theme === 'night' ? 'jade--night' : ''}}">
+  <top-nav jade="{{true}}" tone="jade" title="注册" />
+  <view class="page jade-page">
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-title">注册</view>
+      <view class="jade-main-note">账号由手机号验证后创建，手机号是唯一登录凭证；不再设置用户名和密码。</view>
+    </view>
+    <view class="jade-main-work">
+      <view class="jade-main-panel"><view class="jade-main-note">{{message}}</view></view>
+      <button class="jade-main-link" bindtap="onBack">返回登录入口</button>
+      <view class="jade-safe-end"></view>
+    </view>
   </view>
 </view>

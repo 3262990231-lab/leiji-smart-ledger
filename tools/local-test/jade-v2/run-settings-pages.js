@@ -181,7 +181,7 @@ function assertBrandPreserved(overrides) {
     'pages/admin/customer-assign/customer-assign', 'pages/sales/customers/customers', 'pages/staff/note-edit/note-edit'];
   for (const route of routes) {
     const page = o.pages && Object.prototype.hasOwnProperty.call(o.pages, route) ? o.pages[route] : read(route + '.wxml');
-    assert(!/绿创\s*[·，]|<image\b/i.test(page), route + ' no second brand/image');
+    assert(!/磊记\s*[·，]|<image\b/i.test(page), route + ' no second brand/image');
     for (const width of [320, 375, 390, 430]) for (const night of [false, true]) {
       const parent = (page.match(/<view\b[^>]*class="([^"]+)"/) || [])[1];
       assert(parent, route + ' root exists');
@@ -207,10 +207,10 @@ function assertBrandPreserved(overrides) {
   const theme = session.themeOf();
   try {
     session.setTheme('light'); def.lifetimes.attached.call(c);
-    assertEq(c.data.name, '绿创', 'default brand text'); assertEq(c.data.readingName, '绿创', 'default reading');
+    assertEq(c.data.name, '磊记', 'default brand text'); assertEq(c.data.readingName, '磊记', 'default reading');
     assertEq(c.data.textStyle, 'color:' + CONFIG.THEME.jade.brand + ';', 'light brand color');
     c.data.agentName = '  测试代理  '; def.observers['agentName, tone'].call(c);
-    assertEq(c.data.name, '绿创 · 测试代理', 'agent brand text'); assertEq(c.data.readingName, '绿创，测试代理', 'agent reading');
+    assertEq(c.data.name, '磊记 · 测试代理', 'agent brand text'); assertEq(c.data.readingName, '磊记，测试代理', 'agent reading');
     session.setTheme('night'); def.pageLifetimes.show.call(c);
     assertEq(c.data.a04NightClass, 'jade--night', 'show refreshes night class');
     assertEq(c.data.textStyle, 'color:' + require(path.join(ROOT,'utils/jade-theme')).getTokens('night').text + ';', 'night brand color');
@@ -233,7 +233,7 @@ const FINAL_SEQUENCES = {
   'VIS-14': [seq('authAccount:refreshContext,authAccount:getContext,authAccount:updatePreferences,authAccount:getContext,authAccount:updatePreferences,authAccount:refreshContext,authAccount:getContext,authAccount:refreshContext,authAccount:getContext,authAccount:updatePreferences')],
   'VIS-14b': [seq('authAccount:refreshContext,authAccount:getContext,authAccount:updatePreferences')],
   'VIS-17': [seq('tenantSettings:publicInfo,tenantSettings:publicInfo,tenantSettings:publicInfo')],
-  'VIS-18': [[]], 'CUS-05': [[]],
+  'VIS-18': [[]], 'CUS-05': [seq('authAccount:refreshContext,tenantSettings:get')],
   'AUTH-03': [seq('authAccount:refreshContext,authAccount:getContext')],
   'AUTH-04': [seq('authAccount:refreshContext,authAccount:getProfile,authAccount:updatePersonalProfile,authAccount:updateServiceProfile,authAccount:getProfile,authAccount:updateServiceProfile,authAccount:updateServiceProfile')],
   'UNT-01': [seq('authAccount:refreshContext,tenantSettings:get')],
@@ -382,7 +382,7 @@ function defaultHandler(opt) {
       }
       if (data.action === 'get') {
         return conf.tenantGet ? conf.tenantGet(data)
-          : ok({ defaultRequestUnit: 'yuan', version: 1, tenant: { tenantId: 't-1' } });
+          : ok({ defaultRequestUnit: 'yuan', version: 1, tenant: { tenantId: 't-1' }, publicAgentCode: 'ABC123' });
       }
       if (data.action === 'update') {
         return conf.tenantUpdate ? conf.tenantUpdate(data)
@@ -417,13 +417,11 @@ function defaultHandler(opt) {
 
 const EXPECTED_ROUTES = [
   "pages/index/index",
-  "pages/workbench/workbench",
   "pages/register/register",
   "pages/user/home/home",
   "pages/user/service/service",
   "pages/user/request/request",
   "pages/user/progress/progress",
-  "pages/staff/schedule/schedule",
   "pages/staff/requests/requests",
   "pages/staff/requests/detail",
   "pages/staff/record/record",
@@ -432,11 +430,10 @@ const EXPECTED_ROUTES = [
   "pages/finance/ledger-detail/ledger-detail",
   "pages/admin/users/users",
   "pages/admin/agent-code/agent-code",
+  "pages/admin/agent-plan/agent-plan",
   "pages/admin/user-detail/user-detail",
   "pages/account/login/login",
   "pages/account/register/register",
-  "pages/account/recover/recover",
-  "pages/account/security/security",
   "pages/account/identity/identity",
   "pages/account/bind/bind",
   "pages/account/activation/activation",
@@ -460,7 +457,7 @@ const EXPECTED_ROUTES = [
   "pages/account/onboarding/onboarding"
 ];
 function assertRouteTable(pages, registered) {
-  assertEq(pages.length,42,'accepted42 routes'); assertEq(new Set(pages).size,pages.length,'no duplicate routes');
+  assertEq(pages.length,39,'accepted39 routes'); assertEq(new Set(pages).size,pages.length,'no duplicate routes');
   assertEq(pages,EXPECTED_ROUTES,'exact accepted route inventory including onboarding');
   assertEq(registered,pages,'registry exact same order');
   for(const rel of pages)for(const ext of ['js','json','wxml','wxss'])assert(fs.statSync(path.join(ROOT,rel+'.'+ext)).size>0,rel+' '+ext+' exists');
@@ -500,7 +497,7 @@ tests.push(test('VIS-14b', '失败不乐观改色；冲突重读后用户再操�
   return 'conflict read5→manual write; missing/null no writes; old response writes neither new account nor old preference';
 }));
 
-tests.push(test('VIS-17', '公开联系与空白：publicInfo 失败零虚构；邮箱精确复制；about 留空', async function () {
+tests.push(test('VIS-17', '公开联系与三胶囊：publicInfo 失败零虚构；邮箱精确复制；了解我们展示代理与账务摘要', async function () {
   resetWorld('user', 'u1');
   // 失败态：publicInfo 拒绝 → 错误显示、零虚构、零复制
   state.handler = defaultHandler({ publicInfo: function () { return fail('FORBIDDEN', '没有权限执行该操作'); } });
@@ -529,11 +526,13 @@ tests.push(test('VIS-17', '公开联系与空白：publicInfo 失败零虚构；
   await flush();
   assert(page.data.email !== 'wrong@example.com', '不展示异常值');
   assert(page.data.loadError !== '', '异常有说明');
-  // about 空白页（A01 交付）：内容为空、零电话字段
+  // 了解我们：三个同款大胶囊，分别展示代理、联系方式和累计账务。
   const about = read('pages/user/service/service.wxml');
-  assert(about.indexOf('jade-blank') !== -1, '了解我们留空');
+  assert(about.indexOf('about-capsules') !== -1, '三胶囊容器');
+  assert((about.match(/class="jade-kpi about-capsule/g) || []).length === 3, '恰好三个胶囊');
+  for (const label of ['当前代理', '代理联系方式', '总消费', '已支付（含券）', '待缴清']) assert(about.indexOf(label) !== -1, label + ' 可见');
   assert(about.indexOf('电话') === -1 && about.indexOf('tel') === -1, 'about 零电话/宣传');
-  return '失败零虚构→邮箱精确复制→异常如实失败；about 留空（新租户 0 示例数据服务端保证）';
+  return '失败零虚构→邮箱精确复制→异常如实失败；了解我们三胶囊齐全';
 }));
 
 // ===== VIS-18 大字体/键盘/安全区静态前提 =====
@@ -549,13 +548,13 @@ tests.push(test('VIS-18', '大字体/键盘/安全区静态前提：六页零页
   assertBrandPreserved();
   const pwxml = read(pageFile('profile', 'wxml'));
   assert(pwxml.indexOf('jade-main-input') !== -1, '输入用统一类');
-  assert(pwxml.indexOf('bindtap="onSave"') > pwxml.indexOf('id="personalPhone"'), '个人保存按钮在个人输入之后');
+  assert(pwxml.indexOf('bindtap="onSave"') > pwxml.indexOf('id="personalName"'), '个人保存按钮在个人输入之后');
   assert(pwxml.indexOf('bindtap="onSaveService"') > pwxml.indexOf('id="shopPhone"'), '服务保存按钮在服务输入之后');
   return '六页静态前提达标；四宽/键盘/系统字体/真机（W/D）未执行，归 X 与需求方';
 }));
 
 // ===== CUS-05 推广绑定（页面层）=====
-tests.push(test('CUS-05', '五岗位普通分享：0 云请求、path 固定、零自动消息（N43；sales 专属在码页）', async function () {
+tests.push(test('CUS-05', '五岗位主动分享：老板默认带公开代理码，其他身份裸路径，零自动消息', async function () {
   for (const role of ['user', 'staff', 'sales', 'finance', 'admin']) {
     resetWorld(role, role + '-1');
     state.handler = defaultHandler();
@@ -563,8 +562,9 @@ tests.push(test('CUS-05', '五岗位普通分享：0 云请求、path 固定、�
     await flush();
     assertEq(page.data.available, true, '普通分享可用（' + role + '）');
     const share = page.onShareAppMessage();
-    assertEq(share.path, '/pages/index/index', 'path 固定不带参数（' + role + '）');
-    assertEq(state.cloudCalls.length, 0, '普通分享零云请求（' + role + '）');
+    const owner = role === 'admin';
+    assertEq(share.path, owner ? '/pages/index/index?c=ABC123' : '/pages/index/index', '分享路径（' + role + '）');
+    assertEq(callsOf('tenantSettings', 'get').length, owner ? 1 : 0, '仅老板读取公开代理码（' + role + '）');
     assertEq(state.shareApiCalls, 0, '零自动分享 API（' + role + '）');
   }
   const wxml = read(pageFile('recommend', 'wxml'));
@@ -573,8 +573,9 @@ tests.push(test('CUS-05', '五岗位普通分享：0 云请求、path 固定、�
   const src = read(pageFile('recommend', 'js')) + wxml;
   assert(src.indexOf('referralCode') === -1, '普通分享无 referralCode');
   assert(src.indexOf('现金') === -1 && src.indexOf('奖励') === -1 && src.indexOf('佣金') === -1, '零金钱承诺字段');
-  assert(src.indexOf('c=') === -1 && src.indexOf('grant') === -1, '分享源码无敏感参数拼接');
-  return '五岗位：0 请求/固定 path/零自动/零金钱承诺；sales 专属推广保留在码页（N44 侧）';
+  assert(src.includes("'/pages/index/index?c=' + code") && src.indexOf('grant') === -1, '仅拼接公开代理码');
+  assert(src.includes('[A-Z0-9]{6}'), '公开代理码格式受校验');
+  return '五岗位主动分享；仅老板读公开码并带 c=；无 referralToken/grant/自动分享';
 }));
 
 // ===== AUTH-03 缓存隔离 =====
@@ -588,14 +589,24 @@ tests.push(test('AUTH-03', '账号偏好隔离；真实上下文切身份先清�
   assertEq(old.data.tenantText,'');assertEq(old.data.isManager,false);assertEq(old.data.nightClass,'');assertEq(session.themeOf('u2'),'');return 'same-account role retained preference; other account independent; old private name/theme not restored';
 }));
 
-tests.push(test('AUTH-04', '分区字段与凭证不变；冲突核对/取消/采用零写，用户再保存真实版本新键', async function () {
+tests.push(test('AUTH-04', '个人称呼可写、登录手机号只读验证；冲突核对/取消/采用零写，用户再保存真实版本新键', async function () {
   resetWorld('user','u1');state.handler=defaultHandler();const page=instantiate('pages/common/profile/profile.js');await flush();
-  assertEq(page.data.form.displayName,'老李');assertEq(page.data.form.contactPhone,'13800138000');assertEq(page.data.hasService,true);assertEq(page.data.serviceForm.shopName,'A店');assertEq(page.data.maskedCredentialPhone,'138****8000');
-  const w=read(pageFile('profile','wxml'));assert(w.includes('联系手机与门店手机不会改变用于登录的手机号。'));assert(w.includes('wx:if="{{hasService}}"'));assert(w.includes('data-area="agent"'),'agent partition retained');
-  page.onInput({currentTarget:{dataset:{field:'contactPhone'}},detail:{value:'1380013800'}});await page.onSave();assertEq(callsOf('authAccount','updatePersonalProfile').length,0);assertEq(page.data.errorMessage,'手机号应为 11 位数字');
-  page.onInput({currentTarget:{dataset:{field:'contactPhone'}},detail:{value:'13900000011'}});await page.onSave();
-  const personal=callsOf('authAccount','updatePersonalProfile')[0].data;assertEq(personal.displayName,'老李');assertEq(personal.contactPhone,'13900000011');assertEq(personal.expectedVersion,3);assert(personal.version===undefined);assert(/^[A-Za-z0-9_-]{16,128}$/.test(personal.clientRequestId));
-  for(const k of ['password','credentialPhone','phoneE164','code','challengeId','sessionToken','tenantDisplayName'])assert(personal[k]===undefined,'personal excludes '+k);assert(page.data.savedMessage.includes('凭证手机号不变'));
+  assertEq(page.data.form.displayName,'老李');assertEq(page.data.hasService,true);assertEq(page.data.serviceForm.shopName,'A店');assertEq(page.data.maskedCredentialPhone,'138****8000');
+  const w=read(pageFile('profile','wxml'));
+  assert(w.includes('手机号是唯一登录凭证，更换时必须通过微信官方手机号验证。'));
+  assertEq(page.data.profileSections.personal, true, '个人资料默认展开');
+  assertEq(page.data.profileSections.business, true, '门店与代理资料默认展开');
+  assert(w.includes('open-type="getPhoneNumber"')&&w.includes('bindgetphonenumber="onChangePhone"'),'verified phone-change control');
+  const phoneInputs=w.match(/<(?:input|textarea)\b[^>]*data-field="contactPhone"[^>]*>/g)||[];
+  assert(phoneInputs.length>0&&phoneInputs.every(tag=>tag.includes('data-area="service"')),'personal phone has no free input');
+  assert(w.includes('wx:if="{{hasService}}"'));assert(w.includes('data-area="agent"'),'agent partition retained');
+  page.onInput({currentTarget:{dataset:{field:'contactPhone'}},detail:{value:'13900000011'}});
+  await page.onSave();
+  const personal=callsOf('authAccount','updatePersonalProfile')[0].data;
+  assertEq(personal.displayName,'老李');assert(!Object.prototype.hasOwnProperty.call(personal,'contactPhone'),'personal save cannot change login phone');
+  assertEq(personal.expectedVersion,3);assert(personal.version===undefined);assert(/^[A-Za-z0-9_-]{16,128}$/.test(personal.clientRequestId));
+  for(const k of ['password','credentialPhone','phoneE164','code','challengeId','sessionToken','tenantDisplayName'])assert(personal[k]===undefined,'personal excludes '+k);assert(page.data.savedMessage.includes('登录手机号不变'));
+  assertEq(page.data.form.contactPhone,'13800138000','ignored personal-phone input must not mutate displayed form state');
   page.onInput({currentTarget:{dataset:{area:'service',field:'shopName'}},detail:{value:'B店'}});
   const remote={personalProfile:{displayName:'远端称呼',contactPhone:''},personalProfileVersion:4,serviceProfile:{shopName:'远端店',shopAddress:'远端路',contactPhone:''},serviceProfileVersion:9,maskedCredentialPhone:'138****8000',tenantDisplayName:'测试代理'};
   state.handler=defaultHandler({getProfile:()=>ok(remote),updateServiceProfile:()=>fail('VERSION_CONFLICT','资料已有更新')});await page.onSaveService();
@@ -607,7 +618,7 @@ tests.push(test('AUTH-04', '分区字段与凭证不变；冲突核对/取消/�
   state.handler=defaultHandler();await page.onSaveService();const second=callsOf('authAccount','updateServiceProfile')[1].data;assertEq(second.expectedVersion,9,'server remote version, not guessed3');assert(second.clientRequestId!==first.clientRequestId);assertEq(second.shopName,'B店');
   for(const k of ['password','credentialPhone','phoneE164','code','challengeId','sessionToken','tenantDisplayName'])assert(second[k]===undefined,'service excludes '+k);
   page.onInput({currentTarget:{dataset:{area:'service',field:'shopName'}},detail:{value:'C店'}});state.handler=defaultHandler({updateServiceProfile:()=>fail('FORBIDDEN','当前身份无权执行该操作')});await page.onSaveService();assert(page.data.errorMessage.includes('无权'));assertEq(page.data.serviceForm.shopName,'C店');
-  await page.onSaveAgent();assertEq(callsOf('tenantSettings','updateAgentProfile').length,0,'user cannot save agent partition');return 'personal3; service2 conflict→remote9→manual9/new-key; FORBIDDEN independent writable state; credential zero change';
+  await page.onSaveAgent();assertEq(callsOf('tenantSettings','updateAgentProfile').length,0,'user cannot save agent partition');return 'name3/phone-verification-only; service2 conflict→remote9→manual9/new-key; FORBIDDEN independent writable state';
 }));
 
 tests.push(test('UNT-01', '新默认与当次：null→选升 CAS0；再改元 CAS1；无变化零请求；staff/user 深链零请求；admin 放行', async function () {
@@ -761,15 +772,19 @@ tests.push(test('F-ENV-07', '信封：全调用 schemaVersion=2、保留字段 0
 }));
 
 // ===== NAV-ENTRY 入口去向与注册表 =====
-tests.push(test('NAV-ENTRY', '入口去向与退出守卫；完整42路由清单及同序实体文件', async function () {
+tests.push(test('NAV-ENTRY', '入口去向与退出守卫；完整39路由清单及同序实体文件', async function () {
   resetWorld('finance', 'f1');
   state.handler = defaultHandler();
   const mine = instantiate('pages/common/mine/mine.js');
   await flush();
-  mine.onOpenProfile(); mine.onOpenSecurity(); mine.onOpenContact(); mine.onOpenRecommend();
-  assertEq(state.navCalls.map(c => c.url), ['/pages/common/profile/profile', '/pages/account/security/security', '/pages/common/contact/contact', '/pages/common/recommend/recommend'], 'R2四路导航+原地夜间，共五项');
+  mine.onOpenProfile(); mine.onOpenContact(); mine.onOpenRecommend();
+  assertEq(state.navCalls.map(c => c.url), ['/pages/common/profile/profile', '/pages/common/contact/contact', '/pages/common/recommend/recommend'], 'profile/contact/recommend only');
   const mineXml = read(pageFile('mine','wxml'));
-  assert(mineXml.includes('bindchange="onNightChange"'), '夜间直接在我的切换');
+  assert(!mineXml.includes('账号安全')&&!mineXml.includes('迁移账号映射'),'retired account-security and migration entries stay hidden');
+  assert(!/onOpenSecurity|migration/.test(mineXml),'retired handlers are not rendered');
+  assert(mineXml.includes('夜间模式') && mineXml.includes('<switch checked="{{night}}"')
+    && mineXml.includes('bindchange="onNightChange"'), '单一夜间模式开关');
+  assert(!mineXml.includes('跟随系统') && !mineXml.includes('onThemePick') && !mineXml.includes('data-theme='), '三态与跟随系统已回撤');
   assert(!/onOpenUnitSettings|onOpenIdentity|onLogout/.test(mineXml), '经营单位/身份/退出不在我的');
   assertEq(callsOf('authAccount', 'logout').length, 0, 'mine 不直接撤销');
   // profile：身份入口 + 退出流（确认→logoutAccount→清会话→回登录）
@@ -815,8 +830,9 @@ tests.push(test('NAV-ENTRY', '入口去向与退出守卫；完整42路由清单
   assert(usersWxml.indexOf('data-part="manager-mine-entry"') !== -1, '入口在册');
   assert(usersWxml.indexOf('data-part="manager-mine-entry"') > usersWxml.indexOf('data-part="agent-code-entry"'), '入口在代理码之后');
   const appJson = JSON.parse(read('app.json')); assertRouteTable(appJson.pages, CONFIG.NAV.registeredPages);
+  for(const retired of ['pages/workbench/workbench','pages/staff/schedule/schedule','pages/account/security/security','pages/account/recover/recover','pages/admin/migration/migration'])assert(!appJson.pages.includes(retired),'retired route absent: '+retired);
   ALL_PAGES.forEach(function(name){assert(EXPECTED_ROUTES.includes('pages/common/'+name+'/'+name),'six common routes retained');});
-  return 'mine five links/logout guards/home-users; exact42 inventory, same order, no duplicate, all files';
+  return 'profile/contact/recommend; logout guards/home-users; exact39 inventory, retired routes absent, all files';
 }));
 
 // ---------- reportable case boundary ----------

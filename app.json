@@ -1,13 +1,11 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/workbench/workbench",
     "pages/register/register",
     "pages/user/home/home",
     "pages/user/service/service",
     "pages/user/request/request",
     "pages/user/progress/progress",
-    "pages/staff/schedule/schedule",
     "pages/staff/requests/requests",
     "pages/staff/requests/detail",
     "pages/staff/record/record",
@@ -15,13 +13,11 @@
     "pages/finance/ledger-stats/ledger-stats",
     "pages/finance/ledger-detail/ledger-detail",
     "pages/admin/users/users",
-    "pages/admin/migration/migration",
     "pages/admin/agent-code/agent-code",
+    "pages/admin/agent-plan/agent-plan",
     "pages/admin/user-detail/user-detail",
     "pages/account/login/login",
     "pages/account/register/register",
-    "pages/account/recover/recover",
-    "pages/account/security/security",
     "pages/account/identity/identity",
     "pages/account/bind/bind",
     "pages/account/activation/activation",
@@ -46,7 +42,7 @@
   ],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "绿创磊城",
+    "navigationBarTitleText": "磊记磊城",
     "navigationBarBackgroundColor": "#ffffff"
   },
   "style": "v2",

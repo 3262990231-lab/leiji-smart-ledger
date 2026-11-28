@@ -14,10 +14,9 @@
  */
 
 const { call } = require('../../../utils/cloud');
-const { roleOf } = require('../../../utils/nav');
+const { roleOf, landingUrl } = require('../../../utils/nav');
 const session = require('../../../utils/session-state');
 const statistics = require('../../../utils/statistics');
-const CONFIG = require('../../../utils/config');
 
 const VIEW_ROUTE = '/pages/staff/record/record';
 
@@ -27,6 +26,16 @@ function conditionOf(data) {
 
 function conditionKey(condition) {
   return JSON.stringify(condition);
+}
+
+function listFlags(items, loading, failed) {
+  const hasItems = !!(items && items.length);
+  return {
+    hasItems: hasItems,
+    showInitialLoading: !!loading && !hasItems,
+    showLoadError: !loading && !!failed && !hasItems,
+    showEmpty: !loading && !failed && !hasItems,
+  };
 }
 
 function mergeRows(current, incoming) {
@@ -44,6 +53,40 @@ function toLogin() {
   wx.redirectTo({ url: '/pages/account/login/login?reason=expired' });
 }
 
+function agentNameOf() {
+  const fromSession = session.agentName();
+  if (fromSession) return fromSession;
+  try {
+    const app = typeof getApp === 'function' ? getApp() : null;
+    const attr = app && app.globalData && app.globalData.attribution;
+    return session.usableAgentName(attr && attr.tenantName, attr && attr.publicAgentCode);
+  } catch (err) {
+    return '';
+  }
+}
+
+function formatUpdatedAt(value) {
+  if (value === null || value === undefined || value === '') return '';
+  const numeric = Number(value);
+  const date = Number.isFinite(numeric) && numeric > 0
+    ? new Date(numeric < 100000000000 ? numeric * 1000 : numeric)
+    : new Date(String(value));
+  if (Number.isNaN(date.getTime())) return '';
+  const now = new Date();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hm = String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+  return date.getFullYear() === now.getFullYear()
+    ? month + '月' + day + '日 ' + hm
+    : date.getFullYear() + '年' + month + '月' + day + '日';
+}
+
+function codeEntryOf(role) {
+  return role === 'sales'
+    ? { codeEntryTitle: '推广码', codeEntryNote: '给新客户扫你的专属推广码，首次绑定后归属你' }
+    : { codeEntryTitle: '代理码', codeEntryNote: '给客户扫码注册，自动归到本代理' };
+}
+
 
 const a04Theme = require('../../../utils/jade-theme');
 const a04Session = require('../../../utils/session-state');
@@ -51,9 +94,16 @@ Page({
   data: {
     navRole: 'staff',
     navActive: 'record',
-    icons: CONFIG.ICON,
+    agentName: '',
+    codeEntryTitle: '代理码',
+    codeEntryNote: '给客户扫码注册，自动归到本代理',
     loading: true,
+    forbidden: false,
     failed: false,
+    hasItems: false,
+    showInitialLoading: true,
+    showLoadError: false,
+    showEmpty: false,
     errorText: '',
     pageErrorText: '',
     pageErrorCursor: null,
@@ -70,15 +120,28 @@ Page({
     this._queryGeneration = 0;
     this._querySnapshot = conditionOf(this.data);
     this._unwatch = session.watchPage(this, () => this.clearIdentity());
-    this.setData({ navRole: roleOf('staff') });
+    const navRole = roleOf('staff');
+    this.setData(Object.assign({ navRole: navRole, agentName: agentNameOf() }, codeEntryOf(navRole)));
     if (!auth().contextToken) { toLogin(); return; }
     this.loadFirst();
   },
 
+  onSessionReady() {
+    const navRole = roleOf('staff');
+    this.setData(Object.assign({ navRole: navRole, agentName: agentNameOf() }, codeEntryOf(navRole)));
+    if (!auth().contextToken) return Promise.resolve(false);
+    return this.loadFirst();
+  },
+
   onReady() { session.restorePageScroll(this.pageScrollTop); },
 
-  onShow() { this.setData({ nightClass: a04Theme.pageClass(a04Session.themeOf()) });
-    this.setData({ navRole: roleOf('staff') });
+  onShow() {
+    const navRole = roleOf('staff');
+    this.setData(Object.assign({
+      nightClass: a04Theme.pageClass(a04Session.themeOf()),
+      navRole: navRole,
+      agentName: agentNameOf(),
+    }, codeEntryOf(navRole)));
     // 从编辑页返回后刷新：服务端真实保存成功才回列表（失败不提示成功）。
     if (this._loadedOnce) this.loadFirst();
     this._loadedOnce = true;
@@ -107,6 +170,7 @@ Page({
       forbidden: true, loading: false, failed: false, errorText: '',
       items: [], total: 0, nextCursor: null, hasMore: false,
       pageErrorText: '', pageErrorCursor: null,
+      hasItems: false, showInitialLoading: false, showLoadError: false, showEmpty: false,
     });
   },
 
@@ -136,6 +200,21 @@ Page({
 
   onKeywordInput(e) { this.setData({ query: e.detail.value }); },
   onSearch() { this.pageScrollTop = 0; this.saveViewState(); this.loadFirst(); },
+  onClearSearch() {
+    if (!this.data.query) return;
+    this.setData({ query: '' });
+    this.pageScrollTop = 0;
+    this.saveViewState();
+    this.loadFirst();
+  },
+  onEmptyAction() {
+    if (this.data.query) return this.onClearSearch();
+    return this.onNewNote();
+  },
+  onStateAction() {
+    const identity = session.currentIdentity();
+    wx.redirectTo({ url: landingUrl(identity ? identity.role : '') });
+  },
 
   async onPullDownRefresh() {
     try {
@@ -153,7 +232,8 @@ Page({
     this._querySnapshot = condition;
     this.setData({
       items: [], nextCursor: null, hasMore: false,
-      loading: true, failed: false, errorText: '', pageErrorText: '', pageErrorCursor: null,
+      loading: true, forbidden: false, failed: false, errorText: '', pageErrorText: '', pageErrorCursor: null,
+      ...listFlags([], true, false),
     });
     return this.loadPageInternal(null, true, generation, condition);
   },
@@ -186,16 +266,19 @@ Page({
           titleText: item.title ? String(item.title) : '（无标题）',
           excerptText: item.excerpt ? String(item.excerpt) : '',
           pinnedMark: item.isPinned ? '📌 ' : '',
+          updatedText: formatUpdatedAt(item.updatedAt),
         });
       });
+      const nextItems = reset ? items : mergeRows(this.data.items, items);
       this.setData({
         loading: false,
-        items: reset ? items : mergeRows(this.data.items, items),
+        items: nextItems,
         total: Number(data && data.total) || 0,
         nextCursor: (data && data.nextCursor) || null,
         hasMore: !!(data && data.nextCursor),
         pageErrorText: '',
         pageErrorCursor: null,
+        ...listFlags(nextItems, false, false),
       });
     } catch (err) {
       if (!session.alive(this, ticket) || generation !== this._queryGeneration ||
@@ -206,6 +289,7 @@ Page({
         this.setData({
           loading: false, failed: true, errorText: statistics.messageOf(err),
           pageErrorText: '', pageErrorCursor: null,
+          ...listFlags([], false, true),
         });
       } else {
         this.setData({

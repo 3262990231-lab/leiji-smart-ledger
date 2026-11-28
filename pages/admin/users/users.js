@@ -30,7 +30,7 @@ const VIEW_ROUTE = '/pages/admin/users/users';
 const ROLE_TEXT = {
   [CONFIG.ROLE.ADMIN]: '管理员',
   [CONFIG.ROLE.USER]: '客户',
-  [CONFIG.ROLE.STAFF]: '员工',
+  [CONFIG.ROLE.STAFF]: '技术人员',
   [CONFIG.ROLE.FINANCE]: '财务',
   sales: '业务员',
 };
@@ -41,7 +41,7 @@ function agentNameOf() {
   try {
     const app = typeof getApp === 'function' ? getApp() : null;
     const attr = app && app.globalData && app.globalData.attribution;
-    return attr && attr.tenantName ? String(attr.tenantName) : '';
+    return session.usableAgentName(attr && attr.tenantName, attr && attr.publicAgentCode);
   } catch (err) {
     return '';
   }

@@ -9,10 +9,21 @@
       <view class="jade-main-note jade-main-sub">开通码由经授权渠道发放</view>
     </view>
     <view class="jade-main-work">
+      <view class="jade-main-panel" wx:if="{{setupMode}}">
+        <view class="jade-section-title">正在创建你的代理</view>
+        <view class="jade-main-note" wx:if="{{loading}}">正在生成代理码并配置免费额度，请稍候。</view>
+        <view class="jade-error" wx:if="{{setupError}}">{{setupError}}</view>
+        <button class="jade-button jade-main-primary" wx:if="{{setupError}}" bindtap="onRetrySetup" disabled="{{loading}}">重新创建代理</button>
+      </view>
+      <block wx:if="{{!setupMode}}">
       <view class="jade-main-panel">
         <view class="jade-section-title">购买状态</view>
         <view class="jade-main-note" wx:if="{{purchaseMode === 'simulation'}}">当前为模拟购买模式（仅本地/测试标注，未接入真实支付）。</view>
-        <view class="jade-main-note" wx:if="{{purchaseMode !== 'simulation'}}">真实支付未接入：价格、期限、商户与退款尚未确定，当前不可购买；开通码由经授权渠道发放。</view>
+        <view class="jade-main-note" wx:if="{{purchaseMode !== 'simulation'}}">正式购买尚未接入：正式价格、期限与退款规则未确定；开通码仍由经授权渠道发放。</view>
+        <view class="jade-main-note">0.1 元测试：只验证微信支付下单、调起和回调链路，不会自动开通老板，也不改变正式价格或期限。</view>
+        <button class="jade-button jade-main-primary" wx:if="{{needsActivation && !result}}" bindtap="onPayTest" disabled="{{submitting || paySubmitting || loading}}">{{paySubmitting ? '支付测试中…' : '支付 0.1 元测试'}}</button>
+        <view class="jade-main-note" wx:if="{{paymentMessage}}">{{paymentMessage}}</view>
+        <button class="jade-main-link" wx:if="{{payOrder}}" bindtap="onQueryPayment" disabled="{{paySubmitting}}">主动查询支付状态</button>
         <view class="jade-main-note" wx:if="{{!needsActivation}}">该账号已开通经营身份。</view>
         <view class="jade-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
         <button class="jade-main-link" wx:if="{{!loaded && !loading}}" bindtap="refreshStatus">重新读取开通资料</button>
@@ -55,6 +66,7 @@
         <button class="jade-main-link" bindtap="onEnterBusiness" disabled="{{submitting}}">重新核实并进入经营</button>
       </view>
       <view class="jade-safe-end"></view>
+      </block>
     </view>
   </view>
 </view>

@@ -18,18 +18,17 @@
         <view class="jade-focus-card">
           <view class="jade-main-gold" aria-hidden="{{true}}"></view>
           <view class="jade-main-note">{{shouldRemind ? '记得查看余量' : '用油提醒'}}</view>
-          <view class="jade-focus-value" wx:if="{{remainPercent !== null}}">余量约 {{remainPercent}}%</view>
-          <view class="jade-body" wx:else>{{loading ? '正在读取用油记录…' : (recordError ? '提醒暂不可用，请重试记录' : (recordState === 'ready' ? '暂无法计算余量，请记录余量并填写容量' : '还没有个人记录，先记录一次加油'))}}</view>
-          <view class="jade-main-note" wx:if="{{remainPercent !== null}}">根据最近记录估算，非实时测量。</view>
+          <view class="jade-focus-value" wx:if="{{remainPercent !== null}}">预计 {{remainPercent}}%</view>
+          <view class="jade-body" wx:else>{{loading ? '正在读取订单估算…' : (recordError ? '提醒暂不可用，请重试' : estimateSampleText)}}</view>
+          <view class="jade-main-note" wx:if="{{remainPercent !== null}}">日均 {{avgDailyText}} 升/日 · 仅供参考</view>
           <view class="jade-body" wx:if="{{recordError}}">提醒暂不可用：{{recordError}}</view>
           <view class="jade-body jade-focus-debt" wx:if="{{debtText}}">当前欠款 {{debtText}} 元</view>
-          <button class="jade-button jade-main-primary jade-focus-record-button" bindtap="onToggleForm" disabled="{{loading}}" aria-label="记录一次加油，仅个人用油，不生成配送订单">记录一次加油</button>
         </view>
         <view class="jade-main-panel"><button class="jade-button jade-main-primary" bindtap="onOpenRequest">我要加油</button></view>
         <view class="jade-main-panel jade-focus-fold">
           <button class="jade-main-link jade-focus-summary" bindtap="onToggleHistory" aria-expanded="{{historyExpanded}}">{{historyExpanded ? '▾' : '▸'}} 历史记录</button>
           <view class="jade-focus-history" wx:if="{{historyExpanded}}">
-            <view class="jade-main-note" wx:if="{{remainPercent !== null}}">剩余比例 · 提醒阈值 {{warnPercent}}%</view>
+            <view class="jade-main-note" wx:if="{{remainPercent !== null}}">最近 5 次完成订单估算 · 提醒阈值 {{warnPercent}}%</view>
             <view class="jade-main-note" wx:if="{{latestText}}">最近记录：{{latestText}}</view>
             <view class="jade-main-note" wx:if="{{loading}}">正在加载…</view>
             <view class="jade-error jade-body" wx:if="{{recordError}}">{{recordError}}<button class="jade-main-link" bindtap="loadRecords">重试记录</button></view>
@@ -45,13 +44,18 @@
         </view>
         <view class="jade-main-panel jade-focus-fold" data-part="home-coupons">
           <button class="jade-main-link" bindtap="onOpenCoupons">{{couponText ? '我的代金券 · ' + couponText : '我的代金券'}}</button>
-          <view class="jade-main-note">历史记录下查看券与预留状态；核销只在财务确认后发生。</view>
         </view>
         <view class="jade-main-panel jade-focus-fold" data-part="home-attribution">
           <button class="jade-main-link jade-focus-summary" bindtap="onToggleProfile" aria-expanded="{{profileExpanded}}">{{profileExpanded ? '▾' : '▸'}} 我的资料与代理</button>
           <view class="jade-focus-history" wx:if="{{profileExpanded}}">
             <view class="jade-body jade-gap">{{profileName || '姓名未填写'}}</view><view class="jade-main-note">{{profileAddress || '地址未填写'}}</view>
             <view class="jade-body jade-gap">当前代理：{{tenantText || '归属待刷新'}}</view>
+            <view class="jade-detail-row">
+              <text class="jade-main-field-label">微信低油提醒</text>
+              <switch checked="{{oilReminder.enabled}}" disabled="{{reminderBusy || !oilReminder.promptReached || !oilReminder.templateConfigured}}" bindchange="onOilReminderToggle" color="#2D6A55" aria-label="微信低油提醒" />
+            </view>
+            <view class="jade-main-note" wx:if="{{oilReminder && !oilReminder.templateConfigured}}">微信提醒模板尚未配置。</view>
+            <view class="jade-main-note" wx:elif="{{oilReminder && !oilReminder.promptReached}}">完成 5 次订单满 14 天后可开启。</view>
             <view class="jade-main-note" wx:if="{{changeState === 'pending'}}">等待 {{pendingToText}} 代理接受</view>
             <view class="jade-error jade-body" wx:if="{{attributionError}}">{{attributionError}}<button class="jade-main-link" bindtap="refreshAttribution">重试归属</button></view>
             <button class="jade-main-link jade-gap" bindtap="onToggleChangeForm" disabled="{{changeSubmitting || changeState === 'pending'}}">申请换代理 ›</button>
@@ -61,38 +65,9 @@
       </block>
     </view>
     <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+    <debt-reminder id="debt-reminder" />
   </view>
-  <view class="jade-overlay" wx:if="{{showForm}}" bindtap="onToggleForm" catchtouchmove="stopTouch"></view>
   <view class="jade-overlay" wx:if="{{changeForm.show}}" bindtap="onToggleChangeForm" catchtouchmove="stopTouch"></view>
-  <scroll-view class="jade-sheet jade-sheet--page" wx:if="{{showForm}}" scroll-y="{{true}}" style="bottom:{{keyboardHeight}}px;height:calc(100vh - {{keyboardHeight + 100}}px);" catchtouchmove="stopTouch" aria-role="dialog" aria-label="记录个人加油">
-    <view class="jade-main-work jade-sheet-work">
-      <view class="jade-sheet-head">
-        <button class="jade-sheet-back jade-tap" bindtap="onToggleForm" disabled="{{submitting}}" aria-label="返回">‹</button>
-        <view class="jade-main-note jade-sheet-kicker">记录加油</view>
-      </view>
-      <view class="jade-sheet-hero">
-        <view id="recordSheetTitle" class="jade-main-title">记录一次加油</view>
-        <view class="jade-main-note jade-main-sub">用于自己的用油提醒</view>
-      </view>
-      <view class="jade-main-panel">
-        <view class="jade-main-field-label jade-main-label">本次加油量<text class="jade-main-note jade-main-optional">必填</text></view>
-        <view class="jade-main-quantity">
-          <input id="recordAmount" class="jade-main-quantity-input" type="digit" value="{{form.amount}}" placeholder="填写油量" placeholder-class="jade-main-quantity-placeholder" data-field="amount" bindinput="onInput" disabled="{{submitting}}" bindkeyboardheightchange="onKeyboardHeight" adjust-position="{{false}}" aria-label="本次加油量，单位升，必填" />
-          <text class="jade-main-unit" aria-hidden="{{true}}">升</text>
-        </view>
-      </view>
-      <view class="jade-main-panel">
-        <button class="jade-sheet-summary" bindtap="onToggleRecordMore" aria-expanded="{{recordMoreOpen}}">{{recordMoreOpen ? '▾' : '▸'}} 剩余量与备注</button>
-        <block wx:if="{{recordMoreOpen}}">
-          <view class="jade-main-field"><label for="remain" class="jade-main-field-label jade-main-label">当前剩余<text class="jade-main-note jade-main-optional">选填</text></label><input id="remain" class="jade-input jade-main-input" type="digit" value="{{form.remain}}" placeholder="单位：升" data-field="remain" bindinput="onInput" disabled="{{submitting}}" bindkeyboardheightchange="onKeyboardHeight" adjust-position="{{false}}" aria-label="剩余量，单位升，选填" /></view>
-          <view class="jade-main-field"><label for="recordRemark" class="jade-main-field-label jade-main-label">备注<text class="jade-main-note jade-main-optional">选填</text></label><textarea id="recordRemark" class="jade-input jade-main-input jade-main-textarea" maxlength="100" value="{{form.remark}}" placeholder="补充说明" data-field="remark" bindinput="onInput" disabled="{{submitting}}" bindkeyboardheightchange="onKeyboardHeight" adjust-position="{{false}}" aria-label="个人记录备注，选填" /></view>
-        </block>
-      </view>
-      <view class="jade-main-note">余量与容器容量用于提醒，不计入商家经营收入。</view>
-      <view class="jade-main-panel jade-gap"><button class="jade-button jade-main-primary" bindtap="onSubmitRecord" disabled="{{submitting || !identityReady}}">{{submitting ? '保存中…' : '保存用油记录'}}</button></view>
-      <view class="jade-safe-end"></view>
-    </view>
-  </scroll-view>
   <scroll-view class="jade-sheet jade-sheet--page" wx:if="{{changeForm.show}}" scroll-y="{{true}}" style="bottom:{{keyboardHeight}}px;height:calc(100vh - {{keyboardHeight + 100}}px);" catchtouchmove="stopTouch" aria-role="dialog" aria-label="代理归属">
     <view class="jade-main-work jade-sheet-work">
       <view class="jade-sheet-head">
@@ -120,4 +95,6 @@
       <view class="jade-safe-end"></view>
     </view>
   </scroll-view>
+  <jade-feedback toast-visible="{{jadeToastVisible}}" toast-text="{{jadeToastText}}" toast-kind="{{jadeToastKind}}" loading-visible="{{jadeLoadingVisible}}" loading-text="{{jadeLoadingText}}" />
+  <jade-dialog visible="{{jadeDialog.visible}}" mode="{{jadeDialog.mode}}" danger="{{jadeDialog.danger}}" title="{{jadeDialog.title}}" subject="{{jadeDialog.subject}}" message="{{jadeDialog.message}}" confirm-text="{{jadeDialog.confirmText}}" cancel-text="{{jadeDialog.cancelText}}" value="{{jadeDialog.value}}" placeholder="{{jadeDialog.placeholder}}" maxlength="{{jadeDialog.maxlength}}" bind:confirm="onJadeDialogConfirm" bind:cancel="onJadeDialogCancel" />
 </view>

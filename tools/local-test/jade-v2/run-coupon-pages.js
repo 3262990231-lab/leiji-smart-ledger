@@ -36,6 +36,7 @@ const state = {
       sessionViewState: {}, cacheDirty: {}, sessionDrafts: {}, auth: null,
     },
   },
+  pages: [],
 };
 
 global.wx = {
@@ -81,6 +82,7 @@ global.getCurrentPages = function () { return []; };
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); }
 
 const session = require(path.join(ROOT, 'utils', 'session-state.js'));
+const FIXTURE_CONTEXT_TOKEN = 'ctx_' + 'A'.repeat(39);
 
 function loadPage(rel) {
   let def = null;
@@ -115,7 +117,8 @@ function instantiate(rel, query) {
   Object.keys(def).forEach(function (key) {
     if (typeof def[key] === 'function') inst[key] = def[key];
   });
-  if (typeof def.onLoad === 'function') def.onLoad.call(inst, query || {});
+  state.pages.push(inst);
+  if (typeof def.onLoad === 'function') inst._onLoadPromise = Promise.resolve(def.onLoad.call(inst, query || {}));
   return inst;
 }
 
@@ -264,8 +267,9 @@ function setAuth(contextToken, role) {
   clockTrace('before-setAuth');
   const selectedRole = role || 'user';
   const fixtureNow = Date.now();
+  const token = /^[A-Za-z0-9_-]{43}$/.test(String(contextToken || '')) ? String(contextToken) : FIXTURE_CONTEXT_TOKEN;
   session.applyContext({
-    sessionToken: 's-1', contextToken: contextToken || 'ctx-1', contextVersion: 1,
+    sessionToken: 's-1', contextToken: token, contextVersion: 1,
     accountId: 'ref-1', accountRef: 'ref-1', identity: role === 'admin' ? 'owner' : 'user',
     identities: ['user'], nextIdentity: selectedRole === 'admin' ? 'owner' : 'user', role: selectedRole, routeState: 'ready',
     tenant: { tenantId: 't-1', memberId: selectedRole === 'admin' ? null : 'fixture-member' }, bindingVersion: 1,
@@ -279,6 +283,10 @@ function setAuth(contextToken, role) {
 }
 
 function resetWorld() {
+  (state.pages || []).forEach(function (page) {
+    if (page && !page._unloaded && typeof page.onUnload === 'function') page.onUnload();
+  });
+  state.pages = [];
   clockTrace('before-resetWorld');
   state.navCalls = [];
   state.toasts = [];
@@ -410,7 +418,6 @@ tests.push(test('VIS-16', '我的：券入口在历史记录下；0/1/多张分�
   assert(historyIdx !== -1 && couponIdx !== -1 && historyIdx < couponIdx && couponIdx < attrIdx, '券入口位于历史记录之后、资料之前');
   assert(wxml.indexOf('管理工具') === -1 && read('pages/user/request/request.wxml').indexOf('internalCode') === -1
     && read('pages/user/coupons/coupons.wxml').indexOf('internalCode') === -1, '用户页无管理工具/内部编号');
-  const home = instantiate('pages/user/home/home.js', {});
   const setTotal = function (total) {
     state.cloudHandler = function (name, data) {
       if (name === 'coupon' && data.action === 'listMine') return ok({ items: [], total: total, nextCursor: null, serverNow: 'x' });
@@ -418,9 +425,19 @@ tests.push(test('VIS-16', '我的：券入口在历史记录下；0/1/多张分�
       return ok({});
     };
   };
-  setTotal(0); await home.loadCoupons(); assertEq(home.data.couponText, '暂无可用券', '0 张');
+  setTotal(0);
+  const home = instantiate('pages/user/home/home.js', {});
+  await home._onLoadPromise;
+  await home.loadCoupons();
+  assertEq(home.data.couponText, '无', '0 张写无');
   setTotal(1); await home.loadCoupons(); assertEq(home.data.couponText, '可用 1 张', '1 张');
   setTotal(3); await home.loadCoupons(); assertEq(home.data.couponText, '可用 3 张', '多张');
+  const homeCouponCalls = callsOf('listMine');
+  assertEq(homeCouponCalls.length, 3, '首页每次读取均带券请求');
+  homeCouponCalls.forEach(function (call) {
+    assertEq(call.data.schemaVersion, 2, '首页券请求 V2 信封');
+    assertEq(call.data.contextToken, FIXTURE_CONTEXT_TOKEN, '首页券请求当前上下文');
+  });
   assert(read('pages/user/home/home.js').indexOf("action: 'update'") === -1, '用户页无租户默认写入面');
   return '入口位置=历史后；分态 0/1/3；无管理面';
 }));
@@ -552,22 +569,26 @@ tests.push(test('CPN-02', '选券整券规则：面额10000 对 9999 拒 / 10000
   const over = await render(10001);
   assertEq(over.usable, true, '10001 可用');
   assert(over.remainText.indexOf('0.01 元') !== -1 && over.remainText.indexOf('实收或欠款') !== -1, '余 1 分提示');
+  callsOf('listMine').forEach(function (call) {
+    assertEq(call.data.schemaVersion, 2, '选券页 V2 信封');
+    assertEq(call.data.contextToken, FIXTURE_CONTEXT_TOKEN, '选券页当前上下文');
+  });
   return '9999 拒/10000 合法/10001 余 0.01 元提示';
 }));
 
 // ---------- CPN-03 ----------
-tests.push(test('CPN-03', '同客提交失败不留假预留：COUPON_RESERVED→保留输入、同 key 重试、成功才显示预留', async function () {
+tests.push(test('CPN-03', '同客9999元提交失败不留假预留：COUPON_RESERVED→保留输入、同 key 重试、成功才显示预留', async function () {
   resetWorld(); setAuth('ctx-1', 'user');
   const page = instantiate('pages/user/request/request.js', {});
   await tick();
-  page.setData({ form: { amount: '70', expectAt: '', remark: '' } });
+  page.setData({ form: { amount: '9999', expectAt: '', remark: '' } });
   state.cloudHandler = function (name, data) {
     if (name === 'oilRequest' && data.action === 'createV2') return fail('COUPON_RESERVED', '该券已被占用');
     return ok({});
   };
   await page.onSubmit();
   assertEq(callsOf('createV2').length, 1, '失败一次请求');
-  assertEq(page.data.form.amount, '70', '失败保留输入');
+  assertEq(page.data.form.amount, '9999', '失败保留输入');
   assertEq(state.navCalls.length, 0, '失败不跳转');
   assert(String(page.data.errorMessage).indexOf('占用') !== -1, '失败原因可见');
   assert(state.toasts.every(function (t) { return String(t).indexOf('已提交') === -1; }), '失败不提示成功');
@@ -581,6 +602,9 @@ tests.push(test('CPN-03', '同客提交失败不留假预留：COUPON_RESERVED�
   await page.onSubmit();
   const sends = callsOf('createV2');
   assertEq(sends.length, 2, '重试第二请求');
+  assertEq(sends[0].data.schemaVersion, 2, '加油申报 V2 信封');
+  assertEq(sends[0].data.contextToken, FIXTURE_CONTEXT_TOKEN, '加油申报使用当前上下文');
+  assertEq(sends[0].data.requestedAmountCents, 999900, '9999元精确转换为999900分');
   assertEq(String(sends[1].data.clientRequestId), firstKey, '同 key 重试不换新 key');
   assertEq(page.data.form.amount, '', '成功清表单');
   assertEq(lastUrl(), '/pages/user/progress/progress?id=r-9', '成功后去进展');

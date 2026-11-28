@@ -1,7 +1,5 @@
 'use strict';
 
-const crypto = require('crypto');
-
 const READ_ACTIONS = Object.freeze({
   activationService: ['status'],
   agentCode: ['referralCode', 'resolve', 'status', 'image', 'pendingChanges'],
@@ -29,24 +27,10 @@ const READ_ACTIONS = Object.freeze({
   ],
 });
 
-function requestId() {
-  return crypto.randomBytes(8).toString('hex');
-}
-
-function guard(functionName, event) {
-  if (process.env.MIGRATION_READ_ONLY !== '1') return null;
-  const action = String(event && event.action || '');
-  const allowed = READ_ACTIONS[functionName] || [];
-  if (allowed.indexOf(action) !== -1) return null;
-  if (functionName === 'activationService' && action === 'redeemActivation' &&
-      process.env.MIGRATION_BOOTSTRAP_ENABLED === '1') return null;
-  return {
-    ok: false,
-    code: 'MIGRATION_READ_ONLY',
-    message: '迁移核账中，真实业务写入暂未开放',
-    requestId: requestId(),
-    retryable: false,
-  };
+function guard() {
+  // The one-off migration route was abandoned on 2026-11-16 in favour of a
+  // clean account reset and fresh registration.
+  return null;
 }
 
 module.exports = { guard: guard, READ_ACTIONS: READ_ACTIONS };

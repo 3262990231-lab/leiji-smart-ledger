@@ -7,6 +7,7 @@ const CONFIG = require('../../../utils/config');
 // ART-02 令牌（D3）：图表颜色只从这里取，不回退 CONFIG.ledger 旧盘。
 const JADE = CONFIG.THEME.jade;
 const session = require('../../../utils/session-state');
+const cache = require('../../../utils/cache');
 const statistics = require('../../../utils/statistics');
 const { formatDateTime } = require('../../../utils/format');
 const ledger = require('../../../utils/ledger');
@@ -42,7 +43,7 @@ function agentNameOf() {
   try {
     const app = typeof getApp === 'function' ? getApp() : null;
     const attr = app && app.globalData && app.globalData.attribution;
-    return attr && attr.tenantName ? String(attr.tenantName) : '';
+    return session.usableAgentName(attr && attr.tenantName, attr && attr.publicAgentCode);
   } catch (err) {
     return '';
   }
@@ -56,7 +57,17 @@ function rankVisibleOf(ranking) {
 // A06：V2 composition 为支出组成（coupon＋类目）；金额仅接 statistics 的整数分，未来桶不参与比例尺。
 // R3-04：支出按 ART 令牌稳定 key→色（后端 key＝coupon/fuel/stove/reimbursement/other），不画成收入色。
 const EXPENSE_COLORS = {
-  coupon: JADE.pending, fuel: JADE.expense, stove: JADE.gold, reimbursement: JADE.info, other: JADE.closed,
+  coupon: JADE.pending,
+  transport: JADE.info,
+  purchase: JADE.action,
+  fuel: JADE.expense,
+  loss: JADE.pending,
+  reimbursement: JADE.gold,
+  travel: JADE.info,
+  stove: JADE.gold,
+  deposit: JADE.expense,
+  oil_barrel: JADE.closed,
+  other: JADE.closed,
 };
 // A06-X②：收入环三项＝实收／券入账／回款与其它（同一响应分项，合计恒等 incomeCents）。
 const INCOME_COLORS = { actualReceipts: JADE.action, couponIncome: JADE.gold, otherIncome: JADE.info };
@@ -224,6 +235,17 @@ Page(feedback.mix(dialog.mix({
     if (this.identityTicket && !session.isCurrent(this.identityTicket)) this.clearSensitive();
     this.identityTicket = session.capture();
     if (!this.guardManager()) return;
+    let app = null;
+    try { app = getApp(); } catch (err) { app = null; }
+    const statsDirty = (app && app.globalData && app.globalData.statsDirty) || cache.isDirty('stats');
+    if (statsDirty) {
+      if (app && app.globalData) app.globalData.statsDirty = false;
+      cache.clearDirty('stats');
+      this.leftOnce = false;
+      this.loadAll();
+      this.restoreScroll();
+      return;
+    }
     // A06：账本上下文（A05 books 切换）变化 → 金额面按新账本重载；其余模式照旧。
     if (this.data.mode === MODE_MONEY && this.bookReady && this.bookSig() !== this.resolvedSig) {
       this.bookReady = false;
@@ -337,19 +359,15 @@ Page(feedback.mix(dialog.mix({
 
   /**
    * A06-§5.1：moneyOverview 必须带具体 bookId（API-06 现物）——
-   * 当前账本为空时用 ledgerBook.list 解析 work 行；清单失败且本地也没有具体 id → 返回 ''（页面显示未就绪，可重试）。
+   * 当前账本为空时用 ledgerBook.list 解析 work 行。清单失败必须保留服务端
+   * 错误类型；上下文失效不能伪装成“账本未就绪”。
    */
   async resolveBook() {
     if (this.bookReady && this.bookId) return this.bookId;
     const active = ledger.readActiveBook();
     const token = (getApp().globalData.auth || {}).contextToken;
-    let items = null;
-    try {
-      const data = await call('ledgerBook', { action: 'list', schemaVersion: 2, contextToken: token });
-      items = (data && data.items) || [];
-    } catch (err) {
-      items = null;
-    }
+    const data = await call('ledgerBook', { action: 'list', schemaVersion: 2, contextToken: token });
+    const items = (data && data.items) || [];
     let pick = null;
     if (items && items.length) {
       pick = items.filter(function (item) {
@@ -778,7 +796,8 @@ Page(feedback.mix(dialog.mix({
 
   onRankTap(e) {
     const detail = (e && e.currentTarget && e.currentTarget.dataset) || {};
-    if (detail.canOpen !== true) return;
+    // dataset 在部分基础库/自动化环境会把绑定布尔值序列化为字符串，按真值字符串兼容。
+    if (detail.canOpen !== true && detail.canOpen !== 'true') return;
     const customerId = String(detail.customerId || '');
     if (!customerId) return;
     wx.navigateTo({

@@ -64,8 +64,8 @@ const C = {
 /** 第 22 轮 B2：可改的角色白名单（与 utils/config.js 的 ROLE 一一对应；K-10 也守 CODE/角色字面量） */
 const ALL_ROLES = [C.ROLE.USER, C.ROLE.STAFF, C.ROLE.FINANCE, C.ROLE.ADMIN];
 
-/** B03（API-03/DEV-01）：setRole 允许的目标岗位＝既有四值＋sales；finance 仍禁（入口门挡）。 */
-const ALLOWED_ROLE_VALUES = ALL_ROLES.concat(['sales']);
+/** 旧客户详情只负责把同一租户客户/员工改成三类经营岗位；admin 资格和 user 降级不走此入口。 */
+const ROLE_CHANGE_TARGETS = [C.ROLE.STAFF, 'sales', C.ROLE.FINANCE];
 
 /* ===================== B03：V2 动作面（schemaVersion 2 ＋ contextToken） =====================
  * 新动作（API-03 冻结原名）：customersV2 / employeesV2 / customerDetailV2 / updateCustomerV2 /
@@ -83,19 +83,44 @@ const V2C = {
   entitlements: 'owner_entitlements',
   sessions: 'account_sessions',
   requestKeys: 'request_keys',
+  credentials: 'account_credentials',
   coupons: 'coupons',
   couponEvents: 'coupon_events',
 };
 
 const V2 = {
   ACTIONS: ['customersV2', 'employeesV2', 'customerDetailV2', 'updateCustomerV2',
-    'assignSales', 'assignmentStatus', 'createCustomerSelection', 'confirmRecordV2',
-    'employeeDetailV2', 'setEmployeeRoleV2', 'setEmployeeActiveV2', 'recordDetailV2'],
+    'updateReferenceOilPriceV2',
+    'assignSales', 'assignmentStatus', 'createCustomerSelection', 'bulkCustomerAction', 'confirmRecordV2',
+    'employeeDetailV2', 'setEmployeeRoleV2', 'setEmployeeActiveV2', 'recordDetailV2',
+    'seedVirtualCustomers'],
   RESERVED: contextV2.reservedFields,
   CLIENT_REQUEST_ID_RE: /^[A-Za-z0-9_-]{16,128}$/,
   REQUEST_KEY_TTL_MS: 48 * 60 * 60 * 1000,
   MAX_SCAN_ROWS: 5000,
 };
+
+const VIRTUAL_CUSTOMER_BATCH = 'virtual-customers-20261117';
+const VIRTUAL_CUSTOMERS = [
+  { name: '安然便利店', phone: '19900000001', address: '城厢区荔城中大道 18 号', registeredAt: '2026-01-08T02:20:00.000Z' },
+  { name: '百顺车行', phone: '19900000002', address: '涵江区国欢东路 72 号', registeredAt: '2026-03-19T06:40:00.000Z' },
+  { name: '陈记早点', phone: '19900000003', address: '荔城区延寿中街 39 号', registeredAt: '2026-05-03T00:15:00.000Z' },
+  { name: '福源物流', phone: '19900000004', address: '秀屿区笏石工业园 6 号', registeredAt: '2026-06-27T08:05:00.000Z' },
+  { name: '海盛农场', phone: '19900000005', address: '城厢区华亭镇郊尾村 12 号', registeredAt: '2026-07-18T03:30:00.000Z' },
+  { name: '金禾饭店', phone: '19900000006', address: '荔城区文献东路 101 号', registeredAt: '2026-08-09T10:10:00.000Z' },
+  { name: '林氏建材', phone: '19900000007', address: '涵江区白塘镇集奎路 27 号', registeredAt: '2026-09-24T05:45:00.000Z' },
+  { name: '明达车队', phone: '19900000008', address: '秀屿区东峤镇前沁路 8 号', registeredAt: '2026-10-11T01:55:00.000Z' },
+  { name: '启程汽修', phone: '19900000009', address: '城厢区霞林街道荔园路 66 号', registeredAt: '2026-11-02T07:25:00.000Z' },
+  { name: '周家超市', phone: '19900000010', address: '荔城区黄石镇南洋东街 53 号', registeredAt: '2026-11-14T09:35:00.000Z' }
+].map(function (row, index) {
+  const suffix = String(index + 1).padStart(2, '0');
+  return {
+    ...row,
+    id: 'virtual_customer_20261117_' + suffix,
+    openid: 'virtual:customer:20261117:' + suffix,
+    internalCode: 'VC20261117' + suffix,
+  };
+});
 
 const V2_MESSAGES = {
   INVALID_PARAM: '请求参数不正确',
@@ -115,6 +140,8 @@ const V2_MESSAGES = {
   CUSTOMER_SCAN_LIMIT: '客户数量超出本版扫描上限，请分片处理',
   DATA_SCAN_LIMIT: '数据量超出本版扫描上限，请分片处理',
   SECRET_UNAVAILABLE: '服务暂未配置完成，请稍后重试',
+  AGENT_SUBSCRIPTION_REQUIRED: '代理套餐尚未初始化，请稍后重试',
+  AGENT_MEMBER_LIMIT_REACHED: '当前代理成员已达上限，升级会员后才能继续挂载',
   RETRYABLE: '服务暂时不可用，请稍后重试',
 };
 
@@ -183,6 +210,12 @@ function v2IsManager(verdict) {
 
 function v2IsSales(verdict) {
   return verdict.identity === 'user' && verdict.role === 'sales';
+}
+
+function v2CanEditReferenceOilPrice(verdict, row) {
+  if (v2IsManager(verdict)) return true;
+  return v2IsSales(verdict) && !!row && row.assignedSalesId &&
+    String(row.assignedSalesId) === String(verdict.memberId);
 }
 
 function v2ScopeKey(verdict) {
@@ -274,17 +307,105 @@ async function v2BuildViews(tenantId, period) {
     if (consumptionRes.error) return { error: consumptionRes.error };
     consumption = consumptionRes.map;
   }
-  const views = [];
+  const groups = new Map();
   usersRes.rows.forEach(function (row) {
     if (!customerQuery.isCustomerRow(row)) return;
-    const view = customerQuery.buildView(row);
+    const openid = String(row._openid || '');
+    const key = String(row.tenant_id || tenantId) + '\u0000' + openid;
+    if (!openid) return;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  });
+  const views = [];
+  groups.forEach(function (rows) {
+    rows.sort(function (a, b) {
+      const accountRank = (b.accountId ? 1 : 0) - (a.accountId ? 1 : 0);
+      if (accountRank) return accountRank;
+      const activeRank = (b.is_active === false ? 0 : 1) - (a.is_active === false ? 0 : 1);
+      if (activeRank) return activeRank;
+      const at = Number(new Date(b.updated_at || b.created_at || 0));
+      const bt = Number(new Date(a.updated_at || a.created_at || 0));
+      if (at !== bt) return at - bt;
+      return String(a._id).localeCompare(String(b._id));
+    });
+    const canonical = rows[0];
+    const view = customerQuery.buildView(canonical);
+    const displayRow = rows.filter(function (row) {
+      return String(row.nick_name || '').trim();
+    }).sort(function (a, b) {
+      return Number(new Date(b.updated_at || b.created_at || 0)) - Number(new Date(a.updated_at || a.created_at || 0));
+    })[0] || canonical;
+    const remarkRow = rows.filter(function (row) {
+      return String(row.internalCode || '').trim();
+    }).sort(function (a, b) {
+      return Number(new Date(b.updated_at || b.created_at || 0)) - Number(new Date(a.updated_at || a.created_at || 0));
+    })[0] || null;
+    const priceRow = rows.filter(function (row) {
+      return Number.isInteger(Number(row.referenceOilPriceFenPerLitre)) &&
+        Number(row.referenceOilPriceFenPerLitre) >= 0;
+    }).sort(function (a, b) {
+      return Number(new Date(b.referenceOilPriceUpdatedAt || 0)) - Number(new Date(a.referenceOilPriceUpdatedAt || 0));
+    })[0] || null;
+    view.customerId = String(canonical._id);
+    view.displayName = String(displayRow.nick_name || view.displayName || '');
+    view.internalCode = remarkRow ? String(remarkRow.internalCode || '') : view.internalCode;
+    view.remark = view.internalCode;
+    if (view.internalCode) {
+      try {
+        view.remarkPinyinKey = customerQuery.buildPinyinKey(view.internalCode, v2Romanizer || undefined);
+      } catch (err) {
+        view.remarkPinyinKey = String(remarkRow && remarkRow.remarkPinyinKey || '');
+      }
+    } else {
+      view.remarkPinyinKey = '';
+    }
+    view.phone = String(canonical.phone || rows.map(function (row) { return row.phone; }).filter(Boolean)[0] || '');
+    view.assignedSalesId = canonical.assignedSalesId ? String(canonical.assignedSalesId) : null;
+    view.referenceOilPriceFenPerLitre = priceRow
+      ? Number(priceRow.referenceOilPriceFenPerLitre) : view.referenceOilPriceFenPerLitre;
+    view.referenceOilPriceUpdatedAt = priceRow && priceRow.referenceOilPriceUpdatedAt
+      ? priceRow.referenceOilPriceUpdatedAt : null;
+    view.version = Number(canonical.customerVersion !== undefined
+      ? canonical.customerVersion : (canonical.profile_version || 1)) || 1;
+    view.compatRowIds = rows.map(function (row) { return String(row._id); });
+    view._openid = String(canonical._openid || '');
+    if (view.displayName) {
+      try {
+        view.namePinyinKey = customerQuery.buildPinyinKey(view.displayName, v2Romanizer || undefined);
+      } catch (err) {
+        view.namePinyinKey = '';
+      }
+    }
+    if (view.internalCode && !view.remarkPinyinKey) {
+      try {
+        view.remarkPinyinKey = customerQuery.buildPinyinKey(view.internalCode, v2Romanizer || undefined);
+      } catch (err) {
+        view.remarkPinyinKey = '';
+      }
+    }
+    const settled = rows.reduce(function (sum, row) {
+      return sum + (Number(row.debt_settled_total) || 0);
+    }, 0);
     view.currentDebtCents = Math.max(0, Math.round(
-      ((Number(debt[row._openid]) || 0) - (Number(row.debt_settled_total) || 0)) * 100
+      ((Number(debt[view._openid]) || 0) - settled) * 100
     ));
-    view.consumptionCents = Math.max(0, Number(consumption[row._openid]) || 0);
+    view.consumptionCents = Math.max(0, Number(consumption[view._openid]) || 0);
+    const letterKey = String(view.remarkPinyinKey || view.namePinyinKey || '').toUpperCase();
+    view.sortLetter = /^[A-Z]/.test(letterKey) ? letterKey.charAt(0) : '#';
     views.push(view);
   });
   return { views: views };
+}
+
+async function v2CompatCustomerRows(tenantId, openid) {
+  if (!openid) return [];
+  const result = await db.collection(C.COLLECTION_USERS)
+    .where({ tenant_id: tenantId, _openid: String(openid), deleted: db.command.neq(true) })
+    .limit(20)
+    .get();
+  return (result.data || []).filter(function (row) {
+    return row && row.deleted !== true && customerQuery.isCustomerRow(row);
+  });
 }
 
 function v2SortedFiltered(views, query, filter, period, sort) {
@@ -300,12 +421,15 @@ function v2ItemOf(view) {
   return {
     customerId: view.customerId,
     displayName: view.displayName,
+    remark: view.remark,
     phoneMasked: maskPhone(view.phone),
     internalCode: view.internalCode,
     assignedSalesId: view.assignedSalesId,
     registeredAt: view.registeredAt ? v2Iso(view.registeredAt) : null,
     currentDebtCents: view.currentDebtCents,
     consumptionCents: view.consumptionCents,
+    referenceOilPriceFenPerLitre: view.referenceOilPriceFenPerLitre,
+    sortLetter: view.sortLetter || '#',
     version: view.version,
   };
 }
@@ -360,23 +484,121 @@ async function v2CustomerDetailV2(event, verdict, requestId) {
   if (!manager && !(v2IsSales(verdict) && assigned === String(verdict.memberId))) {
     return v2fail('NOT_FOUND', requestId, false);
   }
+  const compatRows = await v2CompatCustomerRows(verdict.tenantId, row._openid);
+  const groupRows = compatRows.length ? compatRows : [row];
+  const settledTotal = groupRows.reduce(function (sum, item) {
+    return sum + (Number(item.debt_settled_total) || 0);
+  }, 0);
+  const priceRow = groupRows.filter(function (item) {
+    return Number.isInteger(Number(item.referenceOilPriceFenPerLitre)) &&
+      Number(item.referenceOilPriceFenPerLitre) >= 0;
+  }).sort(function (a, b) {
+    return Number(new Date(b.referenceOilPriceUpdatedAt || 0)) - Number(new Date(a.referenceOilPriceUpdatedAt || 0));
+  })[0] || null;
   const debt = await v2DebtMap(verdict.tenantId);
   const view = customerQuery.buildView(row);
+  const canEditReferenceOilPrice = v2CanEditReferenceOilPrice(verdict, row);
+  const account = row.accountId ? await v2GetDoc(V2C.accounts, String(row.accountId)) : null;
+  const personal = account && account.personalProfile && typeof account.personalProfile === 'object'
+    ? account.personalProfile : {};
+  const ownerEntitlement = await v2GetFirst(V2C.entitlements, {
+    tenantId: verdict.tenantId, state: 'active',
+  });
+  const ownerAccount = ownerEntitlement && ownerEntitlement.accountId
+    ? await v2GetDoc(V2C.accounts, String(ownerEntitlement.accountId)) : null;
+  const ownerName = ownerAccount && ownerAccount.personalProfile &&
+    typeof ownerAccount.personalProfile.displayName === 'string'
+    ? ownerAccount.personalProfile.displayName : '';
+  const contactPhone = view.phone ? String(view.phone) : '';
+  const personalPhone = typeof personal.contactPhone === 'string' ? personal.contactPhone : '';
+  let credentialPhone = '';
+  if (!contactPhone && !personalPhone && row.accountId) {
+    const credential = await v2GetFirst(V2C.credentials, {
+      accountId: String(row.accountId),
+      kind: 'phone',
+    });
+    if (credential && credential.deleted !== true && credential.status !== 'revoked' &&
+        typeof credential.phoneE164 === 'string') {
+      credentialPhone = credential.phoneE164.replace(/^\+86/, '');
+    }
+  }
+  const phone = contactPhone || personalPhone || credentialPhone;
+  const phoneSource = contactPhone ? 'contact' : personalPhone ? 'personal' : credentialPhone ? 'credential' : null;
   const currentDebtCents = Math.max(0, Math.round(
-    ((Number(debt[row._openid]) || 0) - (Number(row.debt_settled_total) || 0)) * 100
+    ((Number(debt[row._openid]) || 0) - settledTotal) * 100
   ));
+  const recentActivity = [];
+  if (manager) {
+    const groupIds = groupRows.map(function (item) { return String(item._id); });
+    const [recordsRes, settlementsRes] = await Promise.all([
+      db.collection(C.COLLECTION_OIL_RECORDS)
+        .where({ tenant_id: verdict.tenantId, user_openid: String(row._openid), deleted: db.command.neq(true) })
+        .orderBy('recorded_at', 'desc').limit(20).get(),
+      db.collection(C.COLLECTION_LEDGER_ENTRIES)
+        .where({
+          tenant_id: verdict.tenantId,
+          source_type: 'debt_settlement',
+          confirmed: true,
+          deleted: db.command.neq(true),
+          store_id: db.command.in(groupIds),
+        })
+        .orderBy('occurred_at', 'desc').limit(20).get(),
+    ]);
+    (recordsRes.data || []).forEach(function (item) {
+      recentActivity.push({
+        kind: 'oil_record',
+        id: String(item._id),
+        occurredAt: v2Iso(item.recorded_at || item.created_at),
+        categoryText: String(item.category_text || '加油'),
+        amountCents: 0,
+        actualLitres: Math.max(0, Number(item.actualLitres != null ? item.actualLitres : item.amount) || 0),
+        paidCents: Math.max(0, Math.round((Number(item.paid_amount) || 0) * 100)),
+        debtCents: Math.max(0, Math.round((Number(item.debt_amount) || 0) * 100)),
+        confirmed: item.confirmed !== false,
+        actorName: String(item.operator_name || item.created_by_name || ''),
+      });
+    });
+    (settlementsRes.data || []).forEach(function (item) {
+      recentActivity.push({
+        kind: 'debt_settlement',
+        id: String(item._id),
+        occurredAt: v2Iso(item.occurred_at || item.created_at),
+        categoryText: String(item.category_text || '欠款回收'),
+        amountCents: Math.max(0, Math.round((Number(item.amountCents) || (Number(item.amount) || 0) * 100))),
+        actualLitres: null,
+        paidCents: 0,
+        debtCents: 0,
+        confirmed: item.confirmed === true,
+        actorName: String(item.confirmed_by_name || item.created_by_name || ''),
+      });
+    });
+    recentActivity.sort(function (a, b) {
+      return Date.parse(b.occurredAt || 0) - Date.parse(a.occurredAt || 0);
+    });
+  }
   return v2ok({
     profile: {
       customerId: view.customerId,
       displayName: view.displayName,
-      phoneMasked: maskPhone(view.phone),
+      shopName: view.displayName,
+      ownerName: ownerName,
+      shopAddress: typeof row.shop_address === 'string' ? row.shop_address : '',
+      phoneMasked: maskPhone(phone),
+      phoneSource: phoneSource,
       registeredAt: view.registeredAt ? v2Iso(view.registeredAt) : null,
       currentDebtCents: currentDebtCents,
     },
+    remark: view.remark,
     internalCode: view.internalCode,
     assignedSalesId: view.assignedSalesId,
+    referenceOilPriceFenPerLitre: priceRow ? Number(priceRow.referenceOilPriceFenPerLitre) : view.referenceOilPriceFenPerLitre,
     version: view.version,
-    capabilities: { canUpdate: manager, canAssign: manager },
+    capabilities: {
+      canUpdate: manager,
+      canAssign: manager,
+      canUpdateReferenceOilPrice: canEditReferenceOilPrice,
+    },
+    recentActivity: recentActivity.slice(0, 20),
     editableContact: manager ? { shopAddress: typeof row.shop_address === 'string' ? row.shop_address : '' } : null,
   });
 }
@@ -459,6 +681,14 @@ async function v2UpdateCustomerV2(event, verdict, requestId) {
   if (contactKeys.indexOf('phone') !== -1) data.phone = String(contact.phone);
   if (contactKeys.indexOf('shop_address') !== -1) data.shop_address = String(contact.shop_address);
   if (internalCode !== undefined) data.internalCode = internalCode;
+  if (internalCode !== undefined) {
+    const displayName = internalCode || String(row.nick_name || '');
+    try {
+      data.remarkPinyinKey = customerQuery.buildPinyinKey(displayName, v2Romanizer || undefined);
+    } catch (err) {
+      return v2fail('RETRYABLE', requestId, true, '拼音库未就绪，请稍后重试');
+    }
+  }
   await db.collection(C.COLLECTION_USERS).doc(customerId).update({ data: data });
   const resultData = {
     customerId: customerId,
@@ -474,6 +704,103 @@ async function v2UpdateCustomerV2(event, verdict, requestId) {
       requestHash: requestHash, resultData: resultData,
       createdAt: Date.now(), expiresAt: Date.now() + V2.REQUEST_KEY_TTL_MS,
     },
+  });
+  return v2ok(resultData);
+}
+
+async function v2UpdateReferenceOilPriceV2(event, verdict, requestId) {
+  const extra = v2ExtraParams(event, ['customerId', 'referenceOilPriceFenPerLitre', 'version', 'clientRequestId']);
+  if (extra.length) return v2fail('INVALID_PARAM', requestId, false);
+  const manager = v2IsManager(verdict);
+  if (!manager && !v2IsSales(verdict)) return v2fail('FORBIDDEN', requestId, false);
+  if (!(typeof event.clientRequestId === 'string' && V2.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  const customerId = String(event.customerId || '');
+  const expectedVersion = Number(event.version);
+  const fen = Number(event.referenceOilPriceFenPerLitre);
+  if (!customerId || !Number.isInteger(expectedVersion) || expectedVersion < 1 ||
+      !Number.isInteger(fen) || fen < 0 || fen > 1000000) {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  const keyId = 'rk_' + v2Hash([verdict.tenantId, verdict.memberId || verdict.identity,
+    'updateReferenceOilPriceV2', event.clientRequestId].join('|')).slice(0, 40);
+  const requestHash = v2Hash('updateReferenceOilPriceV2|' + JSON.stringify({
+    customerId: customerId, referenceOilPriceFenPerLitre: fen, version: expectedVersion,
+  }));
+  const existing = await v2GetDoc(V2C.requestKeys, keyId);
+  if (existing && Number(existing.expiresAt) > Date.now()) {
+    if (existing.requestHash !== requestHash) return v2fail('IDEMPOTENCY_CONFLICT', requestId, false);
+    return v2ok(existing.resultData);
+  }
+  const target = await v2GetDoc(C.COLLECTION_USERS, customerId);
+  if (!target || target.deleted === true || String(target.tenant_id || '') !== verdict.tenantId ||
+      !customerQuery.isCustomerRow(target)) return v2fail('NOT_FOUND', requestId, false);
+  if (!v2CanEditReferenceOilPrice(verdict, target)) return v2fail('FORBIDDEN', requestId, false);
+  const compatRows = await v2CompatCustomerRows(verdict.tenantId, target._openid);
+  const rowIds = Array.from(new Set((compatRows.length ? compatRows : [target]).map(function (row) {
+    return String(row._id);
+  }).concat([customerId])));
+  let resultData = null;
+  await db.runTransaction(async function (transaction) {
+    const replay = await transaction.collection(V2C.requestKeys).doc(keyId).get().catch(function () { return null; });
+    const replayRow = replay && replay.data;
+    if (replayRow && Number(replayRow.expiresAt) > Date.now()) {
+      if (replayRow.requestHash !== requestHash) throw contextV2.error('IDEMPOTENCY_CONFLICT');
+      resultData = replayRow.resultData;
+      return;
+    }
+    const got = await transaction.collection(C.COLLECTION_USERS).doc(customerId).get().catch(function () { return null; });
+    const row = got && got.data;
+    if (!row || row.deleted === true || String(row.tenant_id || '') !== verdict.tenantId ||
+        !customerQuery.isCustomerRow(row)) throw contextV2.error('NOT_FOUND');
+    if (!v2CanEditReferenceOilPrice(verdict, row)) throw contextV2.error('FORBIDDEN');
+    const currentVersion = Number(row.customerVersion !== undefined ? row.customerVersion : (row.profile_version || 1)) || 1;
+    if (currentVersion !== expectedVersion) throw contextV2.error('VERSION_CONFLICT');
+    const nextVersion = expectedVersion + 1;
+    const now = new Date();
+    let canonicalVersion = nextVersion;
+    for (let i = 0; i < rowIds.length; i += 1) {
+      const id = rowIds[i];
+      const gotCompat = await transaction.collection(C.COLLECTION_USERS).doc(id).get().catch(function () { return null; });
+      const compat = gotCompat && gotCompat.data;
+      if (!compat || compat.deleted === true || String(compat.tenant_id || '') !== verdict.tenantId ||
+          String(compat._openid || '') !== String(row._openid || '')) continue;
+      const rowVersion = Number(compat.customerVersion !== undefined ? compat.customerVersion : (compat.profile_version || 1)) || 1;
+      const compatNext = rowVersion + 1;
+      if (id === customerId) canonicalVersion = compatNext;
+      await transaction.collection(C.COLLECTION_USERS).doc(id).update({
+        data: {
+          referenceOilPriceFenPerLitre: fen,
+          referenceOilPriceUpdatedAt: now,
+          referenceOilPriceUpdatedBy: String(verdict.memberId || verdict.identity),
+          customerVersion: compatNext,
+          profile_version: compatNext,
+          updated_at: now,
+          updatedByMemberId: String(verdict.memberId || verdict.identity),
+        },
+      });
+    }
+    resultData = {
+      customerId: customerId,
+      referenceOilPriceFenPerLitre: fen,
+      version: canonicalVersion,
+      updatedRows: rowIds.length,
+    };
+    const nowMs = now.getTime();
+    await transaction.collection(V2C.requestKeys).doc(keyId).set({
+      data: {
+        key: keyId,
+        action: 'updateReferenceOilPriceV2',
+        tenantId: verdict.tenantId,
+        accountId: verdict.memberId || verdict.identity,
+        clientRequestId: event.clientRequestId,
+        requestHash: requestHash,
+        resultData: resultData,
+        createdAt: nowMs,
+        expiresAt: nowMs + V2.REQUEST_KEY_TTL_MS,
+      },
+    });
   });
   return v2ok(resultData);
 }
@@ -571,6 +898,173 @@ async function v2AssignSales(event, verdict, requestId) {
   await db.collection(V2C.requestKeys).doc(keyId).set({
     data: {
       key: keyId, action: 'assignSales', tenantId: verdict.tenantId,
+      accountId: verdict.memberId || verdict.identity, clientRequestId: event.clientRequestId,
+      requestHash: requestHash, resultData: resultData,
+      createdAt: Date.now(), expiresAt: Date.now() + V2.REQUEST_KEY_TTL_MS,
+    },
+  });
+  return v2ok(resultData);
+}
+
+async function v2BulkCustomerAction(event, verdict, requestId, loaded) {
+  const extra = v2ExtraParams(event, ['customerIds', 'selectionId', 'operation', 'referenceOilPriceFenPerLitre', 'clientRequestId']);
+  if (extra.length) return v2fail('INVALID_PARAM', requestId, false);
+  const manager = v2IsManager(verdict);
+  const ownerOnly = verdict.identity === 'owner' && verdict.role === 'admin';
+  if (!manager) return v2fail('FORBIDDEN', requestId, false);
+  if (!(typeof event.clientRequestId === 'string' && V2.CLIENT_REQUEST_ID_RE.test(event.clientRequestId))) {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  if (event.selectionId !== undefined && !v2Secret) return v2fail('SECRET_UNAVAILABLE', requestId, true);
+  const operation = String(event.operation || '');
+  if (['referenceOilPrice', 'deactivate'].indexOf(operation) === -1) {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  if (operation === 'deactivate' && !ownerOnly) return v2fail('FORBIDDEN', requestId, false);
+  const fen = operation === 'referenceOilPrice' ? Number(event.referenceOilPriceFenPerLitre) : null;
+  if (operation === 'referenceOilPrice' && (!Number.isInteger(fen) || fen < 0 || fen > 1000000)) {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  const built = await v2BuildViews(verdict.tenantId, '');
+  if (built.error) return v2fail(built.error, requestId, false);
+  const byId = {};
+  built.views.forEach(function (view) { byId[view.customerId] = view; });
+  let ids = [];
+  if (event.selectionId !== undefined) {
+    const payload = selectionLib.decode(String(event.selectionId || ''), v2Secret);
+    if (!payload || payload.tenantId !== verdict.tenantId || Number(payload.expiresAt) <= Date.now()) {
+      return v2fail('SELECTION_INVALID', requestId, false);
+    }
+    const resolved = v2ResolveSelection(payload, built.views);
+    if (!resolved.ok) return v2fail(resolved.code, requestId, false);
+    if (resolved.digest !== payload.digest) return v2fail('SELECTION_STALE', requestId, false);
+    ids = resolved.ids;
+  } else if (Array.isArray(event.customerIds)) {
+    event.customerIds.forEach(function (id) {
+      const value = String(id || '');
+      if (value && ids.indexOf(value) === -1) ids.push(value);
+    });
+  } else {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  if (!ids.length) return v2fail('INVALID_PARAM', requestId, false);
+  if (ids.length > 200) return v2fail('BULK_LIMIT', requestId, false, '单次最多处理 200 位客户');
+
+  const keyId = 'rk_' + v2Hash([verdict.tenantId, verdict.memberId || verdict.identity,
+    'bulkCustomerAction', event.clientRequestId].join('|')).slice(0, 40);
+  const requestHash = v2Hash('bulkCustomerAction|' + JSON.stringify({
+    operation: operation,
+    referenceOilPriceFenPerLitre: fen,
+    selectionId: event.selectionId ? String(event.selectionId) : null,
+    customerIds: event.selectionId ? null : ids.slice().sort(),
+  }));
+  const existing = await v2GetDoc(V2C.requestKeys, keyId);
+  if (existing && Number(existing.expiresAt) > Date.now()) {
+    if (existing.requestHash !== requestHash) return v2fail('IDEMPOTENCY_CONFLICT', requestId, false);
+    return v2ok(existing.resultData);
+  }
+
+  let actorRow = verdict.accountId ? await v2GetFirst(C.COLLECTION_USERS, {
+    tenant_id: verdict.tenantId, accountId: String(verdict.accountId), deleted: db.command.neq(true),
+  }) : null;
+  if (!actorRow && verdict.accountId) {
+    actorRow = await v2GetFirst(C.COLLECTION_USERS, {
+      tenant_id: verdict.tenantId, accountId: String(verdict.accountId),
+    });
+  }
+  const itemsErrors = [];
+  let succeeded = 0;
+  let updatedRows = 0;
+
+  async function setPriceForView(view) {
+    const rowIds = (view.compatRowIds || [view.customerId]).map(String);
+    await db.runTransaction(async function (transaction) {
+      const targetResult = await transaction.collection(C.COLLECTION_USERS).doc(view.customerId).get().catch(function () { return null; });
+      const targetRow = targetResult && targetResult.data;
+      if (!targetRow || targetRow.deleted === true || String(targetRow.tenant_id || '') !== verdict.tenantId) {
+        throw contextV2.error('NOT_FOUND');
+      }
+      const currentVersion = Number(targetRow.customerVersion !== undefined
+        ? targetRow.customerVersion : (targetRow.profile_version || 1)) || 1;
+      if (currentVersion !== Number(view.version)) throw contextV2.error('VERSION_CONFLICT');
+      const now = new Date();
+      for (let i = 0; i < rowIds.length; i += 1) {
+        const got = await transaction.collection(C.COLLECTION_USERS).doc(rowIds[i]).get().catch(function () { return null; });
+        const row = got && got.data;
+        if (!row || row.deleted === true || String(row.tenant_id || '') !== verdict.tenantId ||
+            String(row._openid || '') !== String(targetRow._openid || '')) continue;
+        const version = Number(row.customerVersion !== undefined ? row.customerVersion : (row.profile_version || 1)) || 1;
+        await transaction.collection(C.COLLECTION_USERS).doc(rowIds[i]).update({
+          data: {
+            referenceOilPriceFenPerLitre: fen,
+            referenceOilPriceUpdatedAt: now,
+            referenceOilPriceUpdatedBy: String(verdict.memberId || verdict.identity),
+            customerVersion: version + 1,
+            profile_version: version + 1,
+            updated_at: now,
+            updatedByMemberId: String(verdict.memberId || verdict.identity),
+          },
+        });
+      }
+    });
+    return rowIds.length;
+  }
+
+  async function deactivateView(view) {
+    const target = await v2GetDoc(C.COLLECTION_USERS, view.customerId);
+    if (!target || target.deleted === true || String(target.tenant_id || '') !== verdict.tenantId ||
+        !customerQuery.isCustomerRow(target)) throw contextV2.error('NOT_FOUND');
+    if (actorRow && String(actorRow._openid || '') === String(target._openid || '')) {
+      throw contextV2.error('SELF_FORBIDDEN');
+    }
+    if (target.accountId) {
+      await memberWrite.write(db.ledger21 && db.ledger21.raw ? db.ledger21.raw : db, {
+        action: 'active', targetUserId: target._id, isActive: false,
+        tenantId: verdict.tenantId, actorAccountId: verdict.accountId,
+        contextId: loaded.record._id,
+        actorMemberDocId: loaded.membership && loaded.membership._id,
+        entitlementId: loaded.entitlement && loaded.entitlement._id,
+      });
+    }
+    const rowIds = (view.compatRowIds || [target._id]).map(String);
+    const now = new Date();
+    for (let i = 0; i < rowIds.length; i += 1) {
+      if (rowIds[i] === String(target._id) && target.accountId) continue;
+      await db.collection(C.COLLECTION_USERS).doc(rowIds[i]).update({
+        data: { is_active: false, updated_at: now, updatedByMemberId: String(verdict.memberId || verdict.identity) },
+      });
+    }
+    return rowIds.length;
+  }
+
+  for (let i = 0; i < ids.length; i += 1) {
+    const id = ids[i];
+    const view = byId[id];
+    if (!view) {
+      itemsErrors.push({ customerId: id, code: 'NOT_FOUND' });
+      continue;
+    }
+    try {
+      const count = operation === 'referenceOilPrice'
+        ? await setPriceForView(view)
+        : await deactivateView(view);
+      updatedRows += count;
+      succeeded += 1;
+    } catch (err) {
+      itemsErrors.push({ customerId: id, code: String(err && (err.code || err.__code) || 'RETRYABLE') });
+    }
+  }
+  const resultData = {
+    operation: operation,
+    selected: ids.length,
+    succeeded: succeeded,
+    failed: itemsErrors.length,
+    updatedRows: updatedRows,
+    itemsErrors: itemsErrors.slice(0, 50),
+  };
+  await db.collection(V2C.requestKeys).doc(keyId).set({
+    data: {
+      key: keyId, action: 'bulkCustomerAction', tenantId: verdict.tenantId,
       accountId: verdict.memberId || verdict.identity, clientRequestId: event.clientRequestId,
       requestHash: requestHash, resultData: resultData,
       createdAt: Date.now(), expiresAt: Date.now() + V2.REQUEST_KEY_TTL_MS,
@@ -817,6 +1311,82 @@ async function v2ConfirmRecordV2(event, verdict, requestId) {
   return v2ok(resultData);
 }
 
+async function v2SeedVirtualCustomers(event, verdict, requestId) {
+  if (v2ExtraParams(event, ['clientRequestId']).length || !contextV2.validRequestId(event.clientRequestId)) {
+    return v2fail('INVALID_PARAM', requestId, false);
+  }
+  if (!(verdict.identity === 'owner' && verdict.role === 'admin')) return v2fail('FORBIDDEN', requestId, false);
+  let rows;
+  try {
+    rows = VIRTUAL_CUSTOMERS.map(function (spec) {
+      return {
+        ...spec,
+        namePinyinKey: customerQuery.buildPinyinKey(spec.name, v2Romanizer || undefined),
+      };
+    });
+  } catch (error) {
+    return v2fail('RETRYABLE', requestId, true, '拼音库未就绪，请稍后重试');
+  }
+  const nowIso = v2Iso(Date.now());
+  const result = await db.runTransaction(async function (transaction) {
+    let created = 0, existing = 0;
+    for (const spec of rows) {
+      const current = await contextV2.readDoc(transaction, C.COLLECTION_USERS, spec.id);
+      if (current) {
+        if (String(current.tenant_id || '') !== verdict.tenantId || current.deleted === true ||
+            current.virtual !== true || current.isTestData !== true || current.seedBatchId !== VIRTUAL_CUSTOMER_BATCH) {
+          const conflict = new Error('VIRTUAL_CUSTOMER_CONFLICT');
+          conflict.code = 'INVALID_PARAM';
+          throw conflict;
+        }
+        existing += 1;
+        continue;
+      }
+      await transaction.collection(C.COLLECTION_USERS).doc(spec.id).set({
+        data: {
+          _openid: spec.openid,
+          accountId: null,
+          activeIdentity: 'user',
+          tenant_id: verdict.tenantId,
+          role: 'user',
+          is_active: true,
+          active: true,
+          deleted: false,
+          nick_name: spec.name,
+          namePinyinKey: spec.namePinyinKey,
+          phone: spec.phone,
+          shop_address: spec.address,
+          internalCode: spec.internalCode,
+          assignedSalesId: null,
+          profile_status: 'active',
+          profile_version: 1,
+          customerVersion: 1,
+          debt_settled_total: 0,
+          debt_unlock_until: 0,
+          registered_at: spec.registeredAt,
+          created_at: spec.registeredAt,
+          updated_at: nowIso,
+          virtual: true,
+          isTestData: true,
+          seedBatchId: VIRTUAL_CUSTOMER_BATCH,
+          source: 'owner_virtual_customer_seed',
+        },
+      });
+      created += 1;
+    }
+    return { created: created, existing: existing, total: rows.length };
+  });
+  return v2ok({
+    contractRevision: '2.1',
+    batchId: VIRTUAL_CUSTOMER_BATCH,
+    tenantId: verdict.tenantId,
+    created: result.created,
+    existing: result.existing,
+    total: result.total,
+    customerIds: rows.map(function (row) { return row.id; }),
+  });
+}
+
 async function handleV2Actions(event) {
   const requestId = v2RequestId();
   try {
@@ -838,18 +1408,21 @@ async function handleV2Actions(event) {
       if (order && (order.tenant_id !== verdict.tenantId || order.user_openid !== row.user_openid)) return v2fail('NOT_FOUND', requestId, false);
       const paid = Math.round(Number(row.paid_amount || 0) * 100), debt = Math.round(Number(row.debt_amount || 0) * 100);
       const coupon = confirmV2.couponAmountOf(row);
+      const receivable = row.receivableAmountCents === undefined || row.receivableAmountCents === null
+        ? null : Number(row.receivableAmountCents);
       const confirmed = row.confirmed !== false;
       return v2ok({ contractRevision: '2.1', recordId: event.recordId, recordRef: { source: 'oil_record', id: event.recordId },
         version: contextV2.version(row.version), confirmed, orderId: row.request_id || null, customerId: row.customerId || null,
         requestUnit: order && order.requestUnit || 'litre', requestedAmountCents: order && order.requestedAmountCents != null ? order.requestedAmountCents : null,
         requestedLitres: order ? (order.requestedLitres != null ? order.requestedLitres : !order.requestUnit ? order.amount || null : null) : null,
         actualLitres: row.actualLitres == null ? (row.amount == null ? null : row.amount) : row.actualLitres,
+        receivableAmountCents: Number.isInteger(receivable) && receivable >= 0 ? receivable : null,
         paidAmountCents: paid, debtAmountCents: debt, couponAmountCents: coupon, consumptionCents: paid + debt + coupon,
         actualPaymentMethods: row.actualPaymentMethods || (row.pay_method && row.pay_method !== 'credit' ? [row.pay_method] : []),
         couponType: row.couponType || null, couponId: row.couponId || null, paperEvidence: row.paperEvidence || null,
         occurredAt: row.recorded_at, remark: row.remark || '',
-        capabilities: { canEditPending: !confirmed, canCreateAmendment: confirmed && !row.activeAmendmentId, canConfirm: !confirmed,
-          canConfirmAmendment: !!row.activeAmendmentId, canWithdrawAmendment: !!row.activeAmendmentId, editViaMain: false, reason: null } });
+        capabilities: { canCorrect: true, canEditPending: !confirmed, canCreateAmendment: false, canConfirm: !confirmed,
+          canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: false, reason: null } });
     }
     if (action === 'employeeDetailV2') {
       if (v2ExtraParams(event, ['employeeRef']).length) return v2fail('INVALID_PARAM', requestId, false);
@@ -861,7 +1434,8 @@ async function handleV2Actions(event) {
       if (contextV2.invalidFields(event, ['contextToken', 'targetMemberId', changingRole ? 'newRole' : 'isActive', 'expectedVersion', 'clientRequestId']).length ||
           !contextV2.validRequestId(event.clientRequestId) || !Number.isSafeInteger(event.expectedVersion) || event.expectedVersion < 1 || typeof event.targetMemberId !== 'string') return v2fail('INVALID_PARAM', requestId, false);
       if (!v2IsManager(verdict) || (changingRole && verdict.role !== 'admin')) return v2fail('FORBIDDEN', requestId, false);
-      const result = await memberWrite.write(db, { action: changingRole ? 'role' : 'active', employeeOnly: true, targetMemberId: event.targetMemberId,
+      const result = await memberWrite.write(db, { action: changingRole ? 'role' : 'active', employeeOnly: true,
+        allowUserDowngrade: changingRole, targetMemberId: event.targetMemberId,
         newRole: event.newRole, isActive: event.isActive, expectedVersion: event.expectedVersion, clientRequestId: event.clientRequestId,
         tenantId: verdict.tenantId, actorAccountId: loaded.account._id, contextId: loaded.record._id, actorMemberDocId: loaded.membership && loaded.membership._id, entitlementId: loaded.entitlement && loaded.entitlement._id });
       return v2ok(result);
@@ -870,14 +1444,17 @@ async function handleV2Actions(event) {
     if (action === 'employeesV2') return await v2EmployeesV2(event, verdict, requestId);
     if (action === 'customerDetailV2') return await v2CustomerDetailV2(event, verdict, requestId);
     if (action === 'updateCustomerV2') return await v2UpdateCustomerV2(event, verdict, requestId);
+    if (action === 'updateReferenceOilPriceV2') return await v2UpdateReferenceOilPriceV2(event, verdict, requestId);
     if (action === 'assignSales') return await v2AssignSales(event, verdict, requestId);
     if (action === 'assignmentStatus') return await v2AssignmentStatus(event, verdict, requestId);
     if (action === 'createCustomerSelection') return await v2CreateCustomerSelection(event, verdict, requestId);
+    if (action === 'bulkCustomerAction') return await v2BulkCustomerAction(event, verdict, requestId, loaded);
     if (action === 'confirmRecordV2') return await v2ConfirmRecordV2(event, verdict, requestId);
+    if (action === 'seedVirtualCustomers') return await v2SeedVirtualCustomers(event, verdict, requestId);
     return v2fail('INVALID_PARAM', requestId, false);
   } catch (err) {
     if (err && err.ledger21) return v2fail(err.code, requestId, err.code === 'RETRYABLE');
-    if (err && ['INVALID_PARAM', 'NOT_FOUND', 'FORBIDDEN', 'CONTEXT_EXPIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'MEMBERSHIP_SYNC_REQUIRED', 'SCOPE_CHANGED', 'SECRET_UNAVAILABLE'].includes(err.code)) return v2fail(err.code, requestId, false);
+    if (err && ['INVALID_PARAM', 'NOT_FOUND', 'FORBIDDEN', 'CONTEXT_EXPIRED', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'MEMBERSHIP_SYNC_REQUIRED', 'SCOPE_CHANGED', 'SECRET_UNAVAILABLE', 'AGENT_SUBSCRIPTION_REQUIRED', 'AGENT_MEMBER_LIMIT_REACHED'].includes(err.code)) return v2fail(err.code, requestId, false);
     // 不打印 token/请求原文；只留固定诊断码。
     console.error('[userList] V2 执行失败', { code: 'READ_FAILED', requestId: requestId });
     return v2fail('RETRYABLE', requestId, true);
@@ -1320,7 +1897,7 @@ exports.main = async (event = {}) => {
       if (!userId) {
         return fail(C.CODE.INVALID_PARAM, '缺少目标用户标识');
       }
-      if (ALLOWED_ROLE_VALUES.indexOf(role) === -1 || !memberWrite.EMPLOYEE_ROLES.includes(role)) {
+      if (ROLE_CHANGE_TARGETS.indexOf(role) === -1) {
         return fail(C.CODE.INVALID_PARAM, '角色值不合法');
       }
 
@@ -1334,7 +1911,12 @@ exports.main = async (event = {}) => {
         return fail(C.CODE.FORBIDDEN, '不能修改自己的角色');
       }
 
-      try { return ok(await memberWrite.write(db, { action: 'role', targetUserId: target._id, newRole: role, tenantId: scope.tenantId, actorUserId: caller._id })); }
+      try {
+        return ok(await memberWrite.write(db, {
+          action: 'role', allowUserPromotion: true, targetUserId: target._id,
+          newRole: role, tenantId: scope.tenantId, actorUserId: caller._id,
+        }));
+      }
       catch (e) { if (e.code) return fail(e.code, '成员资料需要刷新或同步'); throw e; }
     }
 

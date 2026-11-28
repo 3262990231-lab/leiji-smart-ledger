@@ -1,5 +1,11 @@
 # Migration runtime configuration
 
+> **Deprecated for account migration on 2026-11-17.** The legacy data-mapping
+> route was abandoned after an explicit full reset. Deployed business functions
+> no longer consult `MIGRATION_READ_ONLY`; `migrationAdmin` is fail-closed even
+> if its old environment flag remains present. Do not use the phase sequence
+> below to reopen migration.
+
 The following values must be configured on the target cloud functions before
 real accounts or business writes are enabled. Secret values must not be written
 to Git, reports, logs, or the mini program bundle.
@@ -14,17 +20,59 @@ to Git, reports, logs, or the mini program bundle.
 | `R4_PRIVACY_TEXT` | approved privacy text | `authAccount` |
 | `AE_REQUEST_HMAC_KEY` | fresh 32-byte random secret, hex encoded | `authAccount` |
 | `REFERRAL_TOKEN_SECRET` | fresh 32-byte random secret | `agentCode`, `coupon`, `userList` |
-| `MIGRATION_ADMIN_ENABLED` | `1` only during account mapping | `migrationAdmin` |
-| `MIGRATION_READ_ONLY` | `1` until reconciliation passes | all business write functions |
-| `MIGRATION_BOOTSTRAP_ENABLED` | `1` only for first-owner activation | `activationService` |
+| `MIGRATION_ADMIN_ENABLED` | legacy only; ignored by fail-closed `migrationAdmin` | `migrationAdmin` |
+| `MIGRATION_READ_ONLY` | legacy value; ignored by deployed business functions | none |
+| `MIGRATION_BOOTSTRAP_ENABLED` | legacy only; not used by fresh owner bootstrap | `activationService` |
 | `SMS_PROVIDER` | unset in phase 1 | `authAccount` |
-| `PAYMENT_ENABLED` | unset in phase 1 | payment functions (not deployed) |
+| `OIL_REMINDER_TEMPLATE_ID` | approved WeChat one-time subscription template | `oilRecord`, `oilReminder` |
+| `MEMBERSHIP_PAYMENT_ENABLED` | `1` only after virtual-pay merchant configuration and test order approval | `paymentService` |
+| `MINIPROGRAM_APPID` | `wx18411c8100c8cf95` | `paymentService`, `paymentCallback` |
+| `WX_APP_SECRET` | mini program AppSecret; secret, cloud environment only | `paymentService`, `paymentCallback` |
+| `VIRTUAL_PAY_OFFER_ID` | approved virtual-payment OfferID | `paymentService` |
+| `VIRTUAL_PAY_APP_KEY` | virtual-payment AppKey; secret, cloud environment only | `paymentService`, `paymentCallback` |
+| `VIRTUAL_PAY_ENV` | `0` production, `1` sandbox | `paymentService`, `paymentCallback` |
+| `VIRTUAL_PAY_PRODUCT_PREMIUM` | published premium product ID, 5000 cents / 30 days / 100 members | `paymentService` |
+| `VIRTUAL_PAY_PRODUCT_SUPREME` | published supreme product ID, 10000 cents / 30 days / 1000 members | `paymentService` |
+| `VIRTUAL_PAY_QUERY_ENABLED` | `1` for query fallback; `0` disables query only for controlled diagnostics | `paymentService` |
+| `PAYMENT_ENABLED` | legacy 10-cent owner link-test only; does not enable membership | `paymentService` |
+| `WX_PAY_SUB_MCH_ID` | legacy CloudPay sub-merchant id for the 10-cent link test | `paymentService`, `paymentCallback` |
+| `WX_PAY_ENV_ID` | `cloud1-d0g54l5o1508c879f` for the legacy 10-cent link test | `paymentService` |
 
 ## Phase transitions
 
-1. Import data with `MIGRATION_READ_ONLY=1`.
-2. Run collection, storage, and business-summary comparisons.
-3. Bootstrap one owner with `MIGRATION_BOOTSTRAP_ENABLED=1`.
-4. Map legacy customers with `MIGRATION_ADMIN_ENABLED=1`.
-5. Set `MIGRATION_BOOTSTRAP_ENABLED` unset and `MIGRATION_ADMIN_ENABLED` unset.
-6. Set `MIGRATION_READ_ONLY=0` only after all acceptance checks pass.
+The current fresh-start route is:
+
+1. Use the completed local backup under `output/account-reset-20261116/`.
+2. Keep old rows soft-deleted; do not restore or map them.
+3. Let each user authenticate again and choose customer or owner.
+4. Let the owner bootstrap a new tenant and free agent plan.
+5. Treat any remaining legacy migration flag as non-authoritative.
+
+`payment_orders` is an admin-only collection. It stores both the legacy fixed
+10-cent owner link-test order and server-priced membership virtual-pay orders.
+Membership orders contain only order/plan/product/signature metadata and never
+store `session_key`, AppSecret, passwords, or member profile data. The legacy
+10-cent order never creates `owner_entitlements`; membership rights are applied
+only after verified delivery notification or server-side query confirms a paid
+order. Required indexes are recorded in `docs/migration/payment-orders-index.json`.
+
+Membership virtual payment remains fail-closed until every required variable is
+present and both products are published. Cloud-console steps also include:
+enable virtual payment, create/publish the two goods, configure
+`xpay_goods_deliver_notify`, and enable iOS IAP before allowing iOS purchases.
+Never paste AppSecret or AppKey into source, chat, logs, screenshots, or reports.
+
+Tencent SMS requires `SMS_PROVIDER=tencent`, `SMS_SIGN_NAME`,
+`SMS_TEMPLATE_LOGIN`, `TENCENT_SECRET_ID`, `TENCENT_SECRET_KEY`, and
+`TENCENT_SMS_SDK_APP_ID`; missing values keep SMS disabled.
+
+`oilReminder` uses a daily 09:00 Asia/Shanghai timer. It remains fail-closed
+without `OIL_REMINDER_TEMPLATE_ID`; profile state is stored in the server-only
+`oil_reminder_profiles` collection. The approved template is expected to expose
+`thing1`, `number2`, and `thing3` fields.
+
+Deployment status on 2026-11-24: `oilReminder` is `Active/Nodejs16.13`, timeout
+20 seconds, with trigger `oilReminderDaily` (`0 0 9 * * * *`).
+`oil_reminder_profiles` exists with ACL `ADMINONLY` and zero documents. The
+approved template ID is not configured on either `oilRecord` or `oilReminder`,
+so real subscription delivery remains disabled until the requester supplies it.

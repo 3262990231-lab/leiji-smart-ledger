@@ -88,6 +88,8 @@ const state = {
   stopPullDownCalls: 0,
   openDocuments: [],
   cloudDownloads: [],
+  openDocumentFails: false,
+  savedFiles: [],
   app: { globalData: {} },
 };
 
@@ -107,10 +109,17 @@ global.wx = {
   reLaunch(options) { state.navCalls.push({ type: 'reLaunch', url: options && options.url }); },
   openDocument(options) {
     state.openDocuments.push(options && options.filePath);
-    if (options && typeof options.success === 'function') options.success({});
+    if (state.openDocumentFails) {
+      if (options && typeof options.fail === 'function') options.fail({ errMsg: 'openDocument:fail' });
+    } else if (options && typeof options.success === 'function') options.success({});
+  },
+  saveFile(options) {
+    const path = '/tmp/saved-ledger.xlsx';
+    state.savedFiles.push(options && options.tempFilePath);
+    if (options && typeof options.success === 'function') options.success({ savedFilePath: path });
   },
   getWindowInfo() { return { windowHeight: 780, windowWidth: 375, statusBarHeight: 20 }; },
-  getSystemInfoSync() { return { windowHeight: 780, windowWidth: 375, statusBarHeight: 20 }; },
+  getSystemInfoSync() { return { windowHeight: 780, windowWidth: 375, statusBarHeight: 20, platform: 'windows' }; },
   getMenuButtonBoundingClientRect() { return { top: 26, height: 32, left: 280, right: 365, bottom: 58 }; },
   createSelectorQuery() {
     const query = {
@@ -247,11 +256,11 @@ const fixtureBusinessCheckpoints = {
   ],
   "BOOK-04/amend-draft": [
     "",
-    "ledgerList:detail,ledgerList:updatePendingV2,ledgerList:detail,ledgerList:detail,ledgerList:createAmendment,ledgerList:getAmendment,ledgerList:detail,ledgerList:createAmendment"
+    "ledgerList:detail,ledgerList:correctRecord,ledgerList:detail,ledgerList:detail,ledgerList:correctRecord,ledgerList:detail,ledgerList:detail,ledgerList:correctRecord"
   ],
   "BOOK-04/amend-confirm": [
     "",
-    "ledgerList:detail,ledgerList:getAmendment,ledgerList:confirmAmendment,ledgerList:detail,ledgerList:detail,ledgerList:getAmendment,ledgerList:withdrawAmendment,ledgerList:detail"
+    "ledgerList:detail"
   ],
   "BOOK-05": [
     "",
@@ -260,6 +269,10 @@ const fixtureBusinessCheckpoints = {
   "BOOK-06": [
     "",
     "ledgerList:overview,ledgerList:list,ledgerList:overview,ledgerList:list"
+  ],
+  "BOOK-07": [
+    "",
+    "ledgerList:detail"
   ],
   "EXP-01": [
     "",
@@ -284,6 +297,17 @@ const fixtureBusinessCheckpoints = {
   "EXP-06": [
     "",
     "ledgerBook:list,ledgerExport:create,ledgerExport:create"
+  ],
+  "EXP-07": [
+    ""
+  ],
+  "EXP-08": [
+    "",
+    "ledgerBook:list,ledgerExport:create"
+  ],
+  "EXP-09": [
+    "",
+    "ledgerBook:list"
   ],
   "F-ENV-05": [
     "",
@@ -346,6 +370,8 @@ function resetWorld() {
   state.stopPullDownCalls = 0;
   state.openDocuments = [];
   state.cloudDownloads = [];
+  state.openDocumentFails = false;
+  state.savedFiles = [];
   state.app = { globalData: {} };
   session.beginRuntime(state.app);
   setAuth('ctx-1', 'finance');
@@ -673,8 +699,8 @@ tests.push(test('BOOK-04', '附属关联：主↔券互跳；附属禁单改；�
   const wxml = read('pages/finance/ledger-detail/ledger-detail.wxml');
   assert(wxml.indexOf('用券附属账目不可单独修改或删除') !== -1, '只读说明在案');
   // A02 迁移：编辑/更正入口改由 capabilities 门控（view/edit/review 统一布局），附属无能力即零入口。
-  assert(wxml.indexOf('capabilities.canEditPending') !== -1 && wxml.indexOf('capabilities.canCreateAmendment') !== -1,
-    '编辑面板以 capabilities 门控（A02-I05）');
+  assert(wxml.indexOf('capabilities.canCorrect') !== -1 && wxml.indexOf('capabilities.canCreateAmendment') === -1,
+    '即时编辑面板以 canCorrect 门控');
 
   // summary 长按删除：券附属先本地拦截（0 请求）
   state.handler = defaultHandler();
@@ -700,9 +726,9 @@ const ORDER_RECORD = {
   paid_amount: 500, debt_amount: 100, oil_amount: 80, request_id: 'req-w1',
 };
 
-tests.push(test('BOOK-04/amend-draft', 'A02-I05：待确认修改走 updatePendingV2（仍待确认）；已确认更正先草稿（原账仍生效）；冲突保留草稿输入', async function () {
-  const capPending = { canEditPending: true, canCreateAmendment: false, canConfirm: true, canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: false, reason: null };
-  const capAmend = { canEditPending: false, canCreateAmendment: true, canConfirm: false, canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: false, reason: null };
+tests.push(test('BOOK-04/amend-draft', '即时更正：待确认与已确认都直接 correctRecord；冲突保留输入', async function () {
+  const capPending = { canCorrect: true, canEditPending: true, canCreateAmendment: false, canConfirm: true, canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: false, reason: null };
+  const capAmend = { canCorrect: true, canEditPending: false, canCreateAmendment: false, canConfirm: false, canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: false, reason: null };
   let phase = 'pending';
   let conflict = false;
   const sent = [];
@@ -718,23 +744,14 @@ tests.push(test('BOOK-04/amend-draft', 'A02-I05：待确认修改走 updatePendi
           capabilities: phase === 'pending' ? capPending : capAmend,
           recordRef: { source: 'oil_record', id: 'w1' },
           version: phase === 'pending' ? 3 : 4,
-          activeAmendment: null,
           linkedMainRef: null,
         });
       }
-      if (data.action === 'updatePendingV2') { sent.push(data); return ok({ recordRef: { source: 'oil_record', id: 'w1' }, version: 4, confirmed: false }); }
-      if (data.action === 'createAmendment') {
+      if (data.action === 'correctRecord') {
         sent.push(data);
         if (conflict) return fail('AMENDMENT_STALE', '记录已被其他更正改变');
-        return ok({ amendmentId: 'a-w1-01', draftVersion: 1, status: 'draft', effectiveUnchanged: true });
-      }
-      if (data.action === 'getAmendment') {
-        sent.push(data);
-        return ok({
-          amendmentId: data.amendmentId, status: 'draft', draftVersion: 1, reason: '核对实际收款',
-          baseRecordVersion: 4, paperRecheckRequired: false,
-          diffs: [{ field: 'paidAmountCents', before: 50000, proposed: 55000 }],
-        });
+        return ok({ recordRef: { source: 'oil_record', id: 'w1' }, recordVersion: phase === 'pending' ? 4 : 5,
+          confirmed: phase !== 'pending', changedFields: ['paidAmountCents'], appliedAt: 'x' });
       }
       return null;
     },
@@ -746,139 +763,91 @@ tests.push(test('BOOK-04/amend-draft', 'A02-I05：待确认修改走 updatePendi
   assertEq(page.data.capabilities.canEditPending, true, '待确认可修改');
   page.onOpenAmend();
   assertEq(page.data.amendOpen, true, '修改面板打开');
-  assertEq(page.data.amendMode, 'pending', '待确认=修改模式');
+  assertEq(page.data.amendMode, 'correct', '统一即时更正模式');
   page.setData({ 'form.paidYuan': '550' });
   await page.onSaveAmend();
   await flush(2);
-  const up = sent.filter(function (d) { return d.action === 'updatePendingV2'; })[0];
-  assert(up, 'updatePendingV2 发出');
+  const up = sent.filter(function (d) { return d.action === 'correctRecord'; })[0];
+  assert(up, 'correctRecord 发出');
   assertEq(up.recordRef, { source: 'oil_record', id: 'w1' }, 'recordRef');
   assertEq(up.expectedVersion, 3, 'expectedVersion=记录版本');
   assertEq(up.patch, { paidAmountCents: 55000 }, '只发变更字段（550 元→55000 分）');
   assert(REQ_ID_RE_GENERIC.test(String(up.clientRequestId)), 'clientRequestId 形状');
-  assert(String(page.data.amendNotice).indexOf('尚未入账') !== -1, '保存后仍待确认提示');
+  assert(String(page.data.amendNotice).indexOf('仍待确认') !== -1, '保存后仍待确认提示');
 
-  // ② 已确认原单：更正先生成草稿；回读核对差异；原账仍生效
+  // ② 已确认原单：同样直接 correctRecord，保存即生效
   phase = 'amend';
   await page.loadDetail();
-  assertEq(page.data.capabilities.canCreateAmendment, true, '已确认可更正');
+  assertEq(page.data.capabilities.canCorrect, true, '已确认可更正');
   page.onOpenAmend();
-  assertEq(page.data.amendMode, 'amend', '已确认=更正模式');
+  assertEq(page.data.amendMode, 'correct', '已确认=即时更正模式');
   page.setData({ 'form.paidYuan': '550' });
-  page.onAmendReason({ detail: { value: '核对实际收款' } });
   await page.onSaveAmend();
   await flush(2);
-  const created = sent.filter(function (d) { return d.action === 'createAmendment'; })[0];
-  assert(created, 'createAmendment 发出');
-  assertEq(created.expectedRecordVersion, 4, 'expectedRecordVersion=记录版本（不是订单版本）');
-  assertEq(created.patch, { paidAmountCents: 55000 }, '草稿 patch');
-  assertEq(created.reason, '核对实际收款', 'reason 必填已带');
-  assert(String(page.data.amendNotice).indexOf('原账仍生效') !== -1, '草稿不动原账提示');
-  const got = sent.filter(function (d) { return d.action === 'getAmendment'; })[0];
-  assert(got && got.amendmentId === 'a-w1-01', '草稿保存后自动进核对');
-  assertEq(page.data.reviewDiffs[0].beforeText, '¥500', '旧值显示');
-  assertEq(page.data.reviewDiffs[0].afterText, '¥550', '新值显示');
-  assertEq(page.data.reviewMeta.draftVersion, 1, 'draftVersion 独立于记录版本');
+  const created = sent.filter(function (d) { return d.action === 'correctRecord'; })[1];
+  assert(created, '第二次 correctRecord 发出');
+  assertEq(created.expectedVersion, 4, 'expectedVersion=记录版本');
+  assertEq(created.patch, { paidAmountCents: 55000 }, '更正 patch');
+  assertEq(created.paperChecked, false, '非纸券不上送重核');
+  assert(String(page.data.amendNotice).indexOf('更正已生效') !== -1, '已确认账立即生效提示');
 
-  // ③ 冲突（AMENDMENT_STALE）：保留输入、面板不关、提示重新载入对照
+  // ③ 冲突（AMENDMENT_STALE）：保留输入、面板不关、提示重新载入
   conflict = true;
   page.onCloseAmend();
   await page.loadDetail();
   page.onOpenAmend();
   page.setData({ 'form.paidYuan': '560' });
-  page.onAmendReason({ detail: { value: '再次核对' } });
   await page.onSaveAmend();
   await flush(2);
   assert(String(page.data.amendError).indexOf('重新载入') !== -1, '冲突提示在');
   assertEq(page.data.amendOpen, true, '冲突后面板不关');
   assertEq(page.data.form.paidYuan, '560', '冲突保留本地输入（禁止覆盖保存）');
-  return '待确认→updatePendingV2 仍待确认；已确认→草稿+核对差异；冲突保留草稿输入';
+  return '待确认/已确认均直接 correctRecord；冲突保留输入；无草稿请求';
 }));
 
-tests.push(test('BOOK-04/amend-confirm', 'A02-I05：核对旧→新（不泛化红档）；纸券重核门；确认生效与撤回草稿（只撤草稿）', async function () {
-  const capDraft = { canEditPending: false, canCreateAmendment: false, canConfirm: false, canConfirmAmendment: true, canWithdrawAmendment: true, editViaMain: false, reason: null };
-  const sent = [];
-  let confirmedCount = 0;
-  let withdrawnCount = 0;
-  const draftAmend = { amendmentId: 'a-w1-01', draftVersion: 1, status: 'draft' };
+tests.push(test('BOOK-04/amend-confirm', '修改记录审计格式；纸券只保留一次重核；旧草稿入口全部退场', async function () {
+  const capCorrect = { canCorrect: true, canEditPending: false, canCreateAmendment: false, canConfirm: false, canConfirmAmendment: false, canWithdrawAmendment: false, editViaMain: false, reason: null };
+  const auditEntry = Object.assign({}, ORDER_RECORD, {
+    couponType: 'paper',
+    paperEvidence: { fileIds: ['cloud://old'], faceValueCents: 10000, remark: '' },
+    change_logs: [
+      { field: 'paidAmountCents', from: 50000, to: 55000, at: '2026-11-23T08:00:00.000Z', by_name: '小王', by_role: 'finance' },
+    ],
+  });
   state.handler = defaultHandler({
     list: function (data) {
       if (data.action === 'detail') {
         return ok({
-          entry: clone(ORDER_RECORD), bookId: WORK_ID,
+          entry: clone(auditEntry), bookId: WORK_ID,
+          view: clone(auditEntry),
           allowed: { edit: false, fields: ORDER_FIELDS, confirm: false },
-          capabilities: capDraft,
+          capabilities: capCorrect,
           recordRef: { source: 'oil_record', id: 'w1' },
-          version: 4, activeAmendment: clone(draftAmend), linkedMainRef: null,
+          version: 4, linkedMainRef: null,
         });
       }
-      if (data.action === 'getAmendment') {
-        sent.push(data);
-        return ok({
-          amendmentId: 'a-w1-01', status: 'draft', draftVersion: 1, reason: '纸质券面额重核',
-          baseRecordVersion: 4, paperRecheckRequired: true,
-          diffs: [
-            { field: 'paidAmountCents', before: 50000, proposed: 55000 },
-            { field: 'paperEvidence', before: { faceValueCents: 10000 }, proposed: { faceValueCents: 5000 } },
-          ],
-        });
-      }
-      if (data.action === 'confirmAmendment') { sent.push(data); confirmedCount += 1; return ok({ status: 'confirmed', recordVersion: 5, appliedAt: 'x', relatedIds: [] }); }
-      if (data.action === 'withdrawAmendment') { sent.push(data); withdrawnCount += 1; return ok({ status: 'withdrawn' }); }
       return null;
     },
   });
   const page = instantiate('pages/finance/ledger-detail/ledger-detail.js', { source: 'oil_record', id: 'w1', bookId: WORK_ID });
   await flush();
-  page.onOpenAmend(); // 活动草稿 → 直接进核对
-  await flush(2);
-  assertEq(page.data.reviewDiffs.length, 2, '差异两行');
-  assertEq(page.data.reviewDiffs[0].fieldText, '实收', '字段翻中文');
-  assertEq(page.data.reviewDiffs[0].beforeText, '¥500', '旧值不被隐藏');
-  assertEq(page.data.reviewDiffs[1].fieldText, '纸券证据', '纸券差异行');
-  assertEq(page.data.reviewMeta.paperRecheckRequired, true, '纸券重核要求');
+  assertEq(page.data.entry.logs.length, 1, '修改记录可读一行');
+  assertEq(page.data.entry.logs[0].byText, '小王（财务）', '操作人与角色');
+  assertEq(page.data.entry.logs[0].from, '¥500', '旧值按分转元');
+  assertEq(page.data.entry.logs[0].to, '¥550', '新值按分转元');
+
   const reviewWxml = read('pages/finance/ledger-detail/ledger-detail.wxml');
-  const reviewBlock = reviewWxml.slice(reviewWxml.indexOf('核对更正（旧 → 新）'), reviewWxml.indexOf('核对更正（旧 → 新）') + 1200);
-  assert(reviewBlock.indexOf('jade-debt') === -1 && reviewBlock.indexOf('jade-error') !== -1, '变化强调不用欠款红泛化（差异行普通样式）');
+  assert(reviewWxml.indexOf('核对更正（旧 → 新）') === -1 && reviewWxml.indexOf('确认生效') === -1 &&
+    reviewWxml.indexOf('撤回草稿') === -1, '草稿核对与生效入口退场');
 
-  // 未勾选重核 → 拒绝 + 0 确认请求
-  await page.onConfirmAmend();
-  assertEq(confirmedCount, 0, '未勾选纸券重核 0 确认');
-  assert(String(page.data.amendError).indexOf('重核') !== -1, '重核门提示');
-  // 勾选 → 弹层确认 → confirmAmendment（带 expectedDraftVersion/expectedRecordVersion/paperChecked）
-  page.onAmendPaperToggle();
-  const p1 = page.onConfirmAmend();
+  const p1 = page.confirmPaperCorrectionIfNeeded({
+    paperEvidence: { fileIds: ['cloud://new'], faceValueCents: 5000, remark: '' },
+  });
   await flush(2);
-  assertEq(page.data.jadeDialog.visible, true, '确认弹层出现');
+  assertEq(page.data.jadeDialog.visible, true, '纸券重核弹层出现');
   page.onJadeDialogConfirm({ detail: { value: '' } });
-  await p1;
-  await flush(2);
-  const c = sent.filter(function (d) { return d.action === 'confirmAmendment'; })[0];
-  assert(c, 'confirmAmendment 发出');
-  assertEq(c.amendmentId, 'a-w1-01');
-  assertEq(c.expectedDraftVersion, 1);
-  assertEq(c.expectedRecordVersion, 4);
-  assertEq(c.paperChecked, true, '纸券重核随确认上送');
-  assert(REQ_ID_RE_GENERIC.test(String(c.clientRequestId)), '确认 clientRequestId 形状');
-  assertEq(confirmedCount, 1, '确认生效 1 次');
-  assert(String(page.data.amendNotice).indexOf('更正已生效') !== -1, '生效提示');
-
-  // 撤回：另一段 —— 只撤草稿（expectedDraftVersion），原始账目保持原值
-  const page2 = instantiate('pages/finance/ledger-detail/ledger-detail.js', { source: 'oil_record', id: 'w1', bookId: WORK_ID });
-  await flush();
-  page2.onOpenAmend();
-  await flush(2);
-  const p2 = page2.onWithdrawAmend();
-  await flush(2);
-  page2.onJadeDialogConfirm({ detail: { value: '' } });
-  await p2;
-  await flush(2);
-  const w = sent.filter(function (d) { return d.action === 'withdrawAmendment'; })[0];
-  assert(w && w.expectedDraftVersion === 1, '撤回带 expectedDraftVersion');
-  assertEq(withdrawnCount, 1, '撤回 1 次');
-  assert(String(page2.data.amendNotice).indexOf('原账不变') !== -1, '撤回不动原账提示');
-  assert(String(page2.data.form.paidYuan) === '500', '撤回后原账值不被覆盖');
-  return '旧→新逐字段；纸券重核门 0 确认；确认带双版本+paperChecked；撤回只撤草稿';
+  assertEq(await p1, true, '重核确认后继续即时更正');
+  return '审计显示操作人/角色/旧新值；纸券一次重核；无草稿核对/确认/撤回';
 }));
 
 // ===== BOOK-05 旧账本兼容（100 条旧行只在 work；查询无回填写）=====
@@ -934,6 +903,34 @@ tests.push(test('BOOK-06', '回款范围：欠款结清仍在 work；切手工�
   });
   assertEq(writes.length, 0, '切本/查看 0 写（客户消费增量 0 的前端侧）');
   return 'work 有 ws1；manualA 仅 ma1；0 写';
+}));
+
+tests.push(test('BOOK-07', '自动订单账：应收缺失按实收+券+欠款回退；allowedFields 可判定即时更正', async function () {
+  state.handler = defaultHandler({
+    detail: function () {
+      return {
+        entry: clone(Object.assign({}, WORK_ENTRY, {
+          amountCents: 100000, paid_amount: 1000, debt_amount: 0,
+          receivableAmountCents: 0, coupon_amount_cents: 0, confirmed: true,
+        })),
+        bookId: WORK_ID,
+        allowedFields: ['receivableAmountCents', 'paidAmountCents', 'debtAmountCents', 'actualLitres', 'occurredAt', 'remark'],
+        recordRef: { source: 'oil_record', id: 'w1' },
+        version: 4,
+      };
+    },
+  });
+  const page = instantiate('pages/finance/ledger-detail/ledger-detail.js', {
+    source: 'oil_record', id: 'w1', bookId: WORK_ID,
+  });
+  await flush();
+  assertEq(page.data.entry.receivableText, '1,000', '0 应收按实收回退为 1000');
+  assertEq(page.data.entry.hasReceivable, true, '应收行必须显示');
+  assertEq(page.data.capabilities.canCorrect, true, '自动账可即时更正');
+  assertEq(page.data.allowedFieldsHas.paidAmountCents, true, 'allowedFields 进入页面表单');
+  page.onOpenAmend();
+  assertEq(page.data.amendOpen, true, '编辑面板可打开');
+  return '应收0→1000；canCorrect=true；allowedFields 生效';
 }));
 
 // ===== EXP-01 真实文件全量（create→status→download；行数/汇总分区）=====
@@ -1143,6 +1140,85 @@ tests.push(test('EXP-06', '失败恢复：失败无伪文件/同键重试；空�
   const total = 0 + 0;
   assertEq(total, 0, '空本业务 0');
   return '失败无文件→同键重试→空本仅表头（总数不丢）';
+}));
+
+// ===== EXP-07 日期范围可读性与日历入口 =====
+tests.push(test('EXP-07', '日期范围：双日历起止、结束日含当天、快捷范围、无单月期间旧控件', function () {
+  const wxml = read('pages/finance/export/export.wxml');
+  const source = read('pages/finance/export/export.js');
+  const datePickers = (wxml.match(/mode="date"/g) || []).length;
+  assert(datePickers >= 2, '开始/结束双日期选择器');
+  assert(wxml.indexOf('onPickStartDate') !== -1 && wxml.indexOf('onPickEndDate') !== -1, '双日期事件');
+  assert(wxml.indexOf('结束日期（含当天）') !== -1, '结束日含当天');
+  assert(wxml.indexOf('共 {{rangeDays}} 个自然日') !== -1, '天数说明');
+  assert(source.indexOf("label: '本月'") !== -1 && source.indexOf("label: '近7天'") !== -1 &&
+    source.indexOf("label: '近30天'") !== -1 && source.indexOf("label: '近90天'") !== -1, '快捷范围');
+  assert(wxml.indexOf('fields="month"') === -1 && source.indexOf('periodText') === -1, '旧单月控件退场');
+  assert(source.indexOf("periodType: 'range'") !== -1 &&
+    source.indexOf('startDate: this.data.startDate') !== -1 &&
+    source.indexOf('endDate: this.data.endDate') !== -1 &&
+    source.indexOf('includeImages: true') !== -1, '页面请求为新范围契约');
+  return '双日历/含结束日/范围天数/4个快捷项/新 range 请求';
+}));
+
+// ===== EXP-08 页面范围状态与请求 =====
+tests.push(test('EXP-08', '范围状态：默认本月至今、7天快捷、超366天拦截、响应含图片统计', async function () {
+  let createPayload = null;
+  state.handler = defaultHandler({
+    export: function (data) {
+      if (data.action === 'create') {
+        createPayload = clone(data);
+        return ok(exportSuccess({
+          startDate: data.startDate,
+          endDate: data.endDate,
+          rowCounts: { confirmed: 3, pending: 1, total: 4, images: 2, imagesEmbedded: 2 },
+        }));
+      }
+      return fail('INVALID_PARAM');
+    },
+  });
+  const page = instantiate('pages/finance/export/export.js', { bookId: WORK_ID });
+  await flush();
+  assertEq(page.data.presetKey, 'month', '默认本月');
+  assertEq(page.data.startDate, page.data.todayDate.slice(0, 7) + '-01', '本月起点');
+  assertEq(page.data.endDate, page.data.todayDate, '本月终点为今天');
+  page.onPickPreset({ currentTarget: { dataset: { key: '7d' } } });
+  assertEq(page.data.rangeDays, 7, '近7天=7个自然日');
+  assertEq(page.data.presetKey, '7d', '快捷态');
+  await page.onGenerate();
+  assert(createPayload, '产生 create 请求');
+  assertEq(createPayload.periodType, 'range', 'range 类型');
+  assert(createPayload.startDate && createPayload.endDate, '起止日期');
+  assertEq(createPayload.startDate, page.data.startDate, '请求起点一致');
+  assertEq(createPayload.endDate, page.data.endDate, '请求终点一致');
+  assertEq(createPayload.includeImages, true, '包含图片');
+  assert(page.data.countsText.indexOf('2/2 张已嵌入') !== -1, '结果展示图片统计');
+  const before = state.cloudCalls.filter(function (call) { return call.data.action === 'create'; }).length;
+  page.setData({ startDate: '2020-01-01', endDate: '2021-01-02' });
+  page.refreshRangeState();
+  assert(page.data.rangeError.indexOf('366') !== -1 && page.data.canGenerate === false, '超366天拦截');
+  await page.onGenerate();
+  const after = state.cloudCalls.filter(function (call) { return call.data.action === 'create'; }).length;
+  assertEq(after, before, '超限不再请求');
+  return '默认本月至今；7天快捷；range请求；图片结果；超366天0请求';
+}));
+
+// ===== EXP-09 电脑端下载与打开兜底 =====
+tests.push(test('EXP-09', '电脑端：标准Excel提示；openDocument失败后保存本地并给明确路径', async function () {
+  state.handler = defaultHandler();
+  const page = instantiate('pages/finance/export/export.js', { bookId: WORK_ID });
+  await flush();
+  const wxml = read('pages/finance/export/export.wxml');
+  assertEq(page.data.isDesktop, true, 'Windows平台识别');
+  assert(wxml.indexOf('Microsoft Excel') !== -1 && wxml.indexOf('WPS') !== -1, '电脑端Excel/WPS提示');
+  state.openDocumentFails = true;
+  await page.afterDownload({ fileId: 'cloud://export-file', fileName: 'ledger-20261127.xlsx' });
+  await flush(2);
+  assertEq(state.cloudDownloads.length, 1, '云文件下载一次');
+  assertEq(state.savedFiles.length, 1, '自动打开失败后保存一次');
+  assert(page.data.downloadNotice.indexOf('/tmp/saved-ledger.xlsx') !== -1, '保存路径明确');
+  assert(page.data.downloadNotice.indexOf('Microsoft Excel') !== -1, '提示电脑打开方式');
+  return 'Windows识别；openDocument失败→saveFile；保存路径与Excel/WPS提示';
 }));
 
 // ===== F-ENV-05 信封与保留字段（本包全部调用）=====

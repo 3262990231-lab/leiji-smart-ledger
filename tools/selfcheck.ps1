@@ -254,13 +254,15 @@ else {
       @{ File = 'local-test\run-migration-gate.js'; Label = 'migration read-only gate' },
       @{ File = 'local-test\run-migration-pages.js'; Label = 'migration pages' },
       @{ File = 'local-test\run-migration-tools.js'; Label = 'migration data tools' },
-      @{ File = 'local-test\run-migration-activation.js'; Label = 'migration owner activation' }
+      @{ File = 'local-test\run-migration-activation.js'; Label = 'migration owner activation' },
+      @{ File = 'local-test\jade-v2-1\run-r5-contracts.js'; Label = 'R5/R6 backend contracts' },
+      @{ File = 'local-test\jade-v2-1\run-r6-client-ledger-reminder.js'; Label = 'R6 client/reminder contracts' }
     )) {
     $path = Join-Path $scriptDir $suite.File
     if (-not (Test-Path -LiteralPath $path)) { Warn "$($suite.File) not found; skipped"; continue }
     $caseOut = & node $path 2>&1
     $caseCode = $LASTEXITCODE
-    $caseSummary = ($caseOut | Select-String -Pattern '^(PASS=|FEATURE PASS=|PAGE PASS=)' | Select-Object -First 1)
+    $caseSummary = ($caseOut | Select-String -Pattern '^(PASS=|FEATURE PASS=|PAGE PASS=|R5-CONTRACTS PASS=|R6-CLIENT-LEDGER-REMINDER PASS=)' | Select-Object -First 1)
     if ($caseCode -ne 0) { Fail "$($suite.Label) suite reported FAIL: $caseSummary" }
     elseif ($caseSummary) { Pass "$($suite.Label): $($caseSummary.Line)" }
     else { Warn "$($suite.Label) suite produced no summary line" }

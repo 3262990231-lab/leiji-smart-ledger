@@ -53,7 +53,7 @@ function buildSessionRecord(input) {
       appId: spec.appId ? String(spec.appId) : '',
       environmentId: spec.environmentId ? String(spec.environmentId) : '',
       identityScope: spec.identityScope || null,
-      ...(spec.contractRevision === '2.1-r4' ? { contractRevision: '2.1-r4' } : {}),
+      ...(spec.contractRevision === '2.1-r5' ? { contractRevision: '2.1-r5' } : spec.contractRevision === '2.1-r4' ? { contractRevision: '2.1-r4' } : {}),
       authVersion: Number(spec.authVersion),
       securityVersion: contextV2.version(spec.securityVersion),
       fullAuthenticatedAt: spec.fullAuthenticatedAt == null ? now : spec.fullAuthenticatedAt,

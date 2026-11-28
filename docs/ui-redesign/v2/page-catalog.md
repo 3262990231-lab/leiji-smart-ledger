@@ -370,16 +370,16 @@
 
 - 路径/载体：pages/finance/export/export；新增。当前仅既有文件具备原功能，新增能力不得称已实现。
 - 角色/来源：finance,admin；books。
-- 区域顺序：账本→期间→确认范围→生成进度→下载结果。
-- 字段/单位/默认：bookId；period；includePending=true；jobId|null；expiresAt；其余响应严格按API字段表，不自填业务数据。
+- 区域顺序：账本→日期范围→确认范围→生成进度→下载结果。
+- 字段/单位/默认：bookId；periodType="range"；startDate/endDate；includePending=true；includeImages=true；jobId|null；expiresAt。默认本月至今；快捷项本月/近7天/近30天/近90天；结束日含当天，最长366天。
 - 按钮与去向：生成→轮询任务→授权下载真实.xlsx；失败可恢复，过期重新授权。
 - 空态：空账本生成带表头的0业务行文件。
 - 加载：保留本页结构和来源，读取字段为未知占位，写按钮防重；不显示虚假0或成功。
 - 失败：显示本页操作失败原因；表单保留草稿，列表保留已成功部分且注明刷新失败；需重新授权时转身份/登录而不重试写。
 - 权限不足：服务端拒绝后清本页对象数据和操作，返回合法角色首页；对无经营资格账号只回开通/身份页。
 - 返回：回“books”的实际来源；关闭弹层不生成新记录，未保存编辑提示是否放弃；没有来源时回角色合法主入口。
-- 接口：ledgerExport.create/status/download。
-- 交付/验收：A05；EXP-01/EXP-03，另必测VIS-01/02/15/18和本页四异态。
+- 接口：ledgerExport.create/status/download。Excel含汇总、统计明细与原生柱状图、账单明细、已确认审计底稿、待确认原单、图片附件；账单明细每笔含时间、客户、门店名称/地址、业务员/经办人、岗位、用途、应收、实收、券、欠款和备注。图片缺失显式标记。
+- 电脑端：标准xlsx可被Microsoft Excel/WPS打开；账单明细筛选、冻结表头/前3列；`openDocument`失败后保存本地并提示。交付/验收：R6导出范围专项；EXP-01…09，另必测VIS-01/02/15/18和本页四异态。
 
 ### P-customer-list · 客户列表详情
 

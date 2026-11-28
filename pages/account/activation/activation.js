@@ -4,9 +4,13 @@ const session = require('../../../utils/session-state');
 const invite = require('../../../utils/invite');
 const nav = require('../../../utils/nav');
 Page({
-  data: { nightClass: '', loading: false, loaded: false, needsActivation: true, purchaseMode: 'disabled', tenantName: '', publicCode: '',
-    submitting: false, errorMessage: '', notice: '', result: null, conflict: false, remoteName: '', pending: false, inputEpochs: [0] },
-  onLoad() {
+  data: { nightClass: '', loading: false, loaded: false, setupMode: false, setupError: '', needsActivation: true, purchaseMode: 'disabled', tenantName: '', publicCode: '',
+    submitting: false, paySubmitting: false, paymentMessage: '', payOrder: null, errorMessage: '', notice: '', result: null, conflict: false, remoteName: '', pending: false, inputEpochs: [0] },
+  onLoad(query) {
+    if (query && query.setup === '1') {
+      this.setData({ setupMode: true, loading: true, setupError: '' });
+      return this.autoSetup();
+    }
     this._inputEpoch = 0; this._activationCode = '';
     this._unwatch = session.subscribe(() => {
       if (session.capture().generation === this._ownSwitchGeneration) return;
@@ -15,9 +19,73 @@ Page({
     });
     return this.refreshStatus();
   },
+  async autoSetup() {
+    const ticket = session.capture();
+    this.setData({ loading: true, setupError: '', errorMessage: '' });
+    try {
+      await session.ensureContext({ force: true, retry: true });
+      if (!session.alive(this, ticket)) return;
+      const a = session.authState();
+      if (a.routeState === 'ready' && a.role === 'admin') {
+        wx.redirectTo({ url: '/pages/admin/agent-code/agent-code' });
+        return;
+      }
+      if (a.nextIdentity !== 'owner' || !a.contextToken) throw new Error('老板身份尚未就绪，请返回重新选择');
+      const data = await call('activationService', { schemaVersion: 2, action: 'bootstrapOwner', contextToken: a.contextToken, clientRequestId: session.requestId() });
+      if (!session.alive(this, ticket)) return;
+      if (!data || data.nextIdentity !== 'owner' || data.entitlement && data.entitlement.state !== 'active') throw new Error('代理初始化响应不完整，请重试');
+      await session.switchAccountIdentity('owner');
+      if (!session.alive(this, ticket)) return;
+      wx.redirectTo({ url: '/pages/admin/agent-code/agent-code' });
+    } catch (e) {
+      if (session.alive(this, ticket)) this.setData({ loading: false, setupError: e.message || '代理初始化失败，请重试' });
+    }
+  },
+  onRetrySetup() { if (!this.data.loading) return this.autoSetup(); },
   onShow() { this.setData({ nightClass: session.themeOf() ? 'jade--night' : '' }); },
   onUnload() { this._unloaded = true; this._activationCode = ''; this._pending = null; if (this._unwatch) this._unwatch(); },
-  busy() { return this.data.loading || this.data.submitting; },
+  busy() { return this.data.loading || this.data.submitting || this.data.paySubmitting; },
+  paymentError(e) {
+    if (e && e.code === 'PAYMENT_NOT_ENABLED') return '微信支付商户尚未配置，本次没有发起扣款';
+    if (e && e.code === 'RETRYABLE') return '支付结果暂时无法确认，请稍后主动查单，不会自动重发';
+    return (e && e.message) || '支付测试未完成';
+  },
+  async onPayTest() {
+    if (this.busy()) return;
+    const a = session.authState();
+    if (!a.sessionToken) { this.setData({ errorMessage: '登录已失效，请重新验证' }); return; }
+    this.setData({ paySubmitting: true, paymentMessage: '', errorMessage: '', payOrder: null });
+    const ticket = session.capture();
+    try {
+      const order = await call('paymentService', { schemaVersion: 2, action: 'createOwnerTestOrder', sessionToken: a.sessionToken, clientRequestId: session.requestId() });
+      if (!session.alive(this, ticket)) return;
+      if (!order || order.amountCents !== 10 || !order.payment || typeof wx.requestPayment !== 'function') throw new Error('支付配置未返回可调起参数，本次没有扣款');
+      this.setData({ payOrder: order, paymentMessage: '订单已创建：0.1 元。支付成功只验证链路，不会自动开通老板。' });
+      await new Promise((resolve, reject) => wx.requestPayment(Object.assign({}, order.payment, { success: resolve, fail: reject })));
+    } catch (e) {
+      if (!this._unloaded && session.alive(this, ticket)) {
+        const canceled = e && /cancel/i.test(String(e.errMsg || ''));
+        this.setData({ paymentMessage: canceled ? '已取消支付；老板资格未变化' : this.paymentError(e), errorMessage: canceled ? '' : (e.code ? '' : '支付测试未完成') });
+      }
+      return;
+    } finally {
+      if (!this._unloaded && session.alive(this, ticket)) this.setData({ paySubmitting: false });
+    }
+    if (!this._unloaded && this.data.payOrder) await this.queryPayment(this.data.payOrder.orderId);
+  },
+  async queryPayment(orderId) {
+    if (!orderId || this._unloaded) return;
+    const a = session.authState(), ticket = session.capture();
+    try {
+      const order = await call('paymentService', { schemaVersion: 2, action: 'queryTestOrder', sessionToken: a.sessionToken, orderId });
+      if (!session.alive(this, ticket)) return;
+      const message = order && order.status === 'paid' ? '支付核验成功：0.1 元链路可用；老板资格仍未开通' : '支付结果尚未核验完成，请稍后再次查单';
+      this.setData({ payOrder: order || this.data.payOrder, paymentMessage: message });
+    } catch (e) {
+      if (session.alive(this, ticket)) this.setData({ paymentMessage: this.paymentError(e) });
+    }
+  },
+  onQueryPayment() { if (!this.data.paySubmitting) return this.queryPayment(this.data.payOrder && this.data.payOrder.orderId); },
   async refreshStatus() {
     if (this.busy()) return;
     const ticket = session.capture(); this.setData({ loading: true, loaded: false, errorMessage: '' });
@@ -30,14 +98,15 @@ Page({
       const v = await call('activationService', { action: 'status', schemaVersion: 2, contextToken: a.contextToken });
       if (!session.alive(this, current)) return;
       if (!v || typeof v.needsActivation !== 'boolean' || !['disabled', 'simulation'].includes(v.purchaseMode)) throw new Error('开通状态协议暂不可用');
-      this._r4 = a.contractRevision === '2.1-r4';
+      this._r4 = ['2.1-r4', '2.1-r5'].includes(a.contractRevision);
       let name = '';
       if (this._r4 && v.needsActivation) {
         const p = await session.readIdentityDrafts();
         if (!session.alive(this, current)) return;
         const owner = p.identities.owner;
-        if (p.selectedIdentity !== 'owner' || !owner.profileComplete || !owner.agentDraft || typeof owner.agentDraft.tenantDisplayName !== 'string' || !owner.agentDraft.tenantDisplayName.trim()) throw new Error('老板资料尚未保存，请返回完善');
-        name = owner.agentDraft.tenantDisplayName; this._onboardingVersion = p.onboardingVersion;
+        if (p.selectedIdentity !== 'owner' || !owner.profileComplete && !owner.profileDeferred) throw new Error('老板身份资料未就绪，请先选择身份');
+        name = owner.agentDraft && typeof owner.agentDraft.tenantDisplayName === 'string' ? owner.agentDraft.tenantDisplayName : '';
+        this._onboardingVersion = p.onboardingVersion;
       }
       this._initialName = name;
       this.setData({ loaded: true, needsActivation: v.needsActivation, purchaseMode: v.purchaseMode, tenantName: name, conflict: false, remoteName: '' });

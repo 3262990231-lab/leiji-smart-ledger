@@ -100,87 +100,64 @@ function ids(res) {
 }
 
 async function main() {
-  await run('S-01', 'no OPENID -> UNAUTHORIZED (identity comes from the context only)', {
+  const retired = (res) => !!(res && res.ok === false && res.code === 'FEATURE_RETIRED');
+  const retiredAndUnchanged = (res, snap) => ({
+    pass: retired(res) && snap('service_items').length === 4,
+    note: res.code + ', rows=' + snap('service_items').length,
+  });
+
+  await run('S-01', 'service list is retired even without OPENID', {
     actor: '',
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => ({ pass: res.ok === false && res.code === 'UNAUTHORIZED', note: res.code }),
+    check: retiredAndUnchanged,
   });
 
-  await run('S-02', 'only items whose is_active is not false are returned', {
+  await run('S-02', 'retired list returns no data payload', {
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => {
-      const got = ids(res);
-      return {
-        pass: res.ok === true && got === 's1,s3,s4' && res.data.total === 3,
-        note: 'ids=' + got + ' total=' + res.data.total,
-      };
-    },
+    check: (res, snap) => ({ pass: retired(res) && !res.data && snap('service_items').length === 4, note: retired(res) + ' data=' + !!res.data }),
   });
 
-  await run('S-03', 'a missing is_active field counts as active (console-made docs are not lost)', {
+  await run('S-03', 'retired list ignores legacy is_active semantics', {
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => ({
-      pass: ids(res).indexOf('s4') !== -1,
-      note: 'ids=' + ids(res),
-    }),
+    check: retiredAndUnchanged,
   });
 
-  await run('S-04', 'sorted by sort_order ascending (10, 30, 40)', {
+  await run('S-04', 'retired list does not sort or scan rows', {
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => {
-      const orders = ((res.data && res.data.list) || []).map((x) => x.sort_order).join(',');
-      return { pass: orders === '10,30,40', note: 'sort_order=' + orders };
-    },
+    check: retiredAndUnchanged,
   });
 
-  await run('S-05', 'pagination: page 1 of 2 per page has hasMore, page 2 does not', {
+  await run('S-05', 'retired list rejects pagination as an unsupported entry', {
     fn: async () => {
       const p1 = await serviceList.main({ action: 'list', page: 1, pageSize: 2 });
       const p2 = await serviceList.main({ action: 'list', page: 2, pageSize: 2 });
       return { p1: p1, p2: p2 };
     },
-    check: (res) => ({
-      pass:
-        ids(res.p1) === 's1,s3' &&
-        res.p1.data.hasMore === true &&
-        ids(res.p2) === 's4' &&
-        res.p2.data.hasMore === false,
-      note: 'p1=' + ids(res.p1) + ' hasMore=' + res.p1.data.hasMore + ' | p2=' + ids(res.p2) + ' hasMore=' + res.p2.data.hasMore,
-    }),
+    check: (res, snap) => ({ pass: retired(res.p1) && retired(res.p2) && snap('service_items').length === 4, note: res.p1.code + ',' + res.p2.code }),
   });
 
-  await run('S-06', 'pageSize is capped at 100', {
+  await run('S-06', 'retired list cannot request a larger page size', {
     fn: () => serviceList.main({ action: 'list', pageSize: 500 }),
-    check: (res) => ({ pass: res.data.pageSize === 100, note: 'pageSize=' + res.data.pageSize }),
+    check: retiredAndUnchanged,
   });
 
-  await run('S-07', 'an unknown action is rejected (there is no write action at all)', {
+  await run('S-07', 'retired service write action is rejected with zero writes', {
     fn: () => serviceList.main({ action: 'add', name: '偷偷加一项' }),
-    check: (res, snap) => ({
-      pass: res.ok === false && res.code === 'INVALID_PARAM' && snap('service_items').length === 4,
-      note: res.code + ', rows=' + snap('service_items').length,
-    }),
+    check: retiredAndUnchanged,
   });
 
-  await run('S-08', 'payload exposes no openid and no price/cost field', {
+  await run('S-08', 'retired response exposes no catalogue payload or secrets', {
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => {
-      const keys = Object.keys((res.data.list || [])[0] || {}).join(',');
-      const leak = /openid|price|cost|supplier|margin/i.test(keys);
-      return { pass: keys.length > 0 && !leak, note: 'keys=' + keys };
-    },
+    check: (res) => ({ pass: retired(res) && !/price|cost|supplier|margin|openid/i.test(JSON.stringify(res)), note: JSON.stringify(res).slice(0, 90) }),
   });
 
-  await run('S-09', 'an empty collection yields an empty page, not an error', {
+  await run('S-09', 'retired service does not depend on an empty collection', {
     seed: EMPTY_SEED,
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => ({
-      pass: res.ok === true && res.data.list.length === 0 && res.data.total === 0 && res.data.hasMore === false,
-      note: 'list=' + res.data.list.length + ' total=' + res.data.total + ' hasMore=' + res.data.hasMore,
-    }),
+    check: (res) => ({ pass: retired(res) && res.data === undefined, note: res.code + ', data=' + !!res.data }),
   });
 
-  await run('S-10', 'reading never mutates the collection (read-only proof)', {
+  await run('S-10', 'all retired calls leave the collection unchanged', {
     fn: async () => {
       // 第 22 轮：对比基准改成"用例开跑前的集合快照" —— 种子在 reset 后会被 tenantMigrate 补 tenant_id，
       // 拿未迁移的 SEED 常量当基准会假报"读操作改了数据"。
@@ -198,21 +175,12 @@ async function main() {
     },
   });
 
-  await run('S-11', 'a missing collection is an EMPTY page, not an INTERNAL error', {
-    // 本期定位是"介绍位、内容留空"：集合很可能还没在控制台建。
-    // 微信云这时会抛 -502005 Db or Table not exist，不能让它变成"服务异常"。
+  await run('S-11', 'a missing collection still returns FEATURE_RETIRED, not INTERNAL', {
     setup: function () {
       mock.breakCollection('service_items');
     },
     fn: () => serviceList.main({ action: 'list' }),
-    check: (res) => ({
-      pass:
-        res.ok === true &&
-        res.data.list.length === 0 &&
-        res.data.total === 0 &&
-        res.data.hasMore === false,
-      note: 'ok=' + res.ok + ' total=' + (res.data && res.data.total),
-    }),
+    check: (res) => ({ pass: retired(res), note: 'ok=' + res.ok + ' code=' + res.code }),
   });
 
   let pass = 0;

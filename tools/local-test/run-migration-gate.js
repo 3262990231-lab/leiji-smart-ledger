@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const gate = require('../../cloudfunctions/migrationAdmin/lib/migration-gate');
+const gate = require('../../cloudfunctions/activationService/lib/migration-gate');
 
 let pass = 0;
 let fail = 0;
@@ -21,20 +21,19 @@ const previousReadOnly = process.env.MIGRATION_READ_ONLY;
 const previousBootstrap = process.env.MIGRATION_BOOTSTRAP_ENABLED;
 
 try {
-  delete process.env.MIGRATION_READ_ONLY;
-  delete process.env.MIGRATION_BOOTSTRAP_ENABLED;
-  test('disabled gate allows normal runtime', function () {
+  test('fresh-registration runtime allows normal reads and writes', function () {
+    delete process.env.MIGRATION_READ_ONLY;
+    delete process.env.MIGRATION_BOOTSTRAP_ENABLED;
     assert.strictEqual(gate.guard('oilRecord', { action: 'add' }), null);
+    assert.strictEqual(gate.guard('activationService', { action: 'bootstrapOwner' }), null);
   });
 
-  process.env.MIGRATION_READ_ONLY = '1';
-  test('read-only gate allows explicit reads', function () {
+  test('legacy migration environment cannot block the fresh runtime', function () {
+    process.env.MIGRATION_READ_ONLY = '1';
+    process.env.MIGRATION_BOOTSTRAP_ENABLED = '0';
     assert.strictEqual(gate.guard('oilRecord', { action: 'list' }), null);
     assert.strictEqual(gate.guard('userList', { action: 'customersV2' }), null);
     assert.strictEqual(gate.guard('ledgerList', { action: 'detail' }), null);
-  });
-
-  test('read-only gate blocks business writes', function () {
     ['add', 'createV2', 'confirmRecordV2', 'confirmManual', 'create', 'updateStatus'].forEach(function (action) {
       const result = gate.guard(
         action === 'createV2' || action === 'updateStatus' ? 'oilRequest' :
@@ -42,14 +41,10 @@ try {
             action === 'confirmManual' ? 'ledgerList' : 'oilRecord',
         { action: action }
       );
-      assert.strictEqual(result && result.code, 'MIGRATION_READ_ONLY');
-      assert.strictEqual(result.retryable, false);
+      assert.strictEqual(result, null);
     });
-  });
-
-  test('bootstrap redemption stays blocked unless explicitly enabled', function () {
-    assert.strictEqual(gate.guard('activationService', { action: 'redeemActivation' }).code, 'MIGRATION_READ_ONLY');
     process.env.MIGRATION_BOOTSTRAP_ENABLED = '1';
+    assert.strictEqual(gate.guard('activationService', { action: 'bootstrapOwner' }), null);
     assert.strictEqual(gate.guard('activationService', { action: 'redeemActivation' }), null);
   });
 } finally {

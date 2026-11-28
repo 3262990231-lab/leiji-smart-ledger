@@ -63,7 +63,7 @@ A 报告 149954B 前缀            ✅ sha256 = 4c375bbe…（任务书 §11 声
 - 下发：`toPublicRequest(row,false)` 客户白名单；游标不含 openid/tenant；错误信封 `{ok:false,code,message}`（`:578`）。
 - 旧动作回归：`create/list/updateStatus` 路径与第 25 轮结构一致（读抽查），新 action 在 main 入口先行分流，旧行为不退化。
 
-**品牌（计划 §4.1，`components/brand-mark/*`）** —— 纯文字"绿创 · 代理名"（空代理只"绿创"），`13px/500` 固定，tone 只改字色（jade/surface），无图形底、无点击绑定，aria 读名 = "绿创，代理名"（wxss 3 条规则 + js 属性即全部）。
+**品牌（计划 §4.1，`components/brand-mark/*`）** —— 纯文字"磊记 · 代理名"（空代理只"磊记"），`13px/500` 固定，tone 只改字色（jade/surface），无图形底、无点击绑定，aria 读名 = "磊记，代理名"（wxss 3 条规则 + js 属性即全部）。
 
 **导航/缓存/视觉口径抽查** —— 全部符合：
 - `config.js` NAV.user = `[fuel, progress, about, home]`，home label = "我的"（4/2/2/3 阶段口径；staff/finance 保留可运行）✅。

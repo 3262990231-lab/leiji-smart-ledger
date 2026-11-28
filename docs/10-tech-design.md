@@ -132,7 +132,7 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 | 角色值 | 中文名 | 谁能拿到 | 数据来源 |
 | --- | --- | --- | --- |
 | `user` | 用户（餐馆客户） | 自助注册，默认角色 | 注册时写入 |
-| `staff` | 工作人员 | 管理员在后台指定 | 管理员修改 |
+| `staff` | 技术人员 | 管理员在后台指定 | 管理员修改 |
 | `finance` | 财务 | 管理员在后台指定 | 管理员修改 |
 | `admin` | 开发者/管理员 | **只能由云开发控制台把 `users.role` 改成 `admin`** | 数据库 `users.role` |
 
@@ -288,8 +288,8 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 > | 当前 | 允许去 |
 > | --- | --- |
 > | `pending` 待接 | `accepted` 已接 · `cancelled` 已取消 · `terminated` 终止 |
-> | `accepted` 已接 | `done` 已完成 · `cancelled` 已取消 · `terminated` 终止 |
-> | `done` 已完成 | `terminated` 终止（**第 12 轮 B12-5**：已完成也能作废） |
+> | `accepted` 已接 | `done`（V2 只能走 `oilRecord.completeV2`）· `cancelled` 已取消 · `terminated` 终止 |
+> | `done` 已完成 | **旧 `updateStatus` 不可再流转**；作废必须走 `oilRecord.voidCompletedV2` 同步冲账 |
 > | `cancelled` / `terminated` | **死状态，谁都不能改** |
 >
 > **谁能推状态**：`staff` / `admin` 可按上表推进（含取消）；
@@ -300,13 +300,11 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 > 与 `cancelled`（**客户自己撤单**）区分；**允许 `admin` 与 `finance`**
 > （第 21 轮 B21-2 由"仅 admin"放宽，需求方 2026-10-02"管理和财务"；staff 与普通用户仍 `FORBIDDEN`，
 > 页面入口 = 订单行**长按**），且已终止的单不能再记账。
-> ⚠️ **第 12 轮（需求方 R12-U-02）把它定成「终止（作废）」**：入口就叫「终止（作废）」并加二次确认；
-> **`pending` / `accepted` / `done` 都能作废**（已完成也能 —— 这是本轮明确要求）；作废 = 这张单**不再作数**：
-> **只写 `status` + `status_logs`，不写 `oil_records`、不动 `paid_amount` / `debt_amount` 镜像、不动欠款**
-> （B12-6），也**不给这张单盖经手人**。
-> ⚠️ 因此 `TRANSITIONS[done]` 不再是空数组 —— **不许再拿"终态数组为空"当终态判据**，
-> 终态判断统一用云函数里的 `isFinalStatus()`（第 12 轮就是在这里踩过一次坑：两处老写法会让
-> "工作人员看到已完成的单"和"已完成还能改预约时间"一起复发，用例 Q-58 守着）。
+> ⚠️ **第 12 轮（需求方 R12-U-02）的旧“完成单只改状态作废”已被 R8（2026-11-28）替换**：
+> `pending` / `accepted` 仍可按旧路径终止；`done` 的终止必须调用 `oilRecord.voidCompletedV2`。
+> 完成单作废必须在同一事务中软删除主账单与券附属账、恢复未过期电子券、退出消费/收入/欠款统计并写审计；
+> 已有欠款结清累计时先拒绝 `RELATED_DEBT_CONFLICT`，不得自动制造负欠款。旧 `updateStatus` 对 `done → terminated`
+> 固定返回 `CORRECTION_REQUIRED`，任何只改订单状态的旁路都不得保留。
 >
 > ⚠️ 状态口径来自 `docs/05` A3-4（需求方 2026-09-27 定四个）＋ 第 6 轮追加 `terminated`（共五个）。
 > 曾有第五个「配送中」，已按口径删除。
@@ -501,11 +499,12 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 - `setStore`（**第 22 轮**）：改**门店归属** —— 只改 `users.store_id` 一个字段 + 追加 `store_change_logs` 留痕；
   门店必须**同租户**且启用（否则 `NOT_FOUND`）；`storeId` 传空串 = 清空归属。**不动任何历史数据**
   （`requests` / `oil_records` / `ledger_entries` 的 `tenant_id`、金额、归属快照一个字不改）。
-- `setRole`（**第 22 轮 B2**）：改**角色** —— 入参 `{ userId, role }`；`role` 白名单 = `user / staff / finance / admin`
-  （其余 `INVALID_PARAM`）；**只有本租户 admin** 能调（finance / staff / 普通用户 `FORBIDDEN`）；
+- `setRole`（**第 22 轮 B2**）：改**经营岗位** —— 入参 `{ userId, role }`；新岗位白名单 = `staff / sales / finance`
+  （`user / admin` 及其它值 `INVALID_PARAM`）；同一租户客户可从当前 `role=user` 升级为经营岗位，必须已有唯一 `accountId`、唯一成员记录和同步桥；**只有本租户 admin** 能调（finance / staff / 普通用户 `FORBIDDEN`）；
   **不能改自己**（`FORBIDDEN`，防把自己降权锁死）；目标必须同租户（跨租户 `NOT_FOUND`）；
-  写入 `role` + `role_changed_at` + `role_changed_by`（**昵称快照，不存 openid**）+ `role_change_logs` 只读留痕
-  （只由云函数追加，前端没有任何写入口）。页面入口 = 后台用户卡的「改角色」（仅 admin 可见）。
+  客户升级时在同一事务同步 `users.role` 与 `tenant_memberships.role`，保留同一客户、账号和历史账务，占用一个经营成员名额，并撤销目标账号旧会话/设备资格；写入 `role_changed_at` + `role_changed_by`（**昵称快照，不存 openid**）+ `role_change_logs` 只读留痕。成功响应返回员工 `memberId`，客户端直达员工详情。`admin` 只通过老板资格开通，不在本动作授予。
+
+- `setEmployeeRoleV2` 的岗位文案使用“客户 / 技术人员 / 业务员 / 财务”，其中 `staff` 的显示名为“技术人员”。管理员可在员工详情把 `staff/sales/finance` 降回 `user`，同一事务同步 `users.role` 与成员记录、保留账号和历史账务、减少活跃员工名额并撤销旧会话/设备资格；成功返回 `memberId`，客户端转到客户列表。
 
 ### 4.4 `ledgerList`（第 13 轮账面）
 
@@ -588,7 +587,7 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 | --- | --- | --- |
 | `create` | 任何**已注册且未停用**的账号 | 写入一条 `status='pending'` 的申报单；`user_openid` 取自上下文 |
 | `list` | 已注册账号 | 默认只返回自己的（最多 20 条）；`scope='all'` **只有 staff / finance / admin 生效**，普通用户传了也只返回自己的（静默降级，最多 100 条）。**筛选全部在服务端做**：`status`（四种原始状态 + 两个派生视图 `pendingConfirm` / `confirmed`）· `from` / `to`（毫秒时间戳，按 `created_at`）· `order`（`asc` / `desc`）· `alert='1'`（欠款/未完成快捷）· `keyword`（客户名或下单备注模糊匹配） |
-| `updateStatus` | 见状态机一节 | `requestId` + `status`（+ 可选 `note`，≤50 字，进 `status_logs`）；越权或非法流转一律拒绝（能推状态的是 **staff / finance / admin**；**`terminated` 只给 admin / finance**（第 21 轮 B21-2 由"仅 admin"放宽，需求方 2026-10-02"管理和财务"；页面入口 = 订单行**长按**），第 12 轮起 `done` 也能 → `terminated` 且**不记账**） |
+| `updateStatus` | 见状态机一节 | `requestId` + `status`（+ 可选 `note`，≤50 字，进 `status_logs`）；越权或非法流转一律拒绝（能推状态的是 **staff / finance / admin**；**`terminated` 只给 admin / finance**）。V2 新增必填 `expectedVersion`，事务内复核版本/状态/幂等键；V2 禁止 `accepted → done`。所有路径的 `done → terminated` 返回 `CORRECTION_REQUIRED`，完成单只能走 `oilRecord.voidCompletedV2` 同步冲账 |
 | `updateExpectAt` | **仅 staff / finance / admin** | `requestId` + `expectAt`（≤ 20 字）；**只改预约时间，不动状态**；终态的单拒绝 |
 | `updateRemark` | **仅 staff / finance / admin** | `requestId` + `remark`（≤ 100 字）：给订单**追加**一条备注（`remarks[]`），**任何状态都能加**（含终态）；客户侧不下发这些备注 |
 
@@ -924,3 +923,20 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 
 **换一家公司做复制时，改动点被刻意收敛为**：
 `config.js` 里的公司信息与阈值 → 集合名保持通用 → 页面文案。
+
+---
+
+## 八、R6 客户兼容行、即时账单与用油提醒实现口径（2026-11-24）
+
+- 客户聚合键：`tenant_id + _openid`；兼容投影仍写入现有`users`行，不新增第二套客户主表。
+- 参考油价：`referenceOilPriceFenPerLitre`为0..1000000整数分/升；更新时用事务传播同openid兼容行，读取取最近更新时间。
+- 当前欠款：`max(0, Σ同openid有效debt_amount - debt_settled_total)`；历史订单欠款字段保持原值，读面仅在实时汇总中抵扣结清。
+- 客户最近资料：合并`oil_records`与结清记录，统一倒序、限量返回；客户、门店和代理均按当前上下文与权限收窄。
+- 账单用途：订单账可更正业务用途与备注图片，不改变订单、客户、租户、账本和`source_type`。用途集合由`utils/config.js`单源维护。
+- 备注图片：`remarkFileIds`最多5项，只接受本环境`cloud://`文件ID；保存后写`ledger_revisions`、源记录修改记录和统计失效。
+- 用油估算：最近5个有效完成订单，容量取5单最大升数，日均取第2至第5单加油量/首末单天数，当前余量按时推减；少于5单或跨度不足返回不可估算。
+- 提醒节点：第5单后第14个上海自然日；前端先提示、用户主动操作后才请求微信一次性订阅；服务端`oilReminder`每日09:00扫描，同一`latestOrderId`只发一次。
+- 提醒失败关闭：缺`OIL_REMINDER_TEMPLATE_ID`、模板字段不匹配或业务集合缺失时不得假发送；状态写入`oil_reminder_profiles`供下次进入展示。
+- 服务端集合：`oil_reminder_profiles`仅管理端读写（ACL`ADMINONLY`），由云函数访问。
+- 夜间模式：仅`light/dark`单一开关；历史`system`值读取时按`light`处理，不再监听`wx.onThemeChange`；偏好按账号版本CAS保存，不跨账号继承。
+- 分享：老板默认路径`/pages/index/index?c=<publicAgentCode>`；公开代理码只作预填，不授予绑定或业务权限。

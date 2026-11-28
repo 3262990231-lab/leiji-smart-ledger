@@ -7,6 +7,30 @@ const codeWindows = new Map();
 const phoneOf = value => /^1\d{10}$/.test(String(value || '').trim()) ? '+86' + String(value).trim() : '';
 const a04Theme = require('../../utils/jade-theme');
 const a04Session = require('../../utils/session-state');
+const REGISTRATION_TIMEOUT_MS = 8000;
+const REGISTRATION_RETRY_DELAY_MS = 300;
+function registrationTimeout(promise, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      settled = true;
+      const error = new Error('注册配置读取超时');
+      error.code = 'RETRYABLE';
+      reject(error);
+    }, timeoutMs);
+    Promise.resolve(promise).then(value => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    }, error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(error);
+    });
+  });
+}
 Component({
   pageLifetimes: {
     show() {
@@ -26,16 +50,17 @@ Component({
     },
   },
   options: { addGlobalClass: true },
-  data: { visible: false, mode: 'wechat', phone: '', loginId: '', errorMessage: '', notice: '',
+  data: { visible: false, mode: 'wechatPhone', phone: '', errorMessage: '', notice: '',
     submitting: false, sending: false, retrySeconds: 0, scrollHeight: 560, keyboardHeight: 0,
     termsAvailable: false, consentAccepted: false, secretEpochs: [0], theme: '',
-    smsAvailable: false, wechatAvailable: true, passwordAvailable: true },
+    quickPhoneAvailable: true, smsAvailable: false, quickPhoneBusy: false,
+    registrationLoading: false, registrationLoaded: false, registrationFailed: false },
   lifetimes: {
     attached() {
       this._serial = 0;
       this._dead = false;
       this._keyboardRaw = 0;
-      this._secrets = { password: '', code: '' };
+      this._secrets = { code: '' };
       this._secretEpoch = 0;
       this._windowBaseline = 0;
       this._windowWasShrunk = false;
@@ -65,8 +90,11 @@ Component({
       this._windowBaseline = this.currentWindowHeight() || 700;
       this._windowWasShrunk = false;
       this.clearSecrets();
-      this.setData({ visible: true, mode: 'wechat', loginId: '', errorMessage: '', notice: notice || '',
-        submitting: !!this._authTransport, consentAccepted: false, termsAvailable: false,
+      this._quickPhoneToken = '';
+      this._preservedNotice = String(notice || '');
+      this.setData({ visible: true, mode: 'wechatPhone', errorMessage: '', notice: notice || '',
+        submitting: !!this._authTransport, quickPhoneBusy: false, consentAccepted: false, termsAvailable: false,
+        registrationLoading: true, registrationLoaded: false, registrationFailed: false,
         theme: session.themeOf(session.authState().accountId) });
       this.bindLayoutListeners();
       this.applyKeyboardLayout();
@@ -83,9 +111,11 @@ Component({
       this._focusFields = new Set();
       this._windowWasShrunk = false;
       this.clearSecrets();
+      this._quickPhoneToken = '';
+      this._preservedNotice = '';
       session.cancelAuthentication(this._authTicket); this._authTicket = null;
       clearInterval(this._timer); this._timer = null;
-      if (!this._dead) this.setData({ visible: false, errorMessage: '', submitting: false, consentAccepted: false, keyboardHeight: 0 });
+      if (!this._dead) this.setData({ visible: false, errorMessage: '', submitting: false, quickPhoneBusy: false, consentAccepted: false, keyboardHeight: 0 });
       this.triggerEvent('visibility', { visible: false });
     },
     onContainerLeave() { if (this.data.visible) this.close(); },
@@ -185,40 +215,60 @@ Component({
       this.setData({ retrySeconds: w ? Math.max(0, Math.ceil((w.retryAt - Date.now()) / 1000)) : 0 });
     },
     clearSecrets() {
-      this._secrets = { password: '', code: '' };
+      this._secrets = { code: '' };
       this._secretEpoch = (this._secretEpoch || 0) + 1;
       if (!this._dead) this.setData({ secretEpochs: [this._secretEpoch] });
     },
-    async loadRegistrationOptions() {
+    async loadRegistrationOptions(attempt) {
       const serial = this._serial;
+      const retryAttempt = Number.isInteger(attempt) ? attempt : 0;
+      if (!this.active(serial)) return false;
+      this.setData({ registrationLoading: true, registrationLoaded: false, registrationFailed: false,
+        notice: this._preservedNotice || '' });
       try {
-        const options = await accountEntry.getRegistrationOptions();
+        const options = await registrationTimeout(accountEntry.getRegistrationOptions(), REGISTRATION_TIMEOUT_MS);
         if (!this.active(serial)) return;
         this._registrationOptions = options;
         const available = options.terms && options.terms.available === true;
+        const smsAvailable = !!(options.methods && options.methods.phoneCode && options.methods.phoneCode.available);
+        const quickAvailable = !!(options.methods && options.methods.wechatPhone && options.methods.wechatPhone.available);
         this.setData({ termsAvailable: available,
-          smsAvailable: !!(options.methods && options.methods.phoneCode && options.methods.phoneCode.available),
-          wechatAvailable: !!(options.methods && options.methods.wechat && options.methods.wechat.available),
-          passwordAvailable: true,
-          notice: available ? this.data.notice : '正式服务条款暂不可用；已有账号仍可登录' });
+          quickPhoneAvailable: quickAvailable, smsAvailable,
+          mode: quickAvailable ? 'wechatPhone' : smsAvailable ? 'sms' : 'wechatPhone',
+          registrationLoading: false, registrationLoaded: true, registrationFailed: false,
+          notice: available ? (this._preservedNotice || '') : '正式服务条款暂不可用；已有账号仍可登录' });
+        return true;
       } catch (error) {
         if (!this.active(serial)) return;
+        const retryable = !!error && ['NETWORK_ERROR', 'RETRYABLE', 'SERVICE_UNAVAILABLE'].includes(error.code);
+        if (retryAttempt < 1 && retryable) {
+          await new Promise(resolve => setTimeout(resolve, REGISTRATION_RETRY_DELAY_MS));
+          if (this.active(serial)) return this.loadRegistrationOptions(retryAttempt + 1);
+          return false;
+        }
         this._registrationOptions = null;
+        const requestId = error && typeof error.requestId === 'string' && error.requestId ? error.requestId : '';
         this.setData({ termsAvailable: false,
-          notice: error && error.code === 'CONTRACT_MISSING' ? '注册配置暂不可用；已有账号仍可登录'
-            : '新账号注册暂不可用；已有账号仍可登录' });
+          registrationLoading: false, registrationLoaded: false, registrationFailed: true,
+          notice: requestId ? '注册配置读取失败（' + requestId + '），请点击重试'
+            : error && error.code === 'CONTRACT_MISSING' ? '注册配置暂不可用，请点击重试；已有账号仍可登录'
+              : '注册配置读取失败，请点击重试；已有账号仍可登录' });
+        return false;
       }
     },
+    retryRegistrationOptions() { return this.loadRegistrationOptions(0); },
     onPhoneInput(e) { if (this.data.submitting || this.data.sending) return; this.setData({ phone: e.detail.value, errorMessage: '', notice: '' }); this.updateCooldown(); },
-    onLoginIdInput(e) { if (!this.data.submitting) this.setData({ loginId: String(e.detail.value || ''), errorMessage: '' }); },
-    onPasswordInput(e) { if (!this.data.submitting) this._secrets.password = String(e.detail.value || ''); },
     onCodeInput(e) { if (!this.data.submitting) this._secrets.code = String(e.detail.value || ''); },
     onConsent(e) {
       const values = e && e.detail && e.detail.value;
       this.setData({ consentAccepted: Array.isArray(values) && values.includes('accepted') });
     },
     setMode(mode) {
-      if (!['sms', 'password', 'wechat'].includes(mode) || mode === this.data.mode) return;
+      if (!['wechatPhone', 'sms'].includes(mode) || mode === this.data.mode) return;
+      if (mode === 'wechatPhone' && !this.data.quickPhoneAvailable) {
+        this.setData({ errorMessage: '手机号快捷验证暂不可用，请切换短信验证' });
+        return;
+      }
       if (mode === 'sms' && !this.data.smsAvailable) {
         this.setData({ errorMessage: '手机号验证码服务尚未开放' });
         return;
@@ -232,8 +282,30 @@ Component({
       this.updateCooldown();
     },
     onMode(e) { this.setMode(e.currentTarget.dataset.mode); },
-    onWechatLogin() { this.setMode('wechat'); return this.onSubmit(); },
-    onPasswordLogin() { return this.onSubmit(); },
+    async onQuickPhone(e) {
+      if (!this.data.visible || this.data.submitting || this.data.sending || this._authTransport) return;
+      if (!this.data.quickPhoneAvailable) {
+        this.setData({ errorMessage: '微信手机号授权暂不可用，请切换短信验证' });
+        return;
+      }
+      if (!this.data.termsAvailable || !this.data.consentAccepted) {
+        this.setData({ errorMessage: '请先勾选并同意服务条款与隐私政策，再授权手机号' });
+        return;
+      }
+      const detail = e && e.detail || {};
+      if (Number(detail.errno) === 1400001) {
+        this.setData({ errorMessage: '手机号快捷验证额度已用尽，请切换验证码登录' });
+        return;
+      }
+      const token = String(detail.code || '');
+      if (!token) {
+        this.setData({ errorMessage: '未获得手机号授权，可切换验证码登录' });
+        return;
+      }
+      this._quickPhoneToken = token;
+      this.setData({ quickPhoneBusy: true });
+      await this.onSubmit('wechatPhone');
+    },
     async onSendCode() {
       if (!this.data.visible || this.data.sending || this.data.submitting) return;
       const phoneE164 = phoneOf(this.data.phone), serial = this._serial;
@@ -254,36 +326,29 @@ Component({
         if (!this._dead) { this.setData({ sending: false }); this.updateCooldown(); }
       }
     },
-    async onSubmit() {
+    async onSubmit(forcedMode) {
       if (!this.data.visible || this.data.submitting || this.data.sending || this._authTransport) return;
-      const mode = this.data.mode, phoneE164 = phoneOf(this.data.phone);
-      const password = this._secrets.password || '', code = this._secrets.code || '';
+      const mode = typeof forcedMode === 'string' ? forcedMode : this.data.mode, phoneE164 = phoneOf(this.data.phone), code = this._secrets.code || '';
+      if (!['wechatPhone', 'sms'].includes(mode)) { this.setData({ errorMessage: '请选择手机号登录方式' }); return; }
       const registrationConsent = this.data.consentAccepted && this._registrationOptions && this._registrationOptions.terms &&
         this._registrationOptions.terms.available === true
         ? { termsVersion: this._registrationOptions.terms.termsVersion, privacyVersion: this._registrationOptions.terms.privacyVersion }
         : undefined;
       let action = 'loginOrRegister';
       let fields = {
-        method: mode === 'wechat' ? 'wechat' : 'phoneCode',
+        method: mode === 'sms' ? 'phoneCode' : mode,
         entryRevision: accountEntry.REVISION,
         clientRequestId: session.requestId(),
       };
       if (registrationConsent) fields.registrationConsent = registrationConsent;
-      if (mode === 'password') {
-        const loginId = String(this.data.loginId || '').trim();
-        const passwordLength = Array.from(password).length;
-        if (!loginId) { this.setData({ errorMessage: '请输入用户名或已验证手机号' }); return; }
-        if (passwordLength < 6 || passwordLength > 64) { this.clearSecrets(); this.setData({ errorMessage: '密码需 6—64 个字符' }); return; }
-        action = 'passwordLogin'; fields = { loginId, password };
+      if (mode === 'wechatPhone') {
+        if (!this._quickPhoneToken) { this.setData({ errorMessage: '请先授权微信手机号' }); return; }
+        fields.phoneToken = this._quickPhoneToken;
       } else if (mode === 'sms') {
         if (!phoneE164) { this.clearSecrets(); this.setData({ errorMessage: '请输入 11 位手机号' }); return; }
         const w = codeWindows.get(phoneE164);
         if (!w || !w.challengeId || !/^\d{6}$/.test(code)) { this.clearSecrets(); this.setData({ errorMessage: '请先获取验证码并输入 6 位验证码' }); return; }
         Object.assign(fields, { phoneE164, challengeId: w.challengeId, code });
-      } else if (String(this.data.phone || '').trim() && !phoneE164) {
-        this.clearSecrets();
-        this.setData({ errorMessage: '联系手机请留空或填写 11 位手机号' });
-        return;
       }
       const serial = this._serial;
       this._authTransport = true;
@@ -292,7 +357,7 @@ Component({
       try {
         const pending = session.authenticate(action, fields, {
           isActive: () => this.active(serial),
-          entryPhoneE164: phoneE164,
+          entryPhoneE164: mode === 'sms' ? phoneE164 : '',
         });
         this._authTicket = session.capture();
         const epoch = this._authTicket.generation;
@@ -302,11 +367,16 @@ Component({
         if (outcome.needsRegistration) { this.setData({ errorMessage: '当前服务暂不支持此入口，请稍后重试' }); return; }
         this.showOutcome(outcome);
       } catch (e) {
-        if (this.active(serial) && e.code !== 'SESSION_CHANGED') this.setData({ errorMessage: this.errorText(e, '验证失败，请重试') });
+        if (this.active(serial) && e.code !== 'SESSION_CHANGED') {
+          this.setData({ errorMessage: mode === 'wechatPhone' && e.code === 'SERVICE_UNAVAILABLE'
+            ? '微信手机号授权服务暂未就绪，请切换短信验证'
+            : this.errorText(e, '验证失败，请重试') });
+        }
       } finally {
         this._authTransport = false;
-        if (this.active(serial)) this.setData({ submitting: false });
-        else if (!this._dead && this.data.visible) this.setData({ submitting: false });
+        this._quickPhoneToken = '';
+        if (this.active(serial)) this.setData({ submitting: false, quickPhoneBusy: false });
+        else if (!this._dead && this.data.visible) this.setData({ submitting: false, quickPhoneBusy: false });
       }
     },
     active(serial) { return !this._dead && this.data.visible && this._serial === serial; },
@@ -314,7 +384,7 @@ Component({
       if (['INVALID_PARAM', 'CONTRACT_MISSING', 'SERVICE_UNAVAILABLE'].includes(e.code)) return '当前服务暂不可用，请稍后重试；不会自动创建或切换账号';
       if (['REGISTRATION_UNAVAILABLE', 'CONSENT_REQUIRED'].includes(e.code)) return '新账号暂不可用：正式服务条款及隐私政策未配置或未同意；已有账号仍可验证登录';
       if (e.code === 'UPGRADE_REQUIRED') return '当前入口已升级，请关闭后重新打开';
-      if (e.code === 'LOGIN_FAILED' || e.code === 'AUTH_FAILED') return '用户名、手机号或密码不正确';
+      if (e.code === 'LOGIN_FAILED' || e.code === 'AUTH_FAILED') return '身份验证未通过，请重新授权或获取验证码';
       if (e.code === 'AUTH_RESULT_UNKNOWN') return '认证结果尚未确认，请重新验证；本次不会自动重发';
       return accountEntry.errorText(e, fallback);
     },
@@ -333,12 +403,6 @@ Component({
         this._navigated = true;
         wx.redirectTo({ url: outcome.url });
       }
-    },
-    onRecover() { if (this.data.submitting || this.data.sending) return; this.close(); wx.navigateTo({ url: '/pages/account/recover/recover' }); },
-    onRegister() {
-      if (this.data.submitting || this.data.sending) return;
-      this.close();
-      wx.navigateTo({ url: '/pages/account/register/register' });
     },
     onTerms() { this.setData({ errorMessage: '正式服务条款及隐私政策未配置，新账号暂不可用；未记录任何同意' }); },
   },

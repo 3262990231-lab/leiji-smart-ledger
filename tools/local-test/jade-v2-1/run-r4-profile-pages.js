@@ -33,7 +33,7 @@ function fixture(role='user',route='ready'){
   if(d.action==='updatePersonalProfile'||d.action==='updateServiceProfile'||d.action==='updateAgentProfile'){
    const k=d.action+':'+d.clientRequestId,signature=JSON.stringify(d);if(s.memo.has(k)){const m=s.memo.get(k);return signature===m.signature?s.ok(m.result):s.fail('IDEMPOTENCY_CONFLICT');}
    let result;if(d.action==='updateAgentProfile'){if(role!=='admin')return s.fail('FORBIDDEN');if(d.expectedVersion!==s.agentVersion)return s.fail('VERSION_CONFLICT');const unchanged=d.tenantDisplayName===s.agentName;s.agentName=d.tenantDisplayName;if(!unchanged)s.agentVersion++;result={tenantDisplayName:s.agentName,agentProfileVersion:s.agentVersion,unchanged};}
-   else{const personal=d.action==='updatePersonalProfile',key=personal?'personalProfileVersion':'serviceProfileVersion';if(d.expectedVersion!==s.profile[key])return s.fail('VERSION_CONFLICT');s.profile[key]++;if(personal)s.profile.personalProfile={displayName:d.displayName,contactPhone:d.contactPhone};else s.profile.serviceProfile={shopName:d.shopName,shopAddress:d.shopAddress,contactPhone:d.contactPhone};result={[key]:s.profile[key]};}
+    else{const personal=d.action==='updatePersonalProfile',key=personal?'personalProfileVersion':'serviceProfileVersion';if(d.expectedVersion!==s.profile[key])return s.fail('VERSION_CONFLICT');s.profile[key]++;if(personal)s.profile.personalProfile={displayName:d.displayName,contactPhone:s.profile.personalProfile.contactPhone};else s.profile.serviceProfile={shopName:d.shopName,shopAddress:d.shopAddress,contactPhone:d.contactPhone};result={[key]:s.profile[key]};}
    s.memo.set(k,{signature,result});return s.ok(result);
   }
    if(d.action==='sendCode')return s.ok({challengeId:'fixture-'+d.purpose,retryAfterSeconds:60});
@@ -63,10 +63,11 @@ for(const role of ['user','staff','sales','finance','admin'])test('R4-N22/N27/N2
  if(role!=='admin')await assert.rejects(()=>fire(p,'onSaveAgent'));if(role!=='user')await assert.rejects(()=>fire(p,'onInput','门店','shopName'));
  assert(!p.data.form.password);assert.strictEqual(s.profile.maskedCredentialPhone,null);
 });
-test('R4-N27','个人/服务手机独立，真实模板dataset不串区',async()=>{const s=fixture(),p=await loaded(s);
- await fire(p,'onInput','13900139000','personalPhone');await fire(p,'onSave');assert.strictEqual(s.profile.serviceProfile.contactPhone,'');
- await fire(p,'onInput','13800138000','shopPhone');await fire(p,'onSaveService');assert.strictEqual(s.profile.personalProfile.contactPhone,'13900139000');assert.strictEqual(s.profile.maskedCredentialPhone,null);
- const writes=s.calls.filter(c=>c.data.action.startsWith('update'));assert(writes[0].data.expectedVersion===2&&writes[1].data.expectedVersion===4);assert(!('tenantDisplayName'in writes[0].data));assert(!('displayName'in writes[1].data));
+test('R4-N27','登录手机号只读验证，服务手机独立且真实模板不串区',async()=>{const s=fixture(),p=await loaded(s);
+  const x=read(P+'.wxml');assert(!x.includes('id="personalPhone"'));assert(x.includes('open-type="getPhoneNumber"'));assert(x.includes('bindgetphonenumber="onChangePhone"'));
+  await fire(p,'onInput','新的个人称呼','personalName');await fire(p,'onSave');assert.strictEqual(s.profile.serviceProfile.contactPhone,'');
+  await fire(p,'onInput','13800138000','shopPhone');await fire(p,'onSaveService');assert.strictEqual(s.profile.personalProfile.displayName,'新的个人称呼');assert.strictEqual(s.profile.serviceProfile.contactPhone,'13800138000');
+  const writes=s.calls.filter(c=>c.data.action.startsWith('update'));assert(writes[0].data.expectedVersion===2&&writes[1].data.expectedVersion===4);assert(!('tenantDisplayName'in writes[0].data));assert(!('contactPhone'in writes[0].data));assert(!('displayName'in writes[1].data));
 });
 for(const [n,valid]of [[0,false],[1,true],[50,true],[51,false]])test('R4-N18/N27','Unicode称呼码点边界 '+n,async()=>{const s=fixture(),p=await loaded(s);await fire(p,'onInput','😀'.repeat(n),'personalName');await fire(p,'onSave');assert.strictEqual(s.count('updatePersonalProfile'),valid?1:0);});
 test('R4-N28','老板独立保存/权威刷新；公开码和来源位置不变',async()=>{const s=fixture('admin'),p=await loaded(s);s.app.globalData.sessionViewState={list:{scrollTop:420,filter:'keep'}};
@@ -94,7 +95,11 @@ test('R4-N28','owner公开码权威null明确未配置',async()=>{const s=fixtur
 test('R4-N34','资料保存迟到不能回写新账号',async()=>{const s=fixture(),p=await loaded(s);let release;s.handler=(d,n)=>d.action==='updatePersonalProfile'?new Promise(r=>{release=r;}):s.baseHandler(d,n);
  await fire(p,'onInput','旧账号资料','personalName');const work=fire(p,'onSave');await turn();s.session.forgetRevokedAuthentication();release(s.ok({personalProfileVersion:3}));await work;assert.strictEqual(p.data.form.displayName,'');assert.strictEqual(p.data.savedMessage,'');assert.strictEqual(s.nav.length,0);
 });
-test('R4-N38','真实模板安全入口与返回确认，原列表不清空',async()=>{const s=fixture(),p=await loaded(s);s.app.globalData.sessionViewState={list:{scrollTop:301}};await fire(p,'onInput','未保存称呼','personalName');await fire(p,'onOpenSecurity');assert.strictEqual(s.nav.length,0);s.modal={confirm:true};await fire(p,'onOpenSecurity');assert(s.nav.at(-1).url.endsWith('/security/security'));assert.strictEqual(s.app.globalData.sessionViewState.list.scrollTop,301);});
+test('R4-N38','账号安全入口删除，真实手机号验证按钮换绑后强制重登',async()=>{const s=fixture(),p=await loaded(s);
+  assert.strictEqual(p.onOpenSecurity,undefined);const x=read(P+'.wxml');assert(!x.includes('账号安全'));assert(x.includes('phone-number-no-quota-toast="{{false}}"'));
+  s.handler=(d,n)=>d.action==='changeLoginPhone'?s.ok({contractRevision:'ae-20261108-v1',changed:true,unchanged:false,requiresReauthentication:true,maskedCredentialPhone:'139****9000',securityVersion:3}):s.baseHandler(d,n);
+  s.modal={confirm:true};await p.onChangePhone({detail:{code:'phone-code-fixture'}});assert.strictEqual(s.count('changeLoginPhone'),1);assert(s.session.authState().sessionToken==null);assert.strictEqual(s.nav.at(-1).type,'reLaunch');assert(s.nav.at(-1).url.includes('/pages/account/login/login'));
+});
 
 for(const stage of ['unselected','profile','browse','business'])test('R4-N23/N25/N32','安全阶段精确范围 '+stage,async()=>{
  const s=fixture('user',stage==='browse'?'needsBinding':'ready');if(stage==='unselected'||stage==='profile'){await s.auth(stage==='unselected'?null:'user');s.handler=s.baseHandler;}if(stage==='browse')s.session.browseUnbound();
@@ -152,6 +157,7 @@ for(const identity of ['user','owner'])test('R4-N24/N26/N27/N39','真实B本地�
   if(identity==='user'){
    await b.db.collection('tenant_settings').doc('module-tenant').set({data:{tenantId:'module-tenant',tenantDisplayName:'模块代理',version:1,employeeScopeVersion:1}});
    await b.db.collection('agent_codes').doc('module-code').set({data:{code:'MOD001',tenant_id:'module-tenant',active:true}});
+   await b.db.collection('tenant_subscriptions').doc('module-tenant').set({data:{tenantId:'module-tenant',planCode:'free',planName:'免费版',memberLimit:10,activeMemberCount:0,usageVersion:1,status:'active',periodStartAt:null,periodEndAt:null,version:1}});
    const p=await loaded(s,B);assert.strictEqual(p.data.savedShopName,'模块客户');await fire(p,'onCodeInput','MOD001');await turn();await fire(p,'onConfirm');assert.strictEqual(b.rows('users').length,1);assert.strictEqual(b.rows('users')[0].nick_name,'模块客户');assert.strictEqual(b.rows('tenant_memberships').length,1);
    const q=await loaded(s);assert(q.data.loaded);await fire(q,'onInput','模块个人新称呼','personalName');await fire(q,'onSave');await fire(q,'onInput','模块服务新名','shopName');await fire(q,'onSaveService');assert.strictEqual(b.rows('accounts')[0].personalProfile.displayName,'模块个人新称呼');assert.strictEqual(b.rows('users')[0].nick_name,'模块服务新名');assert.strictEqual(b.rows('account_credentials').length,1);
   }else{

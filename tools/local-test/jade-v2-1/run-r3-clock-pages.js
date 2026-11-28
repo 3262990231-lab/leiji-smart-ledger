@@ -130,12 +130,21 @@ test('CLK-08','既有身份20个写预检共一次核实，每个原写仅发1�
   await Promise.all(Array.from({length:20},(_,i)=>s.cloud.call('oilRequest',{action:'updateStatus',clientRequestId:'clock-write-'+i})));
   assert.deepStrictEqual(s.sequence(),['refreshContext',...Array(20).fill('updateStatus')]);assert.strictEqual(new Set(s.calls.slice(1).map(c=>c.data.clientRequestId)).size,20);assert.strictEqual(s.max<=20,true);
 });
-test('CLK-08','9+1读最多两发；写/统计/未知不自动重放，完整序列',async()=>{
+test('CLK-08','旧V2页面漏传信封时自动补schemaVersion和当前token',async()=>{
+  const s=world();await s.seed();
+  s.handler=o=>o.data.action==='refreshContext'?s.ok(s.shape()):s.ok({});
+  await s.cloud.call('oilRequest',{action:'createV2',requestUnit:'yuan',requestedAmountCents:10000,clientRequestId:'clock-page-stale-token'});
+  const sent=s.calls.find(c=>c.data&&c.data.action==='createV2');
+  assert(sent);assert.strictEqual(sent.data.schemaVersion,2);assert.strictEqual(sent.data.contextToken,s.session.authState().contextToken);assert(/^[A-Za-z0-9_-]{43}$/.test(sent.data.contextToken));
+});
+test('CLK-08','9+1读最多两发；统计先刷新再决定重发；写/未知不自动重放',async()=>{
   const pairs=[['authAccount','getContext'],['userList','employeesV2'],['userList','employeeDetailV2'],['userList','list'],['oilRequest','list'],['oilRequest','stats'],['oilRequest','detailV2'],['ledgerBook','list'],['agentCode','pendingChanges'],['authAccount','getProfile']];
   for(const [name,action]of pairs){const s=world();await s.seed();let n=0;s.handler=o=>o.data.action==='refreshContext'?s.ok(s.shape()):(++n===1?s.fail('CONTEXT_EXPIRED'):s.ok({}));
     await s.cloud.call(name,{schemaVersion:2,action,contextToken:s.session.authState().contextToken});assert.deepStrictEqual(s.sequence(),['refreshContext',action,'refreshContext',action]);}
-  for(const [name,action]of [['oilRequest','updateStatus'],['oilRequest','unknown'],['statistics','moneyOverview']]){const s=world();await s.seed();s.handler=()=>s.fail('CONTEXT_EXPIRED');
+  for(const [name,action]of [['oilRequest','updateStatus'],['oilRequest','unknown']]){const s=world();await s.seed();s.handler=()=>s.fail('CONTEXT_EXPIRED');
     await assert.rejects(()=>s.cloud.call(name,{schemaVersion:2,action,contextToken:s.session.authState().contextToken}));assert.deepStrictEqual(s.sequence(),['refreshContext',action]);}
+  {const s=world();await s.seed();s.handler=()=>s.fail('CONTEXT_EXPIRED');
+    await assert.rejects(()=>s.cloud.call('statistics',{schemaVersion:2,action:'moneyOverview',contextToken:s.session.authState().contextToken}));assert.deepStrictEqual(s.sequence(),['refreshContext','moneyOverview','refreshContext']);}
 });
 test('CLK-09','无锚点快5分钟/已过raw期限先refresh，不先resume',async()=>{
   const s=world(1792428829154+300000);s.short();s.grant();await s.session.ensureContext();assert.deepStrictEqual(s.sequence(),['refreshContext']);assert.strictEqual(s.count('switchIdentity'),0);
@@ -190,6 +199,15 @@ test('CLK-14','锚点私有不入globalData/持久存储/页面；保留启动�
   const source=fs.readFileSync(path.join(ROOT,'utils/session-state.js'),'utf8');assert(source.includes('sessionLocalDeadlineMs'));assert(!source.includes('getPerformance().now'));
   assert(source.includes('const sessionLocalDeadlineMs = timing.sentLocalMs + sessionLifetimeMs;')); // Private session hint has no public inspection/test-injection API.
   const app=fs.readFileSync(path.join(ROOT,'app.js'),'utf8');assert(app.indexOf('wx.cloud.init(')<app.indexOf('session.beginRuntime(this)'));assert(app.includes('contextTimingOnHide'));assert(app.includes('flushLogoutOutbox'));
+});
+test('CLK-15','冷启动恢复成功后已打开页面自动回载，不要求手动重新进入',async()=>{
+  const s=world(),events=[];
+  const page={data:{},pageScrollTop:9,_unloaded:false,onSessionReady:function(identity){events.push('ready:'+identity.role);return Promise.resolve();}};
+  const off=s.session.watchPage(page,()=>events.push('reset'));
+  await s.seed();await new Promise(resolve=>setTimeout(resolve,5));
+  assert.deepStrictEqual(events,['reset','ready:staff']);assert.strictEqual(page.pageScrollTop,0);
+  s.session.updateSession({});await tick();
+  assert.deepStrictEqual(events,['reset','ready:staff','reset']);off();
 });
 (async()=>{
   const red=process.argv.includes('--red');

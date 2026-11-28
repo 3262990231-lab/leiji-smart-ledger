@@ -27,6 +27,7 @@ const ERR = {
   IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY_CONFLICT',
   COUPON_UNAVAILABLE: 'COUPON_UNAVAILABLE',
   COUPON_OWNER_MISMATCH: 'COUPON_OWNER_MISMATCH',
+  OVERPAYMENT_NOT_ALLOWED: 'OVERPAYMENT_NOT_ALLOWED',
   PAPER_EVIDENCE_REQUIRED: 'PAPER_EVIDENCE_REQUIRED',
   RETRYABLE: 'RETRYABLE',
 };
@@ -63,6 +64,13 @@ function readCents(value) {
   const cents = Number(value);
   if (!Number.isInteger(cents) || cents < 0 || cents > MONEY_MAX_CENTS) return null;
   return cents;
+}
+
+/** 可选应收金额：缺省/空值=未设置；显式值必须是合法整数分。 */
+function readOptionalCents(value) {
+  if (value === undefined || value === null || value === '') return { ok: true, cents: null };
+  const cents = readCents(value);
+  return cents === null ? { ok: false } : { ok: true, cents: cents };
 }
 
 /** 升数校验：0 < litres ≤ LITRES_MAX；非法返回 null。 */
@@ -125,6 +133,58 @@ function consumptionOf(paidCents, debtCents, couponCents) {
 }
 
 /**
+ * R5：新账务口径。
+ * - receivableCents 有值：欠款由服务端推导；
+ * - 未传应收：兼容旧客户端，按 paid + debt + coupon 派生应收；
+ * - 任何路径都不得产生负欠款或负数应收。
+ */
+function deriveAccounting(input) {
+  const paid = Number(input && input.paidCents);
+  const coupon = Number(input && input.couponCents);
+  const incomingDebt = input && input.debtCents !== null && input.debtCents !== undefined
+    ? Number(input.debtCents) : null;
+  const incomingReceivable = input && input.receivableCents !== null && input.receivableCents !== undefined
+    ? Number(input.receivableCents) : null;
+  if (!Number.isSafeInteger(paid) || paid < 0 || !Number.isSafeInteger(coupon) || coupon < 0) {
+    return { ok: false, code: ERR.INVALID_PARAM };
+  }
+  if (incomingReceivable !== null) {
+    if (!Number.isSafeInteger(incomingReceivable) || incomingReceivable <= 0) {
+      return { ok: false, code: ERR.INVALID_PARAM };
+    }
+    if (paid + coupon > incomingReceivable) {
+      return { ok: false, code: ERR.OVERPAYMENT_NOT_ALLOWED };
+    }
+    const debt = incomingReceivable - paid - coupon;
+    if (incomingDebt !== null && incomingDebt !== debt) {
+      return { ok: false, code: ERR.INVALID_PARAM };
+    }
+    return {
+      ok: true,
+      receivableCents: incomingReceivable,
+      paidCents: paid,
+      couponCents: coupon,
+      debtCents: debt,
+      consumptionCents: incomingReceivable,
+      mode: 'receivable',
+    };
+  }
+  const debt = incomingDebt === null ? 0 : incomingDebt;
+  if (!Number.isSafeInteger(debt) || debt < 0) return { ok: false, code: ERR.INVALID_PARAM };
+  const receivable = paid + debt + coupon;
+  if (!(receivable > 0)) return { ok: false, code: ERR.INVALID_PARAM };
+  return {
+    ok: true,
+    receivableCents: receivable,
+    paidCents: paid,
+    couponCents: coupon,
+    debtCents: debt,
+    consumptionCents: receivable,
+    mode: 'legacy',
+  };
+}
+
+/**
  * oil_records 行（B07 版）。
  * 旧元字段：paid_amount＝实收元（600 不是 700）；新 cents 字段权威。
  * 不写 openid（operator 只存内部 accountId + 名字快照）。
@@ -137,8 +197,14 @@ function buildRecordRow(input) {
     amount: Number(input.actualLitres), // 实际加油升数（旧 amount 语义）
     remain: null,
     remark: input.remark,
+    receivableAmountCents: Number(input.receivableAmountCents),
+    receivable_amount: yuanFromCents(input.receivableAmountCents),
     paid_amount: yuanFromCents(input.paidAmountCents),
     debt_amount: yuanFromCents(input.debtAmountCents),
+    receivableAmountCents: input.receivableAmountCents === null || input.receivableAmountCents === undefined
+      ? null : Number(input.receivableAmountCents),
+    receivable_amount: input.receivableAmountCents === null || input.receivableAmountCents === undefined
+      ? null : yuanFromCents(input.receivableAmountCents),
     pay_method: '',
     operator_account_id: input.operatorAccountId,
     operator_role: input.operatorRole,
@@ -167,8 +233,14 @@ function buildOrderPatch(input) {
     status: 'done',
     version: Number(input.expectedVersion) + 1,
     confirmed: !!input.confirmed,
+    receivableAmountCents: Number(input.receivableAmountCents),
+    receivable_amount: yuanFromCents(input.receivableAmountCents),
     paid_amount: yuanFromCents(input.paidAmountCents),
     debt_amount: yuanFromCents(input.debtAmountCents),
+    receivableAmountCents: input.receivableAmountCents === null || input.receivableAmountCents === undefined
+      ? null : Number(input.receivableAmountCents),
+    receivable_amount: input.receivableAmountCents === null || input.receivableAmountCents === undefined
+      ? null : yuanFromCents(input.receivableAmountCents),
     updated_at: input.updatedAt,
   };
 }
@@ -186,11 +258,13 @@ module.exports = {
   recordIdOf: recordIdOf,
   yuanFromCents: yuanFromCents,
   readCents: readCents,
+  readOptionalCents: readOptionalCents,
   readLitres: readLitres,
   readPayMethods: readPayMethods,
   readPaperEvidence: readPaperEvidence,
   autoConfirm: autoConfirm,
   consumptionOf: consumptionOf,
+  deriveAccounting: deriveAccounting,
   buildRecordRow: buildRecordRow,
   buildOrderPatch: buildOrderPatch,
 };
@@ -205,7 +279,7 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
   const version21 = row => context.version(row && row.version);
   const financial21 = new Set(['oil_records', 'ledger_entries']);
   const scoped21 = new Set(['oil_records', 'ledger_entries', 'ledger_amendments']);
-  const writes21 = new Set(['add', 'completeV2', 'updateLedgerMeta', 'updateRecord', 'addManual', 'updateManual',
+  const writes21 = new Set(['add', 'completeV2', 'voidCompletedV2', 'updateLedgerMeta', 'updateRecord', 'addManual', 'updateManual',
     'confirmManual', 'remove', 'settleDebt', 'confirmRecord', 'confirmRecordV2', 'updatePendingV2',
     'createAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment']);
   async function get21(database, collection, id) {
@@ -279,7 +353,6 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
       if (!authorized) {
         await authorize21(tx, state, count);
         count(); scopeRow = await get21(tx, 'stat_aggregates', scopeId21(state.actor.tenant));
-        if ((Number(scopeRow && scopeRow.ledgerScopeVersion) || 0) !== state.scopeVersion) throw error21('SCOPE_CHANGED');
         authorized = true;
       }
       const next = (Number(scopeRow && scopeRow.ledgerScopeVersion) || 0) + 1;
@@ -343,8 +416,12 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
               if (tenant !== state.actor.tenant || (before && (before.tenant_id || before.tenantId) !== tenant)) throw error21('NOT_FOUND');
               if (financial21.has(name)) {
                 if (before && before.confirmed !== false && ['updateManual', 'updateLedgerMeta', 'updateRecord'].includes(state.event.action)) throw error21('CORRECTION_REQUIRED');
-                if (before && before.source_type === 'coupon' && !['confirmRecordV2', 'confirmAmendment'].includes(state.event.action)) throw error21('LINKED_ENTRY_READ_ONLY');
-                if (after.deleted === true && ((after.couponAmountCents || 0) > 0 || after.source_type === 'coupon' || after.source_type === 'debt_settlement')) throw error21('LINKED_ENTRY_READ_ONLY');
+                if (before && before.source_type === 'coupon' &&
+                  !['confirmRecordV2', 'confirmAmendment', 'voidCompletedV2'].includes(state.event.action)) {
+                  throw error21('LINKED_ENTRY_READ_ONLY');
+                }
+                if (after.deleted === true && ((after.couponAmountCents || 0) > 0 || after.source_type === 'coupon' || after.source_type === 'debt_settlement') &&
+                  state.event.action !== 'voidCompletedV2') throw error21('LINKED_ENTRY_READ_ONLY');
                 const next = before ? version21(before) + 1 : 1;
                 if (patch.version !== undefined && patch.version !== next) throw error21('VERSION_CONFLICT');
                 after.version = next;
@@ -414,8 +491,9 @@ function createLedgerDatabase(raw, context, cloud, functionName) {
   database.withRequest = async (event, callback) => {
     if (!writes21.has(event.action)) return callback();
     const actor = await actor21(event);
-    const scope = actor && actor.tenant ? await get21(raw, 'stat_aggregates', scopeId21(actor.tenant)) : null;
-    return storage21.run({ event, actor, scopeVersion: Number(scope && scope.ledgerScopeVersion) || 0 }, callback);
+    // 版本号只在事务内读取并递增。请求开始前缓存再与事务内比较会把
+    // “另一笔已提交的账务写入”误判成当前请求冲突，且多一次冷读。
+    return storage21.run({ event, actor, scopeVersion: null }, callback);
   };
   database.ledger21 = { scopeId: scopeId21, get: get21, error: error21, raw, version: version21 };
   return database;

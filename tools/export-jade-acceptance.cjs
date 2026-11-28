@@ -73,7 +73,7 @@ const ids = { fuel:'UI-01',progress:'UI-02',about:'UI-03',mine:'UI-04',orders:'U
         const r=el.getBoundingClientRect();
         if(r.width && r.height && r.height<500) protectedY.push([r.top-box.top,r.bottom-box.top]);
       }
-      const brands=[...phone.querySelectorAll('.ja-chrome-label')].filter(el=>el.textContent.startsWith('绿创')).map(el=>({text:el.textContent,font:getComputedStyle(el).fontFamily,size:getComputedStyle(el).fontSize,weight:getComputedStyle(el).fontWeight}));
+      const brands=[...phone.querySelectorAll('.ja-chrome-label')].filter(el=>el.textContent.startsWith('磊记')).map(el=>({text:el.textContent,font:getComputedStyle(el).fontFamily,size:getComputedStyle(el).fontSize,weight:getComputedStyle(el).fontWeight}));
       const overflow=[...phone.querySelectorAll('*')].filter(el=>{
         const r=el.getBoundingClientRect();
         return r.width>0 && (r.left<box.left-1 || r.right>box.right+1);
@@ -116,7 +116,7 @@ const ids = { fuel:'UI-01',progress:'UI-02',about:'UI-03',mine:'UI-04',orders:'U
       const scene=scenes[i];await show(scene);
       const m=await measure();
       assert.equal(m.brands.length, !model.pages[scene.id].small||scene.id==='enter'?1:0,'One plain brand where specified');
-      assert(m.brands.every(b=>b.text==='绿创 · 磊城'&&b.size==='13px'&&b.weight==='500'),'Brand typography '+JSON.stringify(scene));
+      assert(m.brands.every(b=>b.text==='磊记 · 磊城'&&b.size==='13px'&&b.weight==='500'),'Brand typography '+JSON.stringify(scene));
       assert.equal(m.unresolvedIcons,0,'Missing icon in '+scene.id);
       assert.equal(m.overflow.length,0,'Horizontal overflow '+JSON.stringify({scene,overflow:m.overflow}));
       if(m.fab){assert.equal(m.fab.count,1);assert(m.fab.top>m.fab.lastRowBottom,'FAB overlaps last ledger row');}
@@ -134,6 +134,6 @@ const ids = { fuel:'UI-01',progress:'UI-02',about:'UI-03',mine:'UI-04',orders:'U
     assert.equal(requests.length,0,'Export attempted a network request');
     assert.equal(fs.readFileSync(SOURCE,'utf8'),source,'Original preview changed during export');
     fs.writeFileSync(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2)+'\n','utf8');
-    process.stdout.write(JSON.stringify({result:'PASS',scenes:manifest.pages.length,brand:'绿创 · 磊城',brandFont:'13px / 500',nonBrandUnchanged:true,networkRequests:requests.length,errors,manifest:path.join(OUT,'manifest.json')})+'\n');
+    process.stdout.write(JSON.stringify({result:'PASS',scenes:manifest.pages.length,brand:'磊记 · 磊城',brandFont:'13px / 500',nonBrandUnchanged:true,networkRequests:requests.length,errors,manifest:path.join(OUT,'manifest.json')})+'\n');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error.stack||error);process.exitCode=1;});

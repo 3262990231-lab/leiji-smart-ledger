@@ -1,74 +1,153 @@
-<view class="a04-page {{nightClass}}">
-<!--
-  记录 = 备忘录（需求方 2026-09-28 明确）。跟金额、订单、账面都无关。
-  适老化：正文 ≥ 32rpx、按钮 ≥ 44rpx；字号收在 app.wxss 的"适老字号刻度"里（A-13）。
--->
-<top-nav title="记录" />
-<view class="page">
+<view class="jade jade--manage jade-records {{nightClass}}" data-part="staff-record-page">
   <!--
-    第 24 轮 B24-2.3：代理码从"本页大卡"改成**入口行** —— 点击进里页；
-    数据（status/image）只在里页取。类名给线 A 配样式（见 tasks/round-24-a.md）。
+    记录 = 本人私有备忘（需求方 2026-09-28 明确）。
+    与金额、订单、账面分开；入口顺序固定为：代理码 → 我的 → 本人备忘搜索。
   -->
-  <view class="card entry-row" data-part="record-agent-code" bindtap="onOpenAgentCode">
-    <image class="entry-icon" src="{{icons.qr}}" mode="aspectFit" aria-label="代理码" />
-    <view class="entry-main">
-      <view class="fs-36 fw-600">代理码</view>
-      <view class="muted fs-32">给客户扫码注册，自动归到本代理</view>
-    </view>
-    <view class="entry-arrow fs-36">›</view>
-  </view>
+  <top-nav jade="{{true}}" tone="jade" show-brand="{{true}}" agent-name="{{agentName}}" title="记录" />
+  <resume-notice />
 
-  <view class="card entry-row" data-part="record-mine" bindtap="onOpenMine">
-    <image class="entry-icon" src="{{icons.tool}}" mode="aspectFit" aria-label="我的" />
-    <view class="entry-main">
-      <view class="fs-36 fw-600">我的</view>
-      <view class="muted fs-32">资料、账号安全与身份</view>
-    </view>
-    <view class="entry-arrow fs-36">›</view>
-  </view>
+  <jade-state wx:if="{{forbidden}}" state="forbidden" bind:action="onStateAction" />
 
-  <view class="card">
-    <view class="card__title fs-40">记录</view>
-    <view class="muted fs-32">给自己记个备忘，随手写下来。仅本人可见。</view>
-    <view class="field">
-      <input class="field__input fs-36" placeholder="搜索本人备忘" value="{{query}}" bindinput="onKeywordInput" bindconfirm="onSearch" confirm-type="search" />
+  <block wx:else>
+    <view class="jade-main-hero jade-header">
+      <view class="jade-main-note jade-main-eyebrow jade-header-note">工作区 · 本人备忘</view>
+      <view class="jade-main-gold" aria-hidden="{{true}}"></view>
+      <view class="jade-main-title">记录</view>
+      <view class="jade-main-note jade-main-sub jade-header-note" wx:if="{{showInitialLoading}}">正在整理你的备忘</view>
+      <view class="jade-main-note jade-main-sub jade-header-note" wx:else>只留在你的账号里 · 共 {{total}} 条</view>
     </view>
-    <button class="btn btn--xl" bindtap="onNewNote">新建备忘</button>
-  </view>
 
-  <view class="card">
-    <view class="card__title fs-40">写过的（{{total}}）</view>
-    <view class="empty fs-32" wx:if="{{loading && !items.length}}">正在读取…</view>
-    <view class="jade-error" wx:elif="{{failed}}">
-      <view class="fs-32">{{errorText}}</view>
-      <button class="btn btn--md" bindtap="onSearch">重试</button>
-    </view>
-    <view class="empty fs-32" wx:elif="{{!items.length}}">{{query ? '没有匹配的备忘' : '还没有记过东西'}}</view>
-    <block wx:else>
-      <tap-feedback
-        class="row"
-        wx:for="{{items}}"
-        wx:key="noteId"
-        index="{{index}}"
-        item-id="{{item.noteId}}"
-        data-id="{{item.noteId}}"
-        bind:dbltap="onOpenNote"
-      >
-        <view class="note-row">
-          <view class="fs-36 note-row__title">{{item.pinnedMark}}{{item.titleText}}</view>
-          <view class="muted fs-32 note-row__excerpt" wx:if="{{item.excerptText}}">{{item.excerptText}}</view>
+    <view class="jade-main-work jade-records__work">
+      <view class="jade-main-panel jade-records__tools">
+        <view class="jade-records__section-head jade-records__section-head--tools">
+          <view class="jade-records__section-copy">
+            <view class="jade-main-section-title fw-700">工作工具</view>
+            <view class="jade-main-note jade-records__section-note">代理与个人入口</view>
+          </view>
+          <view class="jade-records__count jade-main-note">2 项</view>
         </view>
-      </tap-feedback>
-      <view class="jade-error" wx:if="{{pageErrorText}}">
-        <view class="fs-32">{{pageErrorText}}</view>
-        <button class="btn btn--md" bindtap="onRetryPage">重试读取失败页</button>
+
+        <view class="jade-records__entry" data-part="record-agent-code" bindtap="onOpenAgentCode" role="button" aria-label="{{codeEntryTitle}}">
+          <view class="jade-records__entry-main">
+            <view class="jade-records__entry-title fs-32">{{codeEntryTitle}}</view>
+            <view class="jade-records__entry-note jade-main-note">{{codeEntryNote}}</view>
+          </view>
+          <view class="jade-records__arrow fs-36" aria-hidden="{{true}}">›</view>
+        </view>
+
+        <view class="jade-records__divider" aria-hidden="{{true}}"></view>
+
+        <view class="jade-records__entry" data-part="record-mine" bindtap="onOpenMine" role="button" aria-label="我的">
+          <view class="jade-records__entry-main">
+            <view class="jade-records__entry-title fs-32">我的</view>
+            <view class="jade-records__entry-note jade-main-note">资料与身份</view>
+          </view>
+          <view class="jade-records__arrow fs-36" aria-hidden="{{true}}">›</view>
+        </view>
       </view>
-      <view class="note-more fs-36" wx:elif="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loading ? '加载中…' : '加载更多'}}</view>
-    </block>
-  </view>
 
-  <!-- 底部固定条（B-11）：四角色共用，图标/颜色/格数全在 utils/config.js -->
+      <view class="jade-main-panel jade-records__search-panel">
+        <view class="jade-records__section-head">
+          <view class="jade-records__section-copy">
+            <view class="jade-main-section-title">查找备忘</view>
+            <view class="jade-main-note jade-records__section-note">按标题或内容搜索</view>
+          </view>
+          <view class="jade-records__private jade-main-note">仅本人可见</view>
+        </view>
+
+        <view class="jade-records__search">
+          <view class="jade-records__search-field">
+            <input
+              class="jade-input jade-main-input jade-records__input"
+              placeholder="搜索本人备忘"
+              placeholder-class="jade-records__placeholder"
+              value="{{query}}"
+              bindinput="onKeywordInput"
+              bindconfirm="onSearch"
+              confirm-type="search"
+              aria-label="搜索本人备忘"
+            />
+            <view class="jade-records__clear fs-36" wx:if="{{query}}" bindtap="onClearSearch" role="button" aria-label="清空搜索">×</view>
+          </view>
+          <view class="jade-records__search-button" bindtap="onSearch" role="button" aria-label="搜索">
+            <view class="jade-records__search-icon" aria-hidden="{{true}}"></view>
+          </view>
+        </view>
+
+        <view class="jade-records__new" bindtap="onNewNote" role="button" aria-label="新建备忘">
+          <view class="jade-records__new-copy">
+            <view class="fs-36">新建备忘</view>
+            <view class="jade-records__new-note jade-main-note">记下工作提醒，只留在本人账号</view>
+          </view>
+          <view class="jade-records__new-plus fs-40" aria-hidden="{{true}}">＋</view>
+        </view>
+      </view>
+
+      <view class="jade-main-panel jade-records__list-panel" data-part="record-note-list">
+        <view class="jade-records__section-head jade-records__section-head--list">
+          <view class="jade-records__section-copy">
+            <view class="jade-main-section-title">最近备忘</view>
+            <view class="jade-main-note jade-records__section-note">置顶在前，其余按最近更新</view>
+          </view>
+          <view class="jade-records__count jade-main-note">{{loading ? '读取中…' : '共 ' + total + ' 条'}}</view>
+        </view>
+
+        <view class="jade-records__state" wx:if="{{showInitialLoading}}">
+          <jade-state state="loading" message="正在读取本人备忘…" />
+        </view>
+        <view class="jade-records__state" wx:if="{{showLoadError}}">
+          <jade-state state="error" message="{{errorText}}" action-text="重新读取" bind:action="onSearch" />
+        </view>
+        <view class="jade-records__state" wx:if="{{showEmpty}}">
+          <jade-state
+            state="empty"
+            title="{{query ? '没有匹配的备忘' : '还没有备忘'}}"
+            message="{{query ? '换个关键词，或清空搜索。' : '随手记下工作提醒，内容只留在你的账号里。'}}"
+            action-text="{{query ? '清空搜索' : '新建第一条'}}"
+            bind:action="onEmptyAction"
+          />
+        </view>
+
+        <block wx:if="{{hasItems}}">
+          <view class="jade-records__rows">
+            <tap-feedback
+              row-class="jade-records__touch"
+              row-layout="{{true}}"
+              wx:for="{{items}}"
+              wx:key="noteId"
+              index="{{index}}"
+              item-id="{{item.noteId}}"
+              data-id="{{item.noteId}}"
+              bind:dbltap="onOpenNote"
+            >
+              <view class="jade-records__note {{item.isPinned ? 'jade-records__note--pinned' : ''}}">
+                <view class="jade-records__note-main">
+                  <view class="jade-records__note-head">
+                    <view class="jade-records__note-title fs-36">{{item.titleText}}</view>
+                    <view class="jade-records__pin jade-main-note" wx:if="{{item.isPinned}}">置顶</view>
+                  </view>
+                  <view class="jade-records__excerpt jade-main-note" wx:if="{{item.excerptText}}">{{item.excerptText}}</view>
+                  <view class="jade-records__meta jade-main-note">
+                    <text>本人备忘</text>
+                    <text wx:if="{{item.updatedText}}"> · {{item.updatedText}}</text>
+                  </view>
+                </view>
+                <view class="jade-records__note-arrow fs-36" aria-hidden="{{true}}">›</view>
+              </view>
+            </tap-feedback>
+          </view>
+
+          <view class="jade-records__page-error" wx:if="{{pageErrorText}}">
+            <view class="jade-main-note">{{pageErrorText}}</view>
+            <view class="jade-records__page-retry fs-32" bindtap="onRetryPage" role="button" aria-label="重试读取失败页">重试读取</view>
+          </view>
+          <view class="jade-records__more jade-main-link fs-32" wx:elif="{{hasMore}}" bindtap="onLoadMore" role="button" aria-label="加载更多">{{loading ? '加载中…' : '加载更多'}}</view>
+        </block>
+      </view>
+
+      <view class="jade-safe-end"></view>
+    </view>
+  </block>
+
   <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
-</view>
-
 </view>

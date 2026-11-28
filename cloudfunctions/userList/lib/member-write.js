@@ -1,13 +1,37 @@
 'use strict';
 const rules = require('./context-v2');
 const EMPLOYEE_ROLES = Object.freeze(['staff', 'sales', 'finance']);
+const PLAN_LIMITS = Object.freeze({ free: 10, premium: 100, supreme: 1000 });
+
+function currentRolesAllowed(input) {
+  if (input.action === 'role') {
+    return input.allowUserPromotion === true ? EMPLOYEE_ROLES.concat('user') : EMPLOYEE_ROLES;
+  }
+  return input.employeeOnly ? EMPLOYEE_ROLES : EMPLOYEE_ROLES.concat('user');
+}
+
+function targetRolesAllowed(input) {
+  return input.allowUserDowngrade === true ? EMPLOYEE_ROLES.concat('user') : EMPLOYEE_ROLES;
+}
+
+function effectivePlan(row, now) {
+  if (!row || !PLAN_LIMITS[row.planCode]) return null;
+  const expired = row.planCode !== 'free' && Number(row.periodEndAt) > 0 && Number(row.periodEndAt) <= now;
+  const planCode = expired ? 'free' : row.planCode;
+  return {
+    planCode: planCode,
+    memberLimit: PLAN_LIMITS[planCode],
+    activeMemberCount: Number.isSafeInteger(row.activeMemberCount) && row.activeMemberCount >= 0 ? row.activeMemberCount : 0,
+    usageVersion: rules.version(row.usageVersion),
+  };
+}
 
 // Both legacy and V2 adapters call this exact transaction. Candidate queries are
 // outside; transaction operations are doc-only as required by the real SDK.
 async function write(db, input) {
   const s = input;
   const changingRole = s.action === 'role';
-  if (changingRole && !EMPLOYEE_ROLES.includes(s.newRole)) throw rules.error('INVALID_PARAM');
+  if (changingRole && !targetRolesAllowed(s).includes(s.newRole)) throw rules.error('INVALID_PARAM');
   if (!changingRole && typeof s.isActive !== 'boolean') throw rules.error('INVALID_PARAM');
   let member = s.targetMemberId ? await rules.readDoc(db, 'tenant_memberships', s.targetMemberId) : null;
   if (s.targetMemberId && !member) {
@@ -24,7 +48,7 @@ async function write(db, input) {
   if (bridges.length !== 1 || bridges[0].tenant_id !== s.tenantId || memberships.length !== 1 ||
       (member && memberships[0]._id !== member._id) || (legacy && bridges[0]._id !== legacy._id)) throw rules.error('MEMBERSHIP_SYNC_REQUIRED');
   const target = memberships[0], user = bridges[0];
-  if (!(changingRole || s.employeeOnly ? EMPLOYEE_ROLES : EMPLOYEE_ROLES.concat('user')).includes(target.role) || target.deleted || user.deleted || target.role !== user.role ||
+  if (!currentRolesAllowed(s).includes(target.role) || target.deleted || user.deleted || target.role !== user.role ||
       (target.isActive !== false) !== (user.is_active !== false)) throw rules.error('MEMBERSHIP_SYNC_REQUIRED');
   const sessions = await rules.scan(db, 'account_sessions', { accountId });
   const grants = await rules.scan(db, 'account_device_grants', { accountId });
@@ -64,10 +88,26 @@ async function write(db, input) {
     const a = await rules.readDoc(tx, 'accounts', accountId);
     if (!m || !u || !a || a.deleted || a.status !== 'active' || m.deleted || u.deleted ||
         m.accountId !== accountId || u.accountId !== accountId || m.tenantId !== s.tenantId || u.tenant_id !== s.tenantId ||
-        m.role !== u.role || !(changingRole || s.employeeOnly ? EMPLOYEE_ROLES : EMPLOYEE_ROLES.concat('user')).includes(m.role) || (m.isActive !== false) !== (u.is_active !== false)) throw rules.error('MEMBERSHIP_SYNC_REQUIRED');
+        m.role !== u.role || !currentRolesAllowed(s).includes(m.role) || (m.isActive !== false) !== (u.is_active !== false)) throw rules.error('MEMBERSHIP_SYNC_REQUIRED');
     if (s.expectedVersion != null && s.expectedVersion !== rules.version(m.version)) throw rules.error('VERSION_CONFLICT');
     const settings = await rules.readDoc(tx, 'tenant_settings', s.tenantId);
     const changed = changingRole ? m.role !== s.newRole : (m.isActive !== false) !== s.isActive;
+    const membershipActivated = !changingRole && s.isActive === true && m.isActive === false;
+    const membershipDeactivated = !changingRole && s.isActive === false && m.isActive !== false;
+    const roleAddsEmployee = changingRole && !EMPLOYEE_ROLES.includes(m.role) && EMPLOYEE_ROLES.includes(s.newRole) &&
+      m.isActive !== false && u.is_active !== false;
+    const roleRemovesEmployee = changingRole && EMPLOYEE_ROLES.includes(m.role) && s.newRole === 'user' &&
+      m.isActive !== false && u.is_active !== false;
+    let subscription = null, subscriptionPlan = null, nextMemberCount = null;
+    if (changed && (membershipActivated || membershipDeactivated || roleAddsEmployee || roleRemovesEmployee)) {
+      subscription = await rules.readDoc(tx, 'tenant_subscriptions', s.tenantId);
+      subscriptionPlan = effectivePlan(subscription, Date.now());
+      if (!subscriptionPlan) throw rules.error('AGENT_SUBSCRIPTION_REQUIRED');
+      if ((membershipActivated || roleAddsEmployee) && subscriptionPlan.activeMemberCount >= subscriptionPlan.memberLimit) throw rules.error('AGENT_MEMBER_LIMIT_REACHED');
+      nextMemberCount = roleRemovesEmployee || membershipDeactivated
+        ? Math.max(0, subscriptionPlan.activeMemberCount - 1)
+        : subscriptionPlan.activeMemberCount + 1;
+    }
     const version = rules.version(m.version) + (changed ? 1 : 0);
     const scopeVersion = rules.version(settings && settings.employeeScopeVersion) + (changed ? 1 : 0);
     const now = Date.now();
@@ -83,6 +123,11 @@ async function write(db, input) {
       await tx.collection('accounts').doc(accountId).update({ data: { authVersion: rules.version(a.authVersion) + 1, permissionRevision: rules.version(a.permissionRevision) + 1 } });
       if (settings) await tx.collection('tenant_settings').doc(s.tenantId).update({ data: { employeeScopeVersion: scopeVersion } });
       else await tx.collection('tenant_settings').doc(s.tenantId).set({ data: { employeeScopeVersion: scopeVersion } });
+      if (subscription && nextMemberCount !== null) await tx.collection('tenant_subscriptions').doc(s.tenantId).update({ data: {
+        activeMemberCount: nextMemberCount,
+        usageVersion: subscriptionPlan.usageVersion + 1,
+        updatedAt: now,
+      } });
       const memberId = String(m.memberId || m._id);
       for (const g of grants.filter((g) => g.selectedMemberId === memberId)) {
         const fresh = await rules.readDoc(tx, 'account_device_grants', g._id);
@@ -93,10 +138,10 @@ async function write(db, input) {
         if (fresh && (fresh.memberId === memberId || grants.some((g) => g._id === fresh.grantId && g.selectedMemberId === memberId))) await tx.collection('account_sessions').doc(row._id).update({ data: { revokedAt: now } });
       }
     }
-    const result = { contractRevision: '2.1', version, scopeVersion, changed };
+    const result = { contractRevision: '2.1', memberId: String(m.memberId || m._id), version, scopeVersion, changed };
     if (changingRole) Object.assign(result, { newRole: s.newRole, role: s.newRole }); else result.isActive = s.isActive;
     if (idemId) await tx.collection('request_keys').doc(idemId).set({ data: { accountId: s.actorAccountId, action: 'employee-' + s.action, requestHash: payloadHash, resultData: result, createdAt: now } });
     return result;
   });
 }
-module.exports = { write, EMPLOYEE_ROLES };
+module.exports = { write, EMPLOYEE_ROLES, PLAN_LIMITS, effectivePlan };

@@ -13,7 +13,7 @@
         <view class="jade-body">{{errorMessage}}</view><button class="jade-button jade-main-primary" bindtap="onEnter">{{reentryText}}</button>
       </view>
       <block wx:else>
-        <view class="jade-main-panel" wx:if="{{browseMode}}"><view class="jade-body">尚未绑定代理，可浏览公开外框；提交前需要绑定。</view><button class="jade-main-link" bindtap="onEnter">填写代理码</button></view>
+        <view class="jade-main-panel" wx:if="{{browseMode}}"><view class="jade-body">尚未取得经营权限，可先浏览受限页面；提交业务前需要完成资料和归属/开通。</view><button class="jade-main-link" bindtap="onEnter">填写代理码</button><button wx:if="{{ownerBrowse}}" class="jade-main-link" bindtap="onOpenActivation">继续老板开通</button></view>
         <view class="jade-main-panel jade-request-form">
           <view class="jade-debt-warning jade-alert" wx:if="{{debtText}}">当前欠款 {{debtText}} 元</view>
           <view class="jade-fuel-units">
@@ -62,4 +62,5 @@
     <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
   </view>
   <login-sheet id="login-sheet" bind:visibility="onSheetVisibility" />
+  <debt-reminder id="debt-reminder" />
 </view>

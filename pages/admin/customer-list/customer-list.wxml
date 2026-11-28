@@ -14,14 +14,13 @@
     <view class="jade-main-work">
       <view class="jcl-card">
         <view class="jcl-search">
-          <input class="jcl-search__input jade-customers-search__input" placeholder="搜索客户名称" value="{{query}}" bindinput="onKeywordInput" bindconfirm="onSearch" confirm-type="search" />
+          <input class="jcl-search__input jade-customers-search__input" placeholder="搜索备注或客户名称" value="{{query}}" bindinput="onKeywordInput" bindconfirm="onSearch" confirm-type="search" />
           <view class="jcl-search__clear fs-36" wx:if="{{query}}" bindtap="onClearSearch" role="button" aria-label="清空搜索">×</view>
           <view class="jcl-search__btn" bindtap="onSearch" role="button" aria-label="搜索"><view class="jcl-search__icon" aria-hidden="{{true}}"></view></view>
         </view>
-        <view class="jcl-chips">
-          <view class="jcl-chip fs-36 {{sortSelected.nameAsc ? 'jcl-chip--on' : ''}}" data-sort="nameAsc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.nameAsc}}">姓名 A-Z</view>
-          <view class="jcl-chip fs-36 {{sortSelected.registeredAsc ? 'jcl-chip--on' : ''}}" data-sort="registeredAsc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.registeredAsc}}">注册早→晚</view>
-          <view class="jcl-chip fs-36 {{sortSelected.registeredDesc ? 'jcl-chip--on' : ''}}" data-sort="registeredDesc" bindtap="onSortTap" role="button" aria-pressed="{{sortSelected.registeredDesc}}">注册晚→早</view>
+        <view class="jcl-sort" role="radiogroup" aria-label="客户排序">
+          <view class="jcl-sort__item fs-36 {{sort === 'nameAsc' ? 'jcl-sort__item--on' : ''}}" data-sort="nameAsc" bindtap="onSortTap" role="radio" aria-checked="{{sort === 'nameAsc'}}">姓名 <text class="jcl-sort__arrow" aria-hidden="{{true}}">A-Z</text></view>
+          <view class="jcl-sort__item fs-36 {{sort === 'registeredAsc' || sort === 'registeredDesc' ? 'jcl-sort__item--on' : ''}}" data-sort="registeredAsc" bindtap="onSortTap" role="radio" aria-checked="{{sort === 'registeredAsc' || sort === 'registeredDesc'}}">注册时间 <text class="jcl-sort__arrow" aria-hidden="{{true}}">{{sort === 'registeredDesc' ? '↓' : '↑'}}</text></view>
         </view>
         <view class="jcl-chips">
           <view class="jcl-chip fs-36 {{filterSelected.all ? 'jcl-chip--on' : ''}}" data-filter="all" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.all}}">全部</view>
@@ -29,7 +28,7 @@
           <view class="jcl-chip fs-36 {{filterSelected.new ? 'jcl-chip--on' : ''}}" data-filter="new" bindtap="onFilterTap" role="button" aria-pressed="{{filterSelected.new}}">新注册</view>
         </view>
         <view class="jcl-toolbar" wx:if="{{canAssign}}">
-          <view class="jcl-link fs-36" bindtap="onToggleSelectMode" role="button">{{selectMode ? '退出选择' : '选择并分配'}}</view>
+          <view class="jcl-link fs-36" bindtap="onToggleSelectMode" role="button">{{selectMode ? '退出选择' : '批量操作'}}</view>
           <view class="jcl-note jade-order-row__line" wx:if="{{selectMode}}">{{selectionMode === 'snapshot' ? '当前筛选范围' : '跨页勾选'}} · {{selectionBusy ? '人数获取中' : '已选 ' + selectedCount + ' 人'}}</view>
         </view>
         <view class="jcl-selection" wx:if="{{canAssign && selectMode}}">
@@ -44,7 +43,7 @@
         </view>
       </view>
 
-      <view class="jcl-card" data-part="customer-rows">
+      <view class="jcl-card jcl-list-card" data-part="customer-rows">
         <jade-state wx:if="{{loading && !items.length}}" state="loading" message="正在读取客户…" />
         <jade-state wx:elif="{{failed}}" state="error" message="{{errorText}}" bind:action="onSearch" />
         <jade-state wx:elif="{{!items.length}}" state="empty"
@@ -53,21 +52,28 @@
           bind:action="onClearSearch" />
         <block wx:else>
           <tap-feedback
-            class="jcl-row {{index === items.length - 1 ? 'jcl-row--last' : ''}}"
+            class="jcl-row-shell"
+            row-class="jcl-row {{index === 0 ? 'jcl-row--first' : ''}} {{index === items.length - 1 ? 'jcl-row--last' : ''}} {{selected[item.customerId] ? 'jcl-row--selected' : ''}}"
+            row-layout="{{true}}"
+            disabled="{{selectMode}}"
             wx:for="{{items}}"
             wx:key="customerId"
+            id="customer-row-{{index}}"
             index="{{index}}"
             item-id="{{item.customerId}}"
             data-id="{{item.customerId}}"
+            bind:press="onRowPress"
             bind:dbltap="onOpenDetail"
           >
             <view class="jcl-row__main">
-              <view class="jcl-row__name jade-ledger-row__name">{{item.displayName}}</view>
-              <view class="jcl-row__meta jade-order-row__line">{{item.registeredAtText}}</view>
+              <view class="jcl-row__name jade-ledger-row__name">{{item.displayTitle}}</view>
+              <view class="jcl-row__meta jade-order-row__line">{{item.secondaryText}}</view>
             </view>
             <view class="jcl-row__end">
               <view class="jcl-row__debt jade-customers-tool__name jade-debt" wx:if="{{item.debtText}}">欠 {{item.debtText}}</view>
-              <view class="jcl-check {{selected[item.customerId] ? 'jcl-check--on' : ''}}" wx:if="{{selectMode}}" data-id="{{item.customerId}}" data-tap-stop="{{true}}" catchtap="onToggleSelect" role="checkbox" aria-checked="{{selected[item.customerId]}}">{{selected[item.customerId] ? '✓' : ''}}</view>
+              <view class="jcl-check-hit" wx:if="{{selectMode}}" role="checkbox" aria-checked="{{selected[item.customerId]}}">
+                <view class="jcl-check {{selected[item.customerId] ? 'jcl-check--on' : ''}}">{{selected[item.customerId] ? '✓' : ''}}</view>
+              </view>
               <view class="jcl-row__arrow jade-customers-row__arrow" wx:else>›</view>
             </view>
           </tap-feedback>
@@ -78,11 +84,22 @@
       </view>
 
       <view class="jcl-card" wx:if="{{canAssign && selectMode}}">
-        <view class="jcl-btn jcl-btn--primary fs-36 {{selectedCount && !selectionBusy ? '' : 'jcl-btn--disabled'}}" bindtap="onAssignSelected" role="button" aria-disabled="{{!selectedCount || selectionBusy}}" aria-label="分配给业务员">分配给业务员（共 {{selectedCount}} 人）</view>
+        <view class="jcl-bulk-actions">
+          <view class="jcl-btn jcl-btn--primary fs-36 {{selectedCount && !selectionBusy && !bulkBusy ? '' : 'jcl-btn--disabled'}}" bindtap="onBulkReferencePrice" role="button" aria-disabled="{{!selectedCount || selectionBusy || bulkBusy}}" aria-label="统一设置参考油价">统一设置参考油价</view>
+          <view class="jcl-btn jcl-btn--primary fs-36 {{selectedCount && !selectionBusy && !bulkBusy ? '' : 'jcl-btn--disabled'}}" bindtap="onAssignSelected" role="button" aria-disabled="{{!selectedCount || selectionBusy || bulkBusy}}" aria-label="分配给业务员">分配给业务员（共 {{selectedCount}} 人）</view>
+          <view wx:if="{{canDeactivate}}" class="jcl-btn jcl-btn--danger fs-36 {{selectedCount && !selectionBusy && !bulkBusy ? '' : 'jcl-btn--disabled'}}" bindtap="onBulkDeactivate" role="button" aria-disabled="{{!selectedCount || selectionBusy || bulkBusy}}" aria-label="批量停用客户">批量停用客户</view>
+        </view>
         <view class="jcl-note jade-order-row__line">{{selectionMode === 'snapshot' ? '人数由服务端返回，包含未加载的客户；取消或恢复勾选后，重新获取范围并再次核对人数。' : '已勾选客户跨页保留；切换筛选后需重新选择。'}}</view>
       </view>
+
+      <view class="jcl-index" wx:if="{{sort === 'nameAsc' && items.length}}" catchtouchstart="onIndexTouchStart" catchtouchmove="onIndexTouchMove" catchtouchend="onIndexTouchEnd" catchtouchcancel="onIndexTouchEnd" aria-label="客户姓名索引">
+        <view class="jcl-index__letter {{item.enabled ? '' : 'jcl-index__letter--off'}} {{item.active ? 'jcl-index__letter--on' : ''}}" wx:for="{{indexLetters}}" wx:key="letter" data-letter="{{item.letter}}" bindtap="onIndexTap" role="button" aria-label="{{item.letter}}索引">{{item.letter}}</view>
+      </view>
+      <view class="jcl-index-bubble" wx:if="{{indexBubble}}" aria-hidden="{{true}}">{{indexBubble}}</view>
     </view>
   </block>
 
   <bottom-nav jade="{{true}}" role="{{navRole}}" active="{{navActive}}" />
+  <jade-feedback toast-visible="{{jadeToastVisible}}" toast-text="{{jadeToastText}}" toast-kind="{{jadeToastKind}}" loading-visible="{{jadeLoadingVisible}}" loading-text="{{jadeLoadingText}}" />
+  <jade-dialog visible="{{jadeDialog.visible}}" mode="{{jadeDialog.mode}}" danger="{{jadeDialog.danger}}" title="{{jadeDialog.title}}" subject="{{jadeDialog.subject}}" message="{{jadeDialog.message}}" confirm-text="{{jadeDialog.confirmText}}" cancel-text="{{jadeDialog.cancelText}}" value="{{jadeDialog.value}}" placeholder="{{jadeDialog.placeholder}}" maxlength="{{jadeDialog.maxlength}}" bind:confirm="onJadeDialogConfirm" bind:cancel="onJadeDialogCancel" />
 </view>
