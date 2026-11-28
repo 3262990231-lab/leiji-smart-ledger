@@ -4,7 +4,7 @@
 
 ## R00 基线与实际执行
 
-HEAD：e58ac8181d36e56570367cbbc41f4c7bdce3299d。开始时跟踪文件无改动，未跟踪 docs/design-preview、output、tmp 全部保留。[基线](../../../output/jade-v2-1/P00/baseline.json)记录实际工作区，不仅是 Git HEAD。
+HEAD：e58ac8181d36e56570367cbbc41f4c7bdce3299d。开始时跟踪文件无改动，未跟踪 docs/design-preview、output、tmp 全部保留。基线（本地未公开证据：`output/jade-v2-1/P00/baseline.json`）记录实际工作区，不仅是 Git HEAD。
 
 本次重新执行六套内存替身测试（原始日志在同一目录）：
 
@@ -20,11 +20,11 @@ HEAD：e58ac8181d36e56570367cbbc41f4c7bdce3299d。开始时跟踪文件无改动
 
 这 97 项是旧用例通过，不是新 14 项通过。特别是员工详情“缺操作标识所以禁用”原本被测试接受；V2.1 要替换这一缺口期望，保留越权反例。
 
-本地事件回放：文字触摸结束再触发子按钮详情，实际同地址导航 2 次，目标 1 次；已终止条目长按仍调用 updateStatus 1 次，目标 0 次。[原始回放](../../../output/jade-v2-1/P00/baseline-probes.json)。此为 JS 事件回放，不是微信运行时真实冒泡测量，也没有证明弹窗/震动在设备上的次数。
+本地事件回放：文字触摸结束再触发子按钮详情，实际同地址导航 2 次，目标 1 次；已终止条目长按仍调用 updateStatus 1 次，目标 0 次。原始回放（本地未公开证据：`output/jade-v2-1/P00/baseline-probes.json`）。此为 JS 事件回放，不是微信运行时真实冒泡测量，也没有证明弹窗/震动在设备上的次数。
 
-补充全量：既有run-all共25套742 PASS/0 FAIL，所有子套件退出0，但用例ID覆盖89/90、缺VIS-11，汇总退出1，不能写全量通过。独立旧全局脚本cases40/0/DEFECT1、features25/0、pages201/0、consistency27/0；这些与聚合有重叠，不能相加宣称更多独立通过。[本轮全量日志](../../../output/jade-v2-1/P00/full-baseline.json)。双PowerShell均FAIL0/WARN1；WARN为原有“后端动作未被页面直接调用”，不代替运行验收。
+补充全量：既有run-all共25套742 PASS/0 FAIL，所有子套件退出0，但用例ID覆盖89/90、缺VIS-11，汇总退出1，不能写全量通过。独立旧全局脚本cases40/0/DEFECT1、features25/0、pages201/0、consistency27/0；这些与聚合有重叠，不能相加宣称更多独立通过。本轮全量日志（本地未公开证据：`output/jade-v2-1/P00/full-baseline.json`）。双PowerShell均FAIL0/WARN1；WARN为原有“后端动作未被页面直接调用”，不代替运行验收。
 
-工具副作用已处理：run-all固定写旧X01的两份JSON，本次未预检输出导致覆盖；已从本地Git对象取回与开工SHA完全一致的原件，用apply_patch恢复，非HEAD重置。本次新汇总另存P00，保护文件最终漂移0。[恢复记录](../../../output/jade-v2-1/P00/history-restoration.json)。后续A02增加显式输出目录；此前不得直接重跑覆盖历史。
+工具副作用已处理：run-all固定写旧X01的两份JSON，本次未预检输出导致覆盖；已从本地Git对象取回与开工SHA完全一致的原件，用apply_patch恢复，非HEAD重置。本次新汇总另存P00，保护文件最终漂移0。恢复记录（本地未公开证据：`output/jade-v2-1/P00/history-restoration.json`）。后续A02增加显式输出目录；此前不得直接重跑覆盖历史。
 
 ## R01 十四项追溯
 

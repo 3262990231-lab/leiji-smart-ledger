@@ -1,5 +1,20 @@
 # 验证记录
 
+## 2026-11-29 公开仓库、证据白名单、许可与文档入口整理
+
+- 安全快照：整理前在`9c70b1433745d5e1778838284c949d90be75060c`创建并推送附注标签`pre-public-cleanup-20261129`（标签对象`93b07ab4c86fde5e96ef2cdc9fd77af2a31d0405`）；旧工作保留可恢复点。
+- 默认分支：从当前提交创建`main`并设为GitHub默认分支；旧`codex/migration-appid-20261108`继续保留，不删除历史。
+- 许可：新增[LICENSE](../LICENSE)，明确为“源码展示、保留权利”，允许浏览与评审阅读，不允许未经许可商用、生产部署、再分发或发布衍生版本。
+- 公开证据：只白名单公开[R7证据包](../output/public-showcase/r7-membership-payment-20261128/README.md)，共部署摘要、回读比对、测试汇总、预览二维码、预览体积和机器清单6类文件；原始`output/jade-v2-1/`目录不搬移、不删除。
+- 证据核对：5个云函数，部署后回下载`19/19 MATCH`；13套测试`410 PASS / 0 FAIL`；双PowerShell均`FAIL=0/WARN=2`；二维码`470×470/47,857B/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`；[manifest](../output/public-showcase/r7-membership-payment-20261128/manifest.json)中5个核心文件的字节与SHA256逐项一致。
+- 敏感扫描：公开证据未发现密钥键值、真实手机号、邮箱、私钥文本或客户资料；环境ID`cloud1-d0g54l5o1508c879f`为运行标识而非密钥。
+- 文档入口：[README](../README.md)收敛为294行十页级展示与上手入口；新增[docs/README.md](README.md)按角色/目标组织约60,000行历史文档，并新增[tasks/README.md](../tasks/README.md)任务书总目录。原有技术、任务、验证与历史正文不删除。
+- 断链基线：使用Git公开树口径扫描364份Markdown、2,809个相对链接，修复前1,725个断链，占61.4%；主要来源是未公开`output/`、本机绝对路径和历史任务证据。
+- 断链修复：新增[check-markdown-links.cjs](../tools/check-markdown-links.cjs)与[normalize-unpublished-links.cjs](../tools/normalize-unpublished-links.cjs)。失效链接只改写成“本地未公开证据 + 代码路径”，保留标签和路径文本；可公开的R7核心证据改为真实链接。修复后366份Markdown、1,182个相对链接、断链0、断链率0.0%，输出`MARKDOWN_LINKS_OK`。
+- 工具与格式：两份Node工具`node --check`通过；R7公开JSON全部可解析；`git diff --check`退出0，仅有既有LF→CRLF提示。
+- 项目自检：PowerShell 5.1与PowerShell 7分别运行`tools/selfcheck.ps1`，均完成12项，`FAIL=0/WARN=2`。WARN仍是既有动态WXML类静态规则缺失和后端实现未被页面直接调用。
+- 边界：本轮不改业务源码、不部署云函数、不发短信、不写真实验证数据、不宣称真机或支付通过；GitHub上传不等于部署或发布。
+
 ## 2026-11-28 R8 产品修复本地落地与回归
 
 - 范围：`oilRequest` V2 状态门/事务幂等、`oilRecord.completeV2` 券防悬挂与`voidCompletedV2`原子冲账、`oilReminder` at-most-once 租约分页、A01 页面双版本路由；项目路径`C:\Users\180423\WeChatProjects\miniprogram-9`。
@@ -23,8 +38,8 @@
 - `node --check tools/local-test/jade-v2-1/run-normal-flow-12.js`退出0；定向`git diff --check`退出0，仅有既有LF/CRLF提示。
 - 源码级附加风险：`oilReminder`仅`limit(1000)`且无分页；提醒循环串行发送，函数超时20秒，真实大批量未测。
 - 定向复核：同载荷并发`completeV2`一次成功、一次`ORDER_STATE_CONFLICT`；同键带券并发`createV2`一次成功、一次`COUPON_RESERVED`；不同请求键并发`cancelled/terminated`两次均成功且最终版本只增1、取消日志被覆盖；1001个提醒档案实测`scanned=1000`。
-- [报告](../output/jade-v2-1/business-flow-simulation-20261128/report.md)｜[JSON](../output/jade-v2-1/business-flow-simulation-20261128/report.json)｜[run.log](../output/jade-v2-1/business-flow-simulation-20261128/run.log)｜[runner](../tools/local-test/jade-v2-1/run-normal-flow-12.js)。
-- [R8任务书](../tasks/r8-order-ledger-reminder-integrity-20261128.md)已冻结B01/A/B/C写集、V2状态门、事务内幂等、`voidCompletedV2`原子冲账、提醒at-most-once领取和9:00—9:50分页续跑。[补充核实](../output/jade-v2-1/business-flow-simulation-20261128/verification-addendum.md)。
+- 报告（本地未公开证据：`output/jade-v2-1/business-flow-simulation-20261128/report.md`）｜JSON（本地未公开证据：`output/jade-v2-1/business-flow-simulation-20261128/report.json`）｜run.log（本地未公开证据：`output/jade-v2-1/business-flow-simulation-20261128/run.log`）｜[runner](../tools/local-test/jade-v2-1/run-normal-flow-12.js)。
+- [R8任务书](../tasks/r8-order-ledger-reminder-integrity-20261128.md)已冻结B01/A/B/C写集、V2状态门、事务内幂等、`voidCompletedV2`原子冲账、提醒at-most-once领取和9:00—9:50分页续跑。补充核实（本地未公开证据：`output/jade-v2-1/business-flow-simulation-20261128/verification-addendum.md`）。
 - 未执行：真实CloudBase MVCC/索引、云端源码回读、定时器真实重叠、订阅消息实发、开发者工具编译、模拟器、Android/iPhone、独立C、产品代码修复、部署、提交和正式发布。
 
 ## 2026-11-28 R7 历史功能退役、12组回归与会员虚拟支付
@@ -37,14 +52,14 @@
 - 12组总回归：[run-r7-regression.js](../tools/local-test/jade-v2-1/run-r7-regression.js)为`R7-12-SCENARIOS PASS=12 FAIL=0`，覆盖订单/账单并改、完成记账金额冲突、身份/岗位竞争、订单状态竞争、客户欠款、欠款提醒、油量提醒、代理码注册、会员额度、下单签名、回调/查单、续费升级降额。
 - 专项：`run-membership-payment 14/0`（含R7-PAY-13/14）、`run-r7-plan-page 5/0`、`run-services 11/0`、`run-ledger-amendments 17/0`、`run-r5-contracts 17/0`、`run-r6-agent-plan 8/0`。广泛回归：`run-pages 203/0`、`run-cases 44/0`、`run-features 25/0`、`run-r5-pages 15/0`、`run-settings-pages 12/0`、`run-consistency 27/0`。
 - 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与pwsh均`EXIT=0/FAIL=0/WARN=2`；`git diff --check`退出0，只有既有LF/CRLF提示。
-- 部署：官方开发者工具CLI分别部署`paymentService`、`paymentCallback`、`serviceList`、`shiftList`、`ledgerList`；部署前云端原件已下载备份，部署后回下载。排除`node_modules`后`19/19 MATCH`，mismatch/local-only/cloud-only均0；云端均`Active/Nodejs16.13/timeout=3`。[部署摘要](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/deploy-summary.json)｜[回读比对](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/readback-comparison.json)｜[报告](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/report.md)。
-- 官方预览：`√ preview`，AppID`wx18411c8100c8cf95`，包`1,213,625B`；[二维码](../output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/preview.jpg)`47,857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。[预览报告](../output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/report.md)。
+- 部署：官方开发者工具CLI分别部署`paymentService`、`paymentCallback`、`serviceList`、`shiftList`、`ledgerList`；部署前云端原件已下载备份，部署后回下载。排除`node_modules`后`19/19 MATCH`，mismatch/local-only/cloud-only均0；云端均`Active/Nodejs16.13/timeout=3`。[部署摘要](../output/public-showcase/r7-membership-payment-20261128/deploy-summary.json)｜[回读比对](../output/public-showcase/r7-membership-payment-20261128/readback-comparison.json)｜完整报告（本地未公开证据：`output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/report.md`）。
+- 官方预览：`√ preview`，AppID`wx18411c8100c8cf95`，包`1,213,625B`；[二维码](../output/public-showcase/r7-membership-payment-20261128/preview.jpg)`47,857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。完整预览报告（本地未公开证据：`output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/report.md`）。
 - 未执行：真实虚拟支付配置与扣款、iOS IAP、真实发货推送、Android/iPhone真机、独立C、Git提交、正式发布均`NOT_RUN`。当前无OfferID/AppKey/AppSecret/已发布商品ID时，`createMembershipOrder`固定返回`PAYMENT_NOT_ENABLED`且零订单写入，不能把部署或预览写成真实支付成功。
 
 ## 2026-11-28 R6 财务级账本导出与逐笔报表
 
 - 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`；分支`codex/migration-appid-20261108`；HEAD`143b641b6ec149ef4067e1b039019002ed34517c`；任务[r6-export-range-chart-20261127.md](../tasks/r6-export-range-chart-20261127.md)。
-- 参考研究：按`feature-reference-research`核对 4 个 GitHub 仓库的真实导出代码与 ExcelJS 4.4.0 官方文档；CatatZ/FIQTOR 为 MIT，finledger 未声明 License，small-enterprise 为`NOASSERTION`，后两者只参考结构、不复制代码。简报见[reference-brief.md](../output/jade-v2-1/r6-export-range-20261127/research/reference-brief.md)。
+- 参考研究：按`feature-reference-research`核对 4 个 GitHub 仓库的真实导出代码与 ExcelJS 4.4.0 官方文档；CatatZ/FIQTOR 为 MIT，finledger 未声明 License，small-enterprise 为`NOASSERTION`，后两者只参考结构、不复制代码。简报见reference-brief.md（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/research/reference-brief.md`）。
 - 版式：工作簿 12 表，首表`全部账单明细`且打开时激活；21列逐笔字段；财务摘要、月度、客户、业务员、用途分类汇总、统计图、图片附件、三张审计底稿和数据说明。图片表已提前到审计表之前，财务无需翻到最后才能查凭证。
 - 金额勾稽：样例 4 笔中已确认 3 笔、待确认 1 笔；入账收入`145.01`、支出`200.02`、结余`-55.01`、应收`155.01`、实收`140.01`、券`5.00`、欠款`10.00`。待确认`300.03`只进入明细，不进入摘要、月度、客户、业务员、用途或统计图。
 - 逐笔完整性：范围内 ID 为`range-start/range-oil/range-pending/range-end`，范围外 ID 0；每个 ID 恰好一次。结束日`23:59:59`进入明细，开始日上海零点正确。
@@ -54,11 +69,11 @@
 - 相邻回归：`run-ledger-pages 23/0`、`run-books 9/0`、`run-pages 203/0`、`run-features 25/0`、`run-cases 44/0`。
 - 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与pwsh均`EXIT=0/FAIL=0/WARN=2`；WARN仍为WXML动态类无静态样式规则、后端已实现但页面调用白名单未覆盖。
 - Excel COM只读打开：12表名称/顺序正确，活动页`全部账单明细`；已用区域8行×21列；自动筛选`$A$4:$U$8`；`FreezePanes=true/SplitRow=4/SplitColumn=3`；打印区域`$A$1:$U$8`，重复标题行`$4:$4`，横向；`统计图.ChartObjects().Count=1`，标题“按日收入与支出”；`图片附件.Shapes.Count=2`、4行（表头+2图+1缺图）；`=1+1`备注为文本且`HasFormula=false`。
-- 证据：[用户样例](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/财务报表样例-20261128.xlsx)｜[Excel COM](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/excel-com-verification.json)｜[专项结果](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/test-results.json)｜[报告](../output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/report.md)。样例`30,574B/SHA256 15377AD98CA439472F36001D93E878F57A7A0E24DB28A2792F8D3E931BC7BE92`；图表预览`6,268B/SHA256 663AA06FB3BC9CC370FDF3632834488A2529F0548FF591F1C87240DA25BA5E12`。
-- 云函数部署：官方CLI`--remote-npm-install`成功，`success=true/filesCount=7/packSize=34.2KB`；部署前后均`Active/Nodejs16.13/timeout=20`。部署后重新下载排除`node_modules`为`7/7 MATCH`，`index.js`38,672B、`lib/xlsx-export.js`50,320B、`lib/chart-injector.js`10,245B；本地和云端SHA256逐文件一致。[部署报告](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md)｜[回读JSON](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/readback-comparison.json)。云端依赖ExcelJS`4.4.0`、JSZip`3.10.2`、wx-server-sdk存在。
-- 全函数盘点：本地23个函数目录；云端21个`Active`，`legacyOwnerSync`与`tenantMigrate`返回`ResourceNotFound.Function`。云端高权限/闲置状态：`migrationAdmin=300s`、`migrationOwnerGrant`为永久禁用桩、`serviceList`与`shiftList`无当前业务入口。[全函数信息](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/logs/all-functions-info.log)。
-- 官方预览：CLI`√ preview`，包`1,215,195B`；[二维码](../output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/preview.jpg)`46,698B/470×470/SHA256 607A73F7D45F4CFD6451AA2DAADE7F56146C792C62E6572F5C98F33AB4F60AA5`。[预览报告](../output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/report.md)。
-- 初始任务书/现状审计：41个注册页面中有2个注册但零业务入口（`workbench`、`staff/schedule`）；5个页面文件未注册（`account/recover`、`account/security`、`admin/migration`、`logs`、`user/store`）；14份`migration-gate.js`中13份已是`guard()→null`的no-op兼容层；`cloudbaserc.json`只声明5个选择性部署函数，不是23函数总表。完整结论见[初始任务书与当前功能核对](../output/scope-audit-20261128/initial-taskbook-vs-current.md)。
+- 证据：用户样例（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/财务报表样例-20261128.xlsx`）｜Excel COM（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/excel-com-verification.json`）｜专项结果（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/test-results.json`）｜报告（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/finance-report-20261128/report.md`）。样例`30,574B/SHA256 15377AD98CA439472F36001D93E878F57A7A0E24DB28A2792F8D3E931BC7BE92`；图表预览`6,268B/SHA256 663AA06FB3BC9CC370FDF3632834488A2529F0548FF591F1C87240DA25BA5E12`。
+- 云函数部署：官方CLI`--remote-npm-install`成功，`success=true/filesCount=7/packSize=34.2KB`；部署前后均`Active/Nodejs16.13/timeout=20`。部署后重新下载排除`node_modules`为`7/7 MATCH`，`index.js`38,672B、`lib/xlsx-export.js`50,320B、`lib/chart-injector.js`10,245B；本地和云端SHA256逐文件一致。部署报告（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md`）｜回读JSON（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/readback-comparison.json`）。云端依赖ExcelJS`4.4.0`、JSZip`3.10.2`、wx-server-sdk存在。
+- 全函数盘点：本地23个函数目录；云端21个`Active`，`legacyOwnerSync`与`tenantMigrate`返回`ResourceNotFound.Function`。云端高权限/闲置状态：`migrationAdmin=300s`、`migrationOwnerGrant`为永久禁用桩、`serviceList`与`shiftList`无当前业务入口。全函数信息（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/logs/all-functions-info.log`）。
+- 官方预览：CLI`√ preview`，包`1,215,195B`；二维码（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/preview.jpg`）`46,698B/470×470/SHA256 607A73F7D45F4CFD6451AA2DAADE7F56146C792C62E6572F5C98F33AB4F60AA5`。预览报告（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/report.md`）。
+- 初始任务书/现状审计：41个注册页面中有2个注册但零业务入口（`workbench`、`staff/schedule`）；5个页面文件未注册（`account/recover`、`account/security`、`admin/migration`、`logs`、`user/store`）；14份`migration-gate.js`中13份已是`guard()→null`的no-op兼容层；`cloudbaserc.json`只声明5个选择性部署函数，不是23函数总表。完整结论见初始任务书与当前功能核对（本地未公开证据：`output/scope-audit-20261128/initial-taskbook-vs-current.md`）。
 - 未执行：未用真实老板/财务账号发起云端导出，未对`export_jobs`/云存储做真实业务写读，未扫码完成微信电脑端或Android/iPhone真机下载，未独立C、未Git提交、未正式发布。部署和预览不等于真实业务验收。
 
 ## 2026-11-27 R6 账本导出日期区间、备注图片与统计图
@@ -73,8 +88,8 @@
 - 相邻回归：`run-books 9/0`、`run-ledger-amendments 17/0`、`run-r6-client-ledger-reminder 11/0`、`run-pages 203/0`、`run-features 25/0`、`run-r5-pages 15/0`、`run-ledger 46/0`、`run-cases 44/0`。
 - 双解释器`tools/selfcheck.ps1`：PowerShell 5.1与pwsh均`EXIT=0/FAIL=0/WARN=2`；WARN为既有“WXML动态类无静态样式规则”和“后端已实现但页面调用白名单未覆盖”。
 - `git diff --check`：退出0，仅输出既有LF→CRLF提示。
-- 本地XLSX证据：[verification-range-export.xlsx](../output/jade-v2-1/r6-export-range-20261127/verification-range-export.xlsx)为`20,410B / SHA256 F293B480E970F74442123020392F99F0969A7848EF95ABA70B3BF2254DFCB4CE`；ExcelJS 4.4.0可读回，JSZip确认`xl/charts/chart1.xml`、两个`xl/media`图片及drawing/relationship在位。
-- 原生Excel验证：Windows Excel COM只读打开上述文件，七张工作表名称正确。面向电脑阅读的`账单明细`为16列，自动筛选已启用，激活后冻结表头及前3列（`FreezePanes=true / SplitColumn=3 / SplitRow=1`）；表头前6列为“账单编号/发生时间/客户名称/门店名称/门店地址/业务员/经办人”。完整审计底稿为33列。`统计明细.ChartObjects().Count=1`，`图片附件.Shapes.Count=2`，`UsedRange.Rows.Count=4`（表头+2张嵌入图+1张缺失图）。图表横轴按桶数跳选标签，27日样例只显示9个日期刻度，全部数据柱保留。导出预览[chart-preview.png](../output/jade-v2-1/r6-export-range-20261127/chart-preview.png)为`7,053B / SHA256 84484ADE1E910A34AEA05CB166EE244743C41F609E7E822CA12B08D00C2910D5`；视觉检查标题、收入/支出系列、刻度与图例均可见。该证据证明本机Excel识别账单明细、审计字段、原生图表和两张嵌入图片，不等于微信电脑端或手机真机“打开文件”已验。
+- 本地XLSX证据：verification-range-export.xlsx（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/verification-range-export.xlsx`）为`20,410B / SHA256 F293B480E970F74442123020392F99F0969A7848EF95ABA70B3BF2254DFCB4CE`；ExcelJS 4.4.0可读回，JSZip确认`xl/charts/chart1.xml`、两个`xl/media`图片及drawing/relationship在位。
+- 原生Excel验证：Windows Excel COM只读打开上述文件，七张工作表名称正确。面向电脑阅读的`账单明细`为16列，自动筛选已启用，激活后冻结表头及前3列（`FreezePanes=true / SplitColumn=3 / SplitRow=1`）；表头前6列为“账单编号/发生时间/客户名称/门店名称/门店地址/业务员/经办人”。完整审计底稿为33列。`统计明细.ChartObjects().Count=1`，`图片附件.Shapes.Count=2`，`UsedRange.Rows.Count=4`（表头+2张嵌入图+1张缺失图）。图表横轴按桶数跳选标签，27日样例只显示9个日期刻度，全部数据柱保留。导出预览chart-preview.png（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/chart-preview.png`）为`7,053B / SHA256 84484ADE1E910A34AEA05CB166EE244743C41F609E7E822CA12B08D00C2910D5`；视觉检查标题、收入/支出系列、刻度与图例均可见。该证据证明本机Excel识别账单明细、审计字段、原生图表和两张嵌入图片，不等于微信电脑端或手机真机“打开文件”已验。
 - 未执行：`ledgerExport`未部署、未回下载MATCH、未真实云上传/下载、未生成微信预览、未Android/iPhone、未独立C、未Git提交、未发布。线上仍为旧单月导出，不能以本轮本地结果宣称已修复线上问题。
 
 ## 2026-11-26 员工职位改名与改回客户部署
@@ -85,7 +100,7 @@
 - 回读：排除`node_modules`后`10/10 MATCH`，函数`Active/Nodejs16.13/20s`。
 - 行为：`staff`职位显示“技术人员”；员工详情可把客户/技术人员/业务员/财务互改成经营岗位或降回`user`。降回客户保留账号和历史账务、减少活跃员工名额、推进版本并撤销旧会话/设备资格；未映射/多义仍拒绝，`admin`不能由此入口授予。
 - 回归：权限/边界`44/0`、标准页`201/0`、成员同步`19/0`、R5`15/0`、R6`11/0`；两套selfcheck均`FAIL=0/WARN=2`。
-- 预览：包`1,196,210B`；[二维码](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-technician-downgrade-20261126-093636/preview.jpg)为`46,465B/470×470/SHA256 D124805AA21E48D4446F39FEE54BCFFFD344BF0A920A8CA4F2E0946B72552922`。
+- 预览：包`1,196,210B`；二维码（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-technician-downgrade-20261126-093636/preview.jpg`）为`46,465B/470×470/SHA256 D124805AA21E48D4446F39FEE54BCFFFD344BF0A920A8CA4F2E0946B72552922`。
 - 未执行：没有对真实客户/员工执行岗位写入；Git提交、正式发布、Android/iPhone真机和独立C均`NOT_RUN`。
 
 ## 2026-11-26 客户转经营岗位部署与回读
@@ -96,7 +111,7 @@
 - 回读：排除`node_modules`后`10/10 MATCH`，函数`Active/Nodejs16.13/20s`。
 - 行为：管理员可把已有唯一账号与成员桥的普通客户从`user`升级为`staff/sales/finance`；同一`users`行和成员记录改岗位，保留历史账务，活跃成员名额+1，推进成员/范围/账号权限版本并撤销目标旧会话/设备资格，响应返回`memberId`。停用客户转岗不提前占活跃名额；未映射/多义仍拒绝；`admin`不能由本入口授予。
 - 回归：权限/边界`44/0`、标准页`201/0`、R5页面`15/0`、R6专项`11/0`；两套selfcheck均`FAIL=0/WARN=2`。
-- 证据：[部署报告](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-customer-role-20261126/report.md)｜[机器结果](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-customer-role-20261126/result.json)｜[新预览](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-customer-to-employee-20261126-091300/report.md)。
+- 证据：部署报告（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-customer-role-20261126/report.md`）｜机器结果（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-customer-role-20261126/result.json`）｜新预览（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-customer-to-employee-20261126-091300/report.md`）。
 - 未执行：没有对任何真实客户调用角色写入；Git提交、正式发布、Android/iPhone真机和独立C均`NOT_RUN`。
 
 ## 2026-11-25 R6 16函数部署与回读
@@ -108,7 +123,7 @@
 - 配置：16/16超时与部署前一致；`migrationAdmin=300s`，`oilRecord/oilRequest/userList=20s`，其余3s。
 - 一致性：15份`context-v2.js`只有1个唯一SHA256；`authAccount/lib/request-proof-key.js`部署前后字节数198、SHA256`88A83D86BA2B1E4AE1AF1A9577A092B9F58089CEE59F0AE98682F7E5D5FF79A9`未变，密钥正文不打印。
 - 回归：PowerShell 5.1与7 selfcheck均`FAIL=0/WARN=2`；`run-cases 42/0`、`run-features 25/0`、`run-pages 201/0`、`run-r5-pages 15/0`、`run-r6-client-ledger-reminder 11/0`、`run-jade-foundation 54/0`。`run-jade-user 107/5`与历史基线一致。`git diff --check`通过，仅输出LF/CRLF提示。
-- 证据：[部署报告](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/report.md)｜[回读结果](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/readback-result.json)｜[配置核对](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/config-verification.json)｜[测试汇总](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/test-summary.json)。
+- 证据：部署报告（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/report.md`）｜回读结果（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/readback-result.json`）｜配置核对（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/config-verification.json`）｜测试汇总（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-final-20261125-153849/test-summary.json`）。
 - 未执行：数据库/索引/环境变量/触发器/短信/支付配置变更、真实业务写、Git提交、正式发布、Android/iPhone真机及独立C；这些均`NOT_RUN`。
 
 ## 2026-11-25 内部tenantId泄漏与代金券说明删除
@@ -119,7 +134,7 @@
 - `R6-L09/L10`覆盖15份服务端副本、内部ID切换上下文和客户端名称；`R5-P13/P14`覆盖品牌、绑定、换代理、经营单位与经营页最终展示。
 - 首页“我的代金券”卡片下说明小字已删除，`R6-L07`加入负向断言。
 - 回归：R6`11/0`、R5页面`15/0`、Foundation`54/0`、标准页`201/0`。
-- 预览：官方`√ preview`，包`1,195,377B`；[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-no-leak-no-coupon-note-20261125-151807/preview.jpg)为`46,870B/470×470/SHA256 672EEF5B28289C14D87A1FB1915AE32B8DC8F5593CE42B931866E7593164010D`。
+- 预览：官方`√ preview`，包`1,195,377B`；二维码原图（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-no-leak-no-coupon-note-20261125-151807/preview.jpg`）为`46,870B/470×470/SHA256 672EEF5B28289C14D87A1FB1915AE32B8DC8F5593CE42B931866E7593164010D`。
 - 部署前历史状态：15个含`context-v2`变更的云函数当时**未部署**；后续部署结果见顶部16函数记录。真机Android/iPhone、独立C、Git和正式发布仍`NOT_RUN`。
 
 ## 2026-11-25 品牌统一更名磊记
@@ -130,7 +145,7 @@
 - 云端文案文件已改：`authAccount/lib/legal-docs.js`、`ledgerExport/lib/xlsx-export.js`、`paymentService/index.js`。**这三个云函数本轮未部署**，线上法律文本/导出作者/支付描述仍可能为旧名。
 - `R6-L11`校验11个可发布入口均有“磊记”且无旧名；R6专项`11/0`、R5页面`15/0`、Foundation`54/0`。
 - 双解释器执行`tools/selfcheck.ps1`均`FAIL=0/WARN=2`；`run-jade-user 107/5`保持5项历史既有失败；`git diff --check`通过。
-- 预览：官方`√ preview`，包`1,195,229B`；[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-brand-leiji-20261125-000305/preview.jpg)为`46,732B/470×470/SHA256 AAEB5A457E64B410500D13D7D4C3BA6D4367D7D4F62C9256131C2E3D70420D21`。
+- 预览：官方`√ preview`，包`1,195,229B`；二维码原图（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-brand-leiji-20261125-000305/preview.jpg`）为`46,732B/470×470/SHA256 AAEB5A457E64B410500D13D7D4C3BA6D4367D7D4F62C9256131C2E3D70420D21`。
 - 未验证：云函数部署/回读、扫码后的Android/iPhone、独立C、Git提交和正式发布。
 
 ## 2026-11-24 切换身份代理码显示修复
@@ -140,7 +155,7 @@
 - `R5-P14`模拟身份切换后的原始响应仍含`ABC123`：绑定页与换代理确认区显示`代理名称未设置`，品牌显示`磊记`；经营单位与四个经营页的原始归属字段也必须走`session.usableAgentName`。
 - `R6-L10`真实调用`session.applyContext`采用一份带`tenantDisplayName='ABC123'`的切换响应：全局归属名称字段被清空，`session.agentName()`返回`代理名称未设置`，不进入新页面。
 - 回归：R5页面`15/0`、R6专项`10/0`、Foundation`54/0`、标准页`201/0`、设置页`12/0`、资料页`66/0`、统计量值`47/0`、一致性`27/0`；`run-jade-user 107/5`的5项仍为历史既有失败。
-- 预览：前两次上传均因开发者工具`ECONNRESET`未出码，保留失败目录；关闭旧进程并以新端口冷启动后`√ preview`。包`1,195,229B`，[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-agent-name-switch-fresh-20261124-235723/preview.jpg)为`46,195B/470×470/SHA256 E02F783411AEE88393782C50456F3430E8D6F2259D1CFCB9EB06D0DEE7F8899A`。
+- 预览：前两次上传均因开发者工具`ECONNRESET`未出码，保留失败目录；关闭旧进程并以新端口冷启动后`√ preview`。包`1,195,229B`，二维码原图（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-agent-name-switch-fresh-20261124-235723/preview.jpg`）为`46,195B/470×470/SHA256 E02F783411AEE88393782C50456F3430E8D6F2259D1CFCB9EB06D0DEE7F8899A`。
 - 本轮只改前端显示与测试，不改云函数；扫码后的Android/iPhone、独立C、Git提交和正式发布仍`NOT_RUN`。
 
 ## 2026-11-24 夜间模式三态回撤
@@ -150,8 +165,8 @@
 - `app.json` 已删除 `darkmode` 与 `themeLocation`，本轮新增的根目录 `theme.json` 已删除；旧三态路径不存在。
 - 专项证据：`run-settings-pages 12/0`、`run-r6-client-ledger-reminder 9/0`、`run-jade-user 107/5`（5项为历史既有失败）、`run-cases 42/0`、`run-features 25/0`、`run-pages 201/0`、`run-consistency 27/0`、`run-r5-contracts 17/0`、`run-r5-pages 14/0`、`run-r4-profile-pages 66/0`、`run-jade-stats 47/0`。
 - 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均`FAIL=0/WARN=2`；`git diff --check`通过。
-- 云函数本轮未改。沿用23:39生成的[持久回读结果](../output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-20261124-name-debt/readback-result.json)：15个函数历史状态`Active/Nodejs16.13`，工作区源文件`94/94 MATCH`，missing 0、mismatch 0；`authAccount/lib/request-proof-key.js`为部署端独有密钥文件，未复制到工作区。
-- 新预览：官方`cli.bat preview`返回`EXIT=0`与`√ preview`，AppID`wx18411c8100c8cf95`，包`1,194,799B`；[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/preview.jpg)为`47,209B/470×470/SHA256 B1C7C444E81A84F711FD5DCB9A3458B37D8755A7A9447CFE364E6A2691A59043`。
+- 云函数本轮未改。沿用23:39生成的持久回读结果（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/deploy-20261124-name-debt/readback-result.json`）：15个函数历史状态`Active/Nodejs16.13`，工作区源文件`94/94 MATCH`，missing 0、mismatch 0；`authAccount/lib/request-proof-key.js`为部署端独有密钥文件，未复制到工作区。
+- 新预览：官方`cli.bat preview`返回`EXIT=0`与`√ preview`，AppID`wx18411c8100c8cf95`，包`1,194,799B`；二维码原图（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/preview.jpg`）为`47,209B/470×470/SHA256 B1C7C444E81A84F711FD5DCB9A3458B37D8755A7A9447CFE364E6A2691A59043`。
 - 已验证L1静态/本地回归与L2微信开发者工具编译出码；扫码后的Android/iPhone、独立C、Git提交和正式发布仍`NOT_RUN`。
 
 ## 2026-11-24 R6 客户、账单、主题与用油提醒闭环
@@ -172,8 +187,8 @@
 - 超时与触发器：`userList/oilRecord/oilRequest/oilReminder=20s`，`ledgerList/authAccount/tenantSettings=3s`；`oilReminderDaily` timer为`0 0 9 * * * *`。真云调用请求`4d5292d1-bdc4-4601-8542-2c7efccf3ac8`返回`scanned=0/sent=0/failed=0`。
 - 集合：`oil_reminder_profiles`真实存在、文档数0、ACL`ADMINONLY`；创建/删除探针文档各1，未留测试业务行。存在/计数/ACL请求分别`a6956b0b-b8bb-42fa-8aae-460287d46c65`、`a2a14e4f-df13-405c-afdb-77382986bbbc`、`eb065924-d9f9-4b25-a960-804bf377963f`。
 - 环境变量：`oilRecord`当前仅见`MIGRATION_READ_ONLY`，`oilReminder`无变量；`OIL_REMINDER_TEMPLATE_ID`未配置，因而不发送真实订阅消息。
-- 预览：AppID`wx18411c8100c8cf95`，官方预览编译成功；主题回撤后最新包`1,194,799B`，[二维码原图](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/preview.jpg)为`47,209B/470×470/SHA256 B1C7C444E81A84F711FD5DCB9A3458B37D8755A7A9447CFE364E6A2691A59043`，旧码均保留。[新码记录](../output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/report.md)
-- 模拟器：统计页只读夹具真实渲染金额/客户/双开/年月/点读，产出10张截图；排行项已成功打开客户详情。从客户详情返回统计页时遇到开发者工具页面栈恢复失败，夹具恢复三事实仍通过，故记`SIMULATOR_PARTIAL`，不冒充完整模拟器通过。[部分证据](../output/jade-v2-1/r6-client-ledger-reminder-20261124/simulator-20261124/stats-partial/runtime-result.json)
+- 预览：AppID`wx18411c8100c8cf95`，官方预览编译成功；主题回撤后最新包`1,194,799B`，二维码原图（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/preview.jpg`）为`47,209B/470×470/SHA256 B1C7C444E81A84F711FD5DCB9A3458B37D8755A7A9447CFE364E6A2691A59043`，旧码均保留。新码记录（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/preview-theme-rollback-20261124-233845/report.md`）
+- 模拟器：统计页只读夹具真实渲染金额/客户/双开/年月/点读，产出10张截图；排行项已成功打开客户详情。从客户详情返回统计页时遇到开发者工具页面栈恢复失败，夹具恢复三事实仍通过，故记`SIMULATOR_PARTIAL`，不冒充完整模拟器通过。部分证据（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/simulator-20261124/stats-partial/runtime-result.json`）
 - 未验证：Android/iPhone真机、320/375/390/430完整矩阵、系统大字/读屏、真实订阅消息发送（缺已审核模板ID）、独立C、Git提交和正式发布均`NOT_RUN`。
 
 ## 2026-11-23 订单、自动账、客户选择、结清与代理名显示修复
@@ -190,7 +205,7 @@
 - 回归：R5页面`13/0`、R5入口`11/0`、参考油价`7/0`、标准页`201/0`、账本`46/0`、权限`42/0`、功能`25/0`、交互`9/0`、R2`35/0`、R4入口`10/0`、Foundation`54/0`、一致性`27/0`、统计`47/0`、财务`11/0`。既有`run-jade-user 107/5`保持，不新增失败。
 - 自检：PowerShell 5.1与7+均`FAIL=0/WARN=2`；`git diff --check`无新增空白错误。
 - 部署：`oilRecord`、`oilRequest`均`success=true`，回下载`5/5`、`4/4 MATCH`，官方元数据`Active/Nodejs16.13/timeout=20`。
-- 预览：AppID`wx18411c8100c8cf95`，包体`1,166,716B`；[二维码原图](../output/jade-v2-1/r5-orders-debt-ui-20261123/preview-final/preview.jpg)`47558B/470×470/SHA256 EADEC4EB3F708B70AF97740169074D319A9882B16B612346FE1C1558D1813AF4`。[报告](../output/jade-v2-1/r5-orders-debt-ui-20261123/report.md)
+- 预览：AppID`wx18411c8100c8cf95`，包体`1,166,716B`；二维码原图（本地未公开证据：`output/jade-v2-1/r5-orders-debt-ui-20261123/preview-final/preview.jpg`）`47558B/470×470/SHA256 EADEC4EB3F708B70AF97740169074D319A9882B16B612346FE1C1558D1813AF4`。报告（本地未公开证据：`output/jade-v2-1/r5-orders-debt-ui-20261123/report.md`）
 - 未验：真机复测、Android/iPhone全面验收、独立C、Git提交和正式发布均`NOT_RUN`。
 
 ## 2026-11-23 账单即时更正单轨化
@@ -205,7 +220,7 @@
 - 自检：PowerShell 5.1 与 PowerShell 7+ 均 `FAIL=0 / WARN=2`；`git diff --check`无空白错误（仅既有 LF→CRLF 提示）。
 - 既有缺口：`run-jade-user`为`107/5`，与 A04/A07 历史未关闭项一致；`run-export`因缺 `output/jade-v2-delivery/X00/baseline-B05.json`记`BLOCKED`，真实 XLSX路径由 `run-ledger-amendments`覆盖。
 - 部署：`ledgerList`、`ledgerExport`、`oilRequest`、`userList`均`success=true`；回下载分别`5/5`、`6/6`、`4/4`、`10/10 MATCH`；官方`cloud functions info`显示均`Active/Nodejs16.13`，timeout依次`3/3/20/20`。
-- 预览：官方 `preview` 成功，AppID `wx18411c8100c8cf95`，最新包体`1,162,041B`；二维码[原图](../output/jade-v2-1/r5-instant-correction-20261123/preview-debt-fix/preview.jpg)为`47120B/470×470/SHA256 929D0CA747A0D6D4C7368E8C6E3F12F389643E51FC7317E3AEAE60DEA827A724`。[报告](../output/jade-v2-1/r5-instant-correction-20261123/report.md)
+- 预览：官方 `preview` 成功，AppID `wx18411c8100c8cf95`，最新包体`1,162,041B`；二维码原图（本地未公开证据：`output/jade-v2-1/r5-instant-correction-20261123/preview-debt-fix/preview.jpg`）为`47120B/470×470/SHA256 929D0CA747A0D6D4C7368E8C6E3F12F389643E51FC7317E3AEAE60DEA827A724`。报告（本地未公开证据：`output/jade-v2-1/r5-instant-correction-20261123/report.md`）
 - 未验：欠款守卫修复后的同一真机复测、其他 Android/iPhone、真实业务更正写、独立 C、Git 提交和正式发布均`NOT_RUN`。
 
 ## 2026-11-23 客户列表位置、完成态与账单刷新修复
@@ -215,8 +230,8 @@
 - 账单刷新：完成成功设置 `ordersDirty`、`ledgerDirty` 与 `summary/ledger/orders` 缓存脏标记；账单页 `onShow` 消费 `ledgerDirty`/`cache.isDirty` 后重载。
 - 零收入口径：需求方更正为“0 元不入账”；实收与券合计为 0 的纯欠款订单继续不出现在账单列表。
 - 回归：R5 合同`10/0`、R5 页面`11/0`、标准页`201/0`、权限`42/0`、账本`46/0`、财务`11/0`；双 PowerShell均`FAIL=0/WARN=2`，`git diff --check=0`。
-- 部署：`ledgerList` `success=true`，5文件/30.0KB，回下载`5/5 MATCH`，云端`Active/Nodejs16.13/timeout=3`。[部署报告](../output/jade-v2-1/r5-enterprise-20261123/fixes/report.md)
-- 预览：包`1,164,978B`；二维码`470×470`、`46,759B`、SHA256`3EF28C0853AD249A66C3EF12D55E0742BB67B86C27B014FD343A1FA13A181030`。[预览报告](../output/jade-v2-1/r5-enterprise-20261123/preview-ledger-fixes/report.md)
+- 部署：`ledgerList` `success=true`，5文件/30.0KB，回下载`5/5 MATCH`，云端`Active/Nodejs16.13/timeout=3`。部署报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261123/fixes/report.md`）
+- 预览：包`1,164,978B`；二维码`470×470`、`46,759B`、SHA256`3EF28C0853AD249A66C3EF12D55E0742BB67B86C27B014FD343A1FA13A181030`。预览报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261123/preview-ledger-fixes/report.md`）
 - 未验：真实业务写、微信真机、Android、iPhone、独立 C、Git 提交和正式发布均`NOT_RUN`。
 
 ## 2026-11-22 R5 业务增量迁入企业版并部署五个云函数
@@ -227,8 +242,8 @@
 - 自检：PowerShell 5.1 与 PowerShell 7+ 均为 `FAIL=0 / WARN=2`；`git diff --check=0`（仅有既有 LF→CRLF 提示）。补充回归：账户生命周期 `17/0`、成员同步 `18/0`、财务 `11/0`。
 - 云部署：`oilRecord`、`oilRequest`、`userList`、`ledgerList`、`tenantSettings` 均 `success=true`；部署后回下载执行源合计 `28/28 MATCH`，mismatch/missing 均 0；官方 `cloud functions info` 显示五个函数均 `Active/Nodejs16.13`。
 - 函数包：`oilRecord 5文件/28.0KB`、`oilRequest 4/32.8KB`、`userList 10/50.2KB`、`ledgerList 5/30.0KB`、`tenantSettings 4/9.6KB`。
-- 迁移记录：[R5 业务增量迁移](migration/r5-business-port-20261122.md)；任务：[R5 企业版迁移与部署](../tasks/r5-enterprise-business-20261122.md)；部署证据：[报告](../output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md)。
-- 预览：微信开发者工具官方 `preview --qr-format image` 返回 `EXIT=0/√ preview`，AppID `wx18411c8100c8cf95`，包体 `1,159,275B`；二维码 `470×470`、`46,486B`、SHA256 `799D644A6C07726BDD34686296919EF3AAE86FF40032E2D47C3A141B76114519`。[预览报告](../output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md)
+- 迁移记录：[R5 业务增量迁移](migration/r5-business-port-20261122.md)；任务：[R5 企业版迁移与部署](../tasks/r5-enterprise-business-20261122.md)；部署证据：报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md`）。
+- 预览：微信开发者工具官方 `preview --qr-format image` 返回 `EXIT=0/√ preview`，AppID `wx18411c8100c8cf95`，包体 `1,159,275B`；二维码 `470×470`、`46,486B`、SHA256 `799D644A6C07726BDD34686296919EF3AAE86FF40032E2D47C3A141B76114519`。预览报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md`）
 - 未验：真实客户业务写、真实短信、真实支付、微信扫码/真机、Android、iPhone、独立 C、Git 提交和正式发布均 `NOT_RUN`。旧聚合器缺 X00 baseline、缺 `exceljs` 及企业版旧夹具不兼容为既有基线限制，不能据此把无关层写成本轮全绿。
 
 ## 2026-11-22 完成并记账真实云根因、修复与隔离写读
@@ -241,7 +256,7 @@
 - 部署：`oilRecord`通过CloudBase CLI部署，线上`Active/Nodejs16.13/timeout=20/installDependency=true`；源码回下载`5/5 MATCH`，`index.js`为`41,408B / SHA256 522F34E181ED1AAE5B0351A5ADECBEF2C2CCA149440E87FA1D2EB6492B9696D5`。
 - 真云正例：修复版在隔离测试租户完成同一`completeV2`调用，函数请求`67942be2-f652-47d3-aace-5767a7a006ab`返回`code=0`，记录`rec_c4a559f6951c8e42ad60e5c8ce026d62`，`confirmed=true`，应收`1000`分、券`0`分、消费`1000`分，耗时`1642ms`。
 - 清理：四组测试session均撤销、四组测试entitlement均撤销、四张测试订单均软删，成功测试账目也软删；未修改现有业务订单。
-- 预览：官方预览成功，包`1,139,077B`；[二维码原图](../output/reference-oil-price-20261122/preview-20261122-complete-fix/preview.jpg)`47,295B/470×470/SHA256 C95E61D05097FEE1F0E88A207A9E47555BC1A60087238605C32DFB368FA3F709`。[机器结果](../output/reference-oil-price-20261122/operator-name-fix-result.json)
+- 预览：官方预览成功，包`1,139,077B`；二维码原图（本地未公开证据：`output/reference-oil-price-20261122/preview-20261122-complete-fix/preview.jpg`）`47,295B/470×470/SHA256 C95E61D05097FEE1F0E88A207A9E47555BC1A60087238605C32DFB368FA3F709`。机器结果（本地未公开证据：`output/reference-oil-price-20261122/operator-name-fix-result.json`）
 - 未验：现有账号原订单再次完成、Android/iPhone、独立C、Git提交和正式发布均`NOT_RUN`。隔离真云写读已通过，不能替代设备验收。
 
 ## 2026-11-22 完成并记账竞态、纸券预览、应收金额与参考油价
@@ -253,10 +268,10 @@
 - 图片：新增`utils/image-preview.js`，云文件优先`wx.cloud.getTempFileURL`再`wx.previewImage({showmenu:true})`，失败回退云fileID；完成页缩略图、订单详情和财务核对页均可点击，缩略图开启`show-menu-by-longpress`。
 - 专项：[run-reference-oil-price-20261122.js](../tools/local-test/jade-v2-1/run-reference-oil-price-20261122.js)`6/0`，覆盖客户不可见、财务/归属业务员可改、跨归属拒绝、同键幂等、`12.5L × ¥7.50/L = ¥93.75`、手改、临时URL、字段顺序和账本旧比较负向断言。
 - 回归：标准页`201/0`、券页`20/0`、交互`9/0`、R2`35/0`、用户`112/0`、统计`47/0`、权限`42/0`、功能`25/0`、成员同步`18/0`、传输白名单`5/0`、客户编辑旧包`11/0`；加专项合计`531/0`。
-- 自检与编译：PowerShell 5.1与7+均为`FAIL=0/WARN=2`；开发者工具整包刷新成功，console无`error/exception`；`detail/complete-sheet/confirm/user-detail`四个WXML单编译成功。[机器结果](../output/reference-oil-price-20261122/test-results.json)
+- 自检与编译：PowerShell 5.1与7+均为`FAIL=0/WARN=2`；开发者工具整包刷新成功，console无`error/exception`；`detail/complete-sheet/confirm/user-detail`四个WXML单编译成功。机器结果（本地未公开证据：`output/reference-oil-price-20261122/test-results.json`）
 - 视觉边界：本轮只增加用户点名的字段、图片预览和参考价编辑入口；`styles/jade.wxss`、`detail.wxss`、`complete-sheet.wxss`均无改动，没有重排既有UI。
-- 预览：包`1,139,077B`；[二维码原图](../output/reference-oil-price-20261122/preview/preview.jpg)`48,155B/470×470/SHA256 E793FFDDE113DAB2B4B986032521BF8213698CDDF53005D2DEF091FB2ADA093D`。
-- 云部署：需求方明确授权后，微信开发者工具命令行部署`oilRecord`、`oilRequest`、`userList`均`success=true`；三个函数均`Active/Nodejs16.13`。回下载逐文件比对`19/19 MATCH`，mismatch 0。随后用CloudBase CLI设备登录并执行`config update fn`，三个函数超时均由`3s`更新为`20s`，逐个读回`timeout=20`；配置更新后复核环境变量，`MIGRATION_READ_ONLY`与`REFERRAL_TOKEN_SECRET`仍在位。[部署摘要](../output/reference-oil-price-20261122/deploy-20261122/deploy-summary.json)｜[回读](../output/reference-oil-price-20261122/readback-20261122/readback-result.json)｜[超时读回](../output/reference-oil-price-20261122/deploy-20261122/timeout-result.json)
+- 预览：包`1,139,077B`；二维码原图（本地未公开证据：`output/reference-oil-price-20261122/preview/preview.jpg`）`48,155B/470×470/SHA256 E793FFDDE113DAB2B4B986032521BF8213698CDDF53005D2DEF091FB2ADA093D`。
+- 云部署：需求方明确授权后，微信开发者工具命令行部署`oilRecord`、`oilRequest`、`userList`均`success=true`；三个函数均`Active/Nodejs16.13`。回下载逐文件比对`19/19 MATCH`，mismatch 0。随后用CloudBase CLI设备登录并执行`config update fn`，三个函数超时均由`3s`更新为`20s`，逐个读回`timeout=20`；配置更新后复核环境变量，`MIGRATION_READ_ONLY`与`REFERRAL_TOKEN_SECRET`仍在位。部署摘要（本地未公开证据：`output/reference-oil-price-20261122/deploy-20261122/deploy-summary.json`）｜回读（本地未公开证据：`output/reference-oil-price-20261122/readback-20261122/readback-result.json`）｜超时读回（本地未公开证据：`output/reference-oil-price-20261122/deploy-20261122/timeout-result.json`）
 - 真云安全探针：`oilRecord.completeV2`（`or-81e0ab2021af11d0`）、`oilRequest.detailV2`（`or-10d787f6cbb98432`）、`userList.updateReferenceOilPriceV2`（`ul-361ea0409864c861`）使用不存在的合法格式context，均在业务事务前返回`CONTEXT_EXPIRED`；`request_keys`探针记录0、`oil_records`探针订单0，证明零写并确认线上运行新动作。
 - 阻塞/未验：`run-confirmation.js`缺`baseline-B07.json`、`run-customers.js`缺`baseline-B03.json`，均`BLOCKED`；`run-customer-note-pages.js`既有F1 trace实际4次/期望5次`customersV2`，未冒充PASS。真实云写读、Android/iPhone、独立C、Git提交和正式发布均`NOT_RUN`。
 
@@ -266,8 +281,8 @@
 - 最终改动：操作控件继续使用原 `view` 与原有视觉类，只移除按钮上的 `catchtouchstart/catchtouchend/catchtouchcancel/bindtouchmove`，保留 `catchtap + data-tap-stop + mark:tap-stop`。`tap-feedback`仍负责内容区单击详情和长按终止，并识别跨组件 mark、每次 `touchstart/touchend` 清理旧手势。
 - 本地回归：`N41`同时断言四操作仍在原操作区、外观节点仍为`view`且无原始触摸处理器；`run-interaction-events 9/0`、`run-r2-pages 35/0`、标准页`201/0`、用户页`112/0`、时钟/续登录`107/0`、老板绑定`41/0`、权限`42/0`、功能`25/0`、入口`10/0`、会话`8/0`、一致性`27/0`，合计`617/0`。
 - 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均为`FAIL=0/WARN=2`；WXML 58个标签平衡、WXSS 60个括号平衡、120个组件引用存在。
-- 开发者工具 W 层：真实渲染后逐一点击“详情/接单/完成/核对”，四个处理器各命中1次，且没有误触`onOrderTap`。实际详情URL=`/pages/staff/requests/detail?id=W-UI-KEEP`，完成URL=`/pages/staff/requests/detail?id=W-UI-KEEP&mode=complete`，接单确认层可见且文案为“确认推进这条申报单吗？”。[原UI截图](../output/order-controls-ui-restored-20261122/ui-restored-four-controls.png)｜[确认层截图](../output/order-controls-ui-restored-20261122/ui-restored-accept-confirm.png)｜[机器结果](../output/order-controls-ui-restored-20261122/result.json)
-- 预览：官方`cli.bat preview`成功，AppID`wx18411c8100c8cf95`，包`1,131,064B`；[二维码原图](../output/account-phone-only-20261117/preview-20261122-order-events-no-ui/preview.jpg)`46,038B/470×470/SHA256 70F7BC27FD276CF4832AAC786F43CDDA81CCB1872E478CB2F8A022A09657DEF4`。
+- 开发者工具 W 层：真实渲染后逐一点击“详情/接单/完成/核对”，四个处理器各命中1次，且没有误触`onOrderTap`。实际详情URL=`/pages/staff/requests/detail?id=W-UI-KEEP`，完成URL=`/pages/staff/requests/detail?id=W-UI-KEEP&mode=complete`，接单确认层可见且文案为“确认推进这条申报单吗？”。原UI截图（本地未公开证据：`output/order-controls-ui-restored-20261122/ui-restored-four-controls.png`）｜确认层截图（本地未公开证据：`output/order-controls-ui-restored-20261122/ui-restored-accept-confirm.png`）｜机器结果（本地未公开证据：`output/order-controls-ui-restored-20261122/result.json`）
+- 预览：官方`cli.bat preview`成功，AppID`wx18411c8100c8cf95`，包`1,131,064B`；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261122-order-events-no-ui/preview.jpg`）`46,038B/470×470/SHA256 70F7BC27FD276CF4832AAC786F43CDDA81CCB1872E478CB2F8A022A09657DEF4`。
 - 未验：Android真机、iPhone真机、独立C、Git提交与正式发布均`NOT_RUN`。开发者工具通过不替代双端真机验收；本轮无云函数变化，不需要重新部署。
 
 ## 2026-11-22 订单页详情/接单首次点击修复（开发者工具通过，真机仍复现，已被上节取代）
@@ -279,8 +294,8 @@
 - 新增回归：`run-interaction-events N41 9/0`覆盖 mark-only 首击零误触、丢失`touchend`后下一击只发一次`activate+dbltap`、首次接单确认层1且取消写0；`run-r2-pages N11 35/0`覆盖真实模板内部文字触摸链。
 - 关联回归：标准页`201/0`、用户页`112/0`、时钟/续登录`107/0`、老板绑定`41/0`、权限`42/0`、功能`25/0`、入口页`10/0`、会话页`8/0`、一致性`27/0`；上述选定套件合计`617/0`。
 - 双解释器：PowerShell 5.1与7+执行`tools/selfcheck.ps1`均为`FAIL=0/WARN=2`；`git diff --check`为`EXIT=0`。
-- 开发者工具 W 层：在 iPhone 12/13 (Pro) 设备配置下，首次点“接单”立即出现“确认推进这条申报单吗？”；首次点“详情”后页面栈新增`pages/staff/requests/detail?id=automator-order-detail-first-tap`。[订单截图](../output/order-tap-20261122/orders-ready.png)｜[确认层截图](../output/order-tap-20261122/accept-confirm.png)｜[机器结果](../output/order-tap-20261122/result.json)
-- 预览：官方`cli.bat preview`成功，AppID`wx18411c8100c8cf95`，包`1,131,234B`；[二维码原图](../output/account-phone-only-20261117/preview-20261122-order-tap/preview.jpg)`47,915B/470×470/SHA256 DBF2427EDCFB3AA9B027AC400BAF23B667E3E65124304700F9263BB84086F443`。
+- 开发者工具 W 层：在 iPhone 12/13 (Pro) 设备配置下，首次点“接单”立即出现“确认推进这条申报单吗？”；首次点“详情”后页面栈新增`pages/staff/requests/detail?id=automator-order-detail-first-tap`。订单截图（本地未公开证据：`output/order-tap-20261122/orders-ready.png`）｜确认层截图（本地未公开证据：`output/order-tap-20261122/accept-confirm.png`）｜机器结果（本地未公开证据：`output/order-tap-20261122/result.json`）
+- 预览：官方`cli.bat preview`成功，AppID`wx18411c8100c8cf95`，包`1,131,234B`；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261122-order-tap/preview.jpg`）`47,915B/470×470/SHA256 DBF2427EDCFB3AA9B027AC400BAF23B667E3E65124304700F9263BB84086F443`。
 - 未验：Android真机、iPhone真机、独立C、Git提交与正式发布均`NOT_RUN`。开发者工具真实触摸通过不替代双端真机验收；本轮无云函数变化，不需要重新部署。
 
 ## 2026-11-22 绑定代理实机“当前身份已失效”修复
@@ -290,7 +305,7 @@
 - 根因：页面缓存的 `_validatedContextToken` 与会话刷新后 token 不一致即被当失效；`ensureContext({force:true})` 仍先读取旧计时锚点，导致 `CONTEXT_TIMING_INVALID`，恢复刷新无法发生。
 - 修复：`force:true` 跳过旧缓存；`retry:true` 遇失效计时缓存改为发起服务端刷新；绑定页在 token 不匹配时先核对同账号 `user/bindAgent/needsBinding` 与服务草稿，再使用新 token 提交，结果未知的写入仍只能原键原载荷手动重试。
 - 回归：`run-owner-binding 41/0`（含 `OB-16a`）、`run-r3-clock-pages 105/0`、`run-r4-entry-pages 10/0`、`run-jade-user 112/0`、`run-r4-profile-pages 66/0`、`run-r4-onboarding 10/0`、标准页`201/0`；双 PowerShell 自检均`FAIL=0/WARN=2`。
-- 预览：官方 `cli.bat preview` 成功，AppID `wx18411c8100c8cf95`，包`1,127,446B`；[二维码原图](../output/account-phone-only-20261117/preview-20261121-bindfix-final/preview.jpg)`46,705B/470×470/SHA256 1629EDF826E9ED6608AC4F543CC6BDF5133394721F9B5509968AA3BCD2BF68A8`。
+- 预览：官方 `cli.bat preview` 成功，AppID `wx18411c8100c8cf95`，包`1,127,446B`；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261121-bindfix-final/preview.jpg`）`46,705B/470×470/SHA256 1629EDF826E9ED6608AC4F543CC6BDF5133394721F9B5509968AA3BCD2BF68A8`。
 - 未验：新二维码真机扫码、绑定成功后客户数据/老板反馈、Android/iPhone、独立C、云函数变化与正式发布。`agentCode`本次未改，不需要重新部署。
 
 ## 2026-11-17 手机号唯一凭证、验证换号与虚拟客户
@@ -300,8 +315,8 @@
 - 入口：账号安全、密码找回、迁移映射从`app.json`和`utils/config.js`注册表移除，共41路由；“我的”页面不渲染账号安全/迁移入口。注册跳板改用`routeEntry()`，避免覆盖微信页面保留属性`route`。
 - 虚拟客户：`userList.seedVirtualCustomers`固定10行，仅`owner/admin`，固定ID与批次，重复执行零新增，只写`users`，不创建账号、凭证、订单、流水、券或会员。
 - 本地：`run-phone-only 3/0`、R5入口`11/0`、R4入口页`10/0`、资料页`66/0`、资料后端`22/0`、账户管理`26/0`、onboarding`10/0`、迁移页`4/0`、用户页`112/0`、设置页`12/0`、券页面`20/0`、客户/备注`17/0`、财务`11/0`；PowerShell 5.1与7+均`FAIL=0/WARN=2`。`run-coupon-reservation`因缺`baseline-B06.json`为`NOT_RUN_BASELINE_MISSING`，未伪造基线。
-- 部署：`authAccount`20文件/83.9KB、`userList`10文件/49.0KB均部署成功；回下载30源文件逐字节`MATCH`；元数据均`Active/Nodejs16.13/3s`。[回读](../output/account-phone-only-20261117/deploy-20261117/readback-result.json)
-- 预览：官方编译包`1,125,552B`；[二维码原图](../output/account-phone-only-20261117/preview-20261117/preview.jpg)`46,793B/470×470/SHA256 BDC8E5AB8F3AEB253F4013FF413F965D042138B741ECD5C77050D17880D101EB`。只证明L2编译与出码。
+- 部署：`authAccount`20文件/83.9KB、`userList`10文件/49.0KB均部署成功；回下载30源文件逐字节`MATCH`；元数据均`Active/Nodejs16.13/3s`。回读（本地未公开证据：`output/account-phone-only-20261117/deploy-20261117/readback-result.json`）
+- 预览：官方编译包`1,125,552B`；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261117/preview.jpg`）`46,793B/470×470/SHA256 BDC8E5AB8F3AEB253F4013FF413F965D042138B741ECD5C77050D17880D101EB`。只证明L2编译与出码。
 - 真实云只读：`users.seedBatchId=virtual-customers-20261117`查询`total=0`；当前运行态`sessionToken/contextToken`均无，无法安全调用老板专用写动作。需老板手机号重新登录后再执行[seed script](../tools/seed-virtual-customers-20261117.ps1)。
 - 未验：真实手机号授权弹窗、真实换号、排序/发券使用云端10行、Android、iPhone、独立C、Git提交和正式发布。
 
@@ -312,7 +327,7 @@
 - 修复：`addManual`缺省落到`work:<tenantId>`；显式不存在或跨租户`bookId`仍返回`NOT_FOUND`，不放宽指定账本校验。
 - 复现：新增默认工作账本用例先稳定返回`DEFAULT_WORK_BOOK_ADD=INVALID_PARAM`；修复后写入成功且回读落库`bookId=work:<tenantId>`。
 - 回归：`run-ledger 46/0`、`run-pages 201/0`、R6 `8/0`；PowerShell 5.1与7均`FAIL=0/WARN=2`。
-- 部署：`ledgerList`5文件/29.5KB，部署成功；回下载`5/5 MATCH`；元数据`Active/Nodejs16.13/3s`。[报告](../output/ledger-default-work-20261117/report.md)｜[回读](../output/ledger-default-work-20261117/readback-result.json)
+- 部署：`ledgerList`5文件/29.5KB，部署成功；回下载`5/5 MATCH`；元数据`Active/Nodejs16.13/3s`。报告（本地未公开证据：`output/ledger-default-work-20261117/report.md`）｜回读（本地未公开证据：`output/ledger-default-work-20261117/readback-result.json`）
 - 边界：前端包未改，旧预览码继续有效；真实手机重新点“保存账目”待用户复验，尚未据此宣称真机通过。
 
 ## 2026-11-17 登录、双身份与经营读取修复
@@ -321,25 +336,25 @@
 - 兼容：新增唯一 `users` 投影行；老板为 `admin`，客户为成员角色；待补资料/未绑定不授业务租户；同一账号/OpenID 出现其他有效映射时返回 `MEMBERSHIP_SYNC_REQUIRED`。
 - 本地回归：账户生命周期`17/0`、onboarding`10/0`、入口页`10/0`、账户管理`26/0`、成员同步`18/0`、上下文`25/0`、资料页`66/0`、资料后端`22/0`、R5`11/0`、R6`8/0`、标准页`201/0`、权限`42/0`、功能`25/0`、统计`47/0`；PowerShell 5.1与7均`FAIL=0/WARN=2`。
 - 新增覆盖：保存后立即解除 saving；续建失败不重复保存；身份切换丢响应恢复；待补资料 `resumeDevice` 契约；老板/客户单桥投影；冲突映射零合并；老板空订单/零统计；上下文失效单次刷新重发。
-- 部署：`authAccount 20文件/82.9KB`、`activationService 6文件/16.4KB`、`agentCode 5文件/18.0KB` 均`success=true`；回下载`31/31`字节/SHA256 `MATCH`；元数据均`Active/Nodejs16.13/3s`。[部署](../output/auth-recovery-20261117/deploy-logs/deploy-three.log)｜[回读](../output/auth-recovery-20261117/readback-result.json)
-- 真实云只读：[cloud-state-summary.json](../output/auth-recovery-20261117/cloud-state-summary.json) 记录活跃账号尾号`2ebc3943`、老板资料完成、老板资格/工作账本/代理码/套餐各1，有效订单/用油记录/账本流水均0；当前未重新登录设备，因此有效兼容桥/成员/设备凭证0。
-- 开发者工具验证使用独立模拟器OpenID，创建一个空基础账号；只读确认其无老板资格、成员、兼容桥或业务数据后，已精确软删除账号、微信凭证和会话，未触碰手机老板账号。[清理回执](../output/auth-recovery-20261117/cleanup2/write-accounts.json)
-- 新预览：包`1,172,134B`，[二维码原图](../output/auth-recovery-20261117/preview/preview.jpg) `47,723B/470×470/SHA256 759BA52FDC9202DDE96F749CFFBF39549128DE4455CA02113F108367F6A36ED2`。
+- 部署：`authAccount 20文件/82.9KB`、`activationService 6文件/16.4KB`、`agentCode 5文件/18.0KB` 均`success=true`；回下载`31/31`字节/SHA256 `MATCH`；元数据均`Active/Nodejs16.13/3s`。部署（本地未公开证据：`output/auth-recovery-20261117/deploy-logs/deploy-three.log`）｜回读（本地未公开证据：`output/auth-recovery-20261117/readback-result.json`）
+- 真实云只读：cloud-state-summary.json（本地未公开证据：`output/auth-recovery-20261117/cloud-state-summary.json`） 记录活跃账号尾号`2ebc3943`、老板资料完成、老板资格/工作账本/代理码/套餐各1，有效订单/用油记录/账本流水均0；当前未重新登录设备，因此有效兼容桥/成员/设备凭证0。
+- 开发者工具验证使用独立模拟器OpenID，创建一个空基础账号；只读确认其无老板资格、成员、兼容桥或业务数据后，已精确软删除账号、微信凭证和会话，未触碰手机老板账号。清理回执（本地未公开证据：`output/auth-recovery-20261117/cleanup2/write-accounts.json`）
+- 新预览：包`1,172,134B`，二维码原图（本地未公开证据：`output/auth-recovery-20261117/preview/preview.jpg`） `47,723B/470×470/SHA256 759BA52FDC9202DDE96F749CFFBF39549128DE4455CA02113F108367F6A36ED2`。
 - 边界：现有手机账号真实复登、切老板、空订单/零统计正例、Android/iPhone、独立C、Git提交和正式发布均`NOT_RUN`；本地mock、部署MATCH和二维码生成不替代这些证据。
 
 ## 2026-11-17 账号全量重置、迁移闸门退役与新预览
 
 - 目标：AppID `wx18411c8100c8cf95`、环境 `cloud1-d0g54l5o1508c879f`。需求方明确旧数据只备份、不考虑迁入。
-- 备份：执行 `output/account-reset-20261116/backup-inventory.ps1`，只读 `33` 个集合、`144` 行；逐集合写入字节数与 SHA256，生成 [manifest.json](../output/account-reset-20261116/manifest.json) 和 `backup-20261116-235056.zip`（`25,348B`，SHA256 `231896e6580ced6187a4be3918cdf77a4eb59948e5f893ec73ec06db5048c89d`）。备份完成且逐文件校验通过后才执行清空。
-- 软删除：`18` 个非空集合执行 `update({}, {$set:{deleted:true,...}}, {is_multi:true})`，共 `144` 行；随后 [verify-result.json](../output/account-reset-20261116/verify-result.json) 回读 `RESET_VERIFIED`、每集合 `activeRows=0`。未物理删除文档、未删除集合、未修改索引。
+- 备份：执行 `output/account-reset-20261116/backup-inventory.ps1`，只读 `33` 个集合、`144` 行；逐集合写入字节数与 SHA256，生成 manifest.json（本地未公开证据：`output/account-reset-20261116/manifest.json`） 和 `backup-20261116-235056.zip`（`25,348B`，SHA256 `231896e6580ced6187a4be3918cdf77a4eb59948e5f893ec73ec06db5048c89d`）。备份完成且逐文件校验通过后才执行清空。
+- 软删除：`18` 个非空集合执行 `update({}, {$set:{deleted:true,...}}, {is_multi:true})`，共 `144` 行；随后 verify-result.json（本地未公开证据：`output/account-reset-20261116/verify-result.json`） 回读 `RESET_VERIFIED`、每集合 `activeRows=0`。未物理删除文档、未删除集合、未修改索引。
 - 账号语义：`accounts` 全部为 `deleted:true/status:disabled`，`authVersion/securityVersion/bindingVersion/permissionRevision` 递增；`account_credentials` 全部为 `deleted:true/status:revoked/resetReusable:true`，并绑定 `resetBatchId=reset-20261116-fresh-start`；会话和设备授权全部撤销；老板资格、成员、旧 users、代理码、开通码、租户设置和旧业务行全部软删除。
 - 重新注册：`authAccount/lib/entry-auth.js` 仅在同一 `resetBatchId` 的新旧账号/凭证对同时匹配时允许凭证重用；事务创建新账号并把凭证改指新 `accountId`，保存 `previousAccountIds`，不复用旧账号、旧资格或旧业务。新增 `RESET-REUSE-01-SOFT-DELETED-LOGIN-CREATES-NEW-ACCOUNT`，覆盖微信和短信两种登录来源。
 - 迁移闸门退役：13 个业务消费函数的 `lib/migration-gate.js` 固定放行，旧 `MIGRATION_READ_ONLY=1` 环境值不再阻断；`migrationAdmin` 固定 `MIGRATION_DISABLED` 失败关闭。
-- 部署：14 个认证/业务函数为 `Active/Nodejs16.13/3s`；`migrationAdmin` 为 `Active/Nodejs16.13/300s`，但入口固定返回 `MIGRATION_DISABLED`。按本地源码与云端回下载逐文件比较，[readback-result.json](../output/account-reset-20261116/readback-result.json) 为 `MATCH`，`fileCount=89`、`mismatches=0`。[云端元数据](../output/account-reset-20261116/deploy-result.json)
-- 真实云探针：[gate-probe-result.json](../output/account-reset-20261116/gate-probe-result.json) 显示 `activationService.bootstrapOwner` 使用无效上下文返回 `CONTEXT_EXPIRED`，没有返回 `MIGRATION_READ_ONLY`；[migration-admin-probe-result.json](../output/account-reset-20261116/migration-admin-probe-result.json) 显示 `migrationAdmin.status` 返回 `MIGRATION_DISABLED`。
+- 部署：14 个认证/业务函数为 `Active/Nodejs16.13/3s`；`migrationAdmin` 为 `Active/Nodejs16.13/300s`，但入口固定返回 `MIGRATION_DISABLED`。按本地源码与云端回下载逐文件比较，readback-result.json（本地未公开证据：`output/account-reset-20261116/readback-result.json`） 为 `MATCH`，`fileCount=89`、`mismatches=0`。云端元数据（本地未公开证据：`output/account-reset-20261116/deploy-result.json`）
+- 真实云探针：gate-probe-result.json（本地未公开证据：`output/account-reset-20261116/gate-probe-result.json`） 显示 `activationService.bootstrapOwner` 使用无效上下文返回 `CONTEXT_EXPIRED`，没有返回 `MIGRATION_READ_ONLY`；migration-admin-probe-result.json（本地未公开证据：`output/account-reset-20261116/migration-admin-probe-result.json`） 显示 `migrationAdmin.status` 返回 `MIGRATION_DISABLED`。
 - 本地回归：`run-r4-entry-auth 13/0`、`run-migration-gate 2/0`、`run-r6-agent-plan 6/0`、`run-r5-entry 11/0`、`run-r4-onboarding 10/0`、`run-r4-profile-backend 22/0`、`run-pages 201/0`、`run-cases 42/0`、`run-features 25/0`。双解释器 `tools/selfcheck.ps1` 均 `FAIL=0/WARN=2`，`git diff --check` 为 `EXIT=0`。
 - 历史红项未混写：`run-account-lifecycle` 仍为 `PASS=14/FAIL=3`，分别是既有资料回读隔离、缺失历史 B01 证据目录和旧真实短信配置断言；本次没有把这三项算作回归通过。
-- 预览：2026-11-17 重新生成 [preview.jpg](../output/account-reset-20261116/preview-20261117-r2/preview.jpg)，包 `1,166,046B`，二维码 `47,444B/470×470`，SHA256 `6ff204df522d7fb6f30f54b2a1ff23da4f4dfb97437656413e5e30fec187ef2b`。[preview-info.json](../output/account-reset-20261116/preview-20261117-r2/preview-info.json)。前一张保留在 `preview-20261117/`，不覆盖。
+- 预览：2026-11-17 重新生成 preview.jpg（本地未公开证据：`output/account-reset-20261116/preview-20261117-r2/preview.jpg`），包 `1,166,046B`，二维码 `47,444B/470×470`，SHA256 `6ff204df522d7fb6f30f54b2a1ff23da4f4dfb97437656413e5e30fec187ef2b`。preview-info.json（本地未公开证据：`output/account-reset-20261116/preview-20261117-r2/preview-info.json`）。前一张保留在 `preview-20261117/`，不覆盖。
 - 未验证：需求方尚未扫码重新注册；真实新账号选择身份、创建新代理、Android/iPhone、真实第 11 人上限及独立 C 审均 `NOT_RUN`。未提交 Git、未发布正式版。
 
 ## 2026-11-16 R6 代理码套餐、自动发码与成员额度
@@ -354,9 +369,9 @@
 - 数据：`tenant_subscriptions/leicheng` 为 `planCode=free`、`memberLimit=10`、`activeMemberCount=0`、`periodEndAt=null`。
 - 首任老板绑定：当前账号 `acct_f8e1ad154c40ea0b7f68bd14a5f34819` 已写入旧老板行 `6d00d0e56ab91fea0165a512319a8a9e` 的 `accountId`；`owner_entitlements/ent_acct_f8e1ad154c40ea0b7f68bd14a5f34819` 为 `active`；一次性激活码为 `used`；`migration_audit/mig_740cbf1a8b37d8fa6c1978968dbae47a1d284d96` 记录 `bindFirstOwner`，`businessFieldsChanged=0`，旧 OpenID 保留。
 - 临时入口关闭：`migrationOwnerGrant` 已覆盖为禁用 stub；部署任务 `confirmation_cloud_fn_deploy_d3ab9bc4-4ab5-41a8-884f-8aa8651377d8` 成功，真实调用返回 `AUTHORIZATION_DISABLED`，回下载 `index.js`/`package.json` 为 `MATCH 2/2`。
-- 绑定后预览：[preview-3/preview.jpg](../output/account-entry-20261029/R6-20261116/preview-3/preview.jpg) 包 `1,166,046 B`、二维码 `47,359 B/470×470`、SHA256 `3FF9B1C6F1B45836CC59DF598DD9B0A88982F74C2BFBD892E56EC69BF79223C9`。
-- 预览：preview-2 包 `1,166,046 B`；[preview.jpg](../output/account-entry-20261029/R6-20261116/preview-2/preview.jpg) `46,973 B / 470×470 / SHA256 2500CE18283754B2C424E1421325AA29E6FDA331692654AC0E85BF31906F04C3`。预览只证明编译成功，不证明真机通过。
-- 证据：[实施报告](../output/account-entry-20261029/R6-20261116/implementation-report.md)、[云回读](../output/account-entry-20261029/R6-20261116/cloud-readback.json)、[老板绑定](../output/account-entry-20261029/R6-20261116/owner-binding.json)。
+- 绑定后预览：preview-3/preview.jpg（本地未公开证据：`output/account-entry-20261029/R6-20261116/preview-3/preview.jpg`） 包 `1,166,046 B`、二维码 `47,359 B/470×470`、SHA256 `3FF9B1C6F1B45836CC59DF598DD9B0A88982F74C2BFBD892E56EC69BF79223C9`。
+- 预览：preview-2 包 `1,166,046 B`；preview.jpg（本地未公开证据：`output/account-entry-20261029/R6-20261116/preview-2/preview.jpg`） `46,973 B / 470×470 / SHA256 2500CE18283754B2C424E1421325AA29E6FDA331692654AC0E85BF31906F04C3`。预览只证明编译成功，不证明真机通过。
+- 证据：实施报告（本地未公开证据：`output/account-entry-20261029/R6-20261116/implementation-report.md`）、云回读（本地未公开证据：`output/account-entry-20261029/R6-20261116/cloud-readback.json`）、老板绑定（本地未公开证据：`output/account-entry-20261029/R6-20261116/owner-binding.json`）。
 - 未验证：新代理自助 bootstrap 的真实设备写入、真实第 10/11 人绑定与停用释放、真实会员支付/续费/退款、Android/iPhone 真机、独立 C 审。本轮未提交 Git、未发布正式版、未删除旧数据。
 
 ## 2026-11-14 R5 身份选择事务会话 `set()` 修复
@@ -367,8 +382,8 @@
 - 回归：`run-r4-onboarding 10/0`、`run-r4-entry-auth 12/0`、`run-r5-entry 9/0`、`run-r4-profile-backend 22/0`、`run-r4-profile-pages 66/0`、`run-r4-entry-pages 6/0`、`run-pages 201/0`。
 - 双 PowerShell：`powershell.exe` 与 `pwsh.exe` 执行 `tools/selfcheck.ps1` 均为 `FAIL=0/WARN=2`；`git diff --check` 无新增空白错误。
 - 旧安全 runner：`run-r4-security-state.js` 当前为 `PASS=44/FAIL=30`，失败集中于既有布尔状态夹具；本轮未改对应模块，未将其写成通过，也未混入本次部署结论。
-- 部署：`authAccount` 官方 CLI 增量部署成功；回下载 19/19 源文件字节与 SHA256 全部 MATCH，云端 `Active/Nodejs16.13/3s`。`onboarding.js` 15,564 B/SHA256 `349FA1435E80012CB9542689F60C5F26888BE394FED563A5A149392FA25C55DD`。[云回读](../output/account-entry-20261029/R5/quick-phone-20261114/cloud-readback.json)
-- 预览：preview-6 由官方 CLI 生成，AppID `wx18411c8100c8cf95`，包 1,155,835 B；二维码 [preview.jpg](../output/account-entry-20261029/R5/quick-phone-20261114/preview-6/preview.jpg) 47,682 B/SHA256 `1E4612316DAB4D1B4F487C13BB214EDCB256491005DF873F39DE9AF3100E0314`。
+- 部署：`authAccount` 官方 CLI 增量部署成功；回下载 19/19 源文件字节与 SHA256 全部 MATCH，云端 `Active/Nodejs16.13/3s`。`onboarding.js` 15,564 B/SHA256 `349FA1435E80012CB9542689F60C5F26888BE394FED563A5A149392FA25C55DD`。云回读（本地未公开证据：`output/account-entry-20261029/R5/quick-phone-20261114/cloud-readback.json`）
+- 预览：preview-6 由官方 CLI 生成，AppID `wx18411c8100c8cf95`，包 1,155,835 B；二维码 preview.jpg（本地未公开证据：`output/account-entry-20261029/R5/quick-phone-20261114/preview-6/preview.jpg`） 47,682 B/SHA256 `1E4612316DAB4D1B4F487C13BB214EDCB256491005DF873F39DE9AF3100E0314`。
 - 未验证：preview-6 真机身份选择、资料/代理/老板开通后续链路、Android/iPhone 完整双端、独立 C 审。
 
 ## 2026-11-08 JADE-V2.1-R5 登录与开通主流程（本地层）
@@ -380,7 +395,7 @@
 - 云函数：`authAccount`、`tenantSettings`、`agentCode`、`activationService`、`oilRequest`、`oilRecord`、`migrationOwnerGrant`、`paymentService`、`paymentCallback` 已部署为 `Active/Nodejs16.13`；本地 `index.js`/`package.json` 与下载回读逐文件 MATCH。`migrationOwnerGrant` 云端已覆盖为无权限、无数据库写入的禁用占位。
 - 回归：`run-r4-entry-auth 12/0`、`run-r4-onboarding 9/0`、`run-r4-entry-pages 4/0`、`run-r4-profile-pages 66/0`、`run-r5-entry 7/0`、标准 `run-pages 201/0`；最终自检 `FAIL=0/WARN=2`。
 - 受限进入修复：`profileMode:"defer"` 完成上下文核验后直接进入 `/pages/user/request/request` 的受限浏览态；客户显示代理码入口，老板显示继续开通入口；经营写入仍由 `MIGRATION_READ_ONLY` 和 `PROFILE_REQUIRED` 闸门阻断。
-- 最终预览：官方微信开发者工具 CLI 上传成功，AppID `wx18411c8100c8cf95`，包 `1,151,754B`；二维码 [preview.jpg](../output/account-entry-20261029/R5/preview-r5-20261109-v5/preview.jpg) 46,781B/SHA256 `09ca11b226f0bcb69003a604e5b9b1173f7c85dcbef253b537d61fae160466f6`。未扫码、未在微信运行态/W/Android/iPhone 取得证据。
+- 最终预览：官方微信开发者工具 CLI 上传成功，AppID `wx18411c8100c8cf95`，包 `1,151,754B`；二维码 preview.jpg（本地未公开证据：`output/account-entry-20261029/R5/preview-r5-20261109-v5/preview.jpg`） 46,781B/SHA256 `09ca11b226f0bcb69003a604e5b9b1173f7c85dcbef253b537d61fae160466f6`。未扫码、未在微信运行态/W/Android/iPhone 取得证据。
 - 尚未执行：真实手机号云调用、真实腾讯云短信、真实微信支付商户配置/回调、`payment_orders` 建集合与索引/ACL、客户端预览和 Android/iPhone 验收；均不得写成已通过。
 
 ## 2026-11-05 注册后进入客户页、冷启动保持登录与回入口循环
@@ -389,7 +404,7 @@
 - 根因：注册成功只保留内存短会话，冷启动无本地续登录材料；申报页无身份时固定`redirectTo`入口页；登录成功目标若仍是申报页又做一次同路径跳转。
 - 修复：新客户注册结果通过会话契约后立即启用并保存设备续登录，然后进入客户页受限浏览态；入口页和客户页冷启动恢复该材料后，未绑定仍留在客户页并提供填写代理码，绑定前经营读写为0；已就绪加载申报。无材料时在当前页打开登录浮层；登录结果与当前页相同时只关闭浮层并刷新，不再二次跳转。老板仍进入开通页。
 - 回归：注册页`28/0`、注册后端`17/0`、R4入口`42/0`、R3会话`8/0`、时钟`105/0`、页面层`201/0`、生命周期`17/0`；双PowerShell均`EXIT0`，`git diff --check`为0。
-- 预览：官方CLI生成成功，AppID`wx0844ba8848cfeec9`，包`1,151,181B`；二维码47,615B/SHA256`8356a359e22601c38086b5c4fbfd6e3784f8e2cf8dfe86d8d3d36169f920ea55`。[结果](../output/account-entry-20261029/X/X01/preview-register-customer-loop-20261105/result.json)
+- 预览：官方CLI生成成功，AppID`wx0844ba8848cfeec9`，包`1,151,181B`；二维码47,615B/SHA256`8356a359e22601c38086b5c4fbfd6e3784f8e2cf8dfe86d8d3d36169f920ea55`。结果（本地未公开证据：`output/account-entry-20261029/X/X01/preview-register-customer-loop-20261105/result.json`）
 - 边界：`AE-REGISTER-CUSTOMER-LOOP-20261105=LOCAL_READY_PREVIEW_GENERATED_PENDING_USER`。仅前端，不需要云函数部署；用户扫码、微信W、Android/iPhone、真实账号冷启动、独立C与Git提交均`NOT_RUN`。
 
 ## 2026-11-04 注册成功提示、自动进入与手机号预填
@@ -398,7 +413,7 @@
 - 登录连续性：注册成功后当前内存短会话继续保留，`entryFoundation=true`，下一业务页不会回到注册或登录入口；本次不声称跨重启持久登录，后续重新验证后服务端按已有账号处理。
 - 手机预填：手机验证新用户把已验证11位号码从会话带入注册页；微信授权本身不返回手机号，微信区提供选填联系手机，用户填写才带入，未填写保持空白。该号码只作资料，不生成手机登录凭证。
 - 回归：注册页`27/0`、注册后端`17/0`、R4入口页`40/0`、账户生命周期`17/0`；双PowerShell均`EXIT0/FAIL0/WARN2`，`git diff --check`为0。
-- 预览：官方CLI生成成功，AppID`wx0844ba8848cfeec9`，包`1,144,854B`；二维码47,010B/SHA256`36db6a404c1bfaf7a7cf0a236e7591c9eb6f5896f7507360f97c68dae7544930`。[结果](../output/account-entry-20261029/X/X01/preview-success-gate-phone-prefill-20261104/result.json)
+- 预览：官方CLI生成成功，AppID`wx0844ba8848cfeec9`，包`1,144,854B`；二维码47,010B/SHA256`36db6a404c1bfaf7a7cf0a236e7591c9eb6f5896f7507360f97c68dae7544930`。结果（本地未公开证据：`output/account-entry-20261029/X/X01/preview-success-gate-phone-prefill-20261104/result.json`）
 - 边界：`AE-REG-SUCCESS-GATE-PHONE-PREFILL-20261104=LOCAL_READY_PREVIEW_GENERATED_PENDING_USER`。仅前端，不需要云函数部署；用户扫码、微信W、Android/iPhone、系统键盘、真实注册写、独立C与Git提交均`NOT_RUN`。
 
 ## 2026-11-04 注册成功响应缺少 tenant 导致假失败
@@ -409,7 +424,7 @@
 - 回归：注册页`25/0`、注册后端`16/0`、R4入口认证`12/0`、账户生命周期`17/0`；双PowerShell `EXIT0/FAIL0/WARN2`，`git diff --check`为0。
 - 部署：官方CLI备份`authAccount`18源后部署，返回`success=true/18文件/75.9KB`；回下载`18/18`字节/SHA匹配、差异0，元数据`Active/Nodejs16.13/3s`。只读云探针正常；不执行成功注册写，避免再建账号。
 - 用户名复用：`lib/registration.js`对`deleted:true`或`status:revoked`的历史用户名不再报占用，重新绑定时显式清除删除/撤销字段；`password-state.js`同步。`AE-REG-18`覆盖旧账号软删后同名再注册成功；部署回下载`18/18 MATCH`。
-- 账号清理：官方`wechatide cloud_db_read_doc`先精确核对；`356`不存在，`366`唯一对应`acct_3bf64af1e96c741016145b99b4fd94f8`。`cloud_db_write_doc`三个异步任务均确认`execution_success`：2凭据撤销、1会话撤销、账号软删除；账号两安全版本1→2。删除后只读回查全部满足`deleted:true`，无设备授权/成员/老板资格/旧users行。[删除结果](../output/account-entry-20261029/X/X01/account-delete-356-366-20261104/delete-result.json)。
+- 账号清理：官方`wechatide cloud_db_read_doc`先精确核对；`356`不存在，`366`唯一对应`acct_3bf64af1e96c741016145b99b4fd94f8`。`cloud_db_write_doc`三个异步任务均确认`execution_success`：2凭据撤销、1会话撤销、账号软删除；账号两安全版本1→2。删除后只读回查全部满足`deleted:true`，无设备授权/成员/老板资格/旧users行。删除结果（本地未公开证据：`output/account-entry-20261029/X/X01/account-delete-356-366-20261104/delete-result.json`）。
 - 边界：`AE-USERNAME-REUSE-SOFT-DELETE-20261104=USERNAME_REUSE_DEPLOYED_DOWNLOAD_MATCH`，`AE-ACCOUNT-DELETE-356-366-20261104=ACCOUNT_SOFT_DELETED_AND_VERIFIED`。物理删除`NO`，审计记录保留；新预览、微信W、Android/iPhone和“真实同名重新注册写”`NOT_RUN`。
 
 ## 2026-11-04 注册明确失败保留密码
@@ -451,7 +466,7 @@
 ## 2026-11-04 AE-PREVIEW-20261104 微信预览码生成
 
 - 官方CLI以`preview --qr-format image`上传当前源码并生成预览码，`√ preview`；AppID`wx0844ba8848cfeec9`，包大小1,141,966B。
-- 二维码JPEG原图47,289B/SHA256`403efe882aa632eafe8df97587ef29043de5ed98dcd89623d0f51d1f61dbc11e`；info JSON记录TOTAL同字节数。原始命令、stdout/stderr、退出码和时间见[preview日志](../output/account-entry-20261029/X/X01/preview-20261104/logs/preview.log)和[结果](../output/account-entry-20261029/X/X01/preview-20261104/result.json)。
+- 二维码JPEG原图47,289B/SHA256`403efe882aa632eafe8df97587ef29043de5ed98dcd89623d0f51d1f61dbc11e`；info JSON记录TOTAL同字节数。原始命令、stdout/stderr、退出码和时间见preview日志（本地未公开证据：`output/account-entry-20261029/X/X01/preview-20261104/logs/preview.log`）和结果（本地未公开证据：`output/account-entry-20261029/X/X01/preview-20261104/result.json`）。
 - 部署候选保持authAccount`16/16`、login`3/3` MATCH，部署结果为`AE-DEPLOY-20261104=DEPLOYED_DOWNLOAD_MATCH`。
 - 边界：`AE-PREVIEW-20261104=PREVIEW_GENERATED_PENDING_USER`。预览生成不证明用户已扫码、微信W、Android/iPhone、系统键盘或真实注册/安全流程通过；条款/HMAC/可信来源真实配置与SMS仍`UNKNOWN/UNIMPLEMENTED`，隐私政策仍为本地文档。未发布正式版、未改配置/账号、未发短信、未提交Git。
 
@@ -460,32 +475,32 @@
 - 用户再次明确指令`部署`；范围严格限定`authAccount`、`login`，环境`cloud1-d0gguty1261ae2317`、AppID`wx0844ba8848cfeec9`。未部署其他函数，未改隐私政策运行配置。
 - 备份：官方CLI分别下载当前云端两包；`authAccount`16执行源/摘要`1cb346c8…`、完整备份6417文件/摘要`20229e7c…`；`login`3执行源/摘要`2d07980e…`、完整备份6404文件/摘要`ed40a0d6…`。备份预检`PASS`，云端独有执行源0、直接依赖一致。
 - 部署尝试1：CLI在`fetching cloud env list`返回`ECONNRESET`，未进入函数上传；该次不构成部署成功。尝试2：官方CLI部署两函数均成功，`authAccount`16文件/65.6KB、`login`3文件/11.0KB。
-- 回下载：执行源`authAccount 16/16`、`login 3/3`，总计`19/19 MATCH`；字节、SHA与本地一致，差异0，直接依赖均`wx-server-sdk ~2.6.3`。[部署结果](../output/account-entry-20261029/X/X01/deploy-20261104/deployment-result.json)、[比对](../output/account-entry-20261029/X/X01/deploy-20261104/comparison.json)、[报告](../output/account-entry-20261029/X/X01/deploy-20261104/report.md)。
-- 只读元数据：`cloud functions info`返回两函数均`Active`、超时3秒、运行时`Nodejs16.13`；`cloud functions list`成功。[元数据结果](../output/account-entry-20261029/X/X01/post-deploy-20261104/result.json)。
-- 治理检查：PowerShell与pwsh均`EXIT0/FAIL0/WARN2`，`git diff --check` EXIT0；完整证据清单及集合摘要见[manifest](../output/account-entry-20261029/X/X01/deploy-20261104/manifest.json)。
+- 回下载：执行源`authAccount 16/16`、`login 3/3`，总计`19/19 MATCH`；字节、SHA与本地一致，差异0，直接依赖均`wx-server-sdk ~2.6.3`。部署结果（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261104/deployment-result.json`）、比对（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261104/comparison.json`）、报告（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261104/report.md`）。
+- 只读元数据：`cloud functions info`返回两函数均`Active`、超时3秒、运行时`Nodejs16.13`；`cloud functions list`成功。元数据结果（本地未公开证据：`output/account-entry-20261029/X/X01/post-deploy-20261104/result.json`）。
+- 治理检查：PowerShell与pwsh均`EXIT0/FAIL0/WARN2`，`git diff --check` EXIT0；完整证据清单及集合摘要见manifest（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261104/manifest.json`）。
 - 边界：`AE-DEPLOY-20261104=DEPLOYED_DOWNLOAD_MATCH`，`activeDeployments=[]`。新增隐私政策文档未作为云端配置部署；条款/HMAC/可信来源/SMS运行配置、真实认证/账号写、真实云业务、微信W、Android/iPhone、预览上传与独立C仍`NOT_RUN`。未修改集合/索引/环境变量/账号数据，未发送短信，未提交Git。
 
 ## 2026-11-03 AE-PREVIEW-20261103 微信预览码生成
 
 - 官方CLI以`preview --qr-format image`上传当前源码并生成预览码，EXIT0、`√ preview`；AppID`wx0844ba8848cfeec9`，包大小1,141,966B。
-- 二维码JPEG原图47620B/SHA256`ca0157215e4d1641557c3c33575d169d7d9beec3872b8c294c54fd37e4927ed7`；info JSON记录TOTAL同字节数。原始命令、stdout/stderr/exit及时间见[preview日志](../output/account-entry-20261029/X/X01/preview-20261103/logs/preview.log)和[结果](../output/account-entry-20261029/X/X01/preview-20261103/result.json)。
+- 二维码JPEG原图47620B/SHA256`ca0157215e4d1641557c3c33575d169d7d9beec3872b8c294c54fd37e4927ed7`；info JSON记录TOTAL同字节数。原始命令、stdout/stderr/exit及时间见preview日志（本地未公开证据：`output/account-entry-20261029/X/X01/preview-20261103/logs/preview.log`）和结果（本地未公开证据：`output/account-entry-20261029/X/X01/preview-20261103/result.json`）。
 - 部署候选保持authAccount16/16、login3/3 MATCH，post-deploy元数据均Active。预览生成不证明用户已扫码、微信W、Android/iPhone、系统键盘或真实注册/安全流程通过；`USER_PREVIEW_CONFIRMATION=PENDING_USER`。
-- 条款/HMAC/可信来源真实配置与SMS仍`UNKNOWN/UNIMPLEMENTED`，可能出现服务不可用。未发布正式版、未改配置/账号、未发短信、未提交Git。预览清单见[manifest](../output/account-entry-20261029/X/X01/preview-20261103/manifest.json)。
+- 条款/HMAC/可信来源真实配置与SMS仍`UNKNOWN/UNIMPLEMENTED`，可能出现服务不可用。未发布正式版、未改配置/账号、未发短信、未提交Git。预览清单见manifest（本地未公开证据：`output/account-entry-20261029/X/X01/preview-20261103/manifest.json`）。
 
 ## 2026-11-03 AE-DEPLOY-20261103 双云函数部署与下载 MATCH
 
 - 恢复：用户明确允许重启微信开发者工具。官方`cli quit` EXIT0，38664监听从97004进程停止；重新调用CLI后部署前备份成功。此前三次`127.0.0.1:7890`陈旧代理阻断保留。
 - 备份门禁：云端`authAccount`12执行源文件、`login`3文件；云端额外执行源0，直接依赖与本地一致。authAccount云端旧包全量6413文件，login全量6404文件，均保存在before目录。
 - 部署：官方CLI对`authAccount`、`login`均success=true；authAccount 16文件/65.6KB，login 3文件/11.0KB。其他函数未部署。
-- 回下载：`authAccount 16/16`和`login 3/3`源文件集合、字节、SHA全部一致，总计19/19 MATCH；直接依赖均`wx-server-sdk ~2.6.3`。[结果](../output/account-entry-20261029/X/X01/deploy-20261103/deployment-result.json)、[比对](../output/account-entry-20261029/X/X01/deploy-20261103/comparison.json)、[部署报告](../output/account-entry-20261029/X/X01/deploy-20261103/report.md)。
+- 回下载：`authAccount 16/16`和`login 3/3`源文件集合、字节、SHA全部一致，总计19/19 MATCH；直接依赖均`wx-server-sdk ~2.6.3`。结果（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261103/deployment-result.json`）、比对（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261103/comparison.json`）、部署报告（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261103/report.md`）。
 - 边界：`AE-DEPLOY-20261103=DEPLOYED_DOWNLOAD_MATCH`，`activeDeployments=[]`。部署MATCH不证明运行配置或业务：条款/AppID/ENV/HMAC真实配置未读取，SMS不可用，真实认证/账号写、业务读走查、微信W、Android/iPhone、预览上传和独立C均`NOT_RUN`；`USER_PREVIEW_CONFIRMATION=PENDING_USER`。未改集合/索引/配置，未发短信，未提交Git。
-- 部署后只读元数据：官方`cloud functions list`包含两函数，`cloud functions info`返回`authAccount/login`均`Active`、超时3秒、运行时`Nodejs16.13`。CLI无安全invoke命令，未启动小程序自动调用；因此真实条款/HMAC/AppID/ENV/SMS仍`UNKNOWN/UNIMPLEMENTED`。[只读结果](../output/account-entry-20261029/X/X01/post-deploy-20261103/result.json)。
+- 部署后只读元数据：官方`cloud functions list`包含两函数，`cloud functions info`返回`authAccount/login`均`Active`、超时3秒、运行时`Nodejs16.13`。CLI无安全invoke命令，未启动小程序自动调用；因此真实条款/HMAC/AppID/ENV/SMS仍`UNKNOWN/UNIMPLEMENTED`。只读结果（本地未公开证据：`output/account-entry-20261029/X/X01/post-deploy-20261103/result.json`）。
 
 ## 2026-11-03 AE-DEPLOY-20261103 账号入口双云函数部署前阻断
 
 - 用户明确授权“部署”；准确范围核对为 `authAccount`、`login` 两函数，环境`cloud1-d0gguty1261ae2317`、AppID`wx0844ba8848cfeec9`。`authAccount`16源文件摘要`b64f164d…`，`login`3文件摘要`20b06c0d…`。
 - 官方微信开发者工具CLI执行部署前备份：首次、一次有界重试及用户再次要求重试共三次，均在`fetching cloud env list`返回`ECONNRESET`。第三次明确报`tunneling socket ... ECONNREFUSED 127.0.0.1:7890`；该端口无监听，进程代理变量为空、WinHTTP直连，CLI帮助无代理覆盖参数。命令包装返回0但原始日志明确失败，不作为成功。
-- 结果：`before/authAccount`、`before/login`、`after/authAccount`、`after/login`目录均空；未调用`cloud functions deploy`、未上传、未下载回读，云端状态未由本命令改变。`AE-DEPLOY-20261103=BLOCKED_PRE_DEPLOY`，`activeDeployments=[]`；[阻断报告](../output/account-entry-20261029/X/X01/deploy-20261103/report.md)、[机器结果](../output/account-entry-20261029/X/X01/deploy-20261103/failure.json)。
+- 结果：`before/authAccount`、`before/login`、`after/authAccount`、`after/login`目录均空；未调用`cloud functions deploy`、未上传、未下载回读，云端状态未由本命令改变。`AE-DEPLOY-20261103=BLOCKED_PRE_DEPLOY`，`activeDeployments=[]`；阻断报告（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261103/report.md`）、机器结果（本地未公开证据：`output/account-entry-20261029/X/X01/deploy-20261103/failure.json`）。
 - 边界：部署MATCH、真实云、真实认证/账号写、集合/索引、配置、短信/HMAC/条款、微信W、Android/iPhone、预览上传、独立C和Git均`NOT_RUN`。`USER_PREVIEW_CONFIRMATION=PENDING_USER`；只有用户明确允许关闭/重启开发者工具清除陈旧代理状态后，才能再次从备份开始。
 
 ## 2026-11-03 AE-X01 本地联合复验与 R1 测试夹具迁移
@@ -496,7 +511,7 @@
 - X01-R1：只修改`tools/local-test/account-entry-20261029/run-keyboard-pages.cjs`，补根类并迁移UI07字符串期望；原8个UI ID保留。25条命令全部重跑EXIT0，keyboard `5/0`，其余套件计数与首轮一致；双PS均`FAIL0/WARN2`，diff-check0。
 - 业务/回退：registration/security backend `16/0、14/0`，本地业务写0；canonical/legacy口令、proof、改密换绑与250会话撤销回归通过。AE-COMP-01 `PASS_LOCAL_ID_AND_COUNTS`、02 `PASS_LOCAL_SOURCE_AND_MANIFESTS`、03 `PASS_LOCAL_MOCK_BUSINESS_ZERO_WRITE`、05 `PASS_LOCAL_MOCK_ROLLBACK_COMPAT`。
 - 配置：authAccount包已静态列全，依赖保持`wx-server-sdk ~2.6.3`；可信来源/条款/HMAC键与短信供应商缺口已列。真实配置值`UNKNOWN_NOT_READ`，`loadSender()`固定null，真实短信`NOT_IMPLEMENTED`。
-- 结论：`X01_LOCAL_HANDOFF_READY`；X01本地锁关闭。[报告](../output/account-entry-20261029/X/X01/rework-r1/report.md)、[测试](../output/account-entry-20261029/X/X01/rework-r1/test-results.json)、[ID谱系](../output/account-entry-20261029/X/X01/rework-r1/case-lineage.json)、[AE-COMP](../output/account-entry-20261029/X/X01/rework-r1/comp-results.json)、[部署配置矩阵](../output/account-entry-20261029/X/X01/rework-r1/deployment-config-matrix.json)、[真机路线](../output/account-entry-20261029/X/X01/rework-r1/device-handoff.md)、[清单](../output/account-entry-20261029/X/X01/rework-r1/manifest.json)。
+- 结论：`X01_LOCAL_HANDOFF_READY`；X01本地锁关闭。报告（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/report.md`）、测试（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/test-results.json`）、ID谱系（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/case-lineage.json`）、AE-COMP（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/comp-results.json`）、部署配置矩阵（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/deployment-config-matrix.json`）、真机路线（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/device-handoff.md`）、清单（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/manifest.json`）。
 - 未验：AE-COMP-04真实部署/配置仍为交接状态，AE-COMP-06 `NOT_RUN`；`USER_PREVIEW_CONFIRMATION=PENDING_USER`，W/Android/iPhone/真实云/CLOUD/部署MATCH/独立C均`NOT_RUN`。未部署、云写、真实短信/HMAC/条款、账号迁移、微信预览上传或Git提交。
 
 ## 2026-11-03 AE-A02-R1 X复核与本地接收
@@ -506,7 +521,7 @@
 - XR02：32张原始PNG、32项机器断言，覆盖登录SMS/password/wechat、注册customer/owner/terms-unavailable、安全day/night及320/375/390/430；控制台错误0。X使用字节一致的浏览器脚本副本在隔离目录复跑，32/32通过，截图与作者交付32/32逐字节一致；`AE-A02-XR02=CLOSED_LOCAL_BROWSER_P`。
 - 独立命令：registration `24/0`、security `14/0`、auth `18/0`、entry `40/0`、profile `66/0`、jade-user `112/0`、owner `40/0`、pages `201/0`；PowerShell与pwsh均`EXIT0/FAIL0/WARN2`；diff-check0；隔离浏览器`PASS_BROWSER_P`。12/12命令EXIT0，复核前后28路径零变化，A冻结证据未变。
 - 关锁后最终状态复验：PowerShell与pwsh分别在`2026-11-03T09:21:40Z`、`2026-11-03T09:23:38Z`完成，均`EXIT0/FAIL0/WARN2`；防止“测试后改治理文档”导致证据过期。
-- 结论：`ACCEPTED_LOCAL_A02`，等级`L_FRONTEND_MOCK_WITH_BROWSER_P`。`AE-A02-IMPL-20261101`已`CLOSED_ACCEPTED`，`activeLocks=[]`，源码/测试写权关闭。[接收报告](../output/account-entry-20261029/X/A02-review-r1-20261102/report.md)、[acceptance](../output/account-entry-20261029/X/A02-review-r1-20261102/acceptance.json)、[作者证据核验](../output/account-entry-20261029/X/A02-review-r1-20261102/artifact-verification.json)、[浏览器核验](../output/account-entry-20261029/X/A02-review-r1-20261102/browser-verification.json)、[XR01核验](../output/account-entry-20261029/X/A02-review-r1-20261102/run-pages-verification.json)、[测试](../output/account-entry-20261029/X/A02-review-r1-20261102/test-results.json)、[清单](../output/account-entry-20261029/X/A02-review-r1-20261102/manifest.json)。
+- 结论：`ACCEPTED_LOCAL_A02`，等级`L_FRONTEND_MOCK_WITH_BROWSER_P`。`AE-A02-IMPL-20261101`已`CLOSED_ACCEPTED`，`activeLocks=[]`，源码/测试写权关闭。接收报告（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/report.md`）、acceptance（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/acceptance.json`）、作者证据核验（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/artifact-verification.json`）、浏览器核验（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/browser-verification.json`）、XR01核验（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/run-pages-verification.json`）、测试（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/test-results.json`）、清单（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/manifest.json`）。
 - 边界：`USER_PREVIEW_CONFIRMATION=PENDING_USER`；W/Android/iPhone/真实云/CLOUD/部署回读/独立C均`NOT_RUN`。未部署、云调用/云写、真实短信/HMAC/条款、账号迁移、微信预览上传或Git提交；未自动启动B02/X01。
 
 ## 2026-11-02 AE-A02 首轮实现 X 复核与 A02-R1 签发
@@ -515,7 +530,7 @@
 - 独立命令：registration `24/0`、security `14/0`、auth `18/0`、entry `40/0`、profile `66/0`、jade-user `112/0`、owner-binding `40/0`、pages `201/0`；PowerShell与pwsh均`EXIT0/FAIL0/WARN2`；diff-check0。38/38具名case仅L层PASS，静态云封装/proof/secret检查通过。
 - 阻断`AE-A02-XR01`：`tools/local-test/run-pages.js`在A02锁期从B02接收后像`508480B/0c1174e9be3c9e23f8714c6439345afe5cd0fe0b1e3c2352a48b0aa5194b72b5`变为`510015B/ed33e0cee31b01c991249fdf6c57073e3c1526d58191ea346295d4150deac885`，新增A02 `getRegistrationOptions/registerUsername` fixture，位置约`107-145,605`；该文件不在首轮27路径，首轮changed-files未声明，写集越界成立。
 - 阻断`AE-A02-XR02`：首轮implementation根没有PNG/JPG或浏览器日志，P为`NOT_RUN`；注册页、安全页与登录入口存在明显视觉变化，L mock不能替代浏览器验收。
-- 结论：`REWORK_REQUIRED_SCOPE_AND_P_EVIDENCE`，A02不接收、不关锁。`AE-A02-IMPL-20261101`保持唯一`ACTIVE`并进入A02-R1；原27路径精确追加`run-pages.js`至28路径，必跑命令由11增至12并加入`node output/account-entry-20261029/A/A02/rework-r1/browser-evidence.cjs`，证据只写`A/A02/rework-r1/`。R1须完整披露run-pages前后像，生成320/375/390/430原图及日志，覆盖登录SMS/password/wechat、统一注册页、安全页日夜、最右注册、密码区找回、字段顺序、44px点击区、主按钮可见和零横向溢出。[复核报告](../output/account-entry-20261029/X/A02-review-20261102/report.md)、[findings](../output/account-entry-20261029/X/A02-review-20261102/findings.json)、[A02-R1令](../output/account-entry-20261029/X/A02-review-20261102/A02-R1.md)、[机器核对](../output/account-entry-20261029/X/A02-review-20261102/artifact-verification.json)、[测试](../output/account-entry-20261029/X/A02-review-20261102/test-results.json)、[范围](../output/account-entry-20261029/X/A02-review-20261102/scope-r1.json)、[R1前像](../output/account-entry-20261029/X/A02-review-20261102/r1-baseline.json)。
+- 结论：`REWORK_REQUIRED_SCOPE_AND_P_EVIDENCE`，A02不接收、不关锁。`AE-A02-IMPL-20261101`保持唯一`ACTIVE`并进入A02-R1；原27路径精确追加`run-pages.js`至28路径，必跑命令由11增至12并加入`node output/account-entry-20261029/A/A02/rework-r1/browser-evidence.cjs`，证据只写`A/A02/rework-r1/`。R1须完整披露run-pages前后像，生成320/375/390/430原图及日志，覆盖登录SMS/password/wechat、统一注册页、安全页日夜、最右注册、密码区找回、字段顺序、44px点击区、主按钮可见和零横向溢出。复核报告（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/report.md`）、findings（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/findings.json`）、A02-R1令（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/A02-R1.md`）、机器核对（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/artifact-verification.json`）、测试（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/test-results.json`）、范围（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/scope-r1.json`）、R1前像（本地未公开证据：`output/account-entry-20261029/X/A02-review-20261102/r1-baseline.json`）。
 - 边界：`USER_PREVIEW_CONFIRMATION=PENDING_USER`；W/Android/iPhone/真实云/部署回读/独立C均`NOT_RUN`。未修改A02产品/测试源码，未部署、云调用/云写、真实短信/HMAC/条款、账号迁移、微信预览上传或Git提交，未开B02/C。
 
 ## 2026-11-01 AE-A02 首次回执复核与本地实施签发
@@ -523,21 +538,21 @@
 - 回执：A02 manifest `28/28`、digest `6180469f…` 匹配；504源、A01/B02/B01九个冻结点无漂移；原26候选23现存匹配、3未创建；38案全NOT_RUN；无产品/测试/云/账号写入。
 - X独立复现：run-auth-pages `11/7`、r4-entry `39/1`、r4-profile `63/3`，全部为旧identityResume fixture、A01 intent reset或来源形状迁移；run-jade-user `112/0`、owner-binding `40/0`、run-pages `201/0`，双PS `FAIL0/WARN2`、diff-check0。
 - 范围裁定：原26路径精确追加`utils/cloud.js`，仅放行`getRegistrationOptions/registerUsername/completeRegistration/getAccountSecurityState/verifyAccountControl/setAccountPassword/changeAccountPassword/replaceLoginPhone`，保留envelope/身份世代/错误透传/唯一读重试。其他新增0。
-- 结论：`A02_RECEIPT_ACCEPTED_LOCAL_START_ISSUED`。唯一活动锁`AE-A02-IMPL-20261101`，27路径、38案、11命令，`testWritesAuthorized=true`，证据只写`A/A02/implementation/`；receipt/handoff及A01/B02/B01证据冻结。B02与全部真实操作仍关闭。[X报告](../output/account-entry-20261029/X/A02-start-20261101/report.md)、[start](../output/account-entry-20261029/X/A02-start-20261101/start.md)、[范围裁定](../output/account-entry-20261029/X/A02-start-20261101/scope-decisions.json)、[回执核验](../output/account-entry-20261029/X/A02-start-20261101/receipt-verification.json)。
+- 结论：`A02_RECEIPT_ACCEPTED_LOCAL_START_ISSUED`。唯一活动锁`AE-A02-IMPL-20261101`，27路径、38案、11命令，`testWritesAuthorized=true`，证据只写`A/A02/implementation/`；receipt/handoff及A01/B02/B01证据冻结。B02与全部真实操作仍关闭。X报告（本地未公开证据：`output/account-entry-20261029/X/A02-start-20261101/report.md`）、start（本地未公开证据：`output/account-entry-20261029/X/A02-start-20261101/start.md`）、范围裁定（本地未公开证据：`output/account-entry-20261029/X/A02-start-20261101/scope-decisions.json`）、回执核验（本地未公开证据：`output/account-entry-20261029/X/A02-start-20261101/receipt-verification.json`）。
 
 ## 2026-11-01 AE-A02 首次只读交接
 
 - 上游：A01 `ACCEPTED_LOCAL_A01`、B02 `ACCEPTED_LOCAL_B02`、B01 `CLOSED_ACCEPTED`；冻结 acceptance/manifest 无漂移。有效源504条，摘要`f13341ed…`。
 - A02候选26路径：23现存匹配，3拟新增不存在；38个AE-REG/AE-SEC/AE-UI case全部NOT_RUN。输入验证`PASS_A02_INPUTS`。
-- 既有基线：run-auth-pages `11/7`、r4-entry-pages `39/1`、r4-profile-pages `63/3`；run-jade-user `112/0`、owner-binding `40/0`、run-pages `201/0`；PowerShell与pwsh均`EXIT0/FAIL0/WARN2`；diff-check0。所有红ID原样保留，原始日志见[A02 baseline logs](../output/account-entry-20261029/X/A02-handoff-20261101/logs/)。
-- 结论：`HANDOFF_READY_WITH_KNOWN_FRONTEND_RED`。`activeLocks=[]`、源码/测试写权关闭；A02只可写`output/account-entry-20261029/A/A02/receipt/`。A首次回执须逐ID分类旧夹具/当前前端缺口/产品缺陷，不能删弱断言；A02实施锁、后端、真实sender/HMAC/条款、云调用/云写、部署、短信、真实账号、预览、C和Git均未授权。[X报告](../output/account-entry-20261029/X/A02-handoff-20261101/report.md)、[start](../output/account-entry-20261029/X/A02-handoff-20261101/start.md)、[输入核验](../output/account-entry-20261029/X/A02-handoff-20261101/inputs-verification.json)、[基线测试](../output/account-entry-20261029/X/A02-handoff-20261101/baseline-tests.json)、[红项](../output/account-entry-20261029/X/A02-handoff-20261101/known-baseline-red.json)。
+- 既有基线：run-auth-pages `11/7`、r4-entry-pages `39/1`、r4-profile-pages `63/3`；run-jade-user `112/0`、owner-binding `40/0`、run-pages `201/0`；PowerShell与pwsh均`EXIT0/FAIL0/WARN2`；diff-check0。所有红ID原样保留，原始日志见A02 baseline logs（本地未公开证据：`output/account-entry-20261029/X/A02-handoff-20261101/logs/`）。
+- 结论：`HANDOFF_READY_WITH_KNOWN_FRONTEND_RED`。`activeLocks=[]`、源码/测试写权关闭；A02只可写`output/account-entry-20261029/A/A02/receipt/`。A首次回执须逐ID分类旧夹具/当前前端缺口/产品缺陷，不能删弱断言；A02实施锁、后端、真实sender/HMAC/条款、云调用/云写、部署、短信、真实账号、预览、C和Git均未授权。X报告（本地未公开证据：`output/account-entry-20261029/X/A02-handoff-20261101/report.md`）、start（本地未公开证据：`output/account-entry-20261029/X/A02-handoff-20261101/start.md`）、输入核验（本地未公开证据：`output/account-entry-20261029/X/A02-handoff-20261101/inputs-verification.json`）、基线测试（本地未公开证据：`output/account-entry-20261029/X/A02-handoff-20261101/baseline-tests.json`）、红项（本地未公开证据：`output/account-entry-20261029/X/A02-handoff-20261101/known-baseline-red.json`）。
 
 ## 2026-11-01 AE-B02-R1 X复核与本地接收
 
 - 范围：B02-R1仅修改`tools/local-test/run-cases.js`与`tools/local-test/run-features.js`，2/2变化均在锁内；首轮receipt 44/44、implementation 36/36及R1/handoff/start物理证据无漂移。实现后504源摘要`f13341ed…`，无额外路径或内容mismatch。
 - 独立命令：15条全部EXIT0；AE-REG`16/16`、AE-SEC`14/14`、run-auth`16/0`、run-pages`201/0`、run-cases`42/0`、run-features`25/0`，其余六套后端`12/0、74/0、9/0、22/0、17/0、25/0`；双PowerShell均`EXIT0/FAIL0/WARN2`；legacy register probe为`UPGRADE_REQUIRED`且四类表0写；diff-check0。
 - Finding关闭：`AE-B02-XR01=CLOSED_LOCAL_TEST`。B-03/A-26/F-05/F-21原ID全部保留，迁移说明含原行/新行、旧期望/新期望和等价覆盖；没有删除、降级或恢复legacy建号。
-- 结论：`ACCEPTED_LOCAL_B02`，等级`L_BACKEND_MOCK_WITH_SELFCHECK`；锁`AE-B02-IMPL-20261101`已`CLOSED_ACCEPTED`，`activeLocks=[]`、源码/测试写权关闭。[接收报告](../output/account-entry-20261029/X/B02-review-r1-20261101/report.md)、[接收结果](../output/account-entry-20261029/X/B02-review-r1-20261101/acceptance.json)、[机器核对](../output/account-entry-20261029/X/B02-review-r1-20261101/artifact-verification.json)、[测试](../output/account-entry-20261029/X/B02-review-r1-20261101/test-results.json)。
+- 结论：`ACCEPTED_LOCAL_B02`，等级`L_BACKEND_MOCK_WITH_SELFCHECK`；锁`AE-B02-IMPL-20261101`已`CLOSED_ACCEPTED`，`activeLocks=[]`、源码/测试写权关闭。接收报告（本地未公开证据：`output/account-entry-20261029/X/B02-review-r1-20261101/report.md`）、接收结果（本地未公开证据：`output/account-entry-20261029/X/B02-review-r1-20261101/acceptance.json`）、机器核对（本地未公开证据：`output/account-entry-20261029/X/B02-review-r1-20261101/artifact-verification.json`）、测试（本地未公开证据：`output/account-entry-20261029/X/B02-review-r1-20261101/test-results.json`）。
 - 未验：真实短信/HMAC/条款/云配置、真实云、部署MATCH、真实账号、P/W/Android/iPhone、预览、独立C和Git均NOT_RUN；A02未启动。
 
 ## 2026-11-01 AE-B02 首轮实现 X 复核
@@ -545,21 +560,21 @@
 - 范围：`AE-B02-IMPL-20261101` 首轮 22 路径实现。实现 manifest `36/36`；18 路径变化、4 未变、锁外源码变化0；504有效源相对开锁前497仅增加7个授权新文件，源mismatch/额外路径均0。
 - 独立命令：run-registration `16/0`、run-security `14/0`、run-auth `16/0`、其余六套后端`12/0、74/0、9/0、22/0、17/0、25/0`、run-pages `201/0`、diff-check0；30个AE-REG/AE-SEC逐ID PASS；legacy probe为`UPGRADE_REQUIRED`且users/account/credential/session全0。
 - 唯一阻断 `AE-B02-XR01`：PowerShell与pwsh均`EXIT1/FAIL2/WARN2`，失败套件仅为 `run-cases`（B-03/A-26）与 `run-features`（F-05/F-21）；四个旧断言仍要求legacy建号/恢复，与冻结新注册闸门直接冲突。
-- 结论：`REWORK_REQUIRED_SCOPE_ONLY`，B02不接收、不关锁；锁保持`ACTIVE`并进入B02-R1，只允许改`tools/local-test/run-cases.js`、`tools/local-test/run-features.js`，首轮22路径产品源码与implementation证据冻结，R1证据只写`B/B02/rework-r1/`。A02与全部真实操作仍关闭。[X报告](../output/account-entry-20261029/X/B02-review-20261101/report.md)、[findings](../output/account-entry-20261029/X/B02-review-20261101/findings.json)、[B02-R1](../output/account-entry-20261029/X/B02-review-20261101/B02-R1.md)、[机器核对](../output/account-entry-20261029/X/B02-review-20261101/artifact-verification.json)、[测试](../output/account-entry-20261029/X/B02-review-20261101/test-results.json)。
+- 结论：`REWORK_REQUIRED_SCOPE_ONLY`，B02不接收、不关锁；锁保持`ACTIVE`并进入B02-R1，只允许改`tools/local-test/run-cases.js`、`tools/local-test/run-features.js`，首轮22路径产品源码与implementation证据冻结，R1证据只写`B/B02/rework-r1/`。A02与全部真实操作仍关闭。X报告（本地未公开证据：`output/account-entry-20261029/X/B02-review-20261101/report.md`）、findings（本地未公开证据：`output/account-entry-20261029/X/B02-review-20261101/findings.json`）、B02-R1（本地未公开证据：`output/account-entry-20261029/X/B02-review-20261101/B02-R1.md`）、机器核对（本地未公开证据：`output/account-entry-20261029/X/B02-review-20261101/artifact-verification.json`）、测试（本地未公开证据：`output/account-entry-20261029/X/B02-review-20261101/test-results.json`）。
 
 ## 2026-11-01 AE-B02 首次回执复核与本地实施签发
 
 - 回执：B02 manifest `44/44` 字节/SHA匹配；X复算输入链`PASS_B02_INPUTS`，497有效源、摘要`b87c2c75…`，原20候选13现存匹配、7未创建，A01/B01六份冻结manifest无漂移。
 - 独立基线与B回执一致：`run-auth PASS13/FAIL3`（SEC-05/AUTH-01/AUTH-03旧来源夹具）；六套后端`12/0、74/0、9/0、22/0、17/0、25/0`；`run-pages PASS200/FAIL1`（P-111日期型`1,000/1000`）；PowerShell与pwsh均`EXIT1/FAIL1/WARN2`；legacy-login probe创建`users=1/accounts=0/credentials=0/sessions=0`；diff-check0。
 - 白名单裁定：原20路径精确追加 `cloudfunctions/login/index.js`（只收口legacy `register` 建号分支）与 `tools/local-test/run-pages.js`（只修P-111夹具），总计22路径，其他新增0。
-- 结论：`B02_RECEIPT_ACCEPTED_LOCAL_START_ISSUED`。签发唯一活动锁`AE-B02-IMPL-20261101`，`testWritesAuthorized=true`，30个AE-REG/AE-SEC case、13条命令，证据只写`B/B02/implementation/`；B02 receipt、X handoff、A01/B01证据冻结。A02与全部真实操作仍关闭。[X报告](../output/account-entry-20261029/X/B02-start-20261101/report.md)、[start](../output/account-entry-20261029/X/B02-start-20261101/start.md)、[范围裁定](../output/account-entry-20261029/X/B02-start-20261101/scope-decisions.json)、[回执核验](../output/account-entry-20261029/X/B02-start-20261101/receipt-verification.json)、[测试](../output/account-entry-20261029/X/B02-start-20261101/test-results.json)。
+- 结论：`B02_RECEIPT_ACCEPTED_LOCAL_START_ISSUED`。签发唯一活动锁`AE-B02-IMPL-20261101`，`testWritesAuthorized=true`，30个AE-REG/AE-SEC case、13条命令，证据只写`B/B02/implementation/`；B02 receipt、X handoff、A01/B01证据冻结。A02与全部真实操作仍关闭。X报告（本地未公开证据：`output/account-entry-20261029/X/B02-start-20261101/report.md`）、start（本地未公开证据：`output/account-entry-20261029/X/B02-start-20261101/start.md`）、范围裁定（本地未公开证据：`output/account-entry-20261029/X/B02-start-20261101/scope-decisions.json`）、回执核验（本地未公开证据：`output/account-entry-20261029/X/B02-start-20261101/receipt-verification.json`）、测试（本地未公开证据：`output/account-entry-20261029/X/B02-start-20261101/test-results.json`）。
 
 ## 2026-10-31 AE-B02 首次只读交接
 
 - 上游：A01 `ACCEPTED_LOCAL_A01`、B01 `CLOSED_ACCEPTED`；六个冻结manifest（A receipt/implementation/R1、B receipt/implementation/R1）全部字节/SHA匹配。有效源497条，摘要`b87c2c755eab4e5dd8267236d19d4adec5ae38a2c7953471354ff65356c3d482`。
 - B02候选20路径：13现存匹配X前像，7拟新增不存在；30个AE-REG/AE-SEC case全部NOT_RUN。输入验证`PASS_B02_INPUTS`，无额外源、候选漂移或上游证据漂移。
-- 基线命令：`run-auth` EXIT1/PASS13/FAIL3，失败ID `SEC-05`、`AUTH-01`、`AUTH-03`，均为旧`switchIdentity`夹具读取`contextToken/sessionToken`时undefined；其余六套后端`12/0、74/0、9/0、22/0、17/0、25/0`。PowerShell与pwsh各`PASS27/FAIL0/WARN2`，`git diff --check`0。原始日志见[B02 baseline logs](../output/account-entry-20261029/X/B02-handoff-20261031/logs/)。
-- 结论：`HANDOFF_READY_WITH_KNOWN_BASELINE_RED`。`activeLocks=[]`、源码/测试写权关闭；B02只可写`output/account-entry-20261029/B/B02/receipt/`。B首次回执须逐项分类三个红ID，不能删ID/改弱断言；B02实施锁、A02、真实sender/HMAC配置、云调用/云写、部署、短信、真实账号、预览、C和Git均未授权。[X报告](../output/account-entry-20261029/X/B02-handoff-20261031/report.md)、[start](../output/account-entry-20261029/X/B02-handoff-20261031/start.md)、[输入核验](../output/account-entry-20261029/X/B02-handoff-20261031/inputs-verification.json)、[基线测试](../output/account-entry-20261029/X/B02-handoff-20261031/baseline-tests.json)、[红项](../output/account-entry-20261029/X/B02-handoff-20261031/known-baseline-red.json)。
+- 基线命令：`run-auth` EXIT1/PASS13/FAIL3，失败ID `SEC-05`、`AUTH-01`、`AUTH-03`，均为旧`switchIdentity`夹具读取`contextToken/sessionToken`时undefined；其余六套后端`12/0、74/0、9/0、22/0、17/0、25/0`。PowerShell与pwsh各`PASS27/FAIL0/WARN2`，`git diff --check`0。原始日志见B02 baseline logs（本地未公开证据：`output/account-entry-20261029/X/B02-handoff-20261031/logs/`）。
+- 结论：`HANDOFF_READY_WITH_KNOWN_BASELINE_RED`。`activeLocks=[]`、源码/测试写权关闭；B02只可写`output/account-entry-20261029/B/B02/receipt/`。B首次回执须逐项分类三个红ID，不能删ID/改弱断言；B02实施锁、A02、真实sender/HMAC配置、云调用/云写、部署、短信、真实账号、预览、C和Git均未授权。X报告（本地未公开证据：`output/account-entry-20261029/X/B02-handoff-20261031/report.md`）、start（本地未公开证据：`output/account-entry-20261029/X/B02-handoff-20261031/start.md`）、输入核验（本地未公开证据：`output/account-entry-20261029/X/B02-handoff-20261031/inputs-verification.json`）、基线测试（本地未公开证据：`output/account-entry-20261029/X/B02-handoff-20261031/baseline-tests.json`）、红项（本地未公开证据：`output/account-entry-20261029/X/B02-handoff-20261031/known-baseline-red.json`）。
 
 ## 2026-10-31 AE-A01-R1 X 复核与本地接收
 
@@ -567,15 +582,15 @@
 - 变更边界：R1只改`components/login-sheet/login-sheet.js`（13715B/`568d8519…`）与`tools/local-test/account-entry-20261029/run-keyboard-pages.cjs`（16965B/`698a5690…`）；其余10授权路径匹配首轮X收口。495保护源零漂移，有效源集497条无额外/缺失。
 - A日志链：9条命令exit0、时间顺序连续、stdout/stderr字节与test-results一致、输出匹配预期。X独立复跑identity`10/0`、keyboard`5/0`、r3-entry`6/0`、r3-clock`105/0`、owner-binding`40/0`、run-pages`201/0`，双PS各`EXIT0/FAIL0/WARN2`，diff-check0。
 - 阻断关闭：XR01错误`{height}`负例拒绝，正确`detail.height`得到`300→0`；XR02窗口恢复`300→0`且随后可再次开至210；XR03切模式保持280、零高度后清零，blur不单独清零，缩小窗口切模式保持280并于恢复后归零；show/hide/detach监听成对释放。全部探针PASS。
-- 结论：`ACCEPTED_LOCAL_A01`，等级`L_FRONTEND_MOCK_WITH_PARTIAL_BROWSER`；锁`AE-A01-IMPL-20261030`已`CLOSED_ACCEPTED`，`activeLocks=[]`、源码/测试写权关闭。[X报告](../output/account-entry-20261029/X/A01-review-r1-20261031/report.md)、[接收结果](../output/account-entry-20261029/X/A01-review-r1-20261031/acceptance.json)、[机器核对](../output/account-entry-20261029/X/A01-review-r1-20261031/artifact-verification.json)、[键盘探针](../output/account-entry-20261029/X/A01-review-r1-20261031/keyboard-probes.json)。
+- 结论：`ACCEPTED_LOCAL_A01`，等级`L_FRONTEND_MOCK_WITH_PARTIAL_BROWSER`；锁`AE-A01-IMPL-20261030`已`CLOSED_ACCEPTED`，`activeLocks=[]`、源码/测试写权关闭。X报告（本地未公开证据：`output/account-entry-20261029/X/A01-review-r1-20261031/report.md`）、接收结果（本地未公开证据：`output/account-entry-20261029/X/A01-review-r1-20261031/acceptance.json`）、机器核对（本地未公开证据：`output/account-entry-20261029/X/A01-review-r1-20261031/artifact-verification.json`）、键盘探针（本地未公开证据：`output/account-entry-20261029/X/A01-review-r1-20261031/keyboard-probes.json`）。
 - 边界：AE-UI-04/05/08仍`DEFERRED_TO_A02`；W/Android/iPhone/CLOUD/部署/回下载/独立C均`NOT_RUN`，键盘黑块真实根因仍`UNKNOWN`。A02/B02未开，未改后端、未云写、未部署、未上传预览、未变更真实账号、未提交Git。
 
 ## 2026-10-30 AE-A01 首轮实现 X 复核
 
 - 范围：`AE-A01-IMPL-20261030` 首轮实施。X只读复验，不改A产品/测试源码；实施manifest 25/25、artifactSetDigest复算匹配，原12路径写集准确，10路径变化与声明一致。受保护495源逐路径字节/SHA无漂移，当前有效源集497条，新增仅为两个已授权runner。
-- 独立命令：identity-pages `10/0`、keyboard-pages `5/0`、r3-entry `6/0`、r3-clock `105/0`、owner-binding `40/0`、run-pages `201/0`，PowerShell与pwsh各`EXIT0/FAIL0/WARN2`，`git diff --check`为0。原始stdout/stderr/exit及时间见[X复核test-results](../output/account-entry-20261029/X/A01-review-20261030/test-results.json)与`logs/`。
+- 独立命令：identity-pages `10/0`、keyboard-pages `5/0`、r3-entry `6/0`、r3-clock `105/0`、owner-binding `40/0`、run-pages `201/0`，PowerShell与pwsh各`EXIT0/FAIL0/WARN2`，`git diff --check`为0。原始stdout/stderr/exit及时间见X复核test-results（本地未公开证据：`output/account-entry-20261029/X/A01-review-20261030/test-results.json`）与`logs/`。
 - 键盘阻断：runner发送`{height}`而产品读取`e.detail.height`，故5/0未执行真实键盘高度分支；用正确事件复现时，700→400→700且不补发零高度事件后仍为300（期望0），切模式且height=280仍打开时延迟审计把值清零（期望280）。现测`<=280`允许0，不能证明AE-UI-01/02通过。
-- 结论：`REWORK_REQUIRED`，A01不接收、不关锁；锁保持活动并进入A01-R1，仍只允许原12路径，首轮receipt与implementation冻结，R1证据根改为`A/A01/rework-r1/`。[X报告](../output/account-entry-20261029/X/A01-review-20261030/report.md)、[findings](../output/account-entry-20261029/X/A01-review-20261030/findings.json)、[A01-R1](../output/account-entry-20261029/X/A01-review-20261030/A01-R1.md)、[键盘探针](../output/account-entry-20261029/X/A01-review-20261030/keyboard-probes.json)。
+- 结论：`REWORK_REQUIRED`，A01不接收、不关锁；锁保持活动并进入A01-R1，仍只允许原12路径，首轮receipt与implementation冻结，R1证据根改为`A/A01/rework-r1/`。X报告（本地未公开证据：`output/account-entry-20261029/X/A01-review-20261030/report.md`）、findings（本地未公开证据：`output/account-entry-20261029/X/A01-review-20261030/findings.json`）、A01-R1（本地未公开证据：`output/account-entry-20261029/X/A01-review-20261030/A01-R1.md`）、键盘探针（本地未公开证据：`output/account-entry-20261029/X/A01-review-20261030/keyboard-probes.json`）。
 - 边界：身份恢复状态机与安全页日夜配色未发现同级阻断；AE-UI-04/05/08仍`DEFERRED_TO_A02`。W/Android/iPhone/CLOUD/部署/回下载/独立C均`NOT_RUN`，键盘黑块真实根因仍`UNKNOWN`。
 
 ## 2026-10-30 AE-A01 首次回执与实施签发
@@ -583,46 +598,46 @@
 - A回执五个主件和`manifest` 25/25匹配，artifactSetDigest复算一致；8条命令全部EXIT0，基线为r3-entry 6/0、r3-clock 105/0、owner-binding 40/0、run-pages 201/0、双PS FAIL0/WARN2、diff-check 0。
 - A01九个原候选仍匹配交接基线，两个新runner未提前创建；B01 receipt/implementation/rework仍10/10、27/27、28/28，495源摘要一致。18个AE case均为NOT_RUN。
 - X裁定成功`switchIdentity`缺`identityResume`一律`CONTRACT_MISSING`，不实施旧客户端成功回退；只扩三个旧runner的成功mock夹具，`run-r4-entry-pages.js`留A02。签发`AE-A01-IMPL-20261030`，准确12路径、证据`A/A01/implementation/`。
-- 发现并纠正X验电器副作用：`verify-inputs.cjs`改为默认只读，仅`--write`更新X证据；A未改产品、测试或B01证据。[X报告](../output/account-entry-20261029/X/A01-start-20261030/report.md)、[裁定](../output/account-entry-20261029/X/A01-start-20261030/scope-decisions.json)、[验证](../output/account-entry-20261029/X/A01-start-20261030/receipt-verification.json)。
+- 发现并纠正X验电器副作用：`verify-inputs.cjs`改为默认只读，仅`--write`更新X证据；A未改产品、测试或B01证据。X报告（本地未公开证据：`output/account-entry-20261029/X/A01-start-20261030/report.md`）、裁定（本地未公开证据：`output/account-entry-20261029/X/A01-start-20261030/scope-decisions.json`）、验证（本地未公开证据：`output/account-entry-20261029/X/A01-start-20261030/receipt-verification.json`）。
 
 ## 2026-10-30 AE-A01 首次只读交接
 
 - 上游：B01接收件receipt 10/10、implementation 27/27、R1 rework 28/28均匹配；生效源码集495条，相对X00仅包含已接收B01三路径更新。
 - A01输入：9候选=7现存+2待建；七个现存产品/测试候选全部匹配X00字节/SHA，两个新runner不存在。`verify-inputs.cjs`结果`PASS_A01_INPUTS`，无活动锁，源码/测试写权关闭。
-- 已有基线：`run-r3-entry-pages`6/0、`run-r3-clock-pages`105/0、`run-owner-binding`40/0、`run-pages`201/0；PowerShell与pwsh各EXIT0/FAIL0/WARN2；`git diff --check`0。原始日志见[A01基线logs](../output/account-entry-20261029/X/A01-handoff-20261030/logs/)。
-- 边界：本轮只建立A01首次只读交接，未改产品或测试；AE-ID-01—10/AE-UI-01—08产品层均NOT_RUN。W/Android/iPhone/CLOUD/部署/C未执行。[交接报告](../output/account-entry-20261029/X/A01-handoff-20261030/report.md)。
+- 已有基线：`run-r3-entry-pages`6/0、`run-r3-clock-pages`105/0、`run-owner-binding`40/0、`run-pages`201/0；PowerShell与pwsh各EXIT0/FAIL0/WARN2；`git diff --check`0。原始日志见A01基线logs（本地未公开证据：`output/account-entry-20261029/X/A01-handoff-20261030/logs/`）。
+- 边界：本轮只建立A01首次只读交接，未改产品或测试；AE-ID-01—10/AE-UI-01—08产品层均NOT_RUN。W/Android/iPhone/CLOUD/部署/C未执行。交接报告（本地未公开证据：`output/account-entry-20261029/X/A01-handoff-20261030/report.md`）。
 
 ## 2026-10-30 AE-B01-R1 本地接收
 
 - 范围：`AE-B01-IMPL-20261030` R1两文件增量；X只读复验，不修改B产品/测试源码。首轮receipt 10/10、implementation 27/27与R1 manifest 28/28全部字节/SHA匹配。
 - 变更链：R1只改`cloudfunctions/authAccount/lib/device-grant.js`（26296B/`ba1cf5da…`）和`tools/local-test/account-entry-20261029/run-identity-backend.cjs`（22123B/`876c2a54…`）；生命周期runner保持29654B/`2e09e62e…`，`index.js/onboarding.js`不变。X00基线无意外漂移，源码集合无缺项/额外项。
-- 独立命令：定向`PASS=10 FAIL=0 CASES=10/10`且AE-ID-07共19 probes；生命周期17/0；context-refresh25/0；R4 onboarding9/0；PowerShell与pwsh各EXIT0/FAIL0/WARN2；`git diff --check`为0。原始日志见[X R1复核logs](../output/account-entry-20261029/X/B01-review-r1-20261030/logs/)。
+- 独立命令：定向`PASS=10 FAIL=0 CASES=10/10`且AE-ID-07共19 probes；生命周期17/0；context-refresh25/0；R4 onboarding9/0；PowerShell与pwsh各EXIT0/FAIL0/WARN2；`git diff --check`为0。原始日志见X R1复核logs（本地未公开证据：`output/account-entry-20261029/X/B01-review-r1-20261030/logs/`）。
 - 阻断关闭：R4/legacy错来源资格歧义统一`UNAUTHORIZED`零写；真实revoked/deleted/missing老板资格统一`DEVICE_GRANT_REVOKED`零写；未取得老板资格仍为`account/activateOwner/reissueRequired`。
-- 结论：`ACCEPTED_LOCAL_B01`，锁`AE-B01-IMPL-20261030`关闭，`activeLocks=[]`，源码/测试写权关闭。AE-ID-04/05客户端部分留给A01；P/W/Android/iPhone/CLOUD/部署/C均NOT_RUN，真实云根因UNKNOWN。[接收报告](../output/account-entry-20261029/X/B01-review-r1-20261030/report.md)、[接收结果](../output/account-entry-20261029/X/B01-review-r1-20261030/acceptance.json)。
+- 结论：`ACCEPTED_LOCAL_B01`，锁`AE-B01-IMPL-20261030`关闭，`activeLocks=[]`，源码/测试写权关闭。AE-ID-04/05客户端部分留给A01；P/W/Android/iPhone/CLOUD/部署/C均NOT_RUN，真实云根因UNKNOWN。接收报告（本地未公开证据：`output/account-entry-20261029/X/B01-review-r1-20261030/report.md`）、接收结果（本地未公开证据：`output/account-entry-20261029/X/B01-review-r1-20261030/acceptance.json`）。
 
 ## 2026-10-30 AE-B01 首轮实现 X 复核
 
 - 范围：`AE-B01-IMPL-20261030` 首轮三路径候选；X只读复验，不修改产品/测试源码。
 - 产物：实施manifest 27/27、首次回执manifest 10/10字节/SHA匹配；`device-grant.js`、`run-identity-backend.cjs`、`run-account-lifecycle.js`均在准确写集，`index.js/onboarding.js`保持原SHA。基线无意外漂移，源码集合无缺项/额外项。
-- 独立命令：定向`PASS=10 FAIL=0`；生命周期`17/0`；context-refresh`25/0`；R4 onboarding`9/0`；PowerShell与pwsh各`EXIT0/FAIL0/WARN2`；`git diff --check`为0。命令与原始stdout/stderr/exit见[X复核test-results](../output/account-entry-20261029/X/B01-review-20261030/test-results.json)及`logs/`。
+- 独立命令：定向`PASS=10 FAIL=0`；生命周期`17/0`；context-refresh`25/0`；R4 onboarding`9/0`；PowerShell与pwsh各`EXIT0/FAIL0/WARN2`；`git diff --check`为0。命令与原始stdout/stderr/exit见X复核test-results（本地未公开证据：`output/account-entry-20261029/X/B01-review-20261030/test-results.json`）及`logs/`。
 - 阻断探针：错误来源+多资格候选返回`CONTEXT_SCOPE_MISSING`而非冻结的`UNAUTHORIZED`（零写）；真实active老板 entitlement改为revoked后切老板仍返回code0/`needsActivation`/`identityResume.synchronized`，并写accounts/sessions/grant。AE-ID-07因此未通过。
-- 结论：`REWORK_REQUIRED`，B01不接收、不关锁；[X报告](../output/account-entry-20261029/X/B01-review-20261030/report.md)、[findings](../output/account-entry-20261029/X/B01-review-20261030/findings.json)、[B01-R1](../output/account-entry-20261029/X/B01-review-20261030/B01-R1.md)。A01/B02、W/Android/iPhone/CLOUD/部署/C均未执行。
+- 结论：`REWORK_REQUIRED`，B01不接收、不关锁；X报告（本地未公开证据：`output/account-entry-20261029/X/B01-review-20261030/report.md`）、findings（本地未公开证据：`output/account-entry-20261029/X/B01-review-20261030/findings.json`）、B01-R1（本地未公开证据：`output/account-entry-20261029/X/B01-review-20261030/B01-R1.md`）。A01/B02、W/Android/iPhone/CLOUD/部署/C均未执行。
 
 ## 2026-10-29 AE-X00 规范与交接核对
 
 - 范围：[新六包计划](../tasks/account-entry-20261029/README.md)及本轮X00规范/证据/治理；源码与产品测试零修改，产品用例零执行。
 - `node output/account-entry-20261029/X/X00/capture-baseline.cjs`：PASS_BASELINE_ONLY，156上游候选MATCH，494源码/测试/配置记录，8份保护输入；源摘要`ed190d94b3a62d9f9f69a7be4d450bd75b4e318c7b59e01e4b2040c149b8388d`。
 - `node output/account-entry-20261029/X/X00/build-taskbooks.cjs`：6任务包、51候选产品/测试路径、13拟新增路径、54案定义，未创建产品测试。
-- 文档/指纹校验、双PowerShell和git diff检查的实际命令/起止时间/原始stdout/stderr/exit见[X00报告](../output/account-entry-20261029/X/X00/report.md)、[命令记录](../output/account-entry-20261029/X/X00/commands.json)及[后续检查记录](../output/account-entry-20261029/X/X00/commands-retry.json)。首轮两PowerShell在60秒文档引用扫描处被包装器截断，原日志保留，不能记为通过；180秒有界重跑另存。
+- 文档/指纹校验、双PowerShell和git diff检查的实际命令/起止时间/原始stdout/stderr/exit见X00报告（本地未公开证据：`output/account-entry-20261029/X/X00/report.md`）、命令记录（本地未公开证据：`output/account-entry-20261029/X/X00/commands.json`）及后续检查记录（本地未公开证据：`output/account-entry-20261029/X/X00/commands-retry.json`）。首轮两PowerShell在60秒文档引用扫描处被包装器截断，原日志保留，不能记为通过；180秒有界重跑另存。
 - 当前54产品案L/P/W/Android/iPhone/CLOUD/C均NOT_RUN。手机截图为用户反馈，未采设备版本，云根因UNKNOWN；没有云调用、短信、部署、预览生成、账号写或Git提交。旧C仍停止且未接收，文档核对不等于独审或产品验收。
 
 ## 2026-10-29 获明确上传授权后生成微信预览码
 
-官方cli.bat preview --project当前仓库 --qr-format image --qr-output output/audit-fix-20261025/X/preview-20261029/preview.jpg --info-output output/audit-fix-20261025/X/preview-20261029/preview-info.json：EXIT0、√ preview，包1067472B；二维码47135B/SHA256 9fc2264b5b08aee7ffb1dff8a96f6d169bea91fb2bfefe49fa01c7633a22e19c。246前端文件/155候选无漂移；[原输出与成功记录](../output/audit-fix-20261025/X/preview-20261029/authorized-report.md)。只完成预览上传与码生成，实际扫码、W/D、正式发布未验；旧审批拒绝保留为历史。
+官方cli.bat preview --project当前仓库 --qr-format image --qr-output output/audit-fix-20261025/X/preview-20261029/preview.jpg --info-output output/audit-fix-20261025/X/preview-20261029/preview-info.json：EXIT0、√ preview，包1067472B；二维码47135B/SHA256 9fc2264b5b08aee7ffb1dff8a96f6d169bea91fb2bfefe49fa01c7633a22e19c。246前端文件/155候选无漂移；原输出与成功记录（本地未公开证据：`output/audit-fix-20261025/X/preview-20261029/authorized-report.md`）。只完成预览上传与码生成，实际扫码、W/D、正式发布未验；旧审批拒绝保留为历史。
 
 ## 2026-10-29 预览码生成被自动审批阻断
 
-前端246文件与155联合候选核对通过。官方preview命令第一次审批超时、一次允许重试后因缺少向微信预览服务上传当前源码的明确授权被拒绝；进程均未创建，未上传/未生成二维码。[记录](../output/audit-fix-20261025/X/preview-20261029/report.md)。待用户明确上传授权后继续；未绕过，未改源码。
+前端246文件与155联合候选核对通过。官方preview命令第一次审批超时、一次允许重试后因缺少向微信预览服务上传当前源码的明确授权被拒绝；进程均未创建，未上传/未生成二维码。记录（本地未公开证据：`output/audit-fix-20261025/X/preview-20261029/report.md`）。待用户明确上传授权后继续；未绕过，未改源码。
 
 ## 2026-10-29 AF-X02双云函数部署与云回读
 
@@ -658,29 +673,29 @@ node output/audit-fix-20261025/X/X02/prepare.cjs：冻结当前152源及本地�
 
 实证：七探针均无模块行为/反例，pagination含失败仍EXIT0；50步无作者变更/订单逐步引用，41问题无sourceRefs/当前证据定位；原owner-sync日志为28/0+31/0+15/0。A02 nested Node与A03 Chrome EPERM保留环境BLOCKED，原日志不改；不是独审已完成。
 
-签[补审令](../output/audit-fix-20261025/X/C01-review-receive-20261029/review-r1-order.md)，只新写C/review-r1、保留activeReviews，activeLocks=[]；本轮修改治理4份，源码/现有测试/旧C证据不改。结论BLOCKED_REVIEW_REWORK_REQUIRED，不接收CONDITIONAL、不进X02。后续当前核验器及git diff --check的命令/原输出见本目录logs和verification-command.json；未部署/提交/真实云/设备/短信/外发。
+签补审令（本地未公开证据：`output/audit-fix-20261025/X/C01-review-receive-20261029/review-r1-order.md`），只新写C/review-r1、保留activeReviews，activeLocks=[]；本轮修改治理4份，源码/现有测试/旧C证据不改。结论BLOCKED_REVIEW_REWORK_REQUIRED，不接收CONDITIONAL、不进X02。后续当前核验器及git diff --check的命令/原输出见本目录logs和verification-command.json；未部署/提交/真实云/设备/短信/外发。
 
 ## 2026-10-28 C01 R2核对与正式审查授权
 
 命令：node output/audit-fix-20261025/X/C01-start-20261028/issue-order.cjs。核R2 14件证据、152源、43历史记录/36路径及逐步字节SHA；23任务、9479保护项和X22证据匹配。X新跑前轮verify-current.cjs EXIT0/PASS_DOC_INTEGRITY_ONLY/9676记录，原日志在logs。发现R2引用X治理changed-files、只有1源码/18证据行、旧FAIL/层标记错误；未把DOC判全过。
 
-签[start.md](../output/audit-fix-20261025/X/C01-start-20261028/start.md)：缺口转正式C审S0必核，13直接命令+1重定位A03与7独立探针；X本轮未执行产品套件/C审。登记activeReviews，activeLocks=[]，仅证据/本地隔离L/P。治理改动4份，源码/测试/旧三轮回执未改；真实云/微信/设备/短信/部署/Git及正式C结果NOT_RUN。git diff --check结果在logs。
+签start.md（本地未公开证据：`output/audit-fix-20261025/X/C01-start-20261028/start.md`）：缺口转正式C审S0必核，13直接命令+1重定位A03与7独立探针；X本轮未执行产品套件/C审。登记activeReviews，activeLocks=[]，仅证据/本地隔离L/P。治理改动4份，源码/测试/旧三轮回执未改；真实云/微信/设备/短信/部署/Git及正式C结果NOT_RUN。git diff --check结果在logs。
 
 ## 2026-10-28 C01 R1回执复核
 
 命令：node output/audit-fix-20261025/X/C01-receive-r1-20261028/review-and-issue.cjs。13件R1证据、152源、原receipt11件、23任务与9441保护记录核验匹配；逐条43记录当前SHA匹配、36路径。X新跑上一轮verify-current.cjs EXIT0/PASS_DOC_INTEGRITY_ONLY/9639记录，原stdout/stderr/exit在logs。DOC-04日志通过；授权链43字节null、41行无具名L/P/W/D/CLOUD状态、非完整命令及冻结目录探针仍需补正。
 
-结果[findings.json](../output/audit-fix-20261025/X/C01-receive-r1-20261028/findings.json)、[result.json](../output/audit-fix-20261025/X/C01-receive-r1-20261028/result.json)，只签receipt-r2补正，不签正式审查令。git diff --check结果在logs；源码/测试/ownership/原两轮C证据零改动。正式C01与P/W/D/CLOUD、部署/Git未执行。
+结果findings.json（本地未公开证据：`output/audit-fix-20261025/X/C01-receive-r1-20261028/findings.json`）、result.json（本地未公开证据：`output/audit-fix-20261025/X/C01-receive-r1-20261028/result.json`），只签receipt-r2补正，不签正式审查令。git diff --check结果在logs；源码/测试/ownership/原两轮C证据零改动。正式C01与P/W/D/CLOUD、部署/Git未执行。
 
 ## 2026-10-28 C01首次回执X复核与补正
 
 命令：node output/audit-fix-20261025/X/C01-receive-20261028/prepare-rework.cjs。核11件C证据、152源、24依赖、23任务、4治理/ownership、9410原保护项与X18证据；新执行只读verify-handoff.cjs EXIT0/PASS_DOC_ONLY/9603记录，stdout/stderr/exit及命令时间见本目录。lineage统计43历史记录/36路径，C填写0；41个issue证据占位，方案分页/重试口径有误。证据内容结果RECEIPT_REWORK_REQUIRED，不是C通过。
 
-[X报告](../output/audit-fix-20261025/X/C01-receive-20261028/report.md)、[实际核验](../output/audit-fix-20261025/X/C01-receive-20261028/result.json)、[补正令](../output/audit-fix-20261025/X/C01-receive-20261028/receipt-r1-order.md)。X只更新docs/76/77/80；源码/测试/ownership和原receipt不变。git diff --check原日志在logs。AF-C01四正式用例L/P/W/D/CLOUD/C仍NOT_RUN；无正式独审、浏览器/微信/设备/云/短信/部署/Git。
+X报告（本地未公开证据：`output/audit-fix-20261025/X/C01-receive-20261028/report.md`）、实际核验（本地未公开证据：`output/audit-fix-20261025/X/C01-receive-20261028/result.json`）、补正令（本地未公开证据：`output/audit-fix-20261025/X/C01-receive-20261028/receipt-r1-order.md`）。X只更新docs/76/77/80；源码/测试/ownership和原receipt不变。git diff --check原日志在logs。AF-C01四正式用例L/P/W/D/CLOUD/C仍NOT_RUN；无正式独审、浏览器/微信/设备/云/短信/部署/Git。
 
 ## 2026-10-28 C01只读交接制作核验
 
-命令：node output/audit-fix-20261025/X/C01-handoff-20261028/prepare.cjs。读取并核验8包接收件、152当前源、前次X65证据、B03作者76证据、23任务指纹与保护表；结果见[result.json](../output/audit-fix-20261025/X/C01-handoff-20261028/result.json)。仅新建X本次交接证据并更新docs/76、77、80；ownership、源码/测试及所有旧证据未改。git diff --check的stdout/stderr/exit在本目录logs。
+命令：node output/audit-fix-20261025/X/C01-handoff-20261028/prepare.cjs。读取并核验8包接收件、152当前源、前次X65证据、B03作者76证据、23任务指纹与保护表；结果见result.json（本地未公开证据：`output/audit-fix-20261025/X/C01-handoff-20261028/result.json`）。仅新建X本次交接证据并更新docs/76、77、80；ownership、源码/测试及所有旧证据未改。git diff --check的stdout/stderr/exit在本目录logs。
 
 C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/verify-handoff.cjs；它仅输出DOC完整性结果，不执行产品模块。本轮未重跑功能/回归用例，AF-C01-01至04正式L/P/W/D/CLOUD/C均NOT_RUN；未启动独立C、浏览器/微信/设备/云/短信/部署/Git或自动派发。
 
@@ -690,65 +705,65 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 
 命令：node output/audit-fix-20261025/X/B03-receive-20261027/mutation-controls.cjs。包装器EXIT0；4组只在内存破坏的子进程均EXIT1，预期断言失败被检测，磁盘源码SHA不变。原28/31/15计数与反例分列。
 
-命令：node output/audit-fix-20261025/X/B03-receive-20261027/close-local.cjs。完整性与关锁结果见[closure-result.json](../output/audit-fix-20261025/X/B03-receive-20261027/closure-result.json)，接收报告见[report.md](../output/audit-fix-20261025/X/B03-receive-20261027/report.md)，全部命令/原stdout/stderr见本目录。76证据、152候选、151上游、61回执与47前次X证据核验一致；X只更新4治理文件，源码/测试改动0。activeLocks=[]；三AF项仅L PASS。P/W/D/CLOUD/C、真实配置/SDK/部署/短信/设备/Git均NOT_RUN；F01、A07/P02保持OPEN，C01未启动。
+命令：node output/audit-fix-20261025/X/B03-receive-20261027/close-local.cjs。完整性与关锁结果见closure-result.json（本地未公开证据：`output/audit-fix-20261025/X/B03-receive-20261027/closure-result.json`），接收报告见report.md（本地未公开证据：`output/audit-fix-20261025/X/B03-receive-20261027/report.md`），全部命令/原stdout/stderr见本目录。76证据、152候选、151上游、61回执与47前次X证据核验一致；X只更新4治理文件，源码/测试改动0。activeLocks=[]；三AF项仅L PASS。P/W/D/CLOUD/C、真实配置/SDK/部署/短信/设备/Git均NOT_RUN；F01、A07/P02保持OPEN，C01未启动。
 
 ## 2026-10-27 X核AF-B03首次回执并签单测试路径令
 
-- `node output/audit-fix-20261025/X/B03-start-20261027/verify-receipt.cjs` EXIT0：报告6089B/SHA、61证据、151上游、10输入、23任务、18交接证据、9185保护项匹配；四份B误覆盖历史证据逐项与事前SHA一致，事故副本保留。[核验](../output/audit-fix-20261025/X/B03-start-20261027/receipt-verification.json)。
-- 原runner27/1 EXIT1；原样安全观测27/1/UNAUTHORIZED无data；仅合成来源内存覆层28/0 EXIT0。来源诊断70/0含55拒绝+15合法/helper/兼容对照；观察器add/链式update覆盖不全，正式实施补齐，不将此计数冒充全写面零尝试证明。[重放](../output/audit-fix-20261025/X/B03-start-20261027/replay-results.json)、[边界](../output/audit-fix-20261025/X/B03-start-20261027/source-boundary-review.json)。
+- `node output/audit-fix-20261025/X/B03-start-20261027/verify-receipt.cjs` EXIT0：报告6089B/SHA、61证据、151上游、10输入、23任务、18交接证据、9185保护项匹配；四份B误覆盖历史证据逐项与事前SHA一致，事故副本保留。核验（本地未公开证据：`output/audit-fix-20261025/X/B03-start-20261027/receipt-verification.json`）。
+- 原runner27/1 EXIT1；原样安全观测27/1/UNAUTHORIZED无data；仅合成来源内存覆层28/0 EXIT0。来源诊断70/0含55拒绝+15合法/helper/兼容对照；观察器add/链式update覆盖不全，正式实施补齐，不将此计数冒充全写面零尝试证明。重放（本地未公开证据：`output/audit-fix-20261025/X/B03-start-20261027/replay-results.json`）、边界（本地未公开证据：`output/audit-fix-20261025/X/B03-start-20261027/source-boundary-review.json`）。
 - 相关未改套件：B01 7/0（86读0写）、R4-entry-auth12/0、R4-security-state74/0（99读0写），均EXIT0。旧wechatLogin非空错配2次写、旧switchIdentity错配4次写仅合成内存对照，真实可达性未验。
-- `node output/audit-fix-20261025/X/B03-start-20261027/issue-order.cjs`：只改四统筹文件，产品/测试写0；打开单runner本地测试锁，正式AF-B03-01至03 NOT_RUN。双PS实施后检查、本轮P/W/D/CLOUD/C及部署/迁移/短信/Git未执行；diff-check EXIT0，无自动派发。旧verify-plan14/1原记录保留，不重新运行或改写。[签令](../output/audit-fix-20261025/X/B03-start-20261027/issue-result.json)。
+- `node output/audit-fix-20261025/X/B03-start-20261027/issue-order.cjs`：只改四统筹文件，产品/测试写0；打开单runner本地测试锁，正式AF-B03-01至03 NOT_RUN。双PS实施后检查、本轮P/W/D/CLOUD/C及部署/迁移/短信/Git未执行；diff-check EXIT0，无自动派发。旧verify-plan14/1原记录保留，不重新运行或改写。签令（本地未公开证据：`output/audit-fix-20261025/X/B03-start-20261027/issue-result.json`）。
 
 ## 2026-10-27 X准备AF-B03首次只读交接
 
 - `node output/audit-fix-20261025/X/B03-handoff-20261027/prepare.cjs`：核B01三源、A07 151联合源、前次X65证据、23任务及当前治理指纹；保存目标和只读认证模块/SDK前像。
-- `node tools/local-test/jade-v2/run-owner-sync.js` EXIT1，27PASS/1FAIL/28，失败`real auth module sees owner; rollback revokes existing owner context: Cannot read properties of undefined (reading identities)`（准确原字符串见日志）；真实模块在合成SDK内执行，无真实云。[基线结果](../output/audit-fix-20261025/X/B03-handoff-20261027/baseline-run.json)。
-- 仅写本X交接证据与docs/76、77、80三份统筹文档；产品/测试/ownership变更0，activeLocks=[]，diff-check EXIT0。AF-B03-01至03仍NOT_RUN；本次原runner不是修复验收。W/P/D/CLOUD/C、部署/上传/短信/Git未执行，无自动派发。[制作核验](../output/audit-fix-20261025/X/B03-handoff-20261027/result.json)。
+- `node tools/local-test/jade-v2/run-owner-sync.js` EXIT1，27PASS/1FAIL/28，失败`real auth module sees owner; rollback revokes existing owner context: Cannot read properties of undefined (reading identities)`（准确原字符串见日志）；真实模块在合成SDK内执行，无真实云。基线结果（本地未公开证据：`output/audit-fix-20261025/X/B03-handoff-20261027/baseline-run.json`）。
+- 仅写本X交接证据与docs/76、77、80三份统筹文档；产品/测试/ownership变更0，activeLocks=[]，diff-check EXIT0。AF-B03-01至03仍NOT_RUN；本次原runner不是修复验收。W/P/D/CLOUD/C、部署/上传/短信/Git未执行，无自动派发。制作核验（本地未公开证据：`output/audit-fix-20261025/X/B03-handoff-20261027/result.json`）。
 
 ## 2026-10-27 X接收AF-A07-P01-R1并关闭本地锁
 
-- `node output/audit-fix-20261025/X/A07-receive-r1-20261027/verify-and-replay.cjs --summarize-existing` EXIT0（首次汇总因note日志格式解析EXIT1，12子命令全部EXIT0，原日志未重跑或改写）：作者报告4860B/SHA匹配，61证据/151联合源/150冻结源/3测试/39回执/222首次实施/前次X119证据/9056保护记录/23任务指纹通过。重建五属性后像和移除还原均逐字节相等。[核验](../output/audit-fix-20261025/X/A07-receive-r1-20261027/artifact-verification.json)。
-- 冻结runner读取真实修复工作区：jade-user112/0、settings12/0（NOT_RUN0）、note17/0，原141个ID全执行；A02 12/0、A05 4/0、R4 entry40/0、profile66/0、Pages201/0，八套464/0。双PS各EXIT0/FAIL0/WARN2、diff-check EXIT0。[原日志索引](../output/audit-fix-20261025/X/A07-receive-r1-20261027/test-results.json)。
-- 本目录`negative.cjs`仅重定位作者脚本，实际模板PASS，依次去掉五名称均由冻结实际oracle拒绝并指明字段；产品/测试写入0。上阶段29反例本轮未重跑，原证据与runner零漂移。[负例](../output/audit-fix-20261025/X/A07-receive-r1-20261027/negative-results.json)。
-- `node output/audit-fix-20261025/X/A07-receive-r1-20261027/close-local.cjs`：仅改四份统筹文件，A07标LOCAL_ACCEPTED_FROZEN、activeLocks=[]、本地产品/测试写权关闭；151源及作者旧证据保护核验，diff-check EXIT0。AF-A07-01/02/03 L PASS；P/W/D/CLOUD/C、原生读屏、部署/上传/短信/Git未验，P02真实其他路径可达性仍OPEN；未执行X02全量回归、未开B03/C01、未自动派发。[关锁](../output/audit-fix-20261025/X/A07-receive-r1-20261027/closure-result.json)。
+- `node output/audit-fix-20261025/X/A07-receive-r1-20261027/verify-and-replay.cjs --summarize-existing` EXIT0（首次汇总因note日志格式解析EXIT1，12子命令全部EXIT0，原日志未重跑或改写）：作者报告4860B/SHA匹配，61证据/151联合源/150冻结源/3测试/39回执/222首次实施/前次X119证据/9056保护记录/23任务指纹通过。重建五属性后像和移除还原均逐字节相等。核验（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-r1-20261027/artifact-verification.json`）。
+- 冻结runner读取真实修复工作区：jade-user112/0、settings12/0（NOT_RUN0）、note17/0，原141个ID全执行；A02 12/0、A05 4/0、R4 entry40/0、profile66/0、Pages201/0，八套464/0。双PS各EXIT0/FAIL0/WARN2、diff-check EXIT0。原日志索引（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-r1-20261027/test-results.json`）。
+- 本目录`negative.cjs`仅重定位作者脚本，实际模板PASS，依次去掉五名称均由冻结实际oracle拒绝并指明字段；产品/测试写入0。上阶段29反例本轮未重跑，原证据与runner零漂移。负例（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-r1-20261027/negative-results.json`）。
+- `node output/audit-fix-20261025/X/A07-receive-r1-20261027/close-local.cjs`：仅改四份统筹文件，A07标LOCAL_ACCEPTED_FROZEN、activeLocks=[]、本地产品/测试写权关闭；151源及作者旧证据保护核验，diff-check EXIT0。AF-A07-01/02/03 L PASS；P/W/D/CLOUD/C、原生读屏、部署/上传/短信/Git未验，P02真实其他路径可达性仍OPEN；未执行X02全量回归、未开B03/C01、未自动派发。关锁（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-r1-20261027/closure-result.json`）。
 
 ## 2026-10-27 X复验AF-A07实施候选并签P01单文件令
 
-- `node output/audit-fix-20261025/X/A07-receive-20261027/verify-and-replay.cjs` EXIT0：222证据、150联合源、147冻结上游、39回执、8667保护记录、23任务文件及前次X证据核验通过；X产品/测试写入0。[核验](../output/audit-fix-20261025/X/A07-receive-20261027/artifact-verification.json)。
-- 原三runner：jade-user111/1 EXIT1（仅JU-61）、settings12/0 NOT_RUN0、note17/0；原141个ID全部执行140/1。A02 12/0、A05 4/0、R4-entry40/0、R4-profile66/0、Pages201/0；八套463/1。双PS各EXIT0/FAIL0/WARN2、diff-check EXIT0。[日志索引](../output/audit-fix-20261025/X/A07-receive-20261027/test-results.json)。
-- 回调对照122未迁移函数保持；13负例进程32控制检查，29破坏被实际断言拒绝。JU52实际onBack→reLaunch导航卸载后认证新账号的具名L路径通过；直接API切号仍留活页旧私有字段，实际其他路径可达性NOT_RUN。[负例](../output/audit-fix-20261025/X/A07-receive-20261027/negative-results.json)、[生命周期](../output/audit-fix-20261025/X/A07-receive-20261027/lifecycle-evidence.json)。
-- `node output/audit-fix-20261025/X/A07-receive-20261027/p01-counterfactual.cjs` EXIT0：仅内存读覆层加五辅助名称，jade-user112/0；逐一去名5次被实际oracle拒绝。实际产品仍原2785B/111过1失败，未实施。[覆层诊断](../output/audit-fix-20261025/X/A07-receive-20261027/p01-counterfactual.json)。
-- `node output/audit-fix-20261025/X/A07-receive-20261027/issue-rework.cjs`：原锁改ACTIVE_LOCAL_PRODUCT_REWORK，仅一个WXML产品路径，三测试冻结；X只更新四份统筹文件。AF-A07-01当前L FAIL，02/03 L PASS；最终FAIL0未豁免，未最终接收/关锁。P、W/原生读屏、D、真实云/容量、独立C、部署/上传/短信/Git均NOT_RUN，无自动派发。[签令核验](../output/audit-fix-20261025/X/A07-receive-20261027/issue-result.json)。
+- `node output/audit-fix-20261025/X/A07-receive-20261027/verify-and-replay.cjs` EXIT0：222证据、150联合源、147冻结上游、39回执、8667保护记录、23任务文件及前次X证据核验通过；X产品/测试写入0。核验（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-20261027/artifact-verification.json`）。
+- 原三runner：jade-user111/1 EXIT1（仅JU-61）、settings12/0 NOT_RUN0、note17/0；原141个ID全部执行140/1。A02 12/0、A05 4/0、R4-entry40/0、R4-profile66/0、Pages201/0；八套463/1。双PS各EXIT0/FAIL0/WARN2、diff-check EXIT0。日志索引（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-20261027/test-results.json`）。
+- 回调对照122未迁移函数保持；13负例进程32控制检查，29破坏被实际断言拒绝。JU52实际onBack→reLaunch导航卸载后认证新账号的具名L路径通过；直接API切号仍留活页旧私有字段，实际其他路径可达性NOT_RUN。负例（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-20261027/negative-results.json`）、生命周期（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-20261027/lifecycle-evidence.json`）。
+- `node output/audit-fix-20261025/X/A07-receive-20261027/p01-counterfactual.cjs` EXIT0：仅内存读覆层加五辅助名称，jade-user112/0；逐一去名5次被实际oracle拒绝。实际产品仍原2785B/111过1失败，未实施。覆层诊断（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-20261027/p01-counterfactual.json`）。
+- `node output/audit-fix-20261025/X/A07-receive-20261027/issue-rework.cjs`：原锁改ACTIVE_LOCAL_PRODUCT_REWORK，仅一个WXML产品路径，三测试冻结；X只更新四份统筹文件。AF-A07-01当前L FAIL，02/03 L PASS；最终FAIL0未豁免，未最终接收/关锁。P、W/原生读屏、D、真实云/容量、独立C、部署/上传/短信/Git均NOT_RUN，无自动派发。签令核验（本地未公开证据：`output/audit-fix-20261025/X/A07-receive-20261027/issue-result.json`）。
 
 ## 2026-10-27 X核AF-A07首次回执并签三测试路径令
 
-- `node output/audit-fix-20261025/X/A07-start-20261027/verify-receipt.cjs` EXIT0：report7320B/SHA匹配，39证据、42输入、152候选、23任务、147有效源、8630保护记录全部匹配，源码/测试变更0。[核验](../output/audit-fix-20261025/X/A07-start-20261027/receipt-verification.json)。
-- 原runner：jade-user100PASS/12FAIL/总112 EXIT1；settings0PASS/1FAIL/11NOT_RUN EXIT1，VIS-14后reset中止无SUMMARY；note16/1 EXIT1。只读重定位settings诊断6/6/12全到达 EXIT1；AUTH04单例0/1 EXIT1；品牌当前模块及五负例预期拒绝 EXIT0。[原日志索引](../output/audit-fix-20261025/X/A07-start-20261027/replay-results.json)。
-- `node output/audit-fix-20261025/X/A07-start-20261027/onboarding-diagnostic.cjs` EXIT0：五输入disabled存在但显式名称关联0；真实页面/session模块中活页认证另一隔离账号，session草稿null但旧页loaded及私有表单仍保留。未模拟实际导航销毁/未保存/无真实云，不能证明真实可达泄漏。[诊断](../output/audit-fix-20261025/X/A07-start-20261027/onboarding-diagnostic.json)。
+- `node output/audit-fix-20261025/X/A07-start-20261027/verify-receipt.cjs` EXIT0：report7320B/SHA匹配，39证据、42输入、152候选、23任务、147有效源、8630保护记录全部匹配，源码/测试变更0。核验（本地未公开证据：`output/audit-fix-20261025/X/A07-start-20261027/receipt-verification.json`）。
+- 原runner：jade-user100PASS/12FAIL/总112 EXIT1；settings0PASS/1FAIL/11NOT_RUN EXIT1，VIS-14后reset中止无SUMMARY；note16/1 EXIT1。只读重定位settings诊断6/6/12全到达 EXIT1；AUTH04单例0/1 EXIT1；品牌当前模块及五负例预期拒绝 EXIT0。原日志索引（本地未公开证据：`output/audit-fix-20261025/X/A07-start-20261027/replay-results.json`）。
+- `node output/audit-fix-20261025/X/A07-start-20261027/onboarding-diagnostic.cjs` EXIT0：五输入disabled存在但显式名称关联0；真实页面/session模块中活页认证另一隔离账号，session草稿null但旧页loaded及私有表单仍保留。未模拟实际导航销毁/未保存/无真实云，不能证明真实可达泄漏。诊断（本地未公开证据：`output/audit-fix-20261025/X/A07-start-20261027/onboarding-diagnostic.json`）。
 - `node output/audit-fix-20261025/X/A07-start-20261027/issue-order.cjs`：仅签三runner写权；产品/公共harness/后端冻结，JU61/52差异保留并继续其他迁移，最终FAIL0未豁免。X仅更新四份统筹文件，diff-check EXIT0；AF-A07-01至03仍NOT_RUN。W/P/D/CLOUD/C、部署/上传/短信/Git未执行，无自动派发。
 
 ## 2026-10-27 X接收AF-A05并关闭本地锁
 
 - `node output/audit-fix-20261025/X/A05-receive-20261027/verify-and-replay.cjs` EXIT0：7218B报告/40476B清单170项、七路径前后像、147联合源、140冻结上游、20回执、26开工X证据、23任务及2459保护记录匹配。
-- 七套新跑：A05 4/0、customers14/0、note16/1 EXIT1、A01 11/0、A02 12/0、A04 6/0、Pages201/0，合计264/1。双PS各EXIT0/FAIL0/WARN2；diff-check EXIT0。[日志索引](../output/audit-fix-20261025/X/A05-receive-20261027/test-results.json)。
-- `preimage-note.cjs`只读加载A05六前像：16/1 EXIT1，同VIS-01旧品牌JS哈希；`vis01-diagnostic.cjs`仅内存替换该哈希为已接收A04值：17/0 EXIT0，仓库runner未改仍红。`negative-controls.cjs loaded-page-count`使AF-A05-01等失败；`clear-unknown`使AF-A05-03失败；两包装器EXIT0，生产写0。[诊断](../output/audit-fix-20261025/X/A05-receive-20261027/vis01-diagnostic.json)。
+- 七套新跑：A05 4/0、customers14/0、note16/1 EXIT1、A01 11/0、A02 12/0、A04 6/0、Pages201/0，合计264/1。双PS各EXIT0/FAIL0/WARN2；diff-check EXIT0。日志索引（本地未公开证据：`output/audit-fix-20261025/X/A05-receive-20261027/test-results.json`）。
+- `preimage-note.cjs`只读加载A05六前像：16/1 EXIT1，同VIS-01旧品牌JS哈希；`vis01-diagnostic.cjs`仅内存替换该哈希为已接收A04值：17/0 EXIT0，仓库runner未改仍红。`negative-controls.cjs loaded-page-count`使AF-A05-01等失败；`clear-unknown`使AF-A05-03失败；两包装器EXIT0，生产写0。诊断（本地未公开证据：`output/audit-fix-20261025/X/A05-receive-20261027/vis01-diagnostic.json`）。
 - 本目录`p-ui.cjs`重定位重放：32场景PASS，16日夜几何/字体对照相同，横溢出0；抽查320夜间待核对与日间范围区。浏览器P不代表微信或设备，作者证据未覆盖。
-- `node output/audit-fix-20261025/X/A05-receive-20261027/accept.cjs`：关闭AF-A05-LOCAL-20261027，activeLocks=[]；七条本包改动/147联合源冻结，仅四份统筹文件更新。VIS-01保留OPEN并阻止全回归收口；A07仅只读交接，未开锁。[报告](../output/audit-fix-20261025/X/A05-receive-20261027/report.md)。W/D、云/容量、部署/上传/短信/Git及独立C均NOT_RUN。
+- `node output/audit-fix-20261025/X/A05-receive-20261027/accept.cjs`：关闭AF-A05-LOCAL-20261027，activeLocks=[]；七条本包改动/147联合源冻结，仅四份统筹文件更新。VIS-01保留OPEN并阻止全回归收口；A07仅只读交接，未开锁。报告（本地未公开证据：`output/audit-fix-20261025/X/A05-receive-20261027/report.md`）。W/D、云/容量、部署/上传/短信/Git及独立C均NOT_RUN。
 
 ## 2026-10-27 X核AF-A05首次回执并签本地令
 
 - `node output/audit-fix-20261025/X/A05-start-20261027/verify-receipt.cjs` EXIT0/DOC PASS：作者report10444B、manifest7221B/20项及SHA a82cb87b1e4674cf94b34057bf9a43dfc2e39b3890b2695c5f995c0eec00286c一致；7目标=6现存+1待建、5候选、146有效上游、127 A04源/6共享、22输入/23任务文件、2439保护项匹配，意外漂移0。changed-files空、4产品case均NOT_RUN。
-- X逐行核source-evidence并直接阅读create/assign/status/selection、页面恢复/session：源码顺序与I01-I04四项相符；只记DOC，不称运行了签名/越权/幂等反例。[协议取证](../output/audit-fix-20261025/X/A05-start-20261027/protocol-review.json)、[裁定](../output/audit-fix-20261025/X/A05-start-20261027/protocol-decisions.md)。
+- X逐行核source-evidence并直接阅读create/assign/status/selection、页面恢复/session：源码顺序与I01-I04四项相符；只记DOC，不称运行了签名/越权/幂等反例。协议取证（本地未公开证据：`output/audit-fix-20261025/X/A05-start-20261027/protocol-review.json`）、裁定（本地未公开证据：`output/audit-fix-20261025/X/A05-start-20261027/protocol-decisions.md`）。
 - `node output/audit-fix-20261025/X/A05-start-20261027/issue-order.cjs`：签AF-A05-LOCAL-20261027，准确7路径；I01前端互斥、I02现有错误码、I03显式重建/确认、I04未知写失效待核对。只有本地源码与隔离验证权限；A05产品用例、真实云、容量、W/D、部署、Git和独立C未运行。
-- X仅更改docs76/77/80与ownership；源码/测试变化0，diff-check EXIT0。[实施令](../output/audit-fix-20261025/X/A05-start-20261027/start.md)、[报告](../output/audit-fix-20261025/X/A05-start-20261027/report.md)。原回执及上游/历史证据原字节保留，未自动派发。
+- X仅更改docs76/77/80与ownership；源码/测试变化0，diff-check EXIT0。实施令（本地未公开证据：`output/audit-fix-20261025/X/A05-start-20261027/start.md`）、报告（本地未公开证据：`output/audit-fix-20261025/X/A05-start-20261027/report.md`）。原回执及上游/历史证据原字节保留，未自动派发。
 
 ## 2026-10-27 X接收AF-A04-R1并关闭写锁
 
 - `node output/audit-fix-20261025/X/A04-receive-r1-20261027/verify-and-replay.cjs` EXIT0：7926B作者报告、133194B/336项清单及SHA匹配；127候选、125冻结源、485首次证据、21条receipt、118前次X证据及1761非目标保护项无漂移。CSS原69737B前缀保留；runner原六例与其余内容逐字不变。
-- X新执行A04 6/0、foundation54/0、statistics14/0、interaction8/0、A02 12/0、R3 6/0、Pages201/0，共301/0；双PS各EXIT0/FAIL0/WARN2，diff-check EXIT0。[命令及日志索引](../output/audit-fix-20261025/X/A04-receive-r1-20261027/test-results.json)。
+- X新执行A04 6/0、foundation54/0、statistics14/0、interaction8/0、A02 12/0、R3 6/0、Pages201/0，共301/0；双PS各EXIT0/FAIL0/WARN2，diff-check EXIT0。命令及日志索引（本地未公开证据：`output/audit-fix-20261025/X/A04-receive-r1-20261027/test-results.json`）。
 - 本目录negative-controls.cjs两种内存反例各使真实runner5/1，仅AF-A04-01失败，包装器均EXIT0；未改仓库。pressed-probe.cjs EXIT0：32独立主操作+16对照+8真实books=56场景三态，最低对比度6.3552:1、夜间books按下7.9889:1，尺寸/字体不变，16组禁用前后不变。customer-probe.cjs EXIT0：8组合法customer模式、客户页签唯一选中、无横溢出。
 - 探针仅复制重定位到本X目录，作者原证据和前次FAIL日志未改。前次36页等P证据沿用，不计入本轮新跑；P不代表微信原生触摸/系统前景/设备。
-- `node output/audit-fix-20261025/X/A04-receive-r1-20261027/accept.cjs`冻结127路径、关闭AF-A04-LOCAL-20261026，activeLocks=[]；A05仅7路径首次只读交接，未派发/未开锁。[报告](../output/audit-fix-20261025/X/A04-receive-r1-20261027/report.md)、[候选](../output/audit-fix-20261025/X/A04-receive-r1-20261027/candidate.json)。W/D、真实云、部署、短信、上传、Git及独立C均NOT_RUN。
+- `node output/audit-fix-20261025/X/A04-receive-r1-20261027/accept.cjs`冻结127路径、关闭AF-A04-LOCAL-20261026，activeLocks=[]；A05仅7路径首次只读交接，未派发/未开锁。报告（本地未公开证据：`output/audit-fix-20261025/X/A04-receive-r1-20261027/report.md`）、候选（本地未公开证据：`output/audit-fix-20261025/X/A04-receive-r1-20261027/candidate.json`）。W/D、真实云、部署、短信、上传、Git及独立C均NOT_RUN。
 
 ## 2026-10-26 X复核AF-A04并签窄范围返修
 
@@ -757,20 +772,20 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - `node output/audit-fix-20261025/X/A04-receive-20261026/probe-books-pressed.cjs`：真实books模板转换P中夜间新建账本按下文字/背景均#102A20；日间正常，原始数值及截图保留。
 - `node output/audit-fix-20261025/X/A04-receive-20261026/probe-pressed-contract.cjs` 最终标准模式EXIT1：前像/当前×日夜×3控件12场景，10 PASS/2 FAIL，仅当前夜间独立jade-primary-btn/jade-order-primary失败且active=true。日志pressed-contract-standard.*；早先探针参数错误/quirks模式记录不删、不作为正式结论。
 - `node output/audit-fix-20261025/X/A04-receive-20261026/probe-customer-fixture.cjs` EXIT0：仅X证据夹具从错误customers改为页面modeCustomer=customer，8组四宽日夜唯一选中客户页签，横溢出0、绘图不变；未改产品。
-- `node output/audit-fix-20261025/X/A04-receive-20261026/issue-rework.cjs`：签A04-R1，锁ACTIVE_LOCAL_REWORK，仅styles/jade.wxss与run-a04.js可写，125候选/485首次证据/receipt冻结；图表范围按2路由3画面。[报告](../output/audit-fix-20261025/X/A04-receive-20261026/report.md)、[R1令](../output/audit-fix-20261025/X/A04-receive-20261026/A04-R1.md)。W/D、云、部署、上传、短信、独立C、Git均NOT_RUN；A05未开。
+- `node output/audit-fix-20261025/X/A04-receive-20261026/issue-rework.cjs`：签A04-R1，锁ACTIVE_LOCAL_REWORK，仅styles/jade.wxss与run-a04.js可写，125候选/485首次证据/receipt冻结；图表范围按2路由3画面。报告（本地未公开证据：`output/audit-fix-20261025/X/A04-receive-20261026/report.md`）、R1令（本地未公开证据：`output/audit-fix-20261025/X/A04-receive-20261026/A04-R1.md`）。W/D、云、部署、上传、短信、独立C、Git均NOT_RUN；A05未开。
 
 ## 2026-10-26 X核AF-A04首次回执并签本地令
 
 - `node output/audit-fix-20261025/X/A04-start-20261026/verify-receipt.cjs` EXIT0/DOC PASS：report7153B/SHA fa029726a097f2278f3bc9d11dc3f875f2979f7e5ee59f288eceb70605afe60d，manifest6861B；19证据/19输入、4上游候选、52有效上游、20条A03源和13共享路径一致。127目标=125现存+2待建，1122保护项漂移0，23任务文件一致。
 - app.json与42路线矩阵逐条匹配：36当前+6兼容，25未绑定+11已绑定；12组件36路径在白名单。六caseId所有产品层NOT_RUN，changed-files为空；X未跑A04产品用例、未改生产/测试源码。
-- `node output/audit-fix-20261025/X/A04-start-20261026/issue-order.cjs`签AF-A04-LOCAL-20261026，仅127条本地主题/显示/新runner，A直接进入L/P实现。P须真实样式/模板且按宽换算rpx；系统前景/键盘/原生触摸/设备W/D缺证保留。无云、部署、上传、短信、Git或C，未自动派发。[实施令](../output/audit-fix-20261025/X/A04-start-20261026/start.md)、[前像](../output/audit-fix-20261025/X/A04-start-20261026/baseline.json)、[报告](../output/audit-fix-20261025/X/A04-start-20261026/report.md)。
+- `node output/audit-fix-20261025/X/A04-start-20261026/issue-order.cjs`签AF-A04-LOCAL-20261026，仅127条本地主题/显示/新runner，A直接进入L/P实现。P须真实样式/模板且按宽换算rpx；系统前景/键盘/原生触摸/设备W/D缺证保留。无云、部署、上传、短信、Git或C，未自动派发。实施令（本地未公开证据：`output/audit-fix-20261025/X/A04-start-20261026/start.md`）、前像（本地未公开证据：`output/audit-fix-20261025/X/A04-start-20261026/baseline.json`）、报告（本地未公开证据：`output/audit-fix-20261025/X/A04-start-20261026/report.md`）。
 
 ## 2026-10-26 X接收AF-A03-R1并关闭写锁
 
 - `node output/audit-fix-20261025/X/A03-receive-r1-20261026/verify-and-replay.cjs` EXIT0：4364B报告SHA与40份R1证据一致；原19路径/37首次证据/2回执/65份前次X证据无漂移，787保护项仅1条授权测试变化。逐字证明只替换两条断言，六例、fixture及导出不变。
-- X实际重放R3 6/0、A02 12/0，共18/0；缺失说明真实runner 4/2、说明放切身份之后5/1，均被负向包装器正确拒绝并EXIT0；git diff --check EXIT0。[原日志及命令](../output/audit-fix-20261025/X/A03-receive-r1-20261026/test-results.json)。
+- X实际重放R3 6/0、A02 12/0，共18/0；缺失说明真实runner 4/2、说明放切身份之后5/1，均被负向包装器正确拒绝并EXIT0；git diff --check EXIT0。原日志及命令（本地未公开证据：`output/audit-fix-20261025/X/A03-receive-r1-20261026/test-results.json`）。
 - 作者本次双PS stdout和退出记录核验EXIT0/FAIL0/WARN2；X本次未重复双PS。前次X五套310/0及四宽P沿用原字节候选证据，不计入本次18。
-- `node output/audit-fix-20261025/X/A03-receive-r1-20261026/accept.cjs`冻结20路径并关闭AF-A03-LOCAL-20261026，activeLocks=[]，仅生成A04首次核对材料；未派发、未开A04。[报告](../output/audit-fix-20261025/X/A03-receive-r1-20261026/report.md)、[候选](../output/audit-fix-20261025/X/A03-receive-r1-20261026/candidate.json)。微信/设备/云/部署/Git/独立C仍NOT_RUN。
+- `node output/audit-fix-20261025/X/A03-receive-r1-20261026/accept.cjs`冻结20路径并关闭AF-A03-LOCAL-20261026，activeLocks=[]，仅生成A04首次核对材料；未派发、未开A04。报告（本地未公开证据：`output/audit-fix-20261025/X/A03-receive-r1-20261026/report.md`）、候选（本地未公开证据：`output/audit-fix-20261025/X/A03-receive-r1-20261026/candidate.json`）。微信/设备/云/部署/Git/独立C仍NOT_RUN。
 
 ## 2026-10-26 X复核AF-A03并签单文件测试返修
 
@@ -778,67 +793,67 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - `node output/audit-fix-20261025/X/A03-receive-20261026/supplement-layout.cjs` EXIT0/P PASS：rpx按宽/750换算，实际标签72组四态、4宽绑定/日期无横溢出；不证原生控件或设备。
 - 追加 `node tools/local-test/audit-fix-20261025/run-a02.js` EXIT1/11 PASS/1 FAIL；`node tools/local-test/jade-v2-1/run-r3-entry-pages.js` EXIT1/5 PASS/1 FAIL。根因是V07旧文案匹配；另查旧词indexOf=-1顺序假通过。原红日志保留于X目录logs/09、10。
 - `node output/audit-fix-20261025/X/A03-receive-20261026/probe-assertion-migration.cjs` EXIT0：仅内存迁移两断言，R3 6/0，两个缺失/错序负例拒绝；仓库源未改，不能覆盖上述FAIL。
-- `node output/audit-fix-20261025/X/A03-receive-20261026/issue-rework.cjs`签A03-R1，仅A可改run-r3-entry-pages.js两条断言；原19路径冻结，A03锁ACTIVE_LOCAL_REWORK，A04未开。[报告](../output/audit-fix-20261025/X/A03-receive-20261026/report.md)、[R1令](../output/audit-fix-20261025/X/A03-receive-20261026/A03-R1.md)。微信、设备、云、部署、Git及独立C均NOT_RUN。
+- `node output/audit-fix-20261025/X/A03-receive-20261026/issue-rework.cjs`签A03-R1，仅A可改run-r3-entry-pages.js两条断言；原19路径冻结，A03锁ACTIVE_LOCAL_REWORK，A04未开。报告（本地未公开证据：`output/audit-fix-20261025/X/A03-receive-20261026/report.md`）、R1令（本地未公开证据：`output/audit-fix-20261025/X/A03-receive-20261026/A03-R1.md`）。微信、设备、云、部署、Git及独立C均NOT_RUN。
 
 ## 2026-10-26 X核AF-A03首次回执并签本地令
 
 - `node output/audit-fix-20261025/X/A03-start-20261026/verify-receipt.cjs` EXIT0：report5750B/`f7ea0404…9f5ab`、candidate-snapshot4230B/`420742cc…58d8`一致；A02-R1候选25/25当前SHA匹配，A03 19路径=18现存+1待建，四个共享WXML仍为A02后像，23任务文件一致。
 - 只读回执未运行产品用例，A03-01至06在当前候选中均NOT_RUN，P/W/D未执行；`run-a03.js`不存在。任务边界与V01–V07/V10/V11、7页18控件及6 caseId复述一致。
-- `node output/audit-fix-20261025/X/A03-start-20261026/finalize.cjs start/finish`签`AF-A03-LOCAL-20261026`，仅19条本地前端/样式/新runner。P要求本机Chrome四宽布局探针；W/D无连接保持NOT_RUN。无产品源码修改、云、部署、上传、短信、设备、Git或C。[实施令](../output/audit-fix-20261025/X/A03-start-20261026/start.md)、[前像](../output/audit-fix-20261025/X/A03-start-20261026/baseline.json)。
+- `node output/audit-fix-20261025/X/A03-start-20261026/finalize.cjs start/finish`签`AF-A03-LOCAL-20261026`，仅19条本地前端/样式/新runner。P要求本机Chrome四宽布局探针；W/D无连接保持NOT_RUN。无产品源码修改、云、部署、上传、短信、设备、Git或C。实施令（本地未公开证据：`output/audit-fix-20261025/X/A03-start-20261026/start.md`）、前像（本地未公开证据：`output/audit-fix-20261025/X/A03-start-20261026/baseline.json`）。
 
 ## 2026-10-26 X接收AF-A02-R1本地实现
 
 - `node output/audit-fix-20261025/X/A02-receive-r1-20261026/verify-and-accept.cjs` EXIT0：作者4主件/SHA、73证据、23累计改动及25白名单匹配；R1只改`agent-code.js`与`run-a02.js`，首交其余21条after SHA全部未变，两个未改候选register/record JSON保持。receipt5原文件无漂移，950保护集合意外漂移0。
 - X实跑A02 12/0、R3入口6/0、R4入口40/0、R4资料66/0、Auth18/0、Coupon20/0、完整Pages201/0，共363/0；双PowerShell各EXIT0/FAIL0/WARN2，git diff-check EXIT0。作者原日志不重复累计。
 - X换码探针`FIXED_CONFIRMED`：本地A有效、服务端B有效时一次刷新`statusCalls=1`、只取`image(DEF456)`并渲染B。P-145新序列`refreshContext,status,image,status,image,status`通过。
-- `node output/audit-fix-20261025/X/A02-receive-r1-20261026/finalize.cjs start/finish`关闭A02锁、冻结25路径候选并生成23任务文件当前清单。A02-07/11 W/D、真实云/部署/上传/短信/设备/Git及独立C保持NOT_RUN。[报告](../output/audit-fix-20261025/X/A02-receive-r1-20261026/report.md)、[候选](../output/audit-fix-20261025/X/A02-receive-r1-20261026/candidate.json)。
+- `node output/audit-fix-20261025/X/A02-receive-r1-20261026/finalize.cjs start/finish`关闭A02锁、冻结25路径候选并生成23任务文件当前清单。A02-07/11 W/D、真实云/部署/上传/短信/设备/Git及独立C保持NOT_RUN。报告（本地未公开证据：`output/audit-fix-20261025/X/A02-receive-r1-20261026/report.md`）、候选（本地未公开证据：`output/audit-fix-20261025/X/A02-receive-r1-20261026/candidate.json`）。
 
 ## 2026-10-26 X复核AF-A02首交并签发R1
 
 - `node output/audit-fix-20261025/X/A02-receive-20261026/verify-and-replay.cjs`最终EXIT0（按预期产出CHANGES_REQUIRED）：用户报4主件指纹、31证据、23真实改动、25白名单、950保护前像匹配；X独立重放六套共162/0，双PS各EXIT0/FAIL0/WARN2，作者日志与候选重跑后SHA未漂移。
 - X页面反例：本地`ABC123`有效、服务端换`DEF456`后点击刷新，观测`statusCalls=0,imageCodes=[ABC123],renderedCode=ABC123`，复现AF-A02-08有效码换新码缺口。后端`agentCode.image`只按传入码生成图片，不验证仍为当前有效码。
-- 裁定P-145动作序列由AF-A02-08新契约替代、产品语义不变。X将期望由`image,image,image`迁为`status,image,status,image,status`，保留公开码不轮换、image失败说明和失败清旧图断言；迁移后当前候选取得预期红`P-145 FAIL / PAGE 200/1`，见[p145-migration](../output/audit-fix-20261025/X/A02-receive-20261026/p145-migration.json)。
-- `A02-R1`只继续允许A写`pages/admin/agent-code/agent-code.js`、`tools/local-test/audit-fix-20261025/run-a02.js`及A证据；不得改X已迁移的run-pages。完成后需六套、完整Pages及双PS全绿再交X。[R1令](../output/audit-fix-20261025/X/A02-receive-20261026/A02-R1.md)、[复核结果](../output/audit-fix-20261025/X/A02-receive-20261026/test-results.json)。
+- 裁定P-145动作序列由AF-A02-08新契约替代、产品语义不变。X将期望由`image,image,image`迁为`status,image,status,image,status`，保留公开码不轮换、image失败说明和失败清旧图断言；迁移后当前候选取得预期红`P-145 FAIL / PAGE 200/1`，见p145-migration（本地未公开证据：`output/audit-fix-20261025/X/A02-receive-20261026/p145-migration.json`）。
+- `A02-R1`只继续允许A写`pages/admin/agent-code/agent-code.js`、`tools/local-test/audit-fix-20261025/run-a02.js`及A证据；不得改X已迁移的run-pages。完成后需六套、完整Pages及双PS全绿再交X。R1令（本地未公开证据：`output/audit-fix-20261025/X/A02-receive-20261026/A02-R1.md`）、复核结果（本地未公开证据：`output/audit-fix-20261025/X/A02-receive-20261026/test-results.json`）。
 
 ## 2026-10-26 X核AF-A02首次回执并签本地令
 
 - `node output/audit-fix-20261025/X/A02-start-20261026/verify-receipt.cjs` EXIT0：report9846B/`9c7e5f5d…6b340`、baseline12935B/`8e2f6291…b03e4c`、test3586B/`6d6b00e6…4d7fe`、manifest15203B/`dac2af9b…b842a`均匹配；12份manifest证据、17输入、25目标（23现存/2待建）、A01 11+B01 3共14/14和23任务文件全部实核。
 - 12条产品用例均NOT_RUN，`changed-files.json`为空；11个现有JS补充`node --check`11/11/EXIT0只证明可解析。两个A02 runner当前不存在，未跑相关产品套件；A01共享record两文件仍为A01冻结SHA。
 - `node output/audit-fix-20261025/X/A02-start-20261026/finalize.cjs start/finish`签`AF-A02-LOCAL-20261026`，只授权25条本地前端/配置/新runner路径；产品源码X修改0，不部署、不调用真实云、不上传、不发短信、不做设备/Git/C。A02-07/11的L/W/D需在实施结果中分层。
-- [实施令](../output/audit-fix-20261025/X/A02-start-20261026/start.md)、[准确前像](../output/audit-fix-20261025/X/A02-start-20261026/baseline.json)、[回执核验](../output/audit-fix-20261025/X/A02-start-20261026/receipt-verification.json)。首次X前像脚本把已有集合误设“大于9000”，实际过滤output/tmp后为950个源码/配置/任务/文档文件；断言改为正确层级后最终PASS，错误证据保留。
+- 实施令（本地未公开证据：`output/audit-fix-20261025/X/A02-start-20261026/start.md`）、准确前像（本地未公开证据：`output/audit-fix-20261025/X/A02-start-20261026/baseline.json`）、回执核验（本地未公开证据：`output/audit-fix-20261025/X/A02-start-20261026/receipt-verification.json`）。首次X前像脚本把已有集合误设“大于9000”，实际过滤output/tmp后为950个源码/配置/任务/文档文件；断言改为正确层级后最终PASS，错误证据保留。
 
 ## 2026-10-26 X接收AF-A01本地实现
 
 - `node output/audit-fix-20261025/X/A01-receive-20261026/verify-and-replay.cjs`最终EXIT0：作者report 6641B/`803eb4c3…8b4a2`，28证据、11源码/测试、3 B01上游逐SHA一致；11路径before与开工基线同序，9347保护中9333不变、10获准源码变化、4治理变化，意外漂移及源码/测试额外新增0。
-- X实跑A01定向11/0、customer-note-pages17/0、customers14/0、Pages201/0，共243/0，四套EXIT0；双PowerShell各EXIT0/FAIL0/WARN2，`git diff --check`EXIT0。作者原日志逐项核计数/退出码，不重复累计。命令、退出记录及原日志见[test-results](../output/audit-fix-20261025/X/A01-receive-20261026/test-results.json)。
+- X实跑A01定向11/0、customer-note-pages17/0、customers14/0、Pages201/0，共243/0，四套EXIT0；双PowerShell各EXIT0/FAIL0/WARN2，`git diff --check`EXIT0。作者原日志逐项核计数/退出码，不重复累计。命令、退出记录及原日志见test-results（本地未公开证据：`output/audit-fix-20261025/X/A01-receive-20261026/test-results.json`）。
 - `node output/audit-fix-20261025/X/A01-receive-20261026/finalize.cjs start/finish`关闭`AF-A01-LOCAL-20261026`，冻结11路径候选；当前activeLocks空，B01/A01接受状态与23任务文件重算留档。A01-01至10的L通过，A01-11仅L通过，W/D NOT_RUN；真实云/B01部署/短信/Git/独立C均未执行。
-- 首次校验脚本曾把`upstream`分组对象当数组、第二次把既有`output/tmp`未跟踪产物误算为源码新增；修正检查器后最终PASS，`verification-error.txt`保留最终覆盖前错误，产品/作者证据未改。[接收报告](../output/audit-fix-20261025/X/A01-receive-20261026/report.md)、[候选](../output/audit-fix-20261025/X/A01-receive-20261026/candidate.json)。
+- 首次校验脚本曾把`upstream`分组对象当数组、第二次把既有`output/tmp`未跟踪产物误算为源码新增；修正检查器后最终PASS，`verification-error.txt`保留最终覆盖前错误，产品/作者证据未改。接收报告（本地未公开证据：`output/audit-fix-20261025/X/A01-receive-20261026/report.md`）、候选（本地未公开证据：`output/audit-fix-20261025/X/A01-receive-20261026/candidate.json`）。
 
 ## 2026-10-26 X核A01首次回执并签令
 
 - `node output/audit-fix-20261025/X/A01-start-20261026/verify-receipt.cjs` EXIT0；17回执产物、17输入、11目标（10现有/1待建）、B01三源、9347保护文件、23当前有效任务全部匹配。report.md实测8761B，SHA 0520029f165f91913de83b2287e27e4b48c320295ee331fa639321cab94783c1。
 - 已核作者上游原日志与EXIT0：B01 7/0、86读取零写，认证前置/绑定控制内存写独立列出；不计A01产品验收。本轮X没有重复跑未变化的上游/产品测试；A01 11例均NOT_RUN。
 - 对照C01/C03/C04/C07、当前页面与F04边界，未发现额外路径/接口冲突。`node output/audit-fix-20261025/X/A01-start-20261026/issue-order.cjs`签AF-A01-LOCAL-20261026，仅11本地路径及本地验证；B01三源与原回执保持，旧任务manifest保留，本次唯一任务元数据差异为准确锁。
-- [实施令](../output/audit-fix-20261025/X/A01-start-20261026/start.md)、[核验日志](../output/audit-fix-20261025/X/A01-start-20261026/verification.stdout.txt)。没有产品源码改动、云/微信设备操作、部署/短信/提交或新独立C。F04 W/D按实际缺证保留，不以本地模拟关闭。
+- 实施令（本地未公开证据：`output/audit-fix-20261025/X/A01-start-20261026/start.md`）、核验日志（本地未公开证据：`output/audit-fix-20261025/X/A01-start-20261026/verification.stdout.txt`）。没有产品源码改动、云/微信设备操作、部署/短信/提交或新独立C。F04 W/D按实际缺证保留，不以本地模拟关闭。
 
 ## 2026-10-26 X接收AF-B01本地实现
 
 - `node output/audit-fix-20261025/X/B01-receive-20261026/verify-and-replay.cjs` EXIT0：报告4944B/用户所报SHA匹配，98产物及3候选逐SHA一致，原8858非本包文件无漂移/无额外新增，5保护原件与13首次回执保持；源码diff仅9行加法。
-- X实跑专项7/0、customers14/0、profile22/0、entry12/0，共55/0，四套EXIT0；同runner加载旧两源为2/5预期失败/EXIT1。86次实际模块读取写调用0、全集合/版本前后相同。认证前置16、绑定控制6写均单列内存替身；日志与读取证据见[结果](../output/audit-fix-20261025/X/B01-receive-20261026/test-results.json)。
+- X实跑专项7/0、customers14/0、profile22/0、entry12/0，共55/0，四套EXIT0；同runner加载旧两源为2/5预期失败/EXIT1。86次实际模块读取写调用0、全集合/版本前后相同。认证前置16、绑定控制6写均单列内存替身；日志与读取证据见结果（本地未公开证据：`output/audit-fix-20261025/X/B01-receive-20261026/test-results.json`）。
 - 作者六套回归316/0、双PS各EXIT0/FAIL0/WARN2、diff检查及原响应7/7对照已核日志/退出码/前后case状态；X没有重复跑这些全量套件，旧失败记录保留。
-- `node output/audit-fix-20261025/X/B01-receive-20261026/accept.cjs`关闭B01锁并冻结三路径；仅X治理/证据变化，原作者与启动证据不改。A01只备11路径前像/转交，未开启A锁。独立C、W/D/CLOUD、部署、短信、真实写入均NOT_RUN；F07/F03前端和原项目红项仍保留。[报告](../output/audit-fix-20261025/X/B01-receive-20261026/report.md)。
+- `node output/audit-fix-20261025/X/B01-receive-20261026/accept.cjs`关闭B01锁并冻结三路径；仅X治理/证据变化，原作者与启动证据不改。A01只备11路径前像/转交，未开启A锁。独立C、W/D/CLOUD、部署、短信、真实写入均NOT_RUN；F07/F03前端和原项目红项仍保留。报告（本地未公开证据：`output/audit-fix-20261025/X/B01-receive-20261026/report.md`）。
 
 ## 2026-10-26 X核AF-B01回执并签本地令
 
 - `node output/audit-fix-20261025/X/B01-start-20261026/verify-receipt.cjs`最终EXIT0：用户所报receipt.md 5439B/SHA全匹配；B manifest 13/13、输入19/19、三目标3/3、规划源387/387、保护原件5/5、原任务23/23匹配；7产品用例NOT_RUN。首次X脚本多解析一层父目录，首断言失败后修正，未改产品/签令，记录保留。
 - 对照当前customerDetailV2/getContext和C01/C02/C06：两个返回读面字段缺失属静态事实；本轮未运行产品复现/回归。原v2IsManager、对象/租户鉴权、本人context及preferences写算法纳入不可扩边界。
 - `node output/audit-fix-20261025/X/B01-start-20261026/issue-order.cjs`签AF-B01-LOCAL-20261026；仅3本地源码/测试路径，原回执证据不覆盖。唯一任务文件变化是AF file-ownership.json开本包锁，原规划manifest保留，当前有效manifest另存。docs76/77/80只追加最新结论。
-- [实施令](../output/audit-fix-20261025/X/B01-start-20261026/start.md)、[核验原日志](../output/audit-fix-20261025/X/B01-start-20261026/verification.stdout.txt)。X只做回执接收及发令，不算独立C；产品测试、云、微信/设备、部署/短信/提交均未执行。
+- 实施令（本地未公开证据：`output/audit-fix-20261025/X/B01-start-20261026/start.md`）、核验原日志（本地未公开证据：`output/audit-fix-20261025/X/B01-start-20261026/verification.stdout.txt`）。X只做回执接收及发令，不算独立C；产品测试、云、微信/设备、部署/短信/提交均未执行。
 
 ## 2026-10-26 用户跳过真机，转AF-B01
 
 - 读取当前76/77、AF README/B01/common/contracts/ownership及dirty；activeLocks=[]，output/audit-fix-20261025下只有X目录，未发现B01交付。下一包为B01，无上游实现依赖，A01依赖它。
-- Get-FileHash SHA256及Get-Item长度核两源：userList/index.js 86898B；authAccount/index.js 72476B；run-b01.js不存在。准确前像见[next-B01-20261026.json](../output/audit-fix-20261025/X/next-B01-20261026.json)。原任务书未修改，不签空白实现授权。
+- Get-FileHash SHA256及Get-Item长度核两源：userList/index.js 86898B；authAccount/index.js 72476B；run-b01.js不存在。准确前像见next-B01-20261026.json（本地未公开证据：`output/audit-fix-20261025/X/next-B01-20261026.json`）。原任务书未修改，不签空白实现授权。
 - 用户“不用了，下一步任务”记录为财务目标真机用户跳过/NOT_RUN；云同步已完成的回读证据不变。本轮未运行产品测试、调用云端、派发对话或修改产品源码。
 
 ## 2026-10-26 新能源财务单账号同步完成
@@ -848,22 +863,22 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - automation_evaluate真实dryRun返回READY、5新增/1更新、writeOperations=0。execute仅1次，返回通道timeout；未重复执行，改用cloud_db_read_doc回读。
 - pwsh inspect-target.ps1 EXIT0：同一目标finance/active、1active账号/1微信映射/1active finance成员同代理，目标owner0；原老板用户admin和active资格与前像一致；employeeScopeVersion=2。审计精确读1条applied，fromRole=staff/toRole=finance。首个PowerShell5.1解析UTF8失败未查询云。
 - 完成后真实dryRun：ALREADY_SYNCED、finance、writeOperations=0。finalize.cjs核13项证据断言PASS/0 FAIL；最终源码、任务及旧产物保护核对见final-integrity.json。执行原始超时文件未改写为成功，事务完成根据回读与审计判定。
-- [最终报告](../output/user-role-sync-20261025/X/report.md)。目标本人登录/财务页面真机、独立C、真实回退NOT_RUN；无短信、正式发布、Git提交。下方pending仅保留启动时历史，已由本段取代。
+- 最终报告（本地未公开证据：`output/user-role-sync-20261025/X/report.md`）。目标本人登录/财务页面真机、独立C、真实回退NOT_RUN；无短信、正式发布、Git提交。下方pending仅保留启动时历史，已由本段取代。
 
 ## 2026-10-26 X接手与新能源财务同步（启动时历史，最终结果见上）
 
-- `node output/audit-fix-20261025/X/X01/verify-readonly.cjs`：EXIT0；原规划检查16 PASS/0 FAIL，23任务文件SHA无漂移，387源码/测试及5原件漂移0。原verify-plan的输出写入被捕获到内存，旧制作报告未覆盖；[独立日志](../output/audit-fix-20261025/X/X01/verification.stdout.json)。不是78条产品验收。
-- `wechatide check_wechatide_status --skill-version 0.3.11`：equal、loginExpired=false；沙箱首次CONNECT_ERROR，非沙箱首次审批超时后一次重试成功。`cloud_env_list`核目标环境；定向`cloud_db_read_doc`唯一命中“莆田磊记新能源”，staff、无accountId，可信微信凭证查询0；原老板000/owner有效，tenant_settings/leicheng文档0，均只读。[投影记录](../output/user-role-sync-20261025/X/current-state.json)，未输出手机号/目标openid。
-- `automation_evaluate`经`wx.cloud.callFunction(userList.setRole)`请求目标finance：真实返回MEMBERSHIP_SYNC_REQUIRED。首次函数文本解析失败未调用；修正args-file后仅一次云业务请求，随后回读仍staff。[真实返回](../output/user-role-sync-20261025/X/set-finance-corrected-result.json)。未发生角色迁移写入；打开模拟器可能有正常启动会话活动。
+- `node output/audit-fix-20261025/X/X01/verify-readonly.cjs`：EXIT0；原规划检查16 PASS/0 FAIL，23任务文件SHA无漂移，387源码/测试及5原件漂移0。原verify-plan的输出写入被捕获到内存，旧制作报告未覆盖；独立日志（本地未公开证据：`output/audit-fix-20261025/X/X01/verification.stdout.json`）。不是78条产品验收。
+- `wechatide check_wechatide_status --skill-version 0.3.11`：equal、loginExpired=false；沙箱首次CONNECT_ERROR，非沙箱首次审批超时后一次重试成功。`cloud_env_list`核目标环境；定向`cloud_db_read_doc`唯一命中“莆田磊记新能源”，staff、无accountId，可信微信凭证查询0；原老板000/owner有效，tenant_settings/leicheng文档0，均只读。投影记录（本地未公开证据：`output/user-role-sync-20261025/X/current-state.json`），未输出手机号/目标openid。
+- `automation_evaluate`经`wx.cloud.callFunction(userList.setRole)`请求目标finance：真实返回MEMBERSHIP_SYNC_REQUIRED。首次函数文本解析失败未调用；修正args-file后仅一次云业务请求，随后回读仍staff。真实返回（本地未公开证据：`output/user-role-sync-20261025/X/set-finance-corrected-result.json`）。未发生角色迁移写入；打开模拟器可能有正常启动会话活动。
 - `node output/user-role-sync-20261025/X/verify-candidate.cjs`：最终EXIT0、24 PASS/0 FAIL；单账号权限、事务、冲突、幂等、回退与实际authAccount模块finance联测。首次23/1是测试误读认证envelope字段，已按实际code=0修正，原失败保留。候选只在output目录，没有改现有产品/旧测试源码；作者本地结果不算独立C或云执行。
-- 用户明确授权后，`wechatide cloud_fn_deploy`只提交syncFinance20261026候选：返回success=true但status=pending，任务confirmation_cloud_fn_deploy_f393d7d1-25fc-4bc8-8a56-ddad3581850a；不能记部署成功。回下载、真实dryRun/execute、目标登录均NOT_RUN；[待恢复上下文](../output/user-role-sync-20261025/X/pending-task.json)。
-- X01短信按用户要求暂缓；官方隐私开发指南HTTP200/标题核对通过，仅选参考体系，正式条款/隐私版本和运行配置未验证。未发短信或修改政策；[资源单](../output/audit-fix-20261025/X/X01/resources.json)。
+- 用户明确授权后，`wechatide cloud_fn_deploy`只提交syncFinance20261026候选：返回success=true但status=pending，任务confirmation_cloud_fn_deploy_f393d7d1-25fc-4bc8-8a56-ddad3581850a；不能记部署成功。回下载、真实dryRun/execute、目标登录均NOT_RUN；待恢复上下文（本地未公开证据：`output/user-role-sync-20261025/X/pending-task.json`）。
+- X01短信按用户要求暂缓；官方隐私开发指南HTTP200/标题核对通过，仅选参考体系，正式条款/隐私版本和运行配置未验证。未发短信或修改政策；资源单（本地未公开证据：`output/audit-fix-20261025/X/X01/resources.json`）。
 
 ## 2026-10-25 AF-20261025 可执行任务书制作
 
 - `node output/audit-fix-20261025/X/plan/build.cjs`：最终EXIT0，13任务、78具名用例、387文件前像、11个明确待建文件。初次路径检查发现不存在的run-customer-note.js，已核实际run-customers.js并更正任务命令；未运行或修改产品测试。
 - `node output/audit-fix-20261025/X/plan/support.cjs`：最终EXIT0；生成36审计ID+5跟踪项的41项映射、索引及13段转交文本。初稿生成脚本模板转义SyntaxError已改正，属于文档生成器问题。
-- `node output/audit-fix-20261025/X/plan/verify-plan.cjs --check-baseline`：EXIT0，16 PASS/0 FAIL；13包十节、78唯一caseId、41映射、121任务书链接、10组共享写集依赖；387源码/测试文件漂移0，三份原审计报告/R4锁/已签认证契约共5原件漂移0。23任务文件逐字节SHA见task-manifest.json；具体记录见[制作报告](../output/audit-fix-20261025/X/plan/report.md)和[verification.json](../output/audit-fix-20261025/X/plan/verification.json)。
+- `node output/audit-fix-20261025/X/plan/verify-plan.cjs --check-baseline`：EXIT0，16 PASS/0 FAIL；13包十节、78唯一caseId、41映射、121任务书链接、10组共享写集依赖；387源码/测试文件漂移0，三份原审计报告/R4锁/已签认证契约共5原件漂移0。23任务文件逐字节SHA见task-manifest.json；具体记录见制作报告（本地未公开证据：`output/audit-fix-20261025/X/plan/report.md`）和verification.json（本地未公开证据：`output/audit-fix-20261025/X/plan/verification.json`）。
 - 本轮是文档自检，78条产品验收仍未执行；没有重跑源码未改的51套和双PS，没有新独立C、微信、真实云或双平台验收。未修改产品/旧测试、开生产锁、派发、提交、部署或发真实短信。总入口[AF任务书](../tasks/audit-fix-20261025/README.md)，实时待办仅76。
 
 ## 2026-10-25 全42页面补核
@@ -875,7 +890,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - `node output/project-full-audit-20261025/coverage.cjs`：EXIT0；夜间绑定11/42，31未绑定（25当前业务/账号、6旧/兼容）；缺输入基础类7页18控件；37深色top-nav继承black，只有原四图属于当前手机画面证据。page-matrix.md覆盖42条路线。
 - `shrink-image.ps1 -Path output/project-full-audit-20261025/probe-recover-390.png`后查看缩图副本，确认片段返回文字贴在色块交界、原输入无边界；沙箱TEMP不可直接供view_image读取，复制缩图到证据目录后查看一次；交付引用原PNG。
 - 最终源码/前两报告完整性、Markdown引用、四原图哈希和产物字节检查：`node output/project-full-audit-20261025/verify.cjs` EXIT0；387源码/测试等文件漂移0，前两报告不变，4原图哈希一致，78个文件链接有效；report.md 19345B，page-matrix.md 8534B。精确输出见verification.json及verification.stdout.txt。不重跑源码未变的51套和双PS，不把第一轮结果标成本轮新运行。
-- 本轮无微信模拟器、真实云调用、短信、双平台或新独立审查；18组中含静态/状态判断和阴性对照，不称18个端到端用例。记录范围见[完整报告](../output/project-full-audit-20261025/report.md)。
+- 本轮无微信模拟器、真实云调用、短信、双平台或新独立审查；18组中含静态/状态判断和阴性对照，不称18个端到端用例。记录范围见完整报告（本地未公开证据：`output/project-full-audit-20261025/report.md`）。
 
 ## 2026-10-25 用户四张手机图补核
 
@@ -884,7 +899,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - `node output/project-ui-audit-20261025/diagnose.cjs`：最终EXIT0，diagnostics.json共11组诊断/静态记录；D01–D07实际云函数/页面+内存替身复现“有效代理码+缺目标资料→NOT_FOUND”和“老板缺目标资料→代理资料禁用”，并有补入内存资料的成功对照；D08零人提交提示且云调用0。D09–D11静态结果，不算渲染测试。
 - 首次诊断把legacy resolve成功信封误作code:0而EXIT1；修正脚本断言为ok:true后EXIT0。attempt01.stderr/exit与diagnostic-error.json保留，非产品缺陷。未修改正式runner或产品代码。
 - source-integrity.json：387源/测试文件漂移0，旧核对报告SHA不变。新增真实云调用0、短信0、模拟器执行0；未验证真实云端资料缺失，不把候选共同原因当确诊。图2滚动到导航下的保存按钮未列为确定bug。
-- [补核报告](../output/project-ui-audit-20261025/report.md)登记UI-S01至11，70记录问题、76保留待修；本轮无独立审查，无产品修复或部署。上一轮测试结果保留，未无故重跑全套。
+- 补核报告（本地未公开证据：`output/project-ui-audit-20261025/report.md`）登记UI-S01至11，70记录问题、76保留待修；本轮无独立审查，无产品修复或部署。上一轮测试结果保留，未无故重跑全套。
 
 ## 2026-10-25 当前项目只读核对
 
@@ -1003,7 +1018,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - `node output/jade-v2-1/R4/X/B01-start-20261023/audit.cjs start`：1145项引用匹配、九目标（五现存/四待建）未漂移，HEAD保持3cc3aefd…；无产品测试。
 - `node output/jade-v2-1/R4/X/B01-start-20261023/audit.cjs finish`：最终保护/九目标/HEAD/精确锁与git diff-check输出见verification.json，前后SHA见changed-files.json。
 
-已签R4-B01-START-20261023，仅九路径本地源码/测试；[开工令](../output/jade-v2-1/R4/X/B01-start-20261023/start.md)。未代B实施，未部署、云写、真实短信或提交；其他包未开。旧证据/签名保持，不再机械转交新增补审。
+已签R4-B01-START-20261023，仅九路径本地源码/测试；开工令（本地未公开证据：`output/jade-v2-1/R4/X/B01-start-20261023/start.md`）。未代B实施，未部署、云写、真实短信或提交；其他包未开。旧证据/签名保持，不再机械转交新增补审。
 
 ## 2026-10-23 R4-X：B01回执核对及R1补充冻结
 
@@ -1011,7 +1026,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - UTF-8读取B回执§9及实际源码：父API10:122 selectedIdentity=null；context-refresh.js:9—18限制user/owner；index.js:291—297短会话调用normalize。R1为未选表示缺口，不直接判已有安全漏洞。冻结compatibility-addendum.md：6822B / `e42a59594cdba5542f60c6727f9f872252f7a8d3089965c6b67b546069467d08`；仅候选，待C定向补审。
 - `node output/jade-v2-1/R4/X/B01-receipt-review-20261023/audit.cjs finish`：记录保护引用、HEAD、锁关闭、准确七份治理修改、链接及node语法/git diff检查，逐项结果在scope-verification.json，前后SHA在changed-files.json。
 
-本轮产品测试/双PS/真实短信/云SDK/微信/部署/双平台均未执行。父契约/C原件、生产及测试源不改；不机械重跑父C-S十五项。新补充须C签完整SHA及X接收后才判断开锁；未自动派发。详见[X报告](../output/jade-v2-1/R4/X/B01-receipt-review-20261023/report.md)。
+本轮产品测试/双PS/真实短信/云SDK/微信/部署/双平台均未执行。父契约/C原件、生产及测试源不改；不机械重跑父C-S十五项。新补充须C签完整SHA及X接收后才判断开锁；未自动派发。详见X报告（本地未公开证据：`output/jade-v2-1/R4/X/B01-receipt-review-20261023/report.md`）。
 
 ## 2026-10-23 R4-X：C-S接收与R3重传核对
 
@@ -1020,11 +1035,11 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - R3-X09已接收同一F1；本轮只核历史档案，不重跑291/0、463/0、CLOCK105/0或双PS，不用F1当R4-A00，不倒退后续独审/部署现状。
 - `node output/jade-v2-1/R4/X/C-S-receive-20261023/receive.cjs finish`：最终HEAD/包外保护与C/R3档案、六份准确治理差异由scope-verification.json及changed-files.json记录；结果不以EXIT0替代逐项核对。
 
-接收裁定及完整SHA见[报告](../output/jade-v2-1/R4/X/C-S-receive-20261023/report.md)。产品测试、真实短信、云SDK、微信、双平台、部署回读本轮均未执行；C-S是契约审查。生产/测试锁仍关，B01只读回执交接已备，未自动发送；双CAS组合交C-I，P1/owner-sync/VIS-11不关闭。
+接收裁定及完整SHA见报告（本地未公开证据：`output/jade-v2-1/R4/X/C-S-receive-20261023/report.md`）。产品测试、真实短信、云SDK、微信、双平台、部署回读本轮均未执行；C-S是契约审查。生产/测试锁仍关，B01只读回执交接已备，未自动发送；双CAS组合交C-I，P1/owner-sync/VIS-11不关闭。
 
 ## 2026-10-23 R4-X02：确认稿视觉与数值PDF
 
-需求方“行”仅确认X01预览并进入PDF子阶段；[原始结果与报告](../output/jade-v2-1/R4/X/X02/report.md)。本轮未重跑X01的177/0或历史831/0，不计为新增结果。无生产代码改动、微信运行、云验证、真实短信、Android/iPhone或独立C审。
+需求方“行”仅确认X01预览并进入PDF子阶段；原始结果与报告（本地未公开证据：`output/jade-v2-1/R4/X/X02/report.md`）。本轮未重跑X01的177/0或历史831/0，不计为新增结果。无生产代码改动、微信运行、云验证、真实短信、Android/iPhone或独立C审。
 
 - `node output/jade-v2-1/R4/X/X02/audit.cjs start`：旧X01清单73/73一致；记录953文件基线及确认组合SHA `553e8772…`，禁止覆盖旧产出。
 - `node output/jade-v2-1/R4/X/X02/capture.cjs`：补9张原始PNG；脚本异常0、外部网络0；实测品牌13px/500、浮层圆角20px、左右16px、输入16px、主按钮54px、同时浮窗1。
@@ -1035,7 +1050,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 
 ## 2026-10-23 R4：规范与独立X设计预览
 
-本次命令及原始输出见[本轮报告](../output/jade-v2-1/R4/X/report.md)。核对范围为冻结文件、文档引用/写集/Skill与本地浏览器预览，不继承R3 831/0为本轮结果。没有本轮生产实现、真实短信、微信运行、真实云、Android/iPhone或C独立审查；确认前不出新版PDF。
+本次命令及原始输出见本轮报告（本地未公开证据：`output/jade-v2-1/R4/X/report.md`）。核对范围为冻结文件、文档引用/写集/Skill与本地浏览器预览，不继承R3 831/0为本轮结果。没有本轮生产实现、真实短信、微信运行、真实云、Android/iPhone或C独立审查；确认前不出新版PDF。
 
 - `node output/jade-v2-1/R4/X/preview/check.cjs`：177通过/0失败，18场景×4宽；脚本异常0，外部网络请求0，20张原始PNG。仅P层作者检查。
 - `node output/jade-v2-1/R4/X/check-spec.cjs`：双PowerShell最终均EXIT0/FAIL0/WARN2；两Skill最终均Skill is valid；九任务各10节；40唯一用例；UTF-8错误0；git diff --check退出0。首次WinPS60秒超时和缺PyYAML不计通过，使用现有本地依赖后重跑完成，未安装包。
@@ -1069,7 +1084,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 - C 五产物指纹 5/5：security-review 8923/`07d61641…`、input-fingerprints 1716/`96791475…`、test-results 8968/`72fef5a8…`、manifest 1148/`fcc4d0e2…`、verification.log 735/`eab4f1e2…`；受审 `auth-contract.md` 10147/`9a52e2be…`、CLOCK 10683/`0bb180ed…` 未变。
 - X 独立抽核源码行全部命中：`authAccount/index.js:44`（auth_challenges）、`:153`（challengeCodeHash）、`:72`（5min TTL）、`:316`（attempts）、`:497`（sendCode 白名单）、`:596`（idemGate）、`:335`（60s＋24h≤10 注释）、`:433`（account_credentials kind='phone'）；`cloudfunctions/login` challenge/sms=0；前端 SMS 密钥0。
 - 裁定：**允许实施（附条件）**，冻结 SHA `9a52e2be…`；AUTH-06 十一项 PASS、替换边界六项 PASS。非阻断实施对齐：N1 `account_credentials(kind:'phone')`；N3 频控改 60s＋Asia/Shanghai 自然日≤10 跨用途共享；N2/N4 观察项。
-- 产出：[X接收报告](../output/jade-v2-1/R3/X/C-S-receive-20261021/report.md)、[A01交接](../output/jade-v2-1/R3/X/C-S-receive-20261021/A01-handoff.md)、[B02交接](../output/jade-v2-1/R3/X/C-S-receive-20261021/B02-handoff.md)。生产写权未开；A/B 回执经X核对后签锁；真实短信/部署/云写未授权。
+- 产出：X接收报告（本地未公开证据：`output/jade-v2-1/R3/X/C-S-receive-20261021/report.md`）、A01交接（本地未公开证据：`output/jade-v2-1/R3/X/C-S-receive-20261021/A01-handoff.md`）、B02交接（本地未公开证据：`output/jade-v2-1/R3/X/C-S-receive-20261021/B02-handoff.md`）。生产写权未开；A/B 回执经X核对后签锁；真实短信/部署/云写未授权。
 
 ## 2026-10-21 R3：CLK-15 模拟器实云验证
 
@@ -1088,7 +1103,7 @@ C可运行只读命令：node output/audit-fix-20261025/X/C01-handoff-20261028/v
 
 ## 2026-10-20 R3-X13：授权临时独立六文件补审接收
 
-[X报告/证据](../output/jade-v2-1/R3/X/targeted-review-20261020/report.md)、[C逐块记录](../output/jade-v2-1/R3/C/I-CLOCK-targeted/evidence/hunk-review.md)。需求方直接允许临时只读审查代理；C仅写新I-CLOCK-targeted目录，收工后停止。C/X本轮新增功能测试均0，无双PS/全量重跑、云端、部署或真实认证执行。
+X报告/证据（本地未公开证据：`output/jade-v2-1/R3/X/targeted-review-20261020/report.md`）、C逐块记录（本地未公开证据：`output/jade-v2-1/R3/C/I-CLOCK-targeted/evidence/hunk-review.md`）。需求方直接允许临时只读审查代理；C仅写新I-CLOCK-targeted目录，收工后停止。C/X本轮新增功能测试均0，无双PS/全量重跑、云端、部署或真实认证执行。
 
 ```text
 node output/jade-v2-1/R3/X/targeted-review-20261020/receive.cjs before
@@ -1107,7 +1122,7 @@ X完整读C报告及逐块记录，接收六文件迁移语义PASS/新增阻断0
 
 ## 2026-10-20 R3-X12：ADDENDUM更正接收及差异核验
 
-[本轮报告/原始逐文件数据](../output/jade-v2-1/R3/X/C-I-CLOCK-addendum-receive-20261020/report.md)。只收件与静态比较，功能测试新增0、没有重跑双PS/聚合；不部署、不发真实认证、不进行微信或真机操作。
+本轮报告/原始逐文件数据（本地未公开证据：`output/jade-v2-1/R3/X/C-I-CLOCK-addendum-receive-20261020/report.md`）。只收件与静态比较，功能测试新增0、没有重跑双PS/聚合；不部署、不发真实认证、不进行微信或真机操作。
 
 ```text
 node output/jade-v2-1/R3/X/C-I-CLOCK-addendum-receive-20261020/verify.cjs inspect
@@ -1122,7 +1137,7 @@ EXP与CLK更正、43项撤回、33个exit归档已核，现保护0；C旧时点�
 
 ## 2026-10-20 R3-X11：C-I-CLOCK-R1实件复核
 
-[报告/清单](../output/jade-v2-1/R3/X/C-I-CLOCK-R1-receive-20261020/report.md)。本次X只读原日志与逐文件hash，没有重跑功能套件、双PS或聚合，没有部署/真实认证/云写/微信/设备执行；不把X核日志算C新执行。
+报告/清单（本地未公开证据：`output/jade-v2-1/R3/X/C-I-CLOCK-R1-receive-20261020/report.md`）。本次X只读原日志与逐文件hash，没有重跑功能套件、双PS或聚合，没有部署/真实认证/云写/微信/设备执行；不把X核日志算C新执行。
 
 ```text
 node output/jade-v2-1/R3/X/C-I-CLOCK-R1-receive-20261020/receive.cjs inspect
@@ -1138,7 +1153,7 @@ node output/jade-v2-1/R3/X/C-I-CLOCK-R1-receive-20261020/receive.cjs inspect
 
 ## 2026-10-20 R3-X10：C-I-CLOCK实件接收、执行缺项与定向补证
 
-[X报告](../output/jade-v2-1/R3/X/C-I-CLOCK-receive-20261020/report.md)。C原审查已实际开展，不改称未审；X只是接收复核，不代C补独立结果。未改生产/测试源，无部署、真实认证、微信或设备执行。
+X报告（本地未公开证据：`output/jade-v2-1/R3/X/C-I-CLOCK-receive-20261020/report.md`）。C原审查已实际开展，不改称未审；X只是接收复核，不代C补独立结果。未改生产/测试源，无部署、真实认证、微信或设备执行。
 
 ```text
 node output/jade-v2-1/R3/X/C-I-CLOCK-receive-20261020/receive.cjs inspect
@@ -1156,7 +1171,7 @@ X10-E01/E02/E03具体缺口及C补件见报告；X收工双PS、链接/UTF8/diff
 
 ## 2026-10-20 R3-X09：F1接收复验与C-I候选准备
 
-[报告/原始日志/清单](../output/jade-v2-1/R3/X/A00-CLOCK-F1-receive-20261020/report.md)。X只复验和统筹，未改生产/测试源，无新C-I、微信、真实认证、云写、部署或真机。
+报告/原始日志/清单（本地未公开证据：`output/jade-v2-1/R3/X/A00-CLOCK-F1-receive-20261020/report.md`）。X只复验和统筹，未改生产/测试源，无新C-I、微信、真实认证、云写、部署或真机。
 
 ```text
 node output/jade-v2-1/R3/X/A00-CLOCK-F1-receive-20261020/receive.cjs preflight
@@ -1180,7 +1195,7 @@ node output/jade-v2-1/R3/X/A00-CLOCK-F1-receive-20261020/receive.cjs assertions
 
 ## 2026-10-20 R3-X08：A00-CLOCK接收复跑与七测试退修
 
-[报告及新证据](../output/jade-v2-1/R3/X/A00-CLOCK-triage-20261020/report.md)。X没有改生产或测试源，无新独立C-I、微信、真实认证、云写或部署。
+报告及新证据（本地未公开证据：`output/jade-v2-1/R3/X/A00-CLOCK-triage-20261020/report.md`）。X没有改生产或测试源，无新独立C-I、微信、真实认证、云写或部署。
 
 ```text
 node output/jade-v2-1/R3/X/A00-CLOCK-triage-20261020/receive.cjs preflight
@@ -1204,7 +1219,7 @@ A30套聚合761/68只核作者日志与SHA，本轮未另外运行聚合器。X�
 
 ## 2026-10-20 R3-X07：A00-CLOCK回执复核与限定本地签锁
 
-[报告与日志](../output/jade-v2-1/R3/X/A00-CLOCK-start-20261020/report.md)。X只统筹，不代A/B修改生产或测试源；没有新的独立C-I、真实认证、云写或部署。
+报告与日志（本地未公开证据：`output/jade-v2-1/R3/X/A00-CLOCK-start-20261020/report.md`）。X只统筹，不代A/B修改生产或测试源；没有新的独立C-I、真实认证、云写或部署。
 
 ```text
 node output/jade-v2-1/R3/X/A00-CLOCK-start-20261020/approve.cjs preflight
@@ -1224,7 +1239,7 @@ R3-A00-CLOCK-01的五处测试适配已由X沿实际源码核定；它们尚为�
 
 ## 2026-10-20 R3-X06：B00-CLOCK本地实现接收与owner-sync分诊
 
-[X报告与原始日志](../output/jade-v2-1/R3/X/B00-CLOCK-receive-20261020/report.md)。本轮X没有生产写入，也没有部署或真实认证调用。
+X报告与原始日志（本地未公开证据：`output/jade-v2-1/R3/X/B00-CLOCK-receive-20261020/report.md`）。本轮X没有生产写入，也没有部署或真实认证调用。
 
 ```text
 node output/jade-v2-1/R3/X/B00-CLOCK-receive-20261020/receive.cjs before
@@ -1253,7 +1268,7 @@ node --check（三个B目标）；git diff --check
 
 ## 2026-10-20 R3-X05：接收 B00-CLOCK 回执并签本地写锁
 
-报告：[B00-CLOCK-start-20261020/report.md](../output/jade-v2-1/R3/X/B00-CLOCK-start-20261020/report.md)。X只核回执与签锁，不实施生产，不运行App/真实认证、不部署。
+报告：B00-CLOCK-start-20261020/report.md（本地未公开证据：`output/jade-v2-1/R3/X/B00-CLOCK-start-20261020/report.md`）。X只核回执与签锁，不实施生产，不运行App/真实认证、不部署。
 
 ```text
 node output/jade-v2-1/R3/X/B00-CLOCK-start-20261020/verify.cjs before
@@ -1271,7 +1286,7 @@ node output/jade-v2-1/R3/X/B00-CLOCK-start-20261020/verify.cjs seal
 
 ## 2026-10-19 R3-X04：接收 C-R3-S-CLOCK
 
-报告：[clock-C-S-receive-20261019/report.md](../output/jade-v2-1/R3/X/clock-C-S-receive-20261019/report.md)。本轮只收件、核指纹/源码可行性和更新统筹，不运行App/真实认证、不部署、不改生产。
+报告：clock-C-S-receive-20261019/report.md（本地未公开证据：`output/jade-v2-1/R3/X/clock-C-S-receive-20261019/report.md`）。本轮只收件、核指纹/源码可行性和更新统筹，不运行App/真实认证、不部署、不改生产。
 
 ```text
 node output/jade-v2-1/R3/X/clock-C-S-receive-20261019/receive.cjs receive
@@ -1287,7 +1302,7 @@ node output/jade-v2-1/R3/X/clock-C-S-receive-20261019/receive.cjs seal
 
 ## 2026-10-19 R3-X03：CLOCK定点契约与任务交接
 
-产物：[clock-spec-20261019/report.md](../output/jade-v2-1/R3/X/clock-spec-20261019/report.md)。本轮只规范/隔离探针，不修改生产、不主动请求真实认证、不部署，不做新C审查。
+产物：clock-spec-20261019/report.md（本地未公开证据：`output/jade-v2-1/R3/X/clock-spec-20261019/report.md`）。本轮只规范/隔离探针，不修改生产、不主动请求真实认证、不部署，不做新C审查。
 
 ```text
 node output/jade-v2-1/R3/X/clock-spec-20261019/check.cjs before
@@ -1308,7 +1323,7 @@ node output/jade-v2-1/R3/X/clock-spec-20261019/check.cjs verify
 
 ## 2026-10-19 R3-X02：用户补集合后的真实认证检查
 
-原件：[entry-check-20261019/report.md](../output/jade-v2-1/R3/X/entry-check-20261019/report.md)。使用官方wechatide，clientName=Codex；用户授权登录恢复，未部署/发短信/写经营记录。
+原件：entry-check-20261019/report.md（本地未公开证据：`output/jade-v2-1/R3/X/entry-check-20261019/report.md`）。使用官方wechatide，clientName=Codex；用户授权登录恢复，未部署/发短信/写经营记录。
 
 ```text
 cloud_db_read_struct listCollections(limit100,offset0) → total31；auth_throttle/auth_challenges均Count0。
@@ -1327,14 +1342,14 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 
 ## V2.1 R3 · X01本地取证 · 2026-10-19
 
-- 命令：`node output/jade-v2-1/R3/X/evidence.cjs baseline`；输出：HEAD `e0d801b72b6178b741bbb2345d4829c5730fbf8d`、dirty 68、866个输入文件指纹。排除生成目录；枚举tmp/pdfs/jade-v2-python子目录出现权限警告，未将其计为已扫描。详见[baseline](../output/jade-v2-1/R3/X/baseline.json)。
-- 命令：`node output/jade-v2-1/R3/X/evidence.cjs inventory`；输出：12个源码输入、11个认证依赖集合、15处定位；仅源码引用，当前云集合存在/权限未核。详见[依赖](../output/jade-v2-1/R3/X/source-inventory.json)。
-- 命令：`node output/jade-v2-1/R3/X/probes.cjs`；输出：保持登录失败阻塞自动进入；仅本次进入在refresh成功控制组可路由、失败控制组仍抛RETRYABLE。新需求反例未达标，不将脚本退出0当修复。详见[回放](../output/jade-v2-1/R3/X/probes.json)。
-- 命令：`node output/jade-v2-1/R3/X/evidence.cjs tests`；六套既有专项18+26+35+24+16+15＝134通过/0失败；两个综合自检均在首次60秒时限到期，无完整汇总，不计通过。该命令最终退出1；[原始结果](../output/jade-v2-1/R3/X/test-results.json)和日志保留。重跑结果另记，不覆盖初次日志。
-- 当前未运行：微信编译、当前真实云探测/部署回读、真实账号认证、独立C、Android及iPhone。无9420调试连接；未启动会自动触发认证的IDE/App。没有第一阶段手机出口证据，根因/最小修复保持未关闭。详细结论与后续复验见[R3报告](../output/jade-v2-1/R3/X/report.md)。
-- 重跑：`node output/jade-v2-1/R3/X/evidence.cjs selfchecks`，Windows PowerShell 5.1＝78767ms、PowerShell 7＝66066ms，均exit0、FAIL=0/WARN=2；[结果及原始日志](../output/jade-v2-1/R3/X/selfcheck-results.json)。警告为动态row-class样式识别及静态未直接调用云动作，不改源码消警。
-- Skill校验：初次缺PyYAML，项目临时目录安装后沙箱不能读包；保留初次与重试失败。获工具批准后运行`node output/jade-v2-1/R3/X/evidence.cjs quality`，两份SKILL校验通过、两份agents YAML通过、git diff --check退出0；[最终记录](../output/jade-v2-1/R3/X/quality-results-rerun-2.json)。只安装tmp/r3-skill-validation-deps，未改系统/生产依赖。
-- 文档/所有权：`node output/jade-v2-1/R3/X/evidence.cjs validate`检查37文件、98唯一角色路径、错误0。首次误扫旧文件名-r3-的结果已保留，仅修校验器范围；不改历史链接。`verify`记录37变更、845基线文件不变、越界0/HEAD不变；[指纹](../output/jade-v2-1/R3/X/changed-files.json)。补查`cua.getState()`仅有两个空浏览器面，无已有云控制台会话，未新开登录；[记录](../output/jade-v2-1/R3/X/browser-inventory.json)。
+- 命令：`node output/jade-v2-1/R3/X/evidence.cjs baseline`；输出：HEAD `e0d801b72b6178b741bbb2345d4829c5730fbf8d`、dirty 68、866个输入文件指纹。排除生成目录；枚举tmp/pdfs/jade-v2-python子目录出现权限警告，未将其计为已扫描。详见baseline（本地未公开证据：`output/jade-v2-1/R3/X/baseline.json`）。
+- 命令：`node output/jade-v2-1/R3/X/evidence.cjs inventory`；输出：12个源码输入、11个认证依赖集合、15处定位；仅源码引用，当前云集合存在/权限未核。详见依赖（本地未公开证据：`output/jade-v2-1/R3/X/source-inventory.json`）。
+- 命令：`node output/jade-v2-1/R3/X/probes.cjs`；输出：保持登录失败阻塞自动进入；仅本次进入在refresh成功控制组可路由、失败控制组仍抛RETRYABLE。新需求反例未达标，不将脚本退出0当修复。详见回放（本地未公开证据：`output/jade-v2-1/R3/X/probes.json`）。
+- 命令：`node output/jade-v2-1/R3/X/evidence.cjs tests`；六套既有专项18+26+35+24+16+15＝134通过/0失败；两个综合自检均在首次60秒时限到期，无完整汇总，不计通过。该命令最终退出1；原始结果（本地未公开证据：`output/jade-v2-1/R3/X/test-results.json`）和日志保留。重跑结果另记，不覆盖初次日志。
+- 当前未运行：微信编译、当前真实云探测/部署回读、真实账号认证、独立C、Android及iPhone。无9420调试连接；未启动会自动触发认证的IDE/App。没有第一阶段手机出口证据，根因/最小修复保持未关闭。详细结论与后续复验见R3报告（本地未公开证据：`output/jade-v2-1/R3/X/report.md`）。
+- 重跑：`node output/jade-v2-1/R3/X/evidence.cjs selfchecks`，Windows PowerShell 5.1＝78767ms、PowerShell 7＝66066ms，均exit0、FAIL=0/WARN=2；结果及原始日志（本地未公开证据：`output/jade-v2-1/R3/X/selfcheck-results.json`）。警告为动态row-class样式识别及静态未直接调用云动作，不改源码消警。
+- Skill校验：初次缺PyYAML，项目临时目录安装后沙箱不能读包；保留初次与重试失败。获工具批准后运行`node output/jade-v2-1/R3/X/evidence.cjs quality`，两份SKILL校验通过、两份agents YAML通过、git diff --check退出0；最终记录（本地未公开证据：`output/jade-v2-1/R3/X/quality-results-rerun-2.json`）。只安装tmp/r3-skill-validation-deps，未改系统/生产依赖。
+- 文档/所有权：`node output/jade-v2-1/R3/X/evidence.cjs validate`检查37文件、98唯一角色路径、错误0。首次误扫旧文件名-r3-的结果已保留，仅修校验器范围；不改历史链接。`verify`记录37变更、845基线文件不变、越界0/HEAD不变；指纹（本地未公开证据：`output/jade-v2-1/R3/X/changed-files.json`）。补查`cua.getState()`仅有两个空浏览器面，无已有云控制台会话，未新开登录；记录（本地未公开证据：`output/jade-v2-1/R3/X/browser-inventory.json`）。
 
 ## V2.1 R2 · A10A接收与真机登录反馈 · 2026-10-17
 
@@ -1348,14 +1363,14 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 - `node output/jade-v2-1/R2/X/C-I-R1-receive-20261016/verify.cjs`：EXIT0。C清单**75/75**、候选固定输入**950/950**（459源＋24规范/任务＋467证据）、correction回执3/3、AUTH 14907B/`42cc7419…`、HEAD `e0d801b7`＋dirty66；首轮I（09:35）与correction（10:00—10:01）mtime未动，54份C目录evidenceInputs含在950内。输出verify-results.json。
 - `node tools/local-test/jade-v2/run-all.js --output-dir output/jade-v2-1/R2/X/C-I-R1-receive-20261016/full-regression`：30套、30子套EXIT0，**827PASS/0FAIL**；聚合EXIT1仅因VIS-11缺覆盖（by design），边界既知DEFECT1单列。`node output/jade-v2-1/R2/X/C-I-R1-receive-20261016/compare-runall.cjs`：与C等效聚合逐套pass/fail **diffCount=0**。
 - `node tools/local-test/jade-v2-1/run-r2-pages.js` 35/0 EXIT0；`node tools/local-test/jade-v2-1/run-context-refresh.js` 24/0 MOCK_ONLY EXIT0；X目录复制重跑完整负例2/0 EXIT0（unknown-role/missing-tenant均failedRetryable、错误可见、0导航）。双PS各EXIT0/FAIL0/WARN2（row-class与动作静态识别两条WARN保留）；`git diff --check` EXIT0。原始stdout/stderr与退出码在本包logs。
-- 发现C包内一处文字与产物矛盾：implementation-review.md §2与test-results.notCovered声明“未重跑负例”，但同目录logs/complete-negative.stdout.log（368B，12:41:12）与complete-negative.json（605B，pass2/fail0）为运行产物、cjs与X留存版逐字节一致；不据此加减结论，列入C下一报告顺带澄清（同audit两处先例）。裁定：A侧8项原失败L层关闭、产品实现层0新阻断、两处文字更正完成、R2-B-02维持P1（方案B仅方向、当前不可实施；新契约须X落规格＋新SHA C-S，未授权）；云P0/VIS-11/W/设备/部署照挂。[X报告](../output/jade-v2-1/R2/X/C-I-R1-receive-20261016/report.md)。
+- 发现C包内一处文字与产物矛盾：implementation-review.md §2与test-results.notCovered声明“未重跑负例”，但同目录logs/complete-negative.stdout.log（368B，12:41:12）与complete-negative.json（605B，pass2/fail0）为运行产物、cjs与X留存版逐字节一致；不据此加减结论，列入C下一报告顺带澄清（同audit两处先例）。裁定：A侧8项原失败L层关闭、产品实现层0新阻断、两处文字更正完成、R2-B-02维持P1（方案B仅方向、当前不可实施；新契约须X落规格＋新SHA C-S，未授权）；云P0/VIS-11/W/设备/部署照挂。X报告（本地未公开证据：`output/jade-v2-1/R2/X/C-I-R1-receive-20261016/report.md`）。
 
 ## V2.1 R2 · A/B修订接收与联合候选 · 2026-10-16
 
 - node output/jade-v2-1/R2/X/A-B-receive-20261016/collect.cjs：A531/531、A保护847/847、B513/513、C补正7/7及30日志MATCH。首次路径拼接漏.log的收件器具错误在运行测试前修正，不计产品缺陷；作者文件未改。
 - 原run-all显式输出output/jade-v2-1/R2/X/A-B-receive-20261016/full-regression：30套827PASS/0FAIL、30子套EXIT0；89/90目标、VIS-11缺覆盖，聚合EXIT1；边界既知DEFECT1单列。三套54+112+17=183，含全量内，不重复加总。
 - R2前端35/0，context-refresh24/0，复制上轮X完整负例2/0，复制B模型7/0（输出仅X）；双PS各EXIT0/FAIL0/WARN2。全部L，不把聚合历史W标签当微信运行。精确命令/日志见commands.json及logs。
-- 源码和迁移核对见[audit](../output/jade-v2-1/R2/X/A-B-receive-20261016/audit.md)；容量方向/官方资料与适用范围见[decision](../output/jade-v2-1/R2/X/A-B-receive-20261016/revocation-decision.md)。X未执行真实SDK或云操作，C独立新复审尚未进行。
+- 源码和迁移核对见audit（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/audit.md`）；容量方向/官方资料与适用范围见decision（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/revocation-decision.md`）。X未执行真实SDK或云操作，C独立新复审尚未进行。
 - X只更新9份协调文件和自身证据；前后源/历史保护、diff-check、候选与产物指纹见本轮seal-results/manifest。A/B源冻结，明确交C-I-R1。
 
 ## V2.1 R2 · C-I接收与阻断分诊 · 2026-10-16
@@ -1364,15 +1379,15 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 - node tools/local-test/jade-v2/run-all.js --output-dir output/jade-v2-1/R2/X/C-I-triage-20261016/full-regression：EXIT1，819PASS/8FAIL，27绿3红，90目标覆盖89仅缺VIS-11；边界已知DEFECT1另列。原聚合layer字段写W但实际为L。另原样单跑foundation52/2、user107/5、customer-note16/1（各EXIT1），不把重复运行加总。
 - X内存诊断trace.cjs：原user107/5；仅等待JU11/42发送后计数110/2，原JU12单独1/0；来源标记确认JU12第一条create来自JU11遗留。formal runner未改，不计正式通过。
 - node output/jade-v2-1/R2/X/C-I-triage-20261016/behavior-probes.cjs：EXIT0，6/0，实际模块的跨账号登录清缓存、错误可见/显式重试、注册路由、缺ID防双写和岗位能力矩阵；node output/jade-v2-1/R2/X/C-I-triage-20261016/complete-negative.cjs：EXIT1，1/1，完整响应role=ghost错误地ready并自跳入口，缺租户正确拒绝。未知岗位另列R2-XCI-01真缺陷，不用前六绿替代。
-- 原始stdout/stderr/命令/因果裁定见[X报告](../output/jade-v2-1/R2/X/C-I-triage-20261016/report.md)及failure-matrix。双PS本轮未重跑，引用前阶段EXIT0/FAIL0/WARN2；没有新W/云/设备证据，也未代C补做完整副作用独审。X只修改10份协调文件和自身证据，A/B生产本轮未改；正式修复等待A交回。
+- 原始stdout/stderr/命令/因果裁定见X报告（本地未公开证据：`output/jade-v2-1/R2/X/C-I-triage-20261016/report.md`）及failure-matrix。双PS本轮未重跑，引用前阶段EXIT0/FAIL0/WARN2；没有新W/云/设备证据，也未代C补做完整副作用独审。X只修改10份协调文件和自身证据，A/B生产本轮未改；正式修复等待A交回。
 
 ## V2.1 R2 · A单文件测试修订接收与I审候选 · 2026-10-16
 
 - `node output/jade-v2-1/R2/X/A-test-receive-20261016/collect.cjs`：收件核对全部匹配；当前runner1、清单冻结输入66（65源+旧X锁）、新产物47、旧X冻结源65、受跟踪保护756、旧A证据46、审计源22、旧X产物46、B源8/B产物141；原runner前像吻合X锁。作者原件未改，七件收件副本保存在本目录receipts。
 - 本命令独立运行总页：EXIT0，PAGE PASS=201 FAIL=0 total201；R2前端35/0、auth18/0、account-management26/0、interaction8/0、settings12/0、statistics-pages14/0、jade-stats47/0，七套合计160/0。两R2作者证据未覆盖，本轮未跑后端七套/全量聚合，不能冒称全量通过。
 - Windows PowerShell5.1与pwsh selfcheck分别EXIT0/FAIL0/WARN2；WARN仍为外部row-class静态样式规则及动作静态识别。已知DEFECT沿用并与FAIL分开，不累加双PS重复用例。`git diff --check` EXIT0。全部stdout/stderr分文件保存在logs，实际命令/时间/退出码见test-results。
-- `git diff --no-index --no-ext-diff -- <A的runner-before.js.txt> tools/local-test/run-pages.js`：EXIT1表示真实单文件差异，hunk正文与A diff.patch逐字一致；原201运行ID同数同序。X逐组源核对见[audit.md](../output/jade-v2-1/R2/X/A-test-receive-20261016/audit.md)，无共享mock/计数器/执行器改动。复跑期间冻结源漂移0。
-- 已读取authAccount getContext/getProfile及utils/cloud重试条件，22审计源/B8匹配；只作源码/本地替身结论，真实云副作用与事务容量未验。[本地接收](../output/jade-v2-1/R2/X/A-test-receive-20261016/report.md)后冻结候选，并明确签发R2-C-I待需求方转交；没有新C结果、微信/双平台/真云或部署提交。
+- `git diff --no-index --no-ext-diff -- <A的runner-before.js.txt> tools/local-test/run-pages.js`：EXIT1表示真实单文件差异，hunk正文与A diff.patch逐字一致；原201运行ID同数同序。X逐组源核对见audit.md（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/audit.md`），无共享mock/计数器/执行器改动。复跑期间冻结源漂移0。
+- 已读取authAccount getContext/getProfile及utils/cloud重试条件，22审计源/B8匹配；只作源码/本地替身结论，真实云副作用与事务容量未验。本地接收（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/report.md`）后冻结候选，并明确签发R2-C-I待需求方转交；没有新C结果、微信/双平台/真云或部署提交。
 
 ## V2.1 R2 · A/B交回接收与页面失败分诊 · 2026-10-16
 
@@ -1380,31 +1395,31 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 - 正式 `node tools/local-test/run-pages.js`：EXIT1，191 PASS/10 FAIL/total201。Windows PowerShell5.1和pwsh各跑selfcheck：EXIT1/FAIL1/WARN2，唯一FAIL均为总页10项；WARN为row-class外部类未命中静态样式表与动作静态调用识别。原始stdout/stderr分开保存于本包logs。
 - `node tools/local-test/jade-v2-1/run-r2-pages.js`：EXIT0，35/0；`node tools/local-test/jade-v2-1/run-context-refresh.js`：EXIT0，24/0 MOCK_ONLY。均无--emit，未覆盖A/B输出；B本次磁盘证据扫描数量0（不是新证明磁盘秘密泄漏为0）。作者七套160/0、147/0/1按原日志核对，不冒称X全重跑，也不累计双PS内重复测试。
 - `node output/jade-v2-1/R2/X/triage-20261016/diagnose-pages.cjs`及`--isolated`：仅内存替换夹具，分别196/5、199/2，均EXIT1。后者8项在原断言下转绿；P-05仅剩旧统一错误文案断言，实际重试已正确落地；P-187保持旧断言，实际失败后调用数2，手动重载才3、7行/折叠，再翻页9。诊断不是正式通过，源码未改。
-- B旧selfcheck采样时间2026-10-15T15:40—15:41Z，并记录3个运行期间变化源路径；不可将其101/100作为当前冻结版本结果。真实SDK容量/事务、微信、Android/iPhone、C-I未执行。X只签发A§11测试迁移；正式完成条件未达到。[报告](../output/jade-v2-1/R2/X/triage-20261016/report.md)。
+- B旧selfcheck采样时间2026-10-15T15:40—15:41Z，并记录3个运行期间变化源路径；不可将其101/100作为当前冻结版本结果。真实SDK容量/事务、微信、Android/iPhone、C-I未执行。X只签发A§11测试迁移；正式完成条件未达到。报告（本地未公开证据：`output/jade-v2-1/R2/X/triage-20261016/report.md`）。
 
 ## V2.1 R2 · A/B开工核对、R2-A-01裁定及本地实施放行 · 2026-10-15
 
 - `node output/jade-v2-1/R2/X/A-B-start-20261015/verify.cjs`：EXIT0、18 PASS/0 FAIL。A清单24条、B清单40条匹配；22份审计源码、14份context-v2和6245个原可读保护文件无漂移；三份待新增源码仍不存在。契约14907 B/42cc7419…保持。基线排除/不可读目录限制不变。
 - 该命令内实际运行只读 `node output/jade-v2-1/R2/A/verify-receipt.cjs`：EXIT0、23 PASS/0 FAIL，原始stdout/stderr保存在X当前目录。A原落盘22/0是清单生成前，新增第23项为MANIFEST_PRODUCTS_MATCH，差别已查明；不改A原件。B原test-results与preflight.log核13预检/6语法均通过，未重跑会写B证据的采集器。
-- 只读源码核对确认getProfile session分支在authAccount/index.js:255—257更新会话；统计三动作可达statistics/index.js:1007/1030/1085—1089聚合写；其余9项及getProfile(context)分支的源码裁定见[retry-decisions](../output/jade-v2-1/R2/X/A-B-start-20261015/retry-decisions.md)，不是云运行或C-I证明。
-- [放行及单写范围](../output/jade-v2-1/R2/X/A-B-start-20261015/report.md)：A38/B8交集0；认证契约不改。A/B来件23份已保存[不可变副本清单](../output/jade-v2-1/R2/X/A-B-start-20261015/receipt-snapshots.json)。本次无功能测试、云操作、设备或新独审；X生产改动0。协调文件与证据最终检查见本包seal-results/manifest/commands，未执行层不补PASS。
+- 只读源码核对确认getProfile session分支在authAccount/index.js:255—257更新会话；统计三动作可达statistics/index.js:1007/1030/1085—1089聚合写；其余9项及getProfile(context)分支的源码裁定见retry-decisions（本地未公开证据：`output/jade-v2-1/R2/X/A-B-start-20261015/retry-decisions.md`），不是云运行或C-I证明。
+- 放行及单写范围（本地未公开证据：`output/jade-v2-1/R2/X/A-B-start-20261015/report.md`）：A38/B8交集0；认证契约不改。A/B来件23份已保存不可变副本清单（本地未公开证据：`output/jade-v2-1/R2/X/A-B-start-20261015/receipt-snapshots.json`）。本次无功能测试、云操作、设备或新独审；X生产改动0。协调文件与证据最终检查见本包seal-results/manifest/commands，未执行层不补PASS。
 
 ## V2.1 R2 · C-S接收及A/B开工回执签发 · 2026-10-15
 
 - `node output/jade-v2-1/R2/X/C-S-receive-20261015/verify.cjs`：EXIT0，X接收核对13 PASS/0 FAIL；C清单24输入+6产物全部MATCH，清单自身5901 B/d396b1e0fe93f3f49b25ffc6b16b467e73e1cc71b838e83d60bd729d7af15dc2一致；前次X输入/产物107条一致；原基线6245个X写集以外已有文件无漂移。原排除/EPERM目录仍未核验，不声称全盘扫描。
 - 核C原始三份日志：18/0、26/0、8/0＝52/0，非X本次复跑。批准契约14907 B/42cc7419b02054493665ecbd26cb3671cc97a33e2df1809871bebb802849792e。C-S批准不替代实现、只读副作用、W/CLOUD/D或C-I验收。
-- `rg --files cloudfunctions -g context-v2.js`及SHA复算：14份，均10358 B/36fed010d9adb113bbb289a58db443e7dade760dc8a7b80ed574cf3bd07fa439；[逐文件冻结](../output/jade-v2-1/R2/X/C-S-receive-20261015/context-copies.json)。A/B准确写集交集0、C生产写集0；只发开工回执阶段，未授生产写入。
-- [接收报告/非阻断建议处理](../output/jade-v2-1/R2/X/C-S-receive-20261015/report.md)、[核对结果](../output/jade-v2-1/R2/X/C-S-receive-20261015/verification.json)、[前后指纹](../output/jade-v2-1/R2/X/C-S-receive-20261015/manifest.json)。本次仅任务A/B与76/77/78/79/80增量；认证契约、C原件、生产源码不变。后续封存校验命令和输出另在本包commands.log，不把未执行检查计入本段。
+- `rg --files cloudfunctions -g context-v2.js`及SHA复算：14份，均10358 B/36fed010d9adb113bbb289a58db443e7dade760dc8a7b80ed574cf3bd07fa439；逐文件冻结（本地未公开证据：`output/jade-v2-1/R2/X/C-S-receive-20261015/context-copies.json`）。A/B准确写集交集0、C生产写集0；只发开工回执阶段，未授生产写入。
+- 接收报告/非阻断建议处理（本地未公开证据：`output/jade-v2-1/R2/X/C-S-receive-20261015/report.md`）、核对结果（本地未公开证据：`output/jade-v2-1/R2/X/C-S-receive-20261015/verification.json`）、前后指纹（本地未公开证据：`output/jade-v2-1/R2/X/C-S-receive-20261015/manifest.json`）。本次仅任务A/B与76/77/78/79/80增量；认证契约、C原件、生产源码不变。后续封存校验命令和输出另在本包commands.log，不把未执行检查计入本段。
 
 ## V2.1 R2 · X规范冻结与只读复验 · 2026-10-15
 
-- 基线命令：`git status --short`、`git rev-parse HEAD`；HEAD=e0d801b72b6178b741bbb2345d4829c5730fbf8d；原dirty app.js/session-state/auth-pages及76/77/80保留。[基线](../output/jade-v2-1/R2/X/baseline.json)记录6264可读保护文件；tmp/pdfs/jade-v2-python下三个依赖目录受权限限制未纳入指纹，明示未扫描、未修改，不称全盘一致。
-- `node output/jade-v2-1/R2/X/evidence.cjs tests`：run-auth-pages 18/0、run-account-management-pages 26/0、run-interaction-events 8/0；Windows PowerShell5.1和pwsh selfcheck均EXIT0/FAIL0/WARN1，WARN为原动作未被页面静态识别调用。原命令/stdout/stderr见[baseline-test-results](../output/jade-v2-1/R2/X/baseline-test-results.json)。
-- `node output/jade-v2-1/R2/X/probes.cjs`：四条acceptanceMet=false。P01启动失败后入口错误丢失；P02enable失败仍跳1次；P03有恢复材料却resume0次并去手登；P04无标记子节点触发activate+dbltap。脚本EXIT0只表示采集完成，不能记功能PASS；P04不是微信真实点击证据。[原始结果](../output/jade-v2-1/R2/X/probe-results.json)。
-- `node output/jade-v2-1/R2/X/validate-skills.cjs`：两Skill官方quick_validate首跑因缺PyYAML退出1；经只读复用既有tmp依赖（禁写pycache、不安装）重试均EXIT0/Skill is valid；既有两个openai.yaml元数据校验EXIT0，未改模型/插件配置。[完整日志及命令](../output/jade-v2-1/R2/X/skills-results.json)。
-- `node output/jade-v2-1/R2/X/validate.cjs`检查当前入口引用、UTF8、JSON例子、十项任务、30条case和单写集；`git diff --check`检查补丁；`node output/jade-v2-1/R2/X/evidence.cjs verify`保存前后字节/SHA及保护面结果。实际输出见[validation](../output/jade-v2-1/R2/X/validation.json)、[changes](../output/jade-v2-1/R2/X/changed-files.json)、[manifest](../output/jade-v2-1/R2/X/manifest.json)，不以计划命令冒充执行。
+- 基线命令：`git status --short`、`git rev-parse HEAD`；HEAD=e0d801b72b6178b741bbb2345d4829c5730fbf8d；原dirty app.js/session-state/auth-pages及76/77/80保留。基线（本地未公开证据：`output/jade-v2-1/R2/X/baseline.json`）记录6264可读保护文件；tmp/pdfs/jade-v2-python下三个依赖目录受权限限制未纳入指纹，明示未扫描、未修改，不称全盘一致。
+- `node output/jade-v2-1/R2/X/evidence.cjs tests`：run-auth-pages 18/0、run-account-management-pages 26/0、run-interaction-events 8/0；Windows PowerShell5.1和pwsh selfcheck均EXIT0/FAIL0/WARN1，WARN为原动作未被页面静态识别调用。原命令/stdout/stderr见baseline-test-results（本地未公开证据：`output/jade-v2-1/R2/X/baseline-test-results.json`）。
+- `node output/jade-v2-1/R2/X/probes.cjs`：四条acceptanceMet=false。P01启动失败后入口错误丢失；P02enable失败仍跳1次；P03有恢复材料却resume0次并去手登；P04无标记子节点触发activate+dbltap。脚本EXIT0只表示采集完成，不能记功能PASS；P04不是微信真实点击证据。原始结果（本地未公开证据：`output/jade-v2-1/R2/X/probe-results.json`）。
+- `node output/jade-v2-1/R2/X/validate-skills.cjs`：两Skill官方quick_validate首跑因缺PyYAML退出1；经只读复用既有tmp依赖（禁写pycache、不安装）重试均EXIT0/Skill is valid；既有两个openai.yaml元数据校验EXIT0，未改模型/插件配置。完整日志及命令（本地未公开证据：`output/jade-v2-1/R2/X/skills-results.json`）。
+- `node output/jade-v2-1/R2/X/validate.cjs`检查当前入口引用、UTF8、JSON例子、十项任务、30条case和单写集；`git diff --check`检查补丁；`node output/jade-v2-1/R2/X/evidence.cjs verify`保存前后字节/SHA及保护面结果。实际输出见validation（本地未公开证据：`output/jade-v2-1/R2/X/validation.json`）、changes（本地未公开证据：`output/jade-v2-1/R2/X/changed-files.json`）、manifest（本地未公开证据：`output/jade-v2-1/R2/X/manifest.json`），不以计划命令冒充执行。
 - 本轮完成值：文档检查361 PASS/0 FAIL；X范围变化30（19既有增量＋11新增），非白名单漂移0、生产变化0；git diff --check EXIT0。首轮3个尚未生成产物引用报缺失，生成后复跑通过，首轮结果validation-first.json保留。
-- 本轮为X作者自检；生产代码/原测试修改0、云写0、提交0、部署0。未做新C-S/I、微信运行、真实云或Android/iPhone；认证实施等独立C-S＋X接收。[交付报告](../output/jade-v2-1/R2/X/report.md)。
+- 本轮为X作者自检；生产代码/原测试修改0、云写0、提交0、部署0。未做新C-S/I、微信运行、真实云或Android/iPhone；认证实施等独立C-S＋X接收。交付报告（本地未公开证据：`output/jade-v2-1/R2/X/report.md`）。
 
 ## V2.1 A01/B02 · 回执核对与实施放行 · 2026-10-14
 
@@ -1412,19 +1427,19 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 - A的96路径前后相同，27数值用例各层actual=null；B21路径前后相同，11前置PASS、17条node --check退出0，功能14条计划均未运行。X核其原始命令日志及机器记录，未把语法检查计为行为通过，未重复跑B01已通过套件。
 - X只读核实ledgerExport当前collectRows用skip读取可变行，vCreate在读完后才取asOf，序列化为最小XML并生成摘要fileId；与B的R-V21-B02-01事实一致。批准在原白名单内实现不可变revision、被证明的固定版本读边界及完整快照，并履行既有真实XLSX要求；不是宣称方案已经实现、云SDK可用或已修复导出。
 - A报告将存储/网络失败提示合写，X依API-A3.3区分本地保存/清理失败与仅远端待撤销，写入A01§1；安全契约及数值标准保持原SHA，无需另行C01-S。
-- 本次仅7份协调文件及X新证据，原A/B回执副本在received/保留；新包回执等待解除，允许互斥文件并行实施。最后文档/范围核验与manifest见[放行目录](../output/jade-v2-1/P00/A01-B02-start-20261014/report.md)。未改生产/测试、未功能测试、未云写/部署/迁移/提交、未C01-I或微信/双平台验证。
+- 本次仅7份协调文件及X新证据，原A/B回执副本在received/保留；新包回执等待解除，允许互斥文件并行实施。最后文档/范围核验与manifest见放行目录（本地未公开证据：`output/jade-v2-1/P00/A01-B02-start-20261014/report.md`）。未改生产/测试、未功能测试、未云写/部署/迁移/提交、未C01-I或微信/双平台验证。
 
 ## V2.1 A01/B02 · 依赖核对与开工回执签发 · 2026-10-14
 
 - 命令：`node output/jade-v2-1/P00/A01-B02-issue-20261014/evidence.cjs baseline`；HEAD=e58ac8181d36e56570367cbbc41f4c7bdce3299d；B01的38源码/82产物及前次X输入/证据共160条引用全部MATCH。冻结3996路径，A01为96条（95现存/1待建），B02为21条（17现存/4待建），缺失均为计划新文件，A01∩B02为空；B01∩B02只有userList/index.js。
-- 裁定见[签发记录](../output/jade-v2-1/P00/A01-B02-issue-20261014/report.md)：只签发两包开工回执，收到各自回执并经X核对后可并行实施。userList从B01移交B02预留单写，B01其余37路径冻结；API及58项数值目标不变。未改生产/测试源码，未重复跑已通过且输入未变的B01套件。
+- 裁定见签发记录（本地未公开证据：`output/jade-v2-1/P00/A01-B02-issue-20261014/report.md`）：只签发两包开工回执，收到各自回执并经X核对后可并行实施。userList从B01移交B02预留单写，B01其余37路径冻结；API及58项数值目标不变。未改生产/测试源码，未重复跑已通过且输入未变的B01套件。
 - 本次只有八份协调文件及X新证据；最终指纹、保护漂移、链接及文档校验见同目录checks.json/manifest.json。尚无A01/B02实现结果、微信/设备或C01-I结果；未云写、建索引、迁移、部署、提交、发消息或派代理。
 
 ## V2.1 B01 R03 · X本地交回复核 · 2026-10-14
 
 - 命令：`node output/jade-v2-1/P00/B01-local-review-20261014/verify-handoff.cjs`；B清单38源码与82产物逐项重算，均0不匹配；manifest自身40016 B。相对R03接收基线仅`cloudfunctions/tenantMigrate/index.js`与`tools/local-test/jade-v2-1/run-membership-sync.js`两文件变化，B的changed-files声明一致；3932保护文件漂移0、额外源码0。
 - 命令：`node output/jade-v2-1/P00/B01-local-review-20261014/run-red.cjs`；X以Git基线旧tenantMigrate加载当前membership专项，得到PASS=8、FAIL=10、退出1，且无加载/语法失败，确认新增保护断言对旧实现有判别力。当前源码绿证由X独立运行`run-membership-sync.js`得18/0、退出0。
-- X独立重跑11条定向Node命令：15+18+15+9+14+40+25+27+9+15+14=`201 PASS/0 FAIL`；`run-cases.js`另有1条既知DEFECT。三条cloud-envelope均明确MOCK_ONLY，不记真云通过。原始UTF-8日志与机器结果保存在[本次证据目录](../output/jade-v2-1/P00/B01-local-review-20261014/)。
+- X独立重跑11条定向Node命令：15+18+15+9+14+40+25+27+9+15+14=`201 PASS/0 FAIL`；`run-cases.js`另有1条既知DEFECT。三条cloud-envelope均明确MOCK_ONLY，不记真云通过。原始UTF-8日志与机器结果保存在本次证据目录（本地未公开证据：`output/jade-v2-1/P00/B01-local-review-20261014/`）。
 - 命令：Windows PowerShell 5.1及PowerShell 7分别运行`tools/selfcheck.ps1`；两次均退出0、FAIL=0/WARN=1；`git -c core.safecrlf=false diff --check`退出0。WARN原文为“implemented but never called by a page”，表示部分后端动作尚未由页面直接调用；此前误写为环境缺层提示，现据原始日志勘正，测试结果不变。
 - 代码核对：tenantMigrate在所有集合规划后先拒绝已映射users冲突；execute使用单一跨集合事务重读调用者与候选，重新校验accountId/tenant_id后统一更新；冲突、容量或事务失败不回退裸update/分批写，dryRun沿用相同冲突口径。此结论只覆盖源码和内存替身；真实SDK跨集合事务、容量及索引语义尚未验证。
 - 裁定：B01的L层通过并冻结当前38源码，B停止、不续B02；整包`acceptanceReady=false`。CLOUD=`BLOCKED_AUTHORIZATION`、W未执行、R待C01-I、Android/iPhone未执行；未提交、部署、云写、短信、造数或真实迁移。
@@ -1434,13 +1449,13 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 - 命令：node output/jade-v2-1/P00/B01-R03-20261014/receive.cjs；X重算37源码/55产物、20命令日志、C14条、前次X23件证据，全部MATCH；按前次基线+五协调after+B37当前声明核非授权漂移0、额外源码0。34已改=25修改+9新建；B报告35882 B/acb3f0a3f1687c4eaf9ee644b4619deb0987d64a2b34b5c77af563eec5bbaf52，manifest30093 B/4df82bfad99f8a3949f746b00b192cb3280ff656413236d975a013dfb3707055；56件接收副本另存received/。冻结3932现存文件及38源码当前指纹。
 - B原始日志核对：11个定向Node命令190次PASS/0FAIL，cases另1既知DEFECT；两PS日志各FAIL0/WARN1、实际退出0；20条命令均实际退出码与预期一致（apply等拒绝命令预期2）。X核文件与摘要，未独立复跑全部实现套件，不把190当独立规格数或C审通过。
 - 命令：node output/jade-v2-1/P00/B01-R03-20261014/reproduce.cjs；X将已读B内存复现代码只改根路径和输出目的地后执行，退出0＝缺陷复现：旧users由缺tenant_id变leicheng、member仍v21test:other-isolated-tenant，版本均7，关联状态不变；不是安全断言PASS，云写0。原始reproduction.json/log/run.json只在X新目录，未执行会覆盖B证据的原脚本。
-- [X裁定](../output/jade-v2-1/P00/B01-R03-20261014/report.md)：新增tenantMigrate/index.js给B，38条白名单；保护要求为冲突拒绝、提交重读及整次回滚，保留A-15无映射历史行为。X本次不改生产/测试；R03修复、新绿证、实际SDK/索引、云/设备/C01-I/提交/部署均未执行。
+- X裁定（本地未公开证据：`output/jade-v2-1/P00/B01-R03-20261014/report.md`）：新增tenantMigrate/index.js给B，38条白名单；保护要求为冲突拒绝、提交重读及整次回滚，保留A-15无映射历史行为。X本次不改生产/测试；R03修复、新绿证、实际SDK/索引、云/设备/C01-I/提交/部署均未执行。
 - 命令：node output/jade-v2-1/P00/B01-R03-20261014/verify.cjs；当前阶段文档487 PASS/0 FAIL，接收/边界15 PASS/0 FAIL，git diff --check退出0；3932保护文件仅五份协调文件变更，38源码接收指纹全保持。原P00检查器未修改，本目录新副本将两条“P00所有变更/无生产改动”阶段假设换成“已授权P00+B文件范围/接收的38源码未变”，其他检查保留；这不是降低业务断言，原历史结果未覆盖。
 
 ## V2.1 B01 R02 · 旧A-16契约冲突裁定 · 2026-10-14
 
 - 命令：Node fs/crypto重算B清单5件产物、C01-S/R1契约及输入/产物14条、前次X开工目录25件证据及原36源文件状态；全部匹配。B冲突报告4496 B/f4bac2d9968ace4e619a6d2e60bc211dcc4fc04c1a897377b2b2ce82a6259400；当前接收六件副本另存received/。冻结3848现存保护文件，本次协调白名单仅任务书、所有权及76/77/80五份。
-- 只读核对：API-M:108要求无桥/多义拒绝MEMBERSHIP_SYNC_REQUIRED；旧run-cases.js:501–544无映射roleSeed却断言setRole四次成功。新增受限测试授权，API/数值标准不变；未改生产或测试代码。[X裁定](../output/jade-v2-1/P00/B01-R02-20261014/report.md)。
+- 只读核对：API-M:108要求无桥/多义拒绝MEMBERSHIP_SYNC_REQUIRED；旧run-cases.js:501–544无映射roleSeed却断言setRole四次成功。新增受限测试授权，API/数值标准不变；未改生产或测试代码。X裁定（本地未公开证据：`output/jade-v2-1/P00/B01-R02-20261014/report.md`）。
 - 命令：node tools/local-test/run-cases.js；退出0，PASS=40 FAIL=0 DEFECT=1(total41)，A-16/A-17均旧断言PASS。stdout/stderr按UTF-8保存在本次X目录run-cases-before.log，命令及摘要在同名json；该结果只说明旧实现基线，不是新API-M行为验证。
 - 命令：node output/jade-v2-1/P00/B01-R02-20261014/verify.cjs；文档481 PASS/0 FAIL，接收/范围14 PASS/0 FAIL，git diff --check退出0。3848保护文件仅五份协调文件变更；原36与新增测试源码均未变，其他包白名单/计划新建不变，所有权只增加run-cases.js及B01单写锁；C14、B六件、前次X25证据匹配，58项actual保持null。
 - 未执行：A-16/A-17迁移、新后端实现、新行为红/绿证、云SDK/索引/数据写、微信/设备、C01-I、提交及部署。R02仅关闭X授权/口径决定，不提前关闭实现或验收。
@@ -1451,7 +1466,7 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 - 命令：node tools/local-test/jade-v2/run-cloud-envelope.js books；输出WECHAT_ENVELOPE MOCK_ONLY、BOOKS-RUN PASS=9 FAIL=0、退出0。
 - 命令：node tools/local-test/jade-v2/run-cloud-envelope.js statistics；输出WECHAT_ENVELOPE MOCK_ONLY、STATISTICS-RUN PASS=15 FAIL=0、退出0。
 - 命令：node tools/local-test/jade-v2/run-cloud-envelope.js customers；输出WECHAT_ENVELOPE MOCK_ONLY、CUSTOMERS-RUN PASS=14 FAIL=0、退出0。
-- 三模式合计38/0，未传--emit，Node捕获原始stdout/stderr并按UTF-8独立写入本次X目录envelope-*.log/json。[核对与开工记录](../output/jade-v2-1/P00/B01-start-20261014/report.md)。未改runner、不新增裸命令聚合、不运行run-all、不覆盖B或旧历史证据。
+- 三模式合计38/0，未传--emit，Node捕获原始stdout/stderr并按UTF-8独立写入本次X目录envelope-*.log/json。核对与开工记录（本地未公开证据：`output/jade-v2-1/P00/B01-start-20261014/report.md`）。未改runner、不新增裸命令聚合、不运行run-all、不覆盖B或旧历史证据。
 - 命令：node output/jade-v2-1/P00/B01-start-20261014/verify.cjs；输出文档476 PASS/0 FAIL、回执与边界14 PASS/0 FAIL；3820保护文件仅本次四份协调文件变更，其他漂移0；27现存源文件及9计划新文件状态不变，B五件接收副本与原件匹配；git diff --check退出0。原P00文档检查器的两份输出重定向到本次目录，58项actual保持null。
 - 上述为现有源码的离线替身基线及命令验证，不是B01新增实现通过。B01本地实施开工等待已解除；新功能、真云/索引/短信/迁移/造数/部署/微信/设备/C01-I仍未执行或未授权。
 
@@ -1459,31 +1474,31 @@ simulator_refresh一次 → 后续手动登录点击0；短会话true、persiste
 
 - 命令：Node fs/crypto 重算用户交回4主件、C01/R1/manifest.json的1份契约+4份输入+9份产物；输出4/4、14/14 MATCH；API 29848 B/fde68ba48157432059dba255d8efeb1649e7866b7a55951137b425098850b3ba，C报告11653 B/1ec8f27e36739820e6a7ac79f536892eff0221a8e33d368892e304371ee65790。原X修订清单57/57 MATCH；首审原9产物及manifest在冻结输入内保持。
 - 命令：Node检查C01/R1/evidence六份UTF-8日志声明摘要；6/6存在，17+17+12+17+20+14=97 PASS/0 FAIL。X核证据，未重跑生产套件。C交回文字“12份产物”按实际清单products=9勘误，连manifest自身共10文件（4主件+6日志）；无缺件。
-- 命令：Node冻结本次3800保护文件与36个B01路径；27存在、9计划新建；本次允许修改B01任务书和76/77/80四份协调文档。原始核对结果/指纹见[本次证据目录](../output/jade-v2-1/P00/B01-issue-20261014/report.md)。安全API、58项标准及其actual=null不改；签发只允许B01流程，不代表实现验收。
+- 命令：Node冻结本次3800保护文件与36个B01路径；27存在、9计划新建；本次允许修改B01任务书和76/77/80四份协调文档。原始核对结果/指纹见本次证据目录（本地未公开证据：`output/jade-v2-1/P00/B01-issue-20261014/report.md`）。安全API、58项标准及其actual=null不改；签发只允许B01流程，不代表实现验收。
 - 命令：node output/jade-v2-1/P00/B01-issue-20261014/verify.cjs；输出文档473 PASS/0 FAIL、接收与边界10 PASS/0 FAIL；3800保护文件的非白名单漂移0，B01原27文件与9个缺省新文件状态不变；git diff --check退出0。原P00检查器仅重定向两份输出至本次目录，旧证据未覆盖。
 - 未执行：B01生产实现、新安全行为专项、run-all、云SDK/索引/真实数据写、微信/设备、C01-I、提交或部署。各层不得因C01-S通过而记实现PASS。
 
 ## V2.1 C01-S 接收与 C01S-R1-20261014 修订 · 2026-10-14
 
-- 命令：Node fs/crypto 对 C01/manifest.json 的 specFingerprints、sourceFingerprints、products 逐条重算；输出6/6、5/5、9/9，共20/20一致；manifest自身4096 B，SHA256 6b5ddd9204b77b4a911adb44ffbe054111b14b10afe2278a30367941b10e96ff。六份C原始stdout摘要存在6/6，97 PASS/0 FAIL；X本轮未复跑生产测试。[接收原始结果](../output/jade-v2-1/P00/C01S-R1/c-receipt.json)。
-- 命令：Node冻结P00保护路径、当前git ls-files与P00/C01既有证据；输出protected=3761、scope=14；[修改前基线](../output/jade-v2-1/P00/C01S-R1/baseline.json)。范围仅规范/任务/状态和X本包证据，C首审结论仍为需改契约。
+- 命令：Node fs/crypto 对 C01/manifest.json 的 specFingerprints、sourceFingerprints、products 逐条重算；输出6/6、5/5、9/9，共20/20一致；manifest自身4096 B，SHA256 6b5ddd9204b77b4a911adb44ffbe054111b14b10afe2278a30367941b10e96ff。六份C原始stdout摘要存在6/6，97 PASS/0 FAIL；X本轮未复跑生产测试。接收原始结果（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/c-receipt.json`）。
+- 命令：Node冻结P00保护路径、当前git ls-files与P00/C01既有证据；输出protected=3761、scope=14；修改前基线（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/baseline.json`）。范围仅规范/任务/状态和X本包证据，C首审结论仍为需改契约。
 - 命令：node output/jade-v2-1/P00/C01S-R1/verify.cjs；首次文档465 PASS/3 FAIL，三处为本次commands.log/checks.json/changed-files.json在检查时尚未生成；输出生成后复跑468 PASS/0 FAIL。首次输出保留本目录attempt-01-*；git diff --check退出0，3761保护文件中非14文件白名单漂移0，C原证据保持。仅文档/边界自检，不是新增安全行为测试。
-- 未执行：新续登录/撤销实现、真云SDK/索引、云写、微信/设备、新C独审、部署、提交。原P00/C证据不覆盖；本次新检查独立保存[命令日志](../output/jade-v2-1/P00/C01S-R1/commands.log)和[结果](../output/jade-v2-1/P00/C01S-R1/checks.json)。
+- 未执行：新续登录/撤销实现、真云SDK/索引、云写、微信/设备、新C独审、部署、提交。原P00/C证据不覆盖；本次新检查独立保存命令日志（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/commands.log`）和结果（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/checks.json`）。
 
 ## V2.1 P00 本地基线复验 · 2026-10-13
 
-- 命令：node output/jade-v2-1/P00/build-evidence.cjs baseline；输出HEAD=e58ac8181d36e56570367cbbc41f4c7bdce3299d、tracked=732、protectedFiles=3648；[原始基线](../output/jade-v2-1/P00/baseline.json)。
-- 命令：同脚本 tests；六套auth-pages17、customer-note-pages17、settings-pages12、ledger-pages17、coupon-pages20、customers14；全部退出0，合计97 PASS/0 FAIL；[原始日志索引](../output/jade-v2-1/P00/baseline-tests.json)。
-- 命令：同脚本 probe；[原始结果](../output/jade-v2-1/P00/baseline-probes.json)：nested-detail实际2次导航/预期1；terminated长按实际调用1/预期0。为JS事件回放，不是微信真实触摸；失败未修。
-- 文档/Skill/保护文件最终检查另见[P00报告](../output/jade-v2-1/P00/report.md)。本轮无新的微信运行、真实云、独立C、Android或iPhone结果；生产改动/部署/迁移/提交/发布均0。
-- 补充命令：node tools/local-test/jade-v2/run-all.js，25套742/0、89/90缺VIS-11、汇总EXIT1；旧全局cases40/0/DEFECT1、features25/0、pages201/0、consistency27/0；[原始结果](../output/jade-v2-1/P00/full-baseline.json)。不将缺覆盖判为全绿、不把DEFECT改称新回归。
-- 该聚合器覆盖旧X01/run-all-results.json与test-results.json；本次已用与基线相同SHA的Git blob恢复两文件，详[恢复证据](../output/jade-v2-1/P00/history-restoration.json)；新汇总保留P00/full-run-all-results.json。最终保护范围无非白名单漂移。后续隔离写路径，不再次覆盖历史证据。
-- Skill quick_validate首轮缺PyYAML退出1；复用既有tmp/pdfs/jade-v2-python依赖后两Skill及两个openai.yaml均通过，未安装/改模型；[重试结果](../output/jade-v2-1/P00/skill-retry.json)。双PS自检退出0、FAIL0/WARN1；原日志保留。
+- 命令：node output/jade-v2-1/P00/build-evidence.cjs baseline；输出HEAD=e58ac8181d36e56570367cbbc41f4c7bdce3299d、tracked=732、protectedFiles=3648；原始基线（本地未公开证据：`output/jade-v2-1/P00/baseline.json`）。
+- 命令：同脚本 tests；六套auth-pages17、customer-note-pages17、settings-pages12、ledger-pages17、coupon-pages20、customers14；全部退出0，合计97 PASS/0 FAIL；原始日志索引（本地未公开证据：`output/jade-v2-1/P00/baseline-tests.json`）。
+- 命令：同脚本 probe；原始结果（本地未公开证据：`output/jade-v2-1/P00/baseline-probes.json`）：nested-detail实际2次导航/预期1；terminated长按实际调用1/预期0。为JS事件回放，不是微信真实触摸；失败未修。
+- 文档/Skill/保护文件最终检查另见P00报告（本地未公开证据：`output/jade-v2-1/P00/report.md`）。本轮无新的微信运行、真实云、独立C、Android或iPhone结果；生产改动/部署/迁移/提交/发布均0。
+- 补充命令：node tools/local-test/jade-v2/run-all.js，25套742/0、89/90缺VIS-11、汇总EXIT1；旧全局cases40/0/DEFECT1、features25/0、pages201/0、consistency27/0；原始结果（本地未公开证据：`output/jade-v2-1/P00/full-baseline.json`）。不将缺覆盖判为全绿、不把DEFECT改称新回归。
+- 该聚合器覆盖旧X01/run-all-results.json与test-results.json；本次已用与基线相同SHA的Git blob恢复两文件，详恢复证据（本地未公开证据：`output/jade-v2-1/P00/history-restoration.json`）；新汇总保留P00/full-run-all-results.json。最终保护范围无非白名单漂移。后续隔离写路径，不再次覆盖历史证据。
+- Skill quick_validate首轮缺PyYAML退出1；复用既有tmp/pdfs/jade-v2-python依赖后两Skill及两个openai.yaml均通过，未安装/改模型；重试结果（本地未公开证据：`output/jade-v2-1/P00/skill-retry.json`）。双PS自检退出0、FAIL0/WARN1；原日志保留。
 
 ## JADE-V2.0 规范、Skill与数值PDF · 2026-10-09
 
 本轮只改文档/Skill/任务及交付产物，没有生产实现、提交、部署或发布。以下是作者自检，不是C独审。
-完整[验证报告](../output/jade-v2-spec/verification.md)与[清单](../output/jade-v2-spec/delivery-manifest.md)。
+完整验证报告（本地未公开证据：`output/jade-v2-spec/verification.md`）与清单（本地未公开证据：`output/jade-v2-spec/delivery-manifest.md`）。
 
 | 实际命令 | 输出/边界 |
 | --- | --- |
@@ -7941,7 +7956,7 @@ node tmp/jade-01-x-p3r1-gate/pack-review.cjs -> exit0
 SOURCE_FILES=48；EVIDENCE_FILES=33；copyMatch=true
 ```
 
-产出：[R1 X复验](../tasks/jade-01-p3r1-x-review.md)、[R2两文件补丁](../tasks/round-jade-01-a-p3-r2.md)、[当前原图对照](../output/jade-01-p3r1-x-review/index.html)、[快照](../tasks/jade-01-p3r1-x-snapshot.json)。按需求方要求新增[历史错误与防复发](ui-redesign/error-history.md)10条，docs/90接入开工必读。当前活待办和状态更新在76/77。P3-A未验收、P3-B未放行；未改A生产/测试/报告、B文件或旧证据，未提交/部署/真云/MATCH、C或真机验收。
+产出：[R1 X复验](../tasks/jade-01-p3r1-x-review.md)、[R2两文件补丁](../tasks/round-jade-01-a-p3-r2.md)、当前原图对照（本地未公开证据：`output/jade-01-p3r1-x-review/index.html`）、[快照](../tasks/jade-01-p3r1-x-snapshot.json)。按需求方要求新增[历史错误与防复发](ui-redesign/error-history.md)10条，docs/90接入开工必读。当前活待办和状态更新在76/77。P3-A未验收、P3-B未放行；未改A生产/测试/报告、B文件或旧证据，未提交/部署/真云/MATCH、C或真机验收。
 
 ```text
 node tmp/jade-01-x-p3r1-gate/final-check.cjs -> exit0，errors=[]
@@ -9309,8 +9324,8 @@ B02 复述与任务书/回执/C00 分诊一致；四点裁定落 `output/jade-v2
 | A02 接收 | 三件＋31 条 after｜9 日志｜14 caseId｜24 路由悬空检查｜585 漂移归因 | 3/3 MATCH；31/31；日志全对；14/14（13＋F-ENV-02）；0 悬空；585 减 A01∪A02 白名单后 6 条漂移与 A 自报逐条一致 |
 | A02 复跑 | `run-auth-pages`／`run-foundation`／`run-jade-user` | 14/0；12/12；112/0 |
 | X 迁移 | P-04（`run-pages.js` 463823/`c7fc5ac9…`）、JF-47 动态（`run-jade-foundation.js` 32779/`1387b7f4…`）、SEC-03f（`run-identity.js` 23584/`8b7a1b50…`＋`baseline-appjson-amendment-01.json` 2060/`35934ee5…`） | 迁移后双 selfcheck **FAIL=0/WARN=1**（同字节）、pages **199/0**、identity **8/0/1BLOCKED**、diff-check 0 |
-| A02 未闭 | `utils/config.js` `NAV.registeredPages` 17→24；`run-jade-foundation` 剩 `JF-47 17 !== 24` | 已签发 `receipt-A02-supplement-01.md` 2292/`6415a600…`；[review-A02.md](../../output/jade-v2-delivery/X00/review-A02.md) |
-| A02 补充 01 闭环 | `utils/config.js` 26085/`8adf14a0…`（HEAD 25586/`5210bb4b…`＋仅 7 路由/2 注释行）；两表 24=24；X 复跑 6 命令 | 双 selfcheck FAIL=0/WARN=1（同字节）、pages 199/0、jade-foundation **54/0**、foundation 12/12、auth-pages 14/0、jade-user 112/0；[supplement-01.md](../../output/jade-v2-delivery/A02/supplement-01.md) 4232/`d57ff47e…`；**A02 关闭**、A03 前置＝A02✓＋B03✓＋B04 |
+| A02 未闭 | `utils/config.js` `NAV.registeredPages` 17→24；`run-jade-foundation` 剩 `JF-47 17 !== 24` | 已签发 `receipt-A02-supplement-01.md` 2292/`6415a600…`；review-A02.md（本地未公开证据：`../output/jade-v2-delivery/X00/review-A02.md`） |
+| A02 补充 01 闭环 | `utils/config.js` 26085/`8adf14a0…`（HEAD 25586/`5210bb4b…`＋仅 7 路由/2 注释行）；两表 24=24；X 复跑 6 命令 | 双 selfcheck FAIL=0/WARN=1（同字节）、pages 199/0、jade-foundation **54/0**、foundation 12/12、auth-pages 14/0、jade-user 112/0；supplement-01.md（本地未公开证据：`../output/jade-v2-delivery/A02/supplement-01.md`） 4232/`d57ff47e…`；**A02 关闭**、A03 前置＝A02✓＋B03✓＋B04 |
 | B03 接收 | 三件＋23 条 after｜12 日志｜baseline 14 对盘｜六副本｜pin｜10 caseId | 3/3 MATCH；23/23；4 既有 before 全对＋10 拟新增 before=null；6/6 同字节 6926/`c7e8a0e1…`；`pinyin-pro@3.29.5` 精确 pin、无 node_modules；10/10 |
 | B03 复跑 | `run-customers`／cases／features／pages／双 selfcheck／auth／activation／identity／干跑／diff | **14/0**；40/0＋1旧DEFECT；25/0；**199/0**；FAIL=0/WARN=1（同字节）；15/0；6/0；**8/0/1BLOCKED**；allPass=true/写0/merge0；EXIT=0 |
 | 结论 | — | **A02 暂缓（1 项 config 补充）**；**B03 通过（代码/离线层）**；B04／B05 可签发，A03 待 A02 补充＋B04；未部署/未建集合/未提交 |
@@ -9593,27 +9608,27 @@ B02 复述与任务书/回执/C00 分诊一致；四点裁定落 `output/jade-v2
 
 | 命令/输入 | 实际输出 | 原始证据 |
 | --- | --- | --- |
-| `git rev-parse HEAD`；`git status --short`；对 `git ls-files` 逐文件 SHA256 | HEAD=`667e8ecfbea6a93b03793507cbf8520144f867ef`；开工前受跟踪修改0、725指纹；既有未跟踪docs/design-preview、output、tmp保留 | [baseline.json](../output/jade-v2-delivery/X02/baseline.json) |
-| `node tools/local-test/jade-v2/run-vis11.js` | 最终29 PASS/0 FAIL；41路由/50模板/96PNG/25条件引用素材/未解析0；a/b=L层PASS，c=BLOCKED，整体INCOMPLETE | [run-03](../output/jade-v2-delivery/X02/vis11-run-03.log)、[素材](../output/jade-v2-delivery/X02/vis11-assets.json)、[QR正反例](../output/jade-v2-delivery/X02/vis11-qr-cases.json) |
-| 同验收器早期运行（保留原件） | run-01语法错误；run-02=28/1（误要求记录入口直接写推广码，实际sales目标页有标题）；修正验收器后run-03=29/0，生产未改 | [run-01](../output/jade-v2-delivery/X02/vis11-run-01.log)、[run-02](../output/jade-v2-delivery/X02/vis11-run-02.log) |
-| `node tools/local-test/jade-v2/run-customer-note-pages.js` | 17 PASS/0 FAIL，EXIT=0 | [customer-note.log](../output/jade-v2-delivery/X02/customer-note.log) |
-| `node tools/local-test/jade-v2/run-settings-pages.js` | 12 PASS/0 FAIL，EXIT=0 | [settings.log](../output/jade-v2-delivery/X02/settings.log) |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1` | PowerShell5.1.26100.9444；EXIT=0、FAIL=0/WARN=1（既有未调用动作提示） | [selfcheck-ps51.log](../output/jade-v2-delivery/X02/selfcheck-ps51.log) |
-| `pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1` | PowerShell7.6.5；EXIT=0、FAIL=0/WARN=1 | [selfcheck-ps7.log](../output/jade-v2-delivery/X02/selfcheck-ps7.log) |
-| `node tools/jade-v2-migration-dryrun.js --emit output/jade-v2-delivery/X02` | allPass=true，writeOperations=0，mergeActions=0，EXIT=0 | [migration-dryrun.log](../output/jade-v2-delivery/X02/migration-dryrun.log) |
-| `node tools/jade-v2-aggregation-dryrun.js` | 五类变化重建、差额0分、未变reuse；writeOperations=0、allPass=true、EXIT=0 | [aggregation-dryrun.log](../output/jade-v2-delivery/X02/aggregation-dryrun.log) |
-| `NAV.jade.iconSize` → bottom-nav的iconStyle → 普通/cover图标内联style，对照ART-04/NUM-00 | 实际配置24px、目标22px、差2px>容差1px；X02-F1静态偏差未关闭；微信实测未执行 | [observations.json](../output/jade-v2-delivery/X02/observations.json) |
-| 用户准备情况回复；工具目录按preview_qrcode/auto_preview/wechat/微信检索 | 用户「未准备」；可用官方预览工具0；无真实账号、设备、二维码、包大小；W/CLOUD后验/D均未执行或未采集，未以mock补齐 | [device-matrix.json](../output/jade-v2-delivery/X02/device-matrix.json)、[release-preparation.json](../output/jade-v2-delivery/X02/release-preparation.json) |
+| `git rev-parse HEAD`；`git status --short`；对 `git ls-files` 逐文件 SHA256 | HEAD=`667e8ecfbea6a93b03793507cbf8520144f867ef`；开工前受跟踪修改0、725指纹；既有未跟踪docs/design-preview、output、tmp保留 | baseline.json（本地未公开证据：`output/jade-v2-delivery/X02/baseline.json`） |
+| `node tools/local-test/jade-v2/run-vis11.js` | 最终29 PASS/0 FAIL；41路由/50模板/96PNG/25条件引用素材/未解析0；a/b=L层PASS，c=BLOCKED，整体INCOMPLETE | run-03（本地未公开证据：`output/jade-v2-delivery/X02/vis11-run-03.log`）、素材（本地未公开证据：`output/jade-v2-delivery/X02/vis11-assets.json`）、QR正反例（本地未公开证据：`output/jade-v2-delivery/X02/vis11-qr-cases.json`） |
+| 同验收器早期运行（保留原件） | run-01语法错误；run-02=28/1（误要求记录入口直接写推广码，实际sales目标页有标题）；修正验收器后run-03=29/0，生产未改 | run-01（本地未公开证据：`output/jade-v2-delivery/X02/vis11-run-01.log`）、run-02（本地未公开证据：`output/jade-v2-delivery/X02/vis11-run-02.log`） |
+| `node tools/local-test/jade-v2/run-customer-note-pages.js` | 17 PASS/0 FAIL，EXIT=0 | customer-note.log（本地未公开证据：`output/jade-v2-delivery/X02/customer-note.log`） |
+| `node tools/local-test/jade-v2/run-settings-pages.js` | 12 PASS/0 FAIL，EXIT=0 | settings.log（本地未公开证据：`output/jade-v2-delivery/X02/settings.log`） |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1` | PowerShell5.1.26100.9444；EXIT=0、FAIL=0/WARN=1（既有未调用动作提示） | selfcheck-ps51.log（本地未公开证据：`output/jade-v2-delivery/X02/selfcheck-ps51.log`） |
+| `pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1` | PowerShell7.6.5；EXIT=0、FAIL=0/WARN=1 | selfcheck-ps7.log（本地未公开证据：`output/jade-v2-delivery/X02/selfcheck-ps7.log`） |
+| `node tools/jade-v2-migration-dryrun.js --emit output/jade-v2-delivery/X02` | allPass=true，writeOperations=0，mergeActions=0，EXIT=0 | migration-dryrun.log（本地未公开证据：`output/jade-v2-delivery/X02/migration-dryrun.log`） |
+| `node tools/jade-v2-aggregation-dryrun.js` | 五类变化重建、差额0分、未变reuse；writeOperations=0、allPass=true、EXIT=0 | aggregation-dryrun.log（本地未公开证据：`output/jade-v2-delivery/X02/aggregation-dryrun.log`） |
+| `NAV.jade.iconSize` → bottom-nav的iconStyle → 普通/cover图标内联style，对照ART-04/NUM-00 | 实际配置24px、目标22px、差2px>容差1px；X02-F1静态偏差未关闭；微信实测未执行 | observations.json（本地未公开证据：`output/jade-v2-delivery/X02/observations.json`） |
+| 用户准备情况回复；工具目录按preview_qrcode/auto_preview/wechat/微信检索 | 用户「未准备」；可用官方预览工具0；无真实账号、设备、二维码、包大小；W/CLOUD后验/D均未执行或未采集，未以mock补齐 | device-matrix.json（本地未公开证据：`output/jade-v2-delivery/X02/device-matrix.json`）、release-preparation.json（本地未公开证据：`output/jade-v2-delivery/X02/release-preparation.json`） |
 
-本轮命令汇总/版本/退出码：[test-results.json](../output/jade-v2-delivery/X02/test-results.json)；报告：[X02/report.md](../output/jade-v2-delivery/X02/report.md)。本轮无独立C审，无生产改动、提交、部署、发布；VIS-11整体/完整视觉/X02均未通过。最终文件边界与差异检查见同目录`closure-checks.json`、`changed-files.json`。
+本轮命令汇总/版本/退出码：test-results.json（本地未公开证据：`output/jade-v2-delivery/X02/test-results.json`）；报告：X02/report.md（本地未公开证据：`output/jade-v2-delivery/X02/report.md`）。本轮无独立C审，无生产改动、提交、部署、发布；VIS-11整体/完整视觉/X02均未通过。最终文件边界与差异检查见同目录`closure-checks.json`、`changed-files.json`。
 
 ### JADE-V2-X02-F1 附件签发只读核对（X，2026-10-11）
 
 | 命令/检查 | 实际输出 |
 | --- | --- |
 | `rg -n 'iconSize|24px|22px|backIconStyle|iconStyle'` 定位配置、组件和foundation测试 | config.js:169=24px；底栏拼接:47、返回拼接:75；JF-43:359和JF-44:366各一条24px严格断言，须随ART-04的22px目标等价迁移 |
-| 两写目标＋六只读依赖逐文件字节/SHA256 | 8件指纹写入[f1-signoff-baseline.json](../output/jade-v2-delivery/X02/f1-signoff-baseline.json)；X只追加X02§13任务附件，不改生产/测试源 |
-| `git diff --check`、8文件复核及新增链接检查 | 结果与签发文档指纹见[f1-signoff.json](../output/jade-v2-delivery/X02/f1-signoff.json)；本次仅文档核验，未重新跑业务套件、微信或真云 |
+| 两写目标＋六只读依赖逐文件字节/SHA256 | 8件指纹写入f1-signoff-baseline.json（本地未公开证据：`output/jade-v2-delivery/X02/f1-signoff-baseline.json`）；X只追加X02§13任务附件，不改生产/测试源 |
+| `git diff --check`、8文件复核及新增链接检查 | 结果与签发文档指纹见f1-signoff.json（本地未公开证据：`output/jade-v2-delivery/X02/f1-signoff.json`）；本次仅文档核验，未重新跑业务套件、微信或真云 |
 
 首轮X02报告/测试/清单保留为当时快照；当前A附件未开工，须A复述→X核对。计划中的红绿命令不是本轮已执行测试，不增加通过计数。
 
@@ -9623,33 +9638,33 @@ B02 复述与任务书/回执/C00 分诊一致；四点裁定落 `output/jade-v2
 | --- | --- |
 | 需求方转交A四行复述，逐项对照X02§13 | 22px/两文件/JF-43与JF-44严格断言/红绿顺序/回归/证据目录/W-D限制/不提交部署一致，X核对通过 |
 | `git rev-parse HEAD`＋8冻结文件`Get-FileHash -Algorithm SHA256`/字节核对 | HEAD=`667e8ecfbea6a93b03793507cbf8520144f867ef`，8/8 MATCH；配置仍24px，未提前改本修正代码 |
-| 文档变更后`git diff --check`与指纹留档 | 结果见[f1-start-approval.json](../output/jade-v2-delivery/X02/f1-start-approval.json)；仅放行A开工，不增加代码/视觉/真云通过数 |
+| 文档变更后`git diff --check`与指纹留档 | 结果见f1-start-approval.json（本地未公开证据：`output/jade-v2-delivery/X02/f1-start-approval.json`）；仅放行A开工，不增加代码/视觉/真云通过数 |
 
 ### JADE-V2-X02-F1 A交回／X复验（2026-10-11）
 
 | 命令/核验 | X实际输出 | 原始证据 |
 | --- | --- | --- |
-| A回报三文件SHA/字节→artifact-inventory逐件复算→开工快照725文件比对 | 回报三件一致；29/29交付MATCH；指定两文件变化、723未变；6只读与23旧证据MATCH | [handoff-audit.json](../output/jade-v2-delivery/X02/X-F1/handoff-audit.json) |
+| A回报三文件SHA/字节→artifact-inventory逐件复算→开工快照725文件比对 | 回报三件一致；29/29交付MATCH；指定两文件变化、723未变；6只读与23旧证据MATCH | handoff-audit.json（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/handoff-audit.json`） |
 | 冻结SHA核修改前原件；按许可替换后与当前逐字比较；检查静态assert/strictEqual及执行case集合 | config仅一处、foundation仅三处；assert200→200、strictEqual106→106；红绿均54case | 同上 |
-| 核A红证与运行源SHA | A日志52/2，仅JF-43/JF-44；旧config24px+新断言22px。X未修改工作区重跑红证 | [A红证](../output/jade-v2-delivery/X02/A-F1/foundation-red.stdout.log)、[A运行元数据](../output/jade-v2-delivery/X02/A-F1/test-results.json) |
-| `node tools/local-test/run-jade-foundation.js` | X执行EXIT=0，54 PASS/0 FAIL | [foundation.stdout.log](../output/jade-v2-delivery/X02/X-F1/foundation.stdout.log) |
-| `node tools/local-test/run-pages.js` | X执行EXIT=0，199 PASS/0 FAIL | [pages.stdout.log](../output/jade-v2-delivery/X02/X-F1/pages.stdout.log) |
-| `node tools/local-test/jade-v2/run-vis11.js output/jade-v2-delivery/X02/X-F1` | X执行EXIT=0，29 PASS/0 FAIL；c=BLOCKED，overall=INCOMPLETE；observed22px | [vis11.stdout.log](../output/jade-v2-delivery/X02/X-F1/vis11.stdout.log) |
-| 核A双PS日志指纹及WARN，比较X02首轮对应日志 | 两条WARN文字与既有各自完全一致；A执行FAIL=0/WARN=1，X本轮未重跑双PS | [decision.json](../output/jade-v2-delivery/X02/X-F1/decision.json) |
-| 最终文件边界、链接与`git diff --check` | 结果另存closure；源码及A产出不因X文档维护变化 | [closure.json](../output/jade-v2-delivery/X02/X-F1/closure.json) |
+| 核A红证与运行源SHA | A日志52/2，仅JF-43/JF-44；旧config24px+新断言22px。X未修改工作区重跑红证 | A红证（本地未公开证据：`output/jade-v2-delivery/X02/A-F1/foundation-red.stdout.log`）、A运行元数据（本地未公开证据：`output/jade-v2-delivery/X02/A-F1/test-results.json`） |
+| `node tools/local-test/run-jade-foundation.js` | X执行EXIT=0，54 PASS/0 FAIL | foundation.stdout.log（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/foundation.stdout.log`） |
+| `node tools/local-test/run-pages.js` | X执行EXIT=0，199 PASS/0 FAIL | pages.stdout.log（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/pages.stdout.log`） |
+| `node tools/local-test/jade-v2/run-vis11.js output/jade-v2-delivery/X02/X-F1` | X执行EXIT=0，29 PASS/0 FAIL；c=BLOCKED，overall=INCOMPLETE；observed22px | vis11.stdout.log（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/vis11.stdout.log`） |
+| 核A双PS日志指纹及WARN，比较X02首轮对应日志 | 两条WARN文字与既有各自完全一致；A执行FAIL=0/WARN=1，X本轮未重跑双PS | decision.json（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/decision.json`） |
+| 最终文件边界、链接与`git diff --check` | 结果另存closure；源码及A产出不因X文档维护变化 | closure.json（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/closure.json`） |
 
-X裁定：F1原24px源码偏差在L层已修，X02-O1固定文字不算当前失配；原始输出保留。完整视觉、W/D、C独审、扫码/真云未通过或未执行。C复审资料已在X02§15及[c-review-inputs.json](../output/jade-v2-delivery/X02/X-F1/c-review-inputs.json)准备，尚未派发；X未提交部署。所有新证据字节/SHA见同目录`manifest.json`。
+X裁定：F1原24px源码偏差在L层已修，X02-O1固定文字不算当前失配；原始输出保留。完整视觉、W/D、C独审、扫码/真云未通过或未执行。C复审资料已在X02§15及c-review-inputs.json（本地未公开证据：`output/jade-v2-delivery/X02/X-F1/c-review-inputs.json`）准备，尚未派发；X未提交部署。所有新证据字节/SHA见同目录`manifest.json`。
 
 ### JADE-V2-X02-C-F1 交回核验（X，2026-10-11）
 
 | 命令/核验 | X本次实际输出 | 证据 |
 | --- | --- | --- |
-| Node逐文件读盘，重算bytes/SHA256并比较X-F1/c-review-inputs.json | 502/502 MATCH＝源码454＋规格5＋A证据30＋X证据13 | [audit.json](../output/jade-v2-delivery/X02/X-C-F1/audit.json) |
+| Node逐文件读盘，重算bytes/SHA256并比较X-F1/c-review-inputs.json | 502/502 MATCH＝源码454＋规格5＋A证据30＋X证据13 | audit.json（本地未公开证据：`output/jade-v2-delivery/X02/X-C-F1/audit.json`） |
 | 对比C回报三文件与changed-files清单 | 三件回报一致；清单7项中6 MATCH、1 MISMATCH：report记录10128 B／c0b392c6…，实际10070 B／ba302ec0… | 同上，manifestRows |
 | 读取A/X/C原日志，以行首caseId+PASS/FAIL解析 | foundation各54/0、pages各199/0；唯一ID集合及双向差集一致。C报告/JSON写200有误；不是200个执行用例 | 同上，logs/caseSetComparisons |
 | C三份VIS-11 JSON与X-F1 Buffer.equals；读取结果及stderr | 3/3逐字节相同；29/0，a/b PASS、c BLOCKED、overall INCOMPLETE；三个stderr为空 | 同上，visReproduction/vis11 |
 | 归一化CRLF比较日志；git diff -- utils/config.js tools/local-test/run-jade-foundation.js | foundation正文相同；pages仅P-21/P-61/P-125含运行值差异；源码仍指定四处替换 | 同上及X本轮终端输出 |
-| 文档写后重算冻结输入/C产物/首轮计划，git diff --check | 最终输出见closure；本轮未重复跑三套测试或双PS，未编译/真机/真云 | [closure.json](../output/jade-v2-delivery/X02/X-C-F1/closure.json) |
+| 文档写后重算冻结输入/C产物/首轮计划，git diff --check | 最终输出见closure；本轮未重复跑三套测试或双PS，未编译/真机/真云 | closure.json（本地未公开证据：`output/jade-v2-delivery/X02/X-C-F1/closure.json`） |
 
 X接收独立审查技术结论；两处交付勘误归X02§16.1，附件未关闭。W/D/CLOUD缺口未补；本轮没有源码改动、提交、部署或发布。
 
@@ -9657,25 +9672,25 @@ X接收独立审查技术结论；两处交付勘误归X02§16.1，附件未关�
 
 | 命令/核验 | X本次实际输出 | 证据 |
 | --- | --- | --- |
-| Node读取三件文档并重算字节/SHA，对用户回报及C清单 | 回报3/3 MATCH，清单7/7 MATCH；报告11322 B／8acebb32…，两份JSON的errata指纹一致 | [audit.json](../output/jade-v2-delivery/X02/X-C-F1-close/audit.json) |
+| Node读取三件文档并重算字节/SHA，对用户回报及C清单 | 回报3/3 MATCH，清单7/7 MATCH；报告11322 B／8acebb32…，两份JSON的errata指纹一致 | audit.json（本地未公开证据：`output/jade-v2-delivery/X02/X-C-F1-close/audit.json`） |
 | 对X-F1冻结清单逐件复算，对上次X-C-F1目录记录比较 | 冻结502/502 MATCH；C恰好三文档改变，九份原始证据未变、无新增；上次X证据及首轮历史计划未变 | 同上，groups/cFileChanges/assertions |
 | 以行首caseId＋PASS/FAIL解析A/X/C原始日志，比较唯一ID集合及当前报告/JSON | pages各199、foundation各54，集合一致；C正文及caseIds已更正。原误计PAGE原因由C自述，X未重建旧错误提取过程 | 同上，caseSets/errataRootCause |
 | Buffer.equals比较C与X-F1的三份VIS-11 JSON；读取分层状态 | 3/3字节相同，29/0；a/b PASS、c BLOCKED、overall INCOMPLETE | 同上，vis11 |
-| 状态文档写后重核输入与C产物，git diff --check | 最终结果见closure；X本次未重跑业务测试或双PS，未做微信/真机/真云验证 | [closure.json](../output/jade-v2-delivery/X02/X-C-F1-close/closure.json) |
+| 状态文档写后重核输入与C产物，git diff --check | 最终结果见closure；X本次未重跑业务测试或双PS，未做微信/真机/真云验证 | closure.json（本地未公开证据：`output/jade-v2-delivery/X02/X-C-F1-close/closure.json`） |
 
-X-C-F1-R1/R2关闭，C-F1独立复审附件接收完成；X02整包、完整视觉及VIS-11整体仍未完成。未提交、部署或发布。本次四件证据及四份状态文档的指纹见[manifest.json](../output/jade-v2-delivery/X02/X-C-F1-close/manifest.json)，清单自身SHA由交回给出。
+X-C-F1-R1/R2关闭，C-F1独立复审附件接收完成；X02整包、完整视觉及VIS-11整体仍未完成。未提交、部署或发布。本次四件证据及四份状态文档的指纹见manifest.json（本地未公开证据：`output/jade-v2-delivery/X02/X-C-F1-close/manifest.json`），清单自身SHA由交回给出。
 
 ### JADE-V2-X02-O1 状态维护与作者自检（X，2026-10-11）
 
 | 命令/核验 | X实际输出 | 证据 |
 | --- | --- | --- |
-| 扫工具目录的名称/说明，查create_preview_qrcode/auto_preview/wechat/devtools | 无匹配工具；未编译或生成预览二维码 | [baseline.json](../output/jade-v2-delivery/X02/X-O1/baseline.json) previewCapability |
-| Node VM执行真实旧runner，替换顶层CONFIG观测值为22px/24px/22.0px/22rpx/undefined/null，截获JSON输出到内存 | 1 PASS/5 FAIL，EXIT=1（预期复现）；每次原29项PASS、c BLOCKED、整体INCOMPLETE；磁盘CONFIG未变 | [probe-before.json](../output/jade-v2-delivery/X02/X-O1/probe-before.json)、同名stdout.log |
-| 修改器具后执行同一六输入探针 | 6 PASS/0 FAIL，EXIT=0；22/22.0匹配、24偏差，其余不可判定；边界不变 | [probe-after.json](../output/jade-v2-delivery/X02/X-O1/probe-after.json)、同名stdout.log |
-| `node tools/local-test/jade-v2/run-vis11.js output/jade-v2-delivery/X02/X-O1` | EXIT=0，29/0，c=BLOCKED，overall=INCOMPLETE；observed22px、STATIC_TARGET_MATCH_REQUIRES_RUNTIME_MEASUREMENT | [vis11.stdout.log](../output/jade-v2-delivery/X02/X-O1/vis11.stdout.log) |
+| 扫工具目录的名称/说明，查create_preview_qrcode/auto_preview/wechat/devtools | 无匹配工具；未编译或生成预览二维码 | baseline.json（本地未公开证据：`output/jade-v2-delivery/X02/X-O1/baseline.json`） previewCapability |
+| Node VM执行真实旧runner，替换顶层CONFIG观测值为22px/24px/22.0px/22rpx/undefined/null，截获JSON输出到内存 | 1 PASS/5 FAIL，EXIT=1（预期复现）；每次原29项PASS、c BLOCKED、整体INCOMPLETE；磁盘CONFIG未变 | probe-before.json（本地未公开证据：`output/jade-v2-delivery/X02/X-O1/probe-before.json`）、同名stdout.log |
+| 修改器具后执行同一六输入探针 | 6 PASS/0 FAIL，EXIT=0；22/22.0匹配、24偏差，其余不可判定；边界不变 | probe-after.json（本地未公开证据：`output/jade-v2-delivery/X02/X-O1/probe-after.json`）、同名stdout.log |
+| `node tools/local-test/jade-v2/run-vis11.js output/jade-v2-delivery/X02/X-O1` | EXIT=0，29/0，c=BLOCKED，overall=INCOMPLETE；observed22px、STATIC_TARGET_MATCH_REQUIRES_RUNTIME_MEASUREMENT | vis11.stdout.log（本地未公开证据：`output/jade-v2-delivery/X02/X-O1/vis11.stdout.log`） |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1`；`pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1` | 两条EXIT=0、FAIL=0/WARN=1，WARN与A-F1各自日志逐行一致 | X-O1目录selfcheck-powershell/selfcheck-pwsh stdout及run.json |
-| JSON结构比较与字节比较 | 素材JSON仅observations[0].status/note改变；qr-cases及results与X-F1逐字节一致，原29项不减 | [test-results.json](../output/jade-v2-delivery/X02/X-O1/test-results.json) |
-| 725受跟踪文件与89件既有证据比对；git diff --check | 最终边界/退出码见closure；器具单独留修改前后SHA，生产源码不变 | [closure.json](../output/jade-v2-delivery/X02/X-O1/closure.json) |
+| JSON结构比较与字节比较 | 素材JSON仅observations[0].status/note改变；qr-cases及results与X-F1逐字节一致，原29项不减 | test-results.json（本地未公开证据：`output/jade-v2-delivery/X02/X-O1/test-results.json`） |
+| 725受跟踪文件与89件既有证据比对；git diff --check | 最终边界/退出码见closure；器具单独留修改前后SHA，生产源码不变 | closure.json（本地未公开证据：`output/jade-v2-delivery/X02/X-O1/closure.json`） |
 
 X作者自检，仅修验收器元数据；新SHA未独审，增量复审资料归X02§19，不冒用已关闭的C-F1。未重复运行不受影响的foundation/pages，未做微信/真机/真云；未提交、部署、发布或自动派发。
 
@@ -9959,13 +9974,13 @@ X 器具迁移 6 处（工具属 X）：run-vis11.js 5 处（V2.1 文案/推荐�
 - 双PowerShell执行`tools/selfcheck.ps1`：各EXIT0、FAIL0/WARN2；PowerShell5最终日志powershell-final，pwsh日志保留。
 - `node output/audit-fix-20261025/X/owner-binding-20261029/probe-controls.cjs` → 三个内存破坏版本均EXIT1被拒绝；源码写0。
 - `git diff --check` → EXIT0；416基线源413不变/3指定变更，新增专项1件；联合156源摘要`ed190d94b3a62d9f9f69a7be4d450bd75b4e318c7b59e01e4b2040c149b8388d`。
-- [报告](../output/audit-fix-20261025/X/owner-binding-20261029/report.md)。真实云/微信/设备/部署/新预览/Git未执行，C审停止，实际云根因UNKNOWN。账号重置及000补资料未执行。
+- 报告（本地未公开证据：`output/audit-fix-20261025/X/owner-binding-20261029/report.md`）。真实云/微信/设备/部署/新预览/Git未执行，C审停止，实际云根因UNKNOWN。账号重置及000补资料未执行。
 
 
 ## 2026-10-29 老板绑定修复版微信预览
 
-- 官方`cli.bat preview --project <repo> --qr-format image --qr-output <output>/preview.jpg --info-output <output>/preview-info.json`：第二次EXIT0、√ preview，包1074361B，二维码48180B；[命令与日志](../output/audit-fix-20261025/X/preview-owner-binding-20261029/command-result-attempt2.json)。首次沙箱EPERM无码的日志保留。
-- 246前端与156联合候选指纹匹配，原二维码经缩图目视核验；生成预览不等于真机验收。无云部署/账号写/Git/正式发布，C审停止。[报告](../output/audit-fix-20261025/X/preview-owner-binding-20261029/report.md)。
+- 官方`cli.bat preview --project <repo> --qr-format image --qr-output <output>/preview.jpg --info-output <output>/preview-info.json`：第二次EXIT0、√ preview，包1074361B，二维码48180B；命令与日志（本地未公开证据：`output/audit-fix-20261025/X/preview-owner-binding-20261029/command-result-attempt2.json`）。首次沙箱EPERM无码的日志保留。
+- 246前端与156联合候选指纹匹配，原二维码经缩图目视核验；生成预览不等于真机验收。无云部署/账号写/Git/正式发布，C审停止。报告（本地未公开证据：`output/audit-fix-20261025/X/preview-owner-binding-20261029/report.md`）。
 
 ## 2026-11-14 微信手机号快捷授权接通与真实云探针
 
@@ -9987,10 +10002,10 @@ X 器具迁移 6 处（工具属 X）：run-vis11.js 5 处（V2.1 文案/推荐�
 
 - 真机现象：绑定成功，首页已显示客户称呼和租户；加油页输入 `9999` 元、券页选券均提示“请求参数不正确”。源码核对 `cloudfunctions/oilRequest/index.js:708-710`：空 `contextToken` 在 `v2LoadContext` 中返回 `INVALID_PARAM`，与界面提示一致。
 - 修复：`utils/cloud.js` 对声明 `contextToken` 的 V2 请求使用当前会话 token；`pages/user/request/request.js` 从 `session.authState()` 取 token；`pages/user/coupons/coupons.js` 和 `pages/user/home/home.js` 补齐 `schemaVersion:2/contextToken`。只读重试仍限定在明确 `CONTEXT_EXPIRED/UNAUTHORIZED`，写请求不自动重放。
-- 在线核对：微信官方 `Cloud.callFunction` 与小程序登录文档，以及 `Flyrell/axios-auth-refresh`、`Pourya-Alipanah/axios-stream-auth-refresh`、`wechat-miniprogram/miniprogram-demo` 的公开实现。记录见 [参考简报](../output/account-phone-only-20261117/research/reference-brief.md)，简报 4,614 B/SHA256 `24E2A9CD14ECF3594396D7C340B253E0735B9DDFA13D8FEE1F0FECCE1F4767DD`。
+- 在线核对：微信官方 `Cloud.callFunction` 与小程序登录文档，以及 `Flyrell/axios-auth-refresh`、`Pourya-Alipanah/axios-stream-auth-refresh`、`wechat-miniprogram/miniprogram-demo` 的公开实现。记录见 参考简报（本地未公开证据：`output/account-phone-only-20261117/research/reference-brief.md`），简报 4,614 B/SHA256 `24E2A9CD14ECF3594396D7C340B253E0735B9DDFA13D8FEE1F0FECCE1F4767DD`。
 - 本地回归：`node tools/local-test/audit-fix-20261025/run-owner-binding.js` EXIT0、41/0；`run-coupon-pages.js` EXIT0、20/0（含 9999 元→999900 分）；`run-r3-clock-pages.js` EXIT0、106/0（含页面空/旧 token 发送前替换）；`run-pages.js` EXIT0、201/0；`run-jade-user.js` EXIT0、112/0；`run-r4-profile-pages.js` EXIT0、66/0；`run-r4-onboarding.js` EXIT0、10/0；`run-account-lifecycle.js` EXIT0、17/0。合计 573/0。
-- 双 PowerShell `tools/selfcheck.ps1`：均 EXIT0、`FAIL=0 WARN=2`；`git diff --check` EXIT0。机器结果见 [context-fix-20261122-results.json](../output/account-phone-only-20261117/context-fix-20261122-results.json)。
-- 官方 `cli.bat preview --project <miniprogram-9> --qr-format image`：EXIT0、`√ preview`；包 1,127,422 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-context-fix/preview.jpg) 46,595 B、470×470、SHA256 `EE29E931AC96D84716CD34420C864737C6CDDADC33901777CA8DF48AC1480B78`。
+- 双 PowerShell `tools/selfcheck.ps1`：均 EXIT0、`FAIL=0 WARN=2`；`git diff --check` EXIT0。机器结果见 context-fix-20261122-results.json（本地未公开证据：`output/account-phone-only-20261117/context-fix-20261122-results.json`）。
+- 官方 `cli.bat preview --project <miniprogram-9> --qr-format image`：EXIT0、`√ preview`；包 1,127,422 B；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261122-context-fix/preview.jpg`） 46,595 B、470×470、SHA256 `EE29E931AC96D84716CD34420C864737C6CDDADC33901777CA8DF48AC1480B78`。
 - 本轮只改前端，没有重新部署云函数。真机 9999 元申报、选券、进展页、老板客户/订单反馈、Android/iPhone、独立 C、Git 提交和正式发布均未执行；预览成功不能替代设备验收。
 
 ## 2026-11-22 第二轮 V2 信封兜底、线上版本核对与最终预览
@@ -10000,7 +10015,7 @@ X 器具迁移 6 处（工具属 X）：run-vis11.js 5 处（V2.1 文案/推荐�
 - 源码：`cloudfunctions/oilRequest/index.js:708-710` 与 `cloudfunctions/coupon/index.js:97-99` 对空 token 均返回 `INVALID_PARAM`，与“请求参数不正确”一致。`utils/cloud.js` 现对点名的 `coupon.listMine`、`oilRequest.createV2` 等 V2 动作自动补 `schemaVersion:2`；有短会话时强制确保当前非空 token，仍为空则本地 `UNAUTHORIZED`，不再发送空值。
 - 页面：`pages/user/coupons/coupons.wxml:33` 空态改为“可用券：无”/“无”；`pages/user/home/home.js:114` 零券改为“无”。
 - 回归：绑定 41/0、券页 20/0、上下文 106/0、标准页 201/0、用户页 112/0、资料页 66/0、onboarding 10/0、账号生命周期 17/0，合计 573/0；双 PowerShell 自检均 EXIT0、`FAIL=0 WARN=2`。
-- 最终官方预览：EXIT0、`√ preview`；包 1,128,170 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-v2-envelope-final/preview.jpg) 47,261 B、470×470、SHA256 `9B38F2106241E87BE17021EDF5BEC7F7AA4CA907F4231F0A8DFF614FC06002E0`。
+- 最终官方预览：EXIT0、`√ preview`；包 1,128,170 B；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261122-v2-envelope-final/preview.jpg`） 47,261 B、470×470、SHA256 `9B38F2106241E87BE17021EDF5BEC7F7AA4CA907F4231F0A8DFF614FC06002E0`。
 - 未执行：最终预览真机 100 元上报、无券显示、进展页、老板客户/订单反馈、Android/iPhone、独立 C、Git 和正式发布。此轮只改前端，没有部署云函数。
 
 ## 2026-11-22 微信传输字段白名单修复（本地完成，部署待授权）
@@ -10019,7 +10034,7 @@ X 器具迁移 6 处（工具属 X）：run-vis11.js 5 处（V2.1 文案/推荐�
 - 回读：逐函数 `index.js/package.json/lib` 共 `26/26` 文件大小和 SHA256 MATCH，差异 0。旧版保存在 `output/account-phone-only-20261117/deploy-20261122-transport/before/`，结果见同级 `readback-result.json`。
 - 真云只读探针：从真实 DevTools 运行时调用，微信自动注入 `userInfo/tcbContext`；`coupon.listMine` → `CONTEXT_EXPIRED`/`cp-b21403ecdbeddc5f`，`oilRequest.createV2` → `CONTEXT_EXPIRED`/`or-362cae2703d40b9e`。故意使用不存在的合法格式 token，业务事务前停止，写路径 0。
 - 安全负控：`coupon.listMine` 额外传客户端 `role=admin` → `INVALID_PARAM`/`cp-2241cc42ff644ace`，证明身份字段仍拒绝。
-- 部署后预览：包 1,128,170 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-transport-deploy/preview.jpg) 46,850 B、470×470、SHA256 `3CBB2CB4FC83B3EC5B8E567A32D1A63634A54A351FDDC9D9A5FC639E7CA566BF`。
+- 部署后预览：包 1,128,170 B；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261122-transport-deploy/preview.jpg`） 46,850 B、470×470、SHA256 `3CBB2CB4FC83B3EC5B8E567A32D1A63634A54A351FDDC9D9A5FC639E7CA566BF`。
 - 状态：`DEPLOYED_ACTIVE_READBACK_MATCH_REAL_PROBE_PASS_PENDING_DEVICE`。尚欠真实客户 100 元上报、无券显示、进展页、老板反馈、Android/iPhone、独立 C、Git 与正式发布。
 
 ## 2026-11-22 自动续登录冷启动页面回载
@@ -10028,5 +10043,5 @@ X 器具迁移 6 处（工具属 X）：run-vis11.js 5 处（V2.1 文案/推荐�
 - 根因：`session.watchPage` 在空身份恢复到有效身份时也执行破坏性 reset，页面停留“请重新进入”。修复后只对冷启动 `empty→valid` 延迟调用页面 `onSessionReady`；有效身份范围变化仍 reset 并失败关闭。
 - 回载接入：home、progress、request、coupons、request-detail、mine、profile、sales customer、staff record、agent-code、customer-list、customer-assign、user-detail、staff-detail。
 - 回归：owner-binding 41/0、coupon 20/0、clock 107/0、pages 201/0、jade-user 112/0、profile 66/0、onboarding 10/0、account lifecycle 17/0，合计 574/0；settings 12/0。`node --check` 与 `git diff --check` 通过。
-- 新预览：官方 `cli.bat preview` EXIT0；包 1,131,099 B；[二维码原图](../output/account-phone-only-20261117/preview-20261122-auto-resume/preview.jpg) 47,739 B、470×470、SHA256 `6720AE705327CEF5C7E0DC9A35C96255DDB8B604F91D33F273DCBD4DD9A50707`。
+- 新预览：官方 `cli.bat preview` EXIT0；包 1,131,099 B；二维码原图（本地未公开证据：`output/account-phone-only-20261117/preview-20261122-auto-resume/preview.jpg`） 47,739 B、470×470、SHA256 `6720AE705327CEF5C7E0DC9A35C96255DDB8B604F91D33F273DCBD4DD9A50707`。
 - 状态：`AUTO-RESUME-UX-20261122=FIXED_LOCAL_PREVIEW_READY_PENDING_DEVICE`。Android/iPhone 长空闲冷启动、独立 C、Git 与正式发布未执行。

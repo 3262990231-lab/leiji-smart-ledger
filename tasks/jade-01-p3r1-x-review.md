@@ -8,7 +8,7 @@
 
 - [A报告](delivery-jade-01-a.md)：114397字节，SHA256 `0a41abdc7e3bc48b7c97de3efd9a6eb88538abbfc4e9229faa74199b337bbdb5`。原95056字节前缀保持完整。
 - 当前48/48项字节/hash与A报告相符。相对原P3-A，变更仅`styles/jade.wxss`、`pages/user/request/request.wxml`、`run-jade-foundation.js`、`run-jade-user.js`、`scale-map.js`五份源码/测试，另追加A报告；全部在R1七文件白名单内。home.wxml未改。
-- 44份冻结输入/旧证据核验无差异；未改B云函数、旧PDF/HTML、图标、页面JS或共享导航。具体表见[文件核对](../output/jade-01-p3r1-x-review/evidence/x-gate/file-audit.json)。
+- 44份冻结输入/旧证据核验无差异；未改B云函数、旧PDF/HTML、图标、页面JS或共享导航。具体表见文件核对（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-gate/file-audit.json`）。
 - 当前普通/视觉使用同一个原始runner：84346字节，SHA256 `9e95f07d7b781e5c4b127193f9b1bd25daaa54cbf1698cf025a7843d841a67d2`。A最终两个结果和X复跑均对应当前48项；X临时诊断另标来源和变换，不冒充A原runner。
 - 新[快照](jade-01-p3r1-x-snapshot.json)保留当前48项和33份逐字节复制的证据。旧P3-A快照/报告/原图不覆盖。
 
@@ -31,18 +31,18 @@
 | --- | --- | --- |
 | A最终普通/视觉 | 分别入口/request reLaunch前后 | 两次均失败、0张图；作者记录的清理逐项true，不能当完整业务流程成功 |
 | X一次compile缓存清理＋auto | 源码/运行时17页，窗口390×753变390×844 | CLI两次退出0；仅清compile，不清storage/auth/session。不能据此确定根因 |
-| X原runner普通模式 | 入口、request、progress、home及service导航；前6张截图保存 | 在`pages/user/service/service`的`MiniProgram.screenshot`收到empty protocol error；清理reLaunch再超时。整体失败，[结果](../output/jade-01-p3r1-x-review/evidence/x-normal/runtime-result.json) |
-| X原runner视觉模式 | request的9组节点尺寸、导航、日期、2张截图 | `white-space`返回null，严格断言失败；本次清理所有字段/存储/云方法/pending均true，[结果](../output/jade-01-p3r1-x-review/evidence/x-visual/runtime-result.json) |
-| X恢复命令 | 识别备份/身份 | 拒绝缺少可识别备份或未知身份，未覆盖未知状态，[结果](../output/jade-01-p3r1-x-review/evidence/x-recovery/runtime-result.json) |
-| X临时诊断 | 拟进一步探查日期接口；实际在request reLaunch中止 | 导航超时，0张图/0测量；清理同样拒绝未知状态。没有得到替代接口或后续场景通过证据，[结果](../output/jade-01-p3r1-x-review/evidence/x-diagnostic/runtime-result.json) |
+| X原runner普通模式 | 入口、request、progress、home及service导航；前6张截图保存 | 在`pages/user/service/service`的`MiniProgram.screenshot`收到empty protocol error；清理reLaunch再超时。整体失败，结果（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-normal/runtime-result.json`） |
+| X原runner视觉模式 | request的9组节点尺寸、导航、日期、2张截图 | `white-space`返回null，严格断言失败；本次清理所有字段/存储/云方法/pending均true，结果（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-visual/runtime-result.json`） |
+| X恢复命令 | 识别备份/身份 | 拒绝缺少可识别备份或未知身份，未覆盖未知状态，结果（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-recovery/runtime-result.json`） |
+| X临时诊断 | 拟进一步探查日期接口；实际在request reLaunch中止 | 导航超时，0张图/0测量；清理同样拒绝未知状态。没有得到替代接口或后续场景通过证据，结果（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-diagnostic/runtime-result.json`） |
 
 只执行了一次缓存清理和auto；本轮不再继续重编译、重装或夹具重跑。`__wxConfig.page`键数在成功导航后仍为0，不能作页面是否注册的决定性判据。导航、截图、样式断言是不同失败阶段，当前不能归为一个已确认的环境原因。
 
-**收工恢复边界**：X最后调用公开SDK恢复本轮安装的cloud.callFunction替身，接口返回成功；随后只读确认三种已知测试身份、fixture、backup、savedSession、savedCloud均不存在，见[最终检查](../output/jade-01-p3r1-x-review/evidence/x-gate/runtime-final-cleanup.json)。这只能证明最终观察状态，不追溯证明普通模式或X诊断中断时原会话逐字段完全恢复。默认日志`backupRetained:true`也不能作为备份实际存在的证据。
+**收工恢复边界**：X最后调用公开SDK恢复本轮安装的cloud.callFunction替身，接口返回成功；随后只读确认三种已知测试身份、fixture、backup、savedSession、savedCloud均不存在，见最终检查（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-gate/runtime-final-cleanup.json`）。这只能证明最终观察状态，不追溯证明普通模式或X诊断中断时原会话逐字段完全恢复。默认日志`backupRetained:true`也不能作为备份实际存在的证据。
 
 ## 4. 视觉对照和缺口
 
-目标仍为用户指定[T2模型可读PDF](../output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf)，105页，SHA256 `7fd86abcbf4fe810f30f249a0375a1b7081cfc800a1f774fe3159002ffb7767a`。[当前原图对照](../output/jade-01-p3r1-x-review/index.html)含3张目标图、4张当前R1校样；这4张已按AGENTS缩图后逐张检查，报告引用原始PNG。
+目标仍为用户指定T2模型可读PDF（本地未公开证据：`output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf`），105页，SHA256 `7fd86abcbf4fe810f30f249a0375a1b7081cfc800a1f774fe3159002ffb7767a`。当前原图对照（本地未公开证据：`output/jade-01-p3r1-x-review/index.html`）含3张目标图、4张当前R1校样；这4张已按AGENTS缩图后逐张检查，报告引用原始PNG。
 
 设备信息：模拟iPhone12/13(Pro)，逻辑390×844、DPR3、SDK3.17.3、模拟微信8.0.5、fontSizeSetting16；SDK原图231×497，如实标缩放。物理设备未采集。
 

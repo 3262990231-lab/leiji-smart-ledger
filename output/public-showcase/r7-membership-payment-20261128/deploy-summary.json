@@ -1,0 +1,28 @@
+{
+  "projectRoot": "C:\\Users\\180423\\WeChatProjects\\miniprogram-9",
+  "envId": "cloud1-d0g54l5o1508c879f",
+  "startedAt": "2026-11-28T14:36:29.8384156+08:00",
+  "functions": [
+    {
+      "name": "paymentService",
+      "deployAttempt": 1
+    },
+    {
+      "name": "paymentCallback",
+      "deployAttempt": 1
+    },
+    {
+      "name": "serviceList",
+      "deployAttempt": 1
+    },
+    {
+      "name": "shiftList",
+      "deployAttempt": 1
+    },
+    {
+      "name": "ledgerList",
+      "deployAttempt": 1
+    }
+  ],
+  "finishedAt": "2026-11-28T14:39:47.7998567+08:00"
+}

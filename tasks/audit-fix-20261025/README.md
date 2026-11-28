@@ -63,4 +63,4 @@ X01需确认真实短信供应商/模板/SDK版本与安全配置方式、正式
 
 ## 制作自检
 
-`node output/audit-fix-20261025/X/plan/verify-plan.cjs --check-baseline`核13包十节结构、78个唯一caseId、41项映射、全部路径/依赖/共享写集以及387文件与原件未改。该命令验证任务书，不运行产品验收。结果见[制作报告](../../output/audit-fix-20261025/X/plan/report.md)。
+`node output/audit-fix-20261025/X/plan/verify-plan.cjs --check-baseline`核13包十节结构、78个唯一caseId、41项映射、全部路径/依赖/共享写集以及387文件与原件未改。该命令验证任务书，不运行产品验收。结果见制作报告（本地未公开证据：`output/audit-fix-20261025/X/plan/report.md`）。

@@ -4,10 +4,10 @@
 
 ## 1. 输入与基线
 
-- [首次功能审计](../../output/project-audit-20261025/report.md)：BUG-01至04、UI-01至04、GAP-01至03、51套原始测试。
-- [用户四图补核](../../output/project-ui-audit-20261025/report.md)：UI-S01至11。原图是用户提供的画面证据，不是本代理完成设备全流程的证据。
-- [42页全量补核](../../output/project-full-audit-20261025/report.md)及[逐页矩阵](../../output/project-full-audit-20261025/page-matrix.md)：F01至08、U01至05、GAP-04；F04只有事件序列模拟，原生是否双触发待核。
-- [规划时387文件基线](../../output/audit-fix-20261025/X/plan/baseline.json)、[原件保护指纹](../../output/audit-fix-20261025/X/plan/preservation.json)。HEAD只是提交基点，实际工作区含未提交成果；不得用checkout/reset恢复到HEAD。
+- 首次功能审计（本地未公开证据：`output/project-audit-20261025/report.md`）：BUG-01至04、UI-01至04、GAP-01至03、51套原始测试。
+- 用户四图补核（本地未公开证据：`output/project-ui-audit-20261025/report.md`）：UI-S01至11。原图是用户提供的画面证据，不是本代理完成设备全流程的证据。
+- 42页全量补核（本地未公开证据：`output/project-full-audit-20261025/report.md`）及逐页矩阵（本地未公开证据：`output/project-full-audit-20261025/page-matrix.md`）：F01至08、U01至05、GAP-04；F04只有事件序列模拟，原生是否双触发待核。
+- 规划时387文件基线（本地未公开证据：`output/audit-fix-20261025/X/plan/baseline.json`）、原件保护指纹（本地未公开证据：`output/audit-fix-20261025/X/plan/preservation.json`）。HEAD只是提交基点，实际工作区含未提交成果；不得用checkout/reset恢复到HEAD。
 - 现行 [R4所有权](../jade-v2-1/r4/file-ownership.json)及已签 [R4认证契约](../../docs/ui-redesign/v2.1/r4/auth-contract.md)保留。本轮 [所有权清单](file-ownership.json)是候选文件清单，`activeLocks=[]`，不替代开工令。
 
 ## 2. 开工、交接与冲突
@@ -49,7 +49,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools/selfcheck.ps1
 git diff --check
 ```
 
-云函数包同时按仓库要求运行`node tools/local-test/run-cases.js`、`node tools/local-test/run-features.js`、`node tools/local-test/run-pages.js`，并跑本包第8节定向套件；原已知DEFECT保留原因，不算新回归。必要脚本缺失、命令中止和FAIL都记录。最终X02按[原测试清单](../../output/project-audit-20261025/test-results.json)逐项复跑51套，另跑三个参数场景；新增定向套件在此之外追加，不偷换成“总共仍51套”。
+云函数包同时按仓库要求运行`node tools/local-test/run-cases.js`、`node tools/local-test/run-features.js`、`node tools/local-test/run-pages.js`，并跑本包第8节定向套件；原已知DEFECT保留原因，不算新回归。必要脚本缺失、命令中止和FAIL都记录。最终X02按原测试清单（本地未公开证据：`output/project-audit-20261025/test-results.json`）逐项复跑51套，另跑三个参数场景；新增定向套件在此之外追加，不偷换成“总共仍51套”。
 
 ```powershell
 node tools/local-test/jade-v2/run-cloud-envelope.js books

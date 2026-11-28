@@ -13,7 +13,7 @@
 - [给独立 A/B 对话的启动提示词](start-prompts.md)
 - [配置及部署交接](configuration-handoff.md)
 - [开源与官方资料简报](research/reference-brief.md)
-- [X00 实际交付报告](../../output/account-entry-20261029/X/X00/report.md)
+- X00 实际交付报告（本地未公开证据：`output/account-entry-20261029/X/X00/report.md`）
 
 ## 顺序与责任
 
@@ -28,7 +28,7 @@
 | A02 | [A02.md](A02.md) | A | 注册入口、统一注册页、登录及账号安全 |
 | X01 | [X01.md](X01.md) | X | 当前联合候选复验和实际部署/真机交接 |
 
-每个实现包第一次交接只允许核对、拟定复现和交回 receipt。X 接收并登记准确实施锁后才写产品；不得把本轮 X00 的规范验收或旧包放行当作新产品写权。B01 已在 `LOCAL_BACKEND_MOCK` 层接收并关锁；A01 已在 `L_FRONTEND_MOCK_WITH_PARTIAL_BROWSER` 层接收并关锁；B02 已在 `L_BACKEND_MOCK_WITH_SELFCHECK` 层接收并关锁；A02-R1 已在 `L_FRONTEND_MOCK_WITH_BROWSER_P` 层由 X 接收并关锁，`AE-A02-XR01` 与 `AE-A02-XR02` 均已本地关闭。当前 `activeLocks=[]`，A02 首轮 receipt/implementation、R1、X handoff/start/review 及上游 A01/B01/B02 证据冻结。`USER_PREVIEW_CONFIRMATION=PENDING_USER`，W/Android/iPhone/真实云/部署回读/独立 C 均未验；详见 [X接收报告](../../output/account-entry-20261029/X/A02-review-r1-20261102/report.md) 与 [acceptance](../../output/account-entry-20261029/X/A02-review-r1-20261102/acceptance.json)。X01 和其他下一包不得自动启动。
+每个实现包第一次交接只允许核对、拟定复现和交回 receipt。X 接收并登记准确实施锁后才写产品；不得把本轮 X00 的规范验收或旧包放行当作新产品写权。B01 已在 `LOCAL_BACKEND_MOCK` 层接收并关锁；A01 已在 `L_FRONTEND_MOCK_WITH_PARTIAL_BROWSER` 层接收并关锁；B02 已在 `L_BACKEND_MOCK_WITH_SELFCHECK` 层接收并关锁；A02-R1 已在 `L_FRONTEND_MOCK_WITH_BROWSER_P` 层由 X 接收并关锁，`AE-A02-XR01` 与 `AE-A02-XR02` 均已本地关闭。当前 `activeLocks=[]`，A02 首轮 receipt/implementation、R1、X handoff/start/review 及上游 A01/B01/B02 证据冻结。`USER_PREVIEW_CONFIRMATION=PENDING_USER`，W/Android/iPhone/真实云/部署回读/独立 C 均未验；详见 X接收报告（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/report.md`） 与 acceptance（本地未公开证据：`output/account-entry-20261029/X/A02-review-r1-20261102/acceptance.json`）。X01 和其他下一包不得自动启动。
 
 ## 本轮覆盖关系
 

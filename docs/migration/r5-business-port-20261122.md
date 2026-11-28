@@ -53,7 +53,7 @@
 | tenantSettings | Active | Nodejs16.13 | 4/4 MATCH |
 
 部署源文件合计 `28/28 MATCH`，mismatch 0、missing 0。证据见
-[部署报告](../../output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md)。
+部署报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md`）。
 
 本轮未发布小程序正式版，未执行真实业务写、短信、支付、微信/Android/iPhone、独立 C 或 Git 提交。
 
@@ -62,7 +62,7 @@
 2026-11-22 已使用企业 AppID `wx18411c8100c8cf95` 生成官方预览码，包体
 `1,159,275 B`，二维码 `470×470`、46,486 B，SHA256
 `799D644A6C07726BDD34686296919EF3AAE86FF40032E2D47C3A141B76114519`。
-证据见[预览报告](../../output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md)。
+证据见预览报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md`）。
 扫码与真机复看仍待需求方执行。
 
 ## 误部署纠正

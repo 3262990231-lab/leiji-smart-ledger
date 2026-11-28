@@ -327,9 +327,9 @@ LIMIT: mock runtime. Does not render WXML or reproduce dataset coercion.
 - 本地13套件合计597项：596 PASS、0 FAIL、1原DEFECT；不把双解释器重复执行算成新增覆盖。原十套件425项保留，foundation44、B00 progress66、user62。
 - 微信自带wcc/wcsc局部编译退出0；**模拟器整包运行/截图检查未通过**，仅取得空白占位截图，不能认定视觉通过、真云分页可用或设备验收。
 - HEAD仍为 `7a4217d78f985aea229cabf23605e4222a56b5db`。没有提交、部署、发布、创建对话、发消息、派子智能体、改模型或编辑其他线文件。
-- 放行：[P1任务](C:/Users/180423/WeChatProjects/miniprogram-7/tasks/round-jade-01-a-p1.md)、[原A任务](C:/Users/180423/WeChatProjects/miniprogram-7/tasks/round-jade-01-a.md)、[X阶段核对](C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-x.md)。首次确认已由X核对，本次没有重复等待同一次确认。
-- 阶段候选：[jade-01-a01-b00-candidate.json](C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-a01-b00-candidate.json)，SHA256 `f09139d27bdf58e908c0082c24de00b5d5eaf55df2e57510de8f6af3e469c38c`；开工核28/28。A本节改动是候选之后的合法新差异，旧候选没有被覆盖或冒称最新冻结件。
-- 素材：[jade-01-icon-import.json](C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-icon-import.json)，SHA256 `142570cafaf9af03f9fa2738ca656ca81e2f30166ea574e14c0b1bd4e1208668`；开工及交回核源/目标71/71，旧图24/24 SHA一致。previousImages只有sha256，没有bytes；核旧图按它实际枚举的hash字段，不凭缺失bytes报素材漂移。
+- 放行：P1任务（本地未公开证据：`C:/Users/180423/WeChatProjects/miniprogram-7/tasks/round-jade-01-a-p1.md`）、原A任务（本地未公开证据：`C:/Users/180423/WeChatProjects/miniprogram-7/tasks/round-jade-01-a.md`）、X阶段核对（本地未公开证据：`C:/Users/180423/WeChatProjects/miniprogram-7/tasks/delivery-jade-01-x.md`）。首次确认已由X核对，本次没有重复等待同一次确认。
+- 阶段候选：jade-01-a01-b00-candidate.json（本地未公开证据：`C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-a01-b00-candidate.json`），SHA256 `f09139d27bdf58e908c0082c24de00b5d5eaf55df2e57510de8f6af3e469c38c`；开工核28/28。A本节改动是候选之后的合法新差异，旧候选没有被覆盖或冒称最新冻结件。
+- 素材：jade-01-icon-import.json（本地未公开证据：`C:/Users/180423/WeChatProjects/miniprogram-7/tasks/jade-01-icon-import.json`），SHA256 `142570cafaf9af03f9fa2738ca656ca81e2f30166ea574e14c0b1bd4e1208668`；开工及交回核源/目标71/71，旧图24/24 SHA一致。previousImages只有sha256，没有bytes；核旧图按它实际枚举的hash字段，不凭缺失bytes报素材漂移。
 
 ## 2. 实现与保留的业务边界
 

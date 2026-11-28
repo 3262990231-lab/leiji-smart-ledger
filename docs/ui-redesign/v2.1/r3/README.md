@@ -10,7 +10,7 @@
 4. [浮层及入口规范](patch-spec.md)：先预览确认，再接生产；不重做整站。
 5. [功能位置矩阵](function-entry-audit.md)：角色、入口、目的、权限、返回及用例。
 6. [数值验收](numeric-acceptance.md)：R3-N01—30，未执行不预填通过。
-7. [四线任务](../../../../tasks/jade-v2-1/r3/README.md)、[准确写集](../../../../tasks/jade-v2-1/r3/file-ownership.json)、[X交付报告](../../../../output/jade-v2-1/R3/X/report.md)。
+7. [四线任务](../../../../tasks/jade-v2-1/r3/README.md)、[准确写集](../../../../tasks/jade-v2-1/r3/file-ownership.json)、X交付报告（本地未公开证据：`output/jade-v2-1/R3/X/report.md`）。
 
 ### 阶段1新增定点补丁：R3-CLOCK
 

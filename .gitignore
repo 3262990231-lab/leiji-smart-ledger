@@ -12,8 +12,10 @@ project.private.config.json
 Thumbs.db
 *.log
 
-# 构建产物
+# 构建产物与本地证据：默认忽略，只公开精选展示包
 dist/
 miniprogram_dist/
-output/
+output/*
+!output/public-showcase/
+!output/public-showcase/**
 tmp/

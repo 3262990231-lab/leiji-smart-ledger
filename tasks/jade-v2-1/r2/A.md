@@ -1,6 +1,6 @@
 # R2-A · 员工、菜单、登录、订单与金额图前端
 
-> **当前冻结 R2-A-TEST-RECEIVE-20261016**：§11单文件修订已交回并经X独立复跑接收，正式201/0、七套160/0、双PS EXIT0/FAIL0/WARN2；只关闭本地修订，不是整包验收。A所有源码/测试现冻结（含run-pages.js），没有继续修改或新回执任务；下一步由需求方交独立C做R2-C-I。下方“当前定向修订/允许实施”仅此前阶段，不能据此继续写。见[X接收](../../../output/jade-v2-1/R2/X/A-test-receive-20261016/report.md)及[候选](../../../output/jade-v2-1/R2/X/A-test-receive-20261016/candidate.json)。
+> **当前冻结 R2-A-TEST-RECEIVE-20261016**：§11单文件修订已交回并经X独立复跑接收，正式201/0、七套160/0、双PS EXIT0/FAIL0/WARN2；只关闭本地修订，不是整包验收。A所有源码/测试现冻结（含run-pages.js），没有继续修改或新回执任务；下一步由需求方交独立C做R2-C-I。下方“当前定向修订/允许实施”仅此前阶段，不能据此继续写。见X接收（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/report.md`）及候选（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/candidate.json`）。
 
 > **当前定向修订 R2-AB-TRIAGE-20261016**：X已核实现交回；按§11立即修订 `tools/local-test/run-pages.js`，无需再交同一开工回执。新增准确1路径，所有权63、累计授权39；本阶段实际写集仅该测试文件，原38路径冻结。不得改共享mock或生产代码。完成后交X复验；原2026-10-15实施放行为上一阶段。
 
@@ -8,9 +8,9 @@
 
 A，完整前端；规格JADE-V2.1-R2-20261015。使用实际工作区，不回滚到取证HEAD。先提交回执等X核对；新增认证段先C-R2-S＋X接收。B未真实交付前可做契约替身测试，但不能称接口联调完成。
 
-**2026-10-15 明确放行本地实施 · R2-AB-START-20261015**：X已核本轮回执，可现在实施其计划38路径（8 AUTH＋23 UI＋7测试），UI和认证段分别均获准，与B的8路径并行；无需重交回执。准确已激活写集见 [file-locks.json](../../../output/jade-v2-1/R2/X/A-B-start-20261015/file-locks.json)，[X放行](../../../output/jade-v2-1/R2/X/A-B-start-20261015/report.md)。总所有权62条不扩，其余24条先保留，确需改先补具体计划。以下开工回执步骤本轮已完成，后续只按实际新增冲突处理。
+**2026-10-15 明确放行本地实施 · R2-AB-START-20261015**：X已核本轮回执，可现在实施其计划38路径（8 AUTH＋23 UI＋7测试），UI和认证段分别均获准，与B的8路径并行；无需重交回执。准确已激活写集见 file-locks.json（本地未公开证据：`output/jade-v2-1/R2/X/A-B-start-20261015/file-locks.json`），X放行（本地未公开证据：`output/jade-v2-1/R2/X/A-B-start-20261015/report.md`）。总所有权62条不扩，其余24条先保留，确需改先补具体计划。以下开工回执步骤本轮已完成，后续只按实际新增冲突处理。
 
-C-R2-S已审认证契约仍14907 B / SHA256 `42cc7419b02054493665ecbd26cb3671cc97a33e2df1809871bebb802849792e`。核定ensureContext与callAuth方案；[13项重试裁定](../../../output/jade-v2-1/R2/X/A-B-start-20261015/retry-decisions.md)为本轮明确范围：9项允许、getProfile仅contextToken且sessionToken字段不存在时允许、三个statistics动作已发送后自动重放0。统计仍须预检续期、保留错误/图表并由用户明确重新加载；不以静默禁用充当完成，不改统计后端。R2-A-01已裁定，AUTH原件不变。
+C-R2-S已审认证契约仍14907 B / SHA256 `42cc7419b02054493665ecbd26cb3671cc97a33e2df1809871bebb802849792e`。核定ensureContext与callAuth方案；13项重试裁定（本地未公开证据：`output/jade-v2-1/R2/X/A-B-start-20261015/retry-decisions.md`）为本轮明确范围：9项允许、getProfile仅contextToken且sessionToken字段不存在时允许、三个statistics动作已发送后自动重放0。统计仍须预检续期、保留错误/图表并由用户明确重新加载；不以静默禁用充当完成，不改统计后端。R2-A-01已裁定，AUTH原件不变。
 
 ## 2. 本轮唯一目标
 
@@ -83,7 +83,7 @@ output/jade-v2-1/R2/A内 report.md、changed-files.json、test-results.json、ma
 
 X裁定 R2-AB-TRIAGE-20261016：接收材料真实、源码31/31与产物45/45匹配；正式总页仍191/10，双PS各FAIL1/WARN2。只批准测试迁移，不认定整包通过。原交回四件已保存在X的receipts/A，本轮另存A自己的修订目录，保留旧失败日志；如更新顶层报告，明确本阶段和前后清单。
 
-准确新增写权只有 `tools/local-test/run-pages.js`（原文件存在，SHA见[本轮单写锁](../../../output/jade-v2-1/R2/X/triage-20261016/file-locks.json)）；`mock-wx.js`、`selfcheck.ps1`、原A38和B8均冻结。X内存诊断不修改正式runner，不可直接当正式验收结果。开始时校验冻结源及待修改runner SHA；匹配即可实施，不需重问。若发生非已知漂移或发现生产缺陷，提交具体反例交X，不能通过放松断言掩盖。
+准确新增写权只有 `tools/local-test/run-pages.js`（原文件存在，SHA见本轮单写锁（本地未公开证据：`output/jade-v2-1/R2/X/triage-20261016/file-locks.json`））；`mock-wx.js`、`selfcheck.ps1`、原A38和B8均冻结。X内存诊断不修改正式runner，不可直接当正式验收结果。开始时校验冻结源及待修改runner SHA；匹配即可实施，不需重问。若发生非已知漂移或发现生产缺陷，提交具体反例交X，不能通过放松断言掩盖。
 
 1. **P-01/02/03/30/48/49**：idxChain迁为resumeDevice→refreshContext；resume给sessionExpiresAt，refresh无sessionToken且给两个合法Unix毫秒期限。P-48/49每个角色使用独立App运行态，保留全导航历史检查；冷启动不是在旧auth上换handler。守住四角色落地、工作台命中0、P-04安全入口和P-47确因非法routeState拒绝；不能让协议缺字段导致负例假通过。新增或加强断言证明正常恢复switchIdentity调用0，fresh会话不重复resume。
 2. **P-05**：预期可见且准确保留网络错误，loading=false、失败跳转0；显式重试后正常落地。增加晚到入口读取同一失败且不偷偷重发的断言；无message时兜底仍须可见，不把所有错误改成空或只断言字符串存在。
@@ -97,10 +97,10 @@ X裁定 R2-AB-TRIAGE-20261016：接收材料真实、源码31/31与产物45/45�
 
 ## 13. R2-A-03：C-I退回后的四文件定向修订（2026-10-16）
 
-X裁定R2-CI-TRIAGE-20261016，详细可执行任务为[A修订交接](../../../output/jade-v2-1/R2/X/C-I-triage-20261016/A-handoff.md)，原始失败与因果证据见[failure-matrix](../../../output/jade-v2-1/R2/X/C-I-triage-20261016/failure-matrix.md)，准确基线与单写权见[file-locks](../../../output/jade-v2-1/R2/X/C-I-triage-20261016/file-locks.json)。本条优先于§11/12已完成的run-pages迁移及冻结状态。
+X裁定R2-CI-TRIAGE-20261016，详细可执行任务为A修订交接（本地未公开证据：`output/jade-v2-1/R2/X/C-I-triage-20261016/A-handoff.md`），原始失败与因果证据见failure-matrix（本地未公开证据：`output/jade-v2-1/R2/X/C-I-triage-20261016/failure-matrix.md`），准确基线与单写权见file-locks（本地未公开证据：`output/jade-v2-1/R2/X/C-I-triage-20261016/file-locks.json`）。本条优先于§11/12已完成的run-pages迁移及冻结状态。
 
 只解锁utils/session-state.js和三份测试run-jade-foundation.js、run-jade-user.js、jade-v2/run-customer-note-pages.js；其中session仅修完整ready响应未知岗位未被拒绝导致自跳转的R2-XCI-01。其余路径继续冻结。对应原8失败按交接逐项迁移且保留安全意图；不只是改测试凑绿。基线匹配即可执行，不重复同包开工回执；超界或新安全语义先报X。完成交回A/ci-revision-20261016，不提交/部署/续包。
 
 ## 14. R2-A-03本地接收与冻结（2026-10-16）
 
-X按R2-AB-RECEIVE-20261016核四文件前后及531条收件、847保护项，独立全量30套827/0、三套183/0、R235/0、context24/0、双PS EXIT0/FAIL0/WARN2，完整未知岗位负例已拒绝。详见[X接收](../../../output/jade-v2-1/R2/X/A-B-receive-20261016/report.md)和[audit](../../../output/jade-v2-1/R2/X/A-B-receive-20261016/audit.md)。本地闭环不代表C/微信/云/设备验收；VIS-11缺覆盖使聚合EXIT1仍保留。§13四路径活动写权收回，全部A生产/正式测试冻结，不继续修改。下一步[C-I-R1](../../../output/jade-v2-1/R2/X/A-B-receive-20261016/C-I-R1-handoff.md)独立核新候选；本条不授予A新任务。
+X按R2-AB-RECEIVE-20261016核四文件前后及531条收件、847保护项，独立全量30套827/0、三套183/0、R235/0、context24/0、双PS EXIT0/FAIL0/WARN2，完整未知岗位负例已拒绝。详见X接收（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/report.md`）和audit（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/audit.md`）。本地闭环不代表C/微信/云/设备验收；VIS-11缺覆盖使聚合EXIT1仍保留。§13四路径活动写权收回，全部A生产/正式测试冻结，不继续修改。下一步C-I-R1（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/C-I-R1-handoff.md`）独立核新候选；本条不授予A新任务。

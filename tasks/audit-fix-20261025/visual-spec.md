@@ -1,6 +1,6 @@
 # AF-20261025 UI修复验收规格
 
-依据[用户四图](../../output/project-ui-audit-20261025/report.md)及[42页矩阵](../../output/project-full-audit-20261025/page-matrix.md)，修复具体布局和状态；不另做整站风格改版。执行包为A02/A03/A04，正式同意增量为A06。
+依据用户四图（本地未公开证据：`output/project-ui-audit-20261025/report.md`）及42页矩阵（本地未公开证据：`output/project-full-audit-20261025/page-matrix.md`），修复具体布局和状态；不另做整站风格改版。执行包为A02/A03/A04，正式同意增量为A06。
 
 ## V01 尺寸和颜色基准
 
@@ -16,7 +16,7 @@
 
 ## V03 输入与禁用态（UI-S03/04）
 
-覆盖[coverage.json](../../output/project-full-audit-20261025/coverage.json)列出的7页18控件：基础边框、底色、文字与尺寸类同时生效；普通、聚焦、错误、禁用四态可辨。输入区空白、已填、长值、中文/英数切换均核对。不要仅补placeholder或改字号来掩盖输入边界缺失。
+覆盖coverage.json（本地未公开证据：`output/project-full-audit-20261025/coverage.json`）列出的7页18控件：基础边框、底色、文字与尺寸类同时生效；普通、聚焦、错误、禁用四态可辨。输入区空白、已填、长值、中文/英数切换均核对。不要仅补placeholder或改字号来掩盖输入边界缺失。
 
 发券0人时确认禁用，显示“请选择客户”；无客户时显示添加/调整搜索的明确方向；面额或日期非法同样不可提交。视图disabled与处理器校验保持一致。勾全筛选可见数量，搜索/选择加载状态不当作0人成功数据。
 

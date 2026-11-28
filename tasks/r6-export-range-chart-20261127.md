@@ -36,7 +36,7 @@
 - 逐笔明细新增序号、确认时间、交易类型、收入/支出和图片数；保留发生时间、客户、门店名称/地址、业务员/经办人、岗位、来源、用途、应收、实收、券、欠款和备注。标题行及前 3 列冻结，筛选覆盖 21 列，A4 横向打印并重复表头。
 - 财务口径：入账收入＝收入方向账面金额＋券抵扣；订单账实收取 `paid_amount`；手工账没有独立实收拆分时按账面收入计；待确认原单和更正不进入合计、维度汇总或统计图。
 - 财务报表不是复式会计账、法定财务报表或纳税申报表；客户数/业务员数只统计已确认账单中的非空名称。
-- 参考简报：[reference-brief.md](../output/jade-v2-1/r6-export-range-20261127/research/reference-brief.md)。
+- 参考简报：reference-brief.md（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/research/reference-brief.md`）。
 
 ## 冻结接口
 
@@ -132,9 +132,9 @@
 - `ledgerExport`官方CLI部署成功：`success=true`、7文件、34.2KB、`--remote-npm-install`。
 - 云端：`Active/Nodejs16.13/timeout=20`。
 - 部署后下载：排除`node_modules`后`7/7 MATCH`，无MISMATCH/MISSING/REMOTE_ONLY。
-- 部署报告：[deploy-finance-20261128/report.md](../output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md)。
+- 部署报告：deploy-finance-20261128/report.md（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md`）。
 - 官方预览：`1,215,195B`；二维码`46,698B/470×470/SHA256 607A73F7D45F4CFD6451AA2DAADE7F56146C792C62E6572F5C98F33AB4F60AA5`。
-- 预览报告：[preview-finance-20261128/report.md](../output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/report.md)。
+- 预览报告：preview-finance-20261128/report.md（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/preview-finance-20261128/report.md`）。
 
 ## 验收
 

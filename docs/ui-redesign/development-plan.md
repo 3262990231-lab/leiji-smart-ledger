@@ -15,7 +15,7 @@
 ## DEV-00 技术入口与当前事实
 
 继续原生微信小程序+云开发。docs/10-tech-design.md 是技术总入口，本版新增内容通过该文登记引用；未被本版覆盖的业务边界保持原状。
-2026-10-09建规范时staffNote、coupon、ledgerBook、authAccount、activationService、ledgerExport尚待建设；这些路径现已存在，不能继续以旧“尚未实施”快照报告当前进度。当前14项源码与97项复跑依据见[V2.1验收报告](v2.1/acceptance-report.md)，真实部署/设备/C结果依各轮证据；原[现状报告](../../output/jade-v2-preview/acceptance-report.md)保留历史。
+2026-10-09建规范时staffNote、coupon、ledgerBook、authAccount、activationService、ledgerExport尚待建设；这些路径现已存在，不能继续以旧“尚未实施”快照报告当前进度。当前14项源码与97项复跑依据见[V2.1验收报告](v2.1/acceptance-report.md)，真实部署/设备/C结果依各轮证据；原现状报告（本地未公开证据：`output/jade-v2-preview/acceptance-report.md`）保留历史。
 
 ## DEV-01 角色、身份、权限
 

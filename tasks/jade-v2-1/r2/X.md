@@ -2,7 +2,7 @@
 
 ## 1. 身份、版本、基线
 
-X；JADE-V2.1-R2-20261015。本次用户授权的是本轮计划落地，遵守X职责不越入A/B。取证HEAD=e0d801b72b6178b741bbb2345d4829c5730fbf8d，实际工作区取[baseline](../../../output/jade-v2-1/R2/X/baseline.json)。后续接收重新计算基线，不以HEAD覆盖dirty。
+X；JADE-V2.1-R2-20261015。本次用户授权的是本轮计划落地，遵守X职责不越入A/B。取证HEAD=e0d801b72b6178b741bbb2345d4829c5730fbf8d，实际工作区取baseline（本地未公开证据：`output/jade-v2-1/R2/X/baseline.json`）。后续接收重新计算基线，不以HEAD覆盖dirty。
 
 ## 2. 本轮唯一目标
 

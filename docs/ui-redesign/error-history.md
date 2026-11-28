@@ -51,7 +51,7 @@
 - **已确认原因/边界**：实现与指定稿的布局和语义层级确有差异；图标换成正确素材未解决这些差异。不得把用户选定目标稿理解成当前实现通过。
 - **修复与实证**：P3-A按三个主面返修，X取得三页正常态原图与−18px层叠、内宽比1、14×3标记。R1后X在当前390视口核到最近单日期完整单行（14px、高21.70px）；折叠标题源码15px/500已过离线检查，实际尺寸尚缺。完整流程与其他宽度未通过，不能据此验收全部视觉。
 - **防复发**：开工固定PDF/HTML/图标hash；每页交“PDF页码→同状态原图→逻辑尺寸→差异”。小尺寸SDK原图标真实分辨率，不能放大插值冒充高清；不能生成HTML替身冒充微信页面。
-- **证据**：[P3返修前复核](../../tasks/jade-01-p3-visual-review.md)、[P3-A复验](../../tasks/jade-01-p3a-x-review.md)、[三页原图](../../output/jade-01-p3a-x-review/index.html)。
+- **证据**：[P3返修前复核](../../tasks/jade-01-p3-visual-review.md)、[P3-A复验](../../tasks/jade-01-p3a-x-review.md)、三页原图（本地未公开证据：`output/jade-01-p3a-x-review/index.html`）。
 - **2026-10-05 X-V2补记**：显式绑定本项目后，当前实现取得三页原图12张（230×497缩放自390×844）与节点实测：层叠−18、主按钮内宽比1、数量48px、日期完整单行PASS、折叠2×52px/15px/500、空错互斥、长名不遮胶囊/按钮；PDF第8/9、10/11、14/15逐图对照，差异D1/D2=规范内适配、D3/D4=待需求方裁定，见[X-V2报告](../../tasks/jade-01-x-v2-review.md)。多宽度/大字/真机仍未采集。
 
 ## JH-03：个人记录空态与数据行同时渲染
@@ -60,7 +60,7 @@
 - **根因状态**：最终渲染机制未确认；不能只凭JS list长度猜成异步时序或平台问题。
 - **修复与实证**：home采用recordState，列表和空态使用互斥模板。X在P3-A验证展开有记录`2/2/0`、失败保留列表`2/2/0`；当次空数据分支因运行中断未验，不写成G3-02整体关闭。
 - **防复发**：分别看微信实际WXML节点和截图；有记录row2/empty0、无记录row0/empty1、失败保前列表row2/empty0。禁止透明隐藏空态骗计数，禁止把失败当无记录。
-- **证据**：[P3-A复验§4](../../tasks/jade-01-p3a-x-review.md)、[home原运行结果](../../output/jade-01-p3a-x-review/evidence/x-home/runtime-result.json)、[当前作者交付](../../tasks/delivery-jade-01-a.md)。
+- **证据**：[P3-A复验§4](../../tasks/jade-01-p3a-x-review.md)、home原运行结果（本地未公开证据：`output/jade-01-p3a-x-review/evidence/x-home/runtime-result.json`）、[当前作者交付](../../tasks/delivery-jade-01-a.md)。
 
 ## JH-04：测量时`An object could not be cloned`
 
@@ -68,7 +68,7 @@
 - **根因状态**：X复现了完整测量链失败；公开Element.size/offset/style成功，简单wx.createSelectorQuery也成功。最终序列化根因尚未确认，不统称DevTools故障。
 - **修复与实证**：X临时脚本用公开Element接口获得真实尺寸；R1作者替换测量实现，但作者最终两次运行被更早导航阻断。2026-10-05 X复跑未修改的R1 runner，已经取得request的9组实际尺寸、导航数据和2张原图，原克隆错误在这一段未复发；随后因JH-10断言失败，完整视觉模式仍未通过。
 - **防复发**：先单节点探测，再扩选择器；记录失败API及route；尺寸、样式、截图分别落盘。Node中的data/字体解析不等于微信实际渲染值；原生placeholder伪节点未直接测到就明确记CSS解析＋目视。
-- **证据**：[原作者当前版本失败](../../output/jade-01-p3a-x-review/evidence/author-current/runtime-result.json)、[X分解探测](../../output/jade-01-p3a-x-review/evidence/x-gate/measurement-diagnostic.json)、[R1任务](../../tasks/round-jade-01-a-p3-r1.md)。
+- **证据**：原作者当前版本失败（本地未公开证据：`output/jade-01-p3a-x-review/evidence/author-current/runtime-result.json`）、X分解探测（本地未公开证据：`output/jade-01-p3a-x-review/evidence/x-gate/measurement-diagnostic.json`）、[R1任务](../../tasks/round-jade-01-a-p3-r1.md)。
 - **2026-10-05 X-V2补记**：克隆错误在第二条公开路径（`wx.createSelectorQuery` computedStyle软探针）再度出现并如实记录为`publicQuery={ok:false,error:"An object could not be cloned."}`；主测量链（Element.size/offset/style）正常，日期`verdict=PASS`不依赖该软探针。仍需区分“字段不支持/序列化限制/节点差异”，不以旧根因套用。
 - **2026-10-05 X-V4补记（截图超时复发）**：`--visual-p3`回归四次有界尝试分别在第7/8/4/0张截图处超时（前三次为`MiniProgram.screenshot`超时，第4次为`currentPage`超时）；该会话截图尺寸退化为225×483（正常230×497），且#1/#2中03a/03b/03c三图hash相同、疑似陈旧帧，故不作为结论证据。清compile缓存＋auto、重开项目、整进程重启均未恢复；最终`getPageMetaByWebviewId(...)`为null判定自动化通道僵死，按“不循环重试”停止并登记补跑。根因仍未确认，不归咎生产代码。
 - **2026-10-05 X-V5闭合补记**：全新实例（quit至0进程后auto）就绪探针READY，一次补跑`--visual-p3`通过——15图/539阶段（531+8）/0失败/清理全绿，runtime `b61ad8a996f698a1665360f1447b34c7d32ba15dbf028f4615537360d901adaf`；03a/03b/03c恢复为不同hash且尺寸230×497级。支持“V4为会话退化而非代码问题”的判断；V4失败记录与尝试次数保持不改写。
@@ -102,14 +102,14 @@
 - **退出实证补记（2026-10-08 17:20:42，北京时间）**：正常quit持续超时后，按用户纠正限定结束安装路径完全相同的旧开发工具进程。退出后实测`remainingProcesses=0`、`remainingOldListeners=0`、`oldMainAlive=false`、`exited=true`；没有结束Weixin/WeChatAppEx，没有清缓存、删项目或重写会话身份。退出前后JSON在`tmp/jade-a05-r4-r1-x-review/ide-exit-before.json`和`ide-exit-after.json`。到此才确认旧实例已退出；旧会话是否曾完整恢复仍未知，不因退出而追认。
 - **退出后取图与后续失败（同日X补记）**：新主进程47720于17:21:33启动，原生接口取得账单70301B、订单70471B两张内容原图；统计29664B为“当前身份无法查看”，不作统计图。前述“0张”仅记录重开前时点。只读观测role=null、identityPresent=false且四类备份/夹具标记false。为接现有runner再次执行auto卡在AppID准备，随后runtime_info连接中止；本轮客户端33284/33548已停止，不继续堆积请求。新夹具未安装、消费点击未执行，统计内容和完整视觉仍未通过；不能把两图/CLI输出扩大成R4验收。详见R1 X复验及原件目录。
 - **防复发**：先核项目与实际页面、再核源码/运行时配置、最后核导航回调。同一环境问题有界重试，保留前后对照；不循环重编译、不重装掩盖代码问题。内部编译字段只作诊断观察，不让生产代码依赖它。
-- **证据**：[R1作者原报告](../../tasks/delivery-jade-01-a.md)、[X修前只读元数据](../../tmp/jade-01-x-p3r1-gate/runtime-metadata.json)。
+- **证据**：[R1作者原报告](../../tasks/delivery-jade-01-a.md)、X修前只读元数据（本地未公开证据：`tmp/jade-01-x-p3r1-gate/runtime-metadata.json`）。
 
 ## JH-07：X自己的JSON日志触发selfcheck假红
 
 - **发生阶段**：P3-A X复验首次双解释器FAIL，错误指向`jade-tests.json`内不存在的组件文件。
 - **已确认原因/处置**：X用顶层数组保存测试汇总，被现有组件扫描误读；改成`{results:[...]}`后，两个解释器均FAIL=0/WARN=1。没有修改A源码或selfcheck来消除这个误报。
 - **防复发**：新验证JSON用明确的对象顶层和字段；先读FAIL所指真实文件。证据文件导致的数量变化不算新增生产页；不修改业务代码来迎合错误的扫描结果。
-- **证据**：[X初次日志](../../tmp/jade-01-x-p3a-gate/selfcheck-windows.log)、[修后结果](../../output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-recheck.json)。
+- **证据**：X初次日志（本地未公开证据：`tmp/jade-01-x-p3a-gate/selfcheck-windows.log`）、修后结果（本地未公开证据：`output/jade-01-p3a-x-review/evidence/x-gate/selfcheck-recheck.json`）。
 - **R2证据读取补记**：A两个运行日志是带BOM的UTF-16LE。X初次按UTF-8找摘要，误报摘要不存在；按BOM解码后两份console摘要均与JSON一致。核字节/hash用原始Buffer，解析文本再选择编码，不为方便改写原日志。X首次落日志还遇到沙箱临时目录跨进程写入拒绝，之后获批在用户普通Temp保存；测试退出码与日志保存失败分别记，不冒充代码回归。
 - **R3验证器补记**：X的Node VM合成恢复测试首次用外部`deepStrictEqual`直接比较VM内对象，因不同上下文的对象原型报“same structure but are not reference-equal”。本次会话备份是纯JSON字段，对实际结果做JSON归一化后仍逐字段比较，四分支通过；只修仓库外X验证器。防复发：区分值不一致与跨上下文原型差异，仅对已确定的纯JSON记录采用该比较方式；不得用删字段或改A代码消除验证器误报。
 - **2026-10-08 R4-R1复发与X修复**：X上一轮`tmp/jade-a05-r4-x-review/offline-results.json`又使用顶层数组（11条），A双selfcheck各FAIL1/WARN1且按边界交X，处理正确。X在PS5.1/7分别执行旧组件检查段，复现11/1/False等伪组件路径；原证据及A失败日志完整保留。X限定修改`tools/selfcheck.ps1`组件段：仅识别JSON根对象自身usingComponents属性，显式拒绝无效映射/非字符串路径，原三扩展名存在性检查保留。两个解释器各10个正反例通过（真实缺组件仍FAIL）；完整11命令独立复跑全部EXIT0，双selfcheck FAIL0/WARN1、pages192/stats38/user110等均FAIL0。新X结果用`{results:[...]}`，不再新建顶层数组。此为X验证器修正，不是A生产修复或视觉通过。证据在`tmp/jade-a05-r4-r1-x-review/`。
@@ -127,7 +127,7 @@
 - **已确认原因**：证据生成从旧固定清单取文件，没有覆盖新加入的实际源码；拿旧成功版本作当前结论会失去版本对应关系。
 - **修复与实证**：R1最终普通/视觉结果均48项，含bottom-nav.wxss和运行脚本自身；X逐项读取文件确认两个失败结果都与当前48项一致。失败就是失败，不因版本对得上变成通过。
 - **防复发**：交回固定“运行命令＋runner hash＋完整源码manifest＋结果/原图hash”；增减文件先解释；结果与现文件不一致只能作历史证据。X辅助运行、A自测和C独立审查不可互相改名。
-- **证据**：[R1 X文件复核](../../tmp/jade-01-x-p3r1-gate/file-audit.json)、[P3-A阶段快照](../../tasks/jade-01-p3a-x-snapshot.json)。
+- **证据**：R1 X文件复核（本地未公开证据：`tmp/jade-01-x-p3r1-gate/file-audit.json`）、[P3-A阶段快照](../../tasks/jade-01-p3a-x-snapshot.json)。
 
 ## JH-10：`Element.style('white-space')`返回null导致日期断言中止
 
@@ -137,7 +137,7 @@
 - **R2交回复核**：旧null严格断言已替换为完整文本、实测字号/单行几何、容器及源码规则；11类负例离线通过。当前两次微信运行都停在第一张截图，日期新探测位于截图之后未执行，故运行时替代方案仍未验证。按交回停止要求，本次X没有重排重跑，也未把旧R1原图改称R2新证据。
 - **2026-10-05 X-V2实测补记**：`Element.getStyles`的`white-space`仍返回null（`unsupported`含white-space，其余6项支持）；第二条公开路径computedStyle返回克隆错误，如实保留为未取得。日期判定以完整文本`2026-09-28`＋14px＋71.57×21.70px单行（height/font=1.55）＋容器122×43.4＋源码`styles/jade.wxss:110` nowrap支撑，`verdict=PASS`；不为通过而伪填运行时字段。
 - **防复发**：样式字段先单节点验证支持情况；null按“未取得”记录，不能伪填期望值。保留完整日期文本、有效字体、单行高度/宽度、真实窄屏和原图检查，并以缺节点、拆行等负例确保检查仍能发现问题。源码规则、运行时几何、目视与未验证项分别记录；不单删断言就宣布成功。
-- **证据**：[当前原runner结果](../../output/jade-01-p3r1-x-review/evidence/x-visual/runtime-result.json)、[原图](../../output/jade-01-p3r1-x-review/evidence/x-visual/02-request-bottom.png)、[X诊断失败](../../output/jade-01-p3r1-x-review/evidence/x-diagnostic/runtime-result.json)、[本次复验](../../tasks/jade-01-p3r1-x-review.md)。当前责任见[76](../76-todo.md)。
+- **证据**：当前原runner结果（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-visual/runtime-result.json`）、原图（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-visual/02-request-bottom.png`）、X诊断失败（本地未公开证据：`output/jade-01-p3r1-x-review/evidence/x-diagnostic/runtime-result.json`）、[本次复验](../../tasks/jade-01-p3r1-x-review.md)。当前责任见[76](../76-todo.md)。
 
 ## JH-11：清理诊断在身份保护之前输出原始openid
 

@@ -10,7 +10,7 @@ A完整前端，X统筹/复验。起点为当前R4-R1未提交候选；HEAD仍�
 
 ## 3. 必须输入
 
-[R4标准](../docs/ui-redesign/visual-standard-r4.md)T08/G16–G25/V1–V6、[R1 X复验](jade-03-a-r4-r1-x-review.md)、[原图预览](../tmp/jade-a05-r4-r1-x-review/preview/index.html)、其manifest.json、[统筹COORD-09](../docs/ui-redesign/coordination.md#coord-09-卡住先检索再定向验证2026-10-08)、history JH-06/07/20。完整原图为552×1193，实际逻辑390×844，SDK3.17.3；不可拿像素552当逻辑视口。
+[R4标准](../docs/ui-redesign/visual-standard-r4.md)T08/G16–G25/V1–V6、[R1 X复验](jade-03-a-r4-r1-x-review.md)、原图预览（本地未公开证据：`tmp/jade-a05-r4-r1-x-review/preview/index.html`）、其manifest.json、[统筹COORD-09](../docs/ui-redesign/coordination.md#coord-09-卡住先检索再定向验证2026-10-08)、history JH-06/07/20。完整原图为552×1193，实际逻辑390×844，SDK3.17.3；不可拿像素552当逻辑视口。
 
 ## 4. 准确白名单
 

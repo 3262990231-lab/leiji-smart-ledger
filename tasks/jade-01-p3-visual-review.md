@@ -8,7 +8,7 @@
 - 对应原预览：`C:/Users/180423/.codex/visualizations/2026/10/03/01a1023f-9d28-7051-97fd-ab198e3d4699/jade-selected-preview.html`，SHA256 `a831e5ba14b0cbcac93958d7b27661387d1be27d36f9a6e756c8968a5dd07ee1`，与PDF导出记录一致；只用于补读原稿样式/伪元素，不另做设计。
 - A当前报告70570字节，SHA256 `83913576919963c5679ca515d71517390da5f40b23b1edcef183992d5510c979`。P2最新47份源码/测试逐项字节/hash匹配；本阶段4份改动、43份保持。报告是当前实现证据，不反过来决定设计目标。
 - X提取并核对相关PDF文本，检查首轮9个原图页的嵌入图与原始PNG逐像素一致9/9；对照A已交8张模拟器原图。查看前均按仓库413规则缩图；交付对照页使用原PNG逐字节复制，未用缩图作素材。
-- 对照页：[T2目标与A现状](../output/jade-01-p3-visual-review/index.html)。完整来源、17张原图hash、29个返修范围文件修前hash、47项交付hash与各页实测控件值见[视觉基线](jade-01-p3-visual-baseline.json)。它是返修前证据，不是通过验收的代码候选。
+- 对照页：T2目标与A现状（本地未公开证据：`output/jade-01-p3-visual-review/index.html`）。完整来源、17张原图hash、29个返修范围文件修前hash、47项交付hash与各页实测控件值见[视觉基线](jade-01-p3-visual-baseline.json)。它是返修前证据，不是通过验收的代码候选。
 
 ## 2. 已确认的视觉偏差
 

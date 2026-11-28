@@ -33,7 +33,7 @@
 - `tenantSettings`：4 文件，9.6 KB，回读 `4/4 MATCH`
 - 五函数状态均为 `Active / Nodejs16.13`
 
-证据：[部署报告](../output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md)。
+证据：部署报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261122/deploy-20261122/report.md`）。
 
 ## 预览
 
@@ -41,7 +41,7 @@
 - 包体：`1,159,275 B`
 - 二维码：`470×470`，`46,486 B`
 - SHA256：`799D644A6C07726BDD34686296919EF3AAE86FF40032E2D47C3A141B76114519`
-- 证据：[预览报告](../output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md)
+- 证据：预览报告（本地未公开证据：`output/jade-v2-1/r5-enterprise-20261122/preview-20261122-r5-enterprise/report.md`）
 
 ## 未执行
 

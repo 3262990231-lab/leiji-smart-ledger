@@ -30,13 +30,13 @@
 
 ## 本轮可核对的产物
 
-- [修改前指纹](../../../output/jade-v2-1/P00/baseline.json)：732 个跟踪文件，含历史输出共 3,648 个保护文件。
-- [六套原始测试结果](../../../output/jade-v2-1/P00/baseline-tests.json)、[事件回放](../../../output/jade-v2-1/P00/baseline-probes.json)。
-- [修改前后清单](../../../output/jade-v2-1/P00/changed-files.json)、[交付清单](../../../output/jade-v2-1/P00/manifest.json)、[P00 核验报告](../../../output/jade-v2-1/P00/report.md)。
-- [58项机器可读验收矩阵](../../../output/jade-v2-1/P00/acceptance-matrix.json)：actual为null，新增生产用例尚未执行；[绝对路径、字节、SHA清单](../../../output/jade-v2-1/P00/delivery-manifest.md)。
+- 修改前指纹（本地未公开证据：`output/jade-v2-1/P00/baseline.json`）：732 个跟踪文件，含历史输出共 3,648 个保护文件。
+- 六套原始测试结果（本地未公开证据：`output/jade-v2-1/P00/baseline-tests.json`）、事件回放（本地未公开证据：`output/jade-v2-1/P00/baseline-probes.json`）。
+- 修改前后清单（本地未公开证据：`output/jade-v2-1/P00/changed-files.json`）、交付清单（本地未公开证据：`output/jade-v2-1/P00/manifest.json`）、P00 核验报告（本地未公开证据：`output/jade-v2-1/P00/report.md`）。
+- 58项机器可读验收矩阵（本地未公开证据：`output/jade-v2-1/P00/acceptance-matrix.json`）：actual为null，新增生产用例尚未执行；绝对路径、字节、SHA清单（本地未公开证据：`output/jade-v2-1/P00/delivery-manifest.md`）。
 
 清单由本地证据工具生成；交付字节数与 SHA256 以清单为准。P00 作者检查不是 C 独立审查。新增续登录先做 C01-S 安全契约审查；通过且 X 核对后才签发 B01 实现。C01-S 与最终 C01-I 是同一包的两个阶段，不为每个小改反复开审查包。
 
 ## 安全修订 C01S-R1-20261014
 
-原[C01-S报告](../../../output/jade-v2-1/C01/security-review.md)结论为需改契约；其SHA只代表修订前输入。X采用独立revokeSecret方案，补可信非空微信上下文、签发后24h未激活失效及kind=context撤销，落实S-08/09/10交回条件；详[修订报告](../../../output/jade-v2-1/P00/C01S-R1/report.md)、[本次指纹](../../../output/jade-v2-1/P00/C01S-R1/manifest.json)和[更新的58项矩阵](../../../output/jade-v2-1/P00/C01S-R1/acceptance-matrix.json)。P00原74项清单及C原产物保持历史原样；后续安全审查以新revision+实际SHA为准，不能用原C报告签发B01。C01.md §9给出同一S阶段复审范围及独立输出目录；C01-I仍在X01之后。
+原C01-S报告（本地未公开证据：`output/jade-v2-1/C01/security-review.md`）结论为需改契约；其SHA只代表修订前输入。X采用独立revokeSecret方案，补可信非空微信上下文、签发后24h未激活失效及kind=context撤销，落实S-08/09/10交回条件；详修订报告（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/report.md`）、本次指纹（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/manifest.json`）和更新的58项矩阵（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/acceptance-matrix.json`）。P00原74项清单及C原产物保持历史原样；后续安全审查以新revision+实际SHA为准，不能用原C报告签发B01。C01.md §9给出同一S阶段复审范围及独立输出目录；C01-I仍在X01之后。

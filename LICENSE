@@ -1,0 +1,51 @@
+# 磊记 Smart Ledger 源码展示许可
+
+Copyright (c) 2026 3262990231-lab. All Rights Reserved.
+
+## 中文
+
+本仓库为源码展示仓库，不是开源软件项目。除本许可明确授予的权利外，
+著作权人保留一切权利。
+
+允许：
+
+1. 通过 GitHub 正常浏览本仓库。
+2. 为个人学习、技术评审或评估合作目的，在本地克隆并阅读源码。
+3. 在保留版权与许可声明的前提下，为评审目的引用少量非敏感内容。
+
+未经著作权人事先书面许可，不得：
+
+1. 将本项目的全部或实质部分用于商业经营、收费服务或生产部署。
+2. 复制、修改、分发、发布、再许可、出售或转让本项目源码及其衍生作品。
+3. 去除、隐藏或篡改版权、许可、品牌、作者或来源标识。
+4. 使用“磊记”“磊城”及相关名称、标识冒充官方版本或获得官方背书。
+
+本许可不限制适用法律或 GitHub 服务条款明确赋予的权利。仓库中第三方组件、
+依赖、字体、图标或其他材料继续适用其各自的许可。
+
+如需使用许可，请通过本仓库的 GitHub Issue 联系著作权人；请勿在公开 Issue
+中提交密钥、手机号、客户资料或其他敏感信息。
+
+## English
+
+This repository is source-available and is not an open-source software project.
+Copyright (c) 2026 3262990231-lab. All rights reserved.
+
+You may view this repository through GitHub, and clone it locally solely for
+personal study, technical review, or evaluating a potential collaboration,
+provided that all copyright and license notices are retained.
+
+No permission is granted to use the project, in whole or in substantial part,
+for commercial operation, paid services, or production deployment; to copy,
+modify, distribute, publish, sublicense, sell, or transfer the source or a
+derivative work; to remove or alter ownership notices; or to present a copy as
+an official Leiji/Leicheng version or as endorsed by the copyright holder,
+without prior written permission.
+
+Rights necessarily granted by applicable law or the GitHub Terms of Service are
+not restricted by this notice. Third-party components, dependencies, fonts,
+icons, and other materials remain subject to their own licenses.
+
+For permission requests, contact the copyright holder through a GitHub Issue in
+this repository. Do not post secrets, phone numbers, customer records, or other
+sensitive information in a public Issue.

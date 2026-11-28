@@ -2,9 +2,9 @@
 
 ## R2-E01 结论与取证范围
 
-这批问题尚未通过验收。本轮为 X 的只读代码复验与规格落盘；没有生产修复、云部署、真实数据写入或新 C 审。基线及保护面见 [baseline.json](../../../../output/jade-v2-1/R2/X/baseline.json)。保留既有 `app.js`、`utils/session-state.js`、`run-auth-pages.js` 的未提交启动修复及 docs/76、77、80 已有记录。
+这批问题尚未通过验收。本轮为 X 的只读代码复验与规格落盘；没有生产修复、云部署、真实数据写入或新 C 审。基线及保护面见 baseline.json（本地未公开证据：`output/jade-v2-1/R2/X/baseline.json`）。保留既有 `app.js`、`utils/session-state.js`、`run-auth-pages.js` 的未提交启动修复及 docs/76、77、80 已有记录。
 
-三组现有测试再次通过：登录页面 18、账号管理页面 26、交互事件 8，合计 52 PASS / 0 FAIL。它们没有覆盖以下反例，不能推导实际可用。原始 stdout/stderr 和命令见 [测试记录](../../../../output/jade-v2-1/R2/X/baseline-test-results.json)。
+三组现有测试再次通过：登录页面 18、账号管理页面 26、交互事件 8，合计 52 PASS / 0 FAIL。它们没有覆盖以下反例，不能推导实际可用。原始 stdout/stderr 和命令见 测试记录（本地未公开证据：`output/jade-v2-1/R2/X/baseline-test-results.json`）。
 
 ## R2-E02 补充回放
 
@@ -17,7 +17,7 @@
 | R2-P03 context 过期且有恢复材料 | 恢复调用0；跳 `/pages/account/login/login?reason=expired` | 同身份自动续期；不要求用户重新点击 | 真实 mine.loadContext＋云替身 |
 | R2-P04 无标记子节点到达父触摸处理器 | 触发 activate 和 dbltap；按钮有 data 标记但没有 catchtouch 边界 | 行内操作不触发行导航 | 仅证明父处理器漏洞；不冒充微信实际事件重定向或接单点击证据 |
 
-[探针源码](../../../../output/jade-v2-1/R2/X/probes.cjs)；[完整结果](../../../../output/jade-v2-1/R2/X/probe-results.json)。测试节点不得人为增加 WXML 中不存在的标记以制造通过。
+探针源码（本地未公开证据：`output/jade-v2-1/R2/X/probes.cjs`）；完整结果（本地未公开证据：`output/jade-v2-1/R2/X/probe-results.json`）。测试节点不得人为增加 WXML 中不存在的标记以制造通过。
 
 ## R2-E03 用户问题逐项归档
 

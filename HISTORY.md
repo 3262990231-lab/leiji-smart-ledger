@@ -14,8 +14,16 @@
 
 ## 2026-11-29 · 公开展示仓库与历史归档体系
 
+- 整理前安全快照标签：`pre-public-cleanup-20261129` → `93b07ab4c86fde5e96ef2cdc9fd77af2a31d0405`，可完整恢复整理前状态。
 - GitHub 仓库更名为`leiji-smart-ledger`，简介定为“磊记｜五岗位经营台账微信小程序：订单、账单、客户、券、油量提醒与权限隔离。”。
-- README 重写为公开项目展示页，补充项目定位、五岗位、核心能力、R8 状态、技术栈、本地开发、验证命令和交付边界。
+- 默认分支切回`main`；补充“源码展示、保留权利”许可，并保留旧`codex/migration-appid-20261108`分支。
+- README 重写为约十页的公开项目展示页，补充项目定位、五岗位、核心能力、R8/R7状态、技术栈、本地开发、验证命令和交付边界。
+- 新增[文档深度目录](docs/README.md)，将约60,000行历史文档按目标和角色组织；历史正文不删除。
+- 精选R7[公开证据包](output/public-showcase/r7-membership-payment-20261128/README.md)：部署回读`19/19 MATCH`、13套`410 PASS / 0 FAIL`、预览二维码和SHA256清单。
+- `output/`继续默认忽略，只白名单公开`output/public-showcase/`；原始本地证据不搬移、不删除。
+- 新增Markdown公开树链接审计与归一化工具。修复前364份Markdown、2,809个相对链接中有1,725个断链（61.4%）；修复后366份、1,182个相对链接、断链0（0.0%），输出`MARKDOWN_LINKS_OK`。未公开证据保留为代码路径文本，不再产生GitHub 404。
+- 本地核验：两份Node工具语法通过，R7公开JSON可解析，`git diff --check`退出0，公开证据敏感值扫描通过；PowerShell 5.1与7均`FAIL=0/WARN=2`。
+- 本轮不改业务源码、不部署云函数、不声称真机/支付/发布通过；GitHub上传与部署、回读、真机状态分别记录。
 - 建立统一的[大任务完成索引](docs/history/README.md)、[历史条目模板](docs/history/template.md)和[补丁索引](patches/README.md)。
 - 交付约定固定为：每次用户请求的改动完成并通过相应门槛后，默认提交并推送到`origin`；推送后核验本地 HEAD 与远端分支一致。
 
@@ -39,7 +47,7 @@
 - 新增12组跨功能回归：订单/账单并改、完成记账金额冲突、身份/岗位竞争、订单状态竞争、客户欠款、欠款提醒、油量提醒、代理码注册、会员额度、下单签名、回调/查单、续费升级降额，结果`12/0`。
 - 关键回归：页面`203/0`、权限`44/0`、功能`25/0`、服务退役`11/0`、账本更正`17/0`、R5合同`17/0`、R5页面`15/0`、会员计划后端`8/0`、支付后端`14/0`、支付页面`5/0`、设置与39路由`12/0`、一致性`27/0`；双PowerShell均`FAIL=0/WARN=2`。
 - 已部署`paymentService`、`paymentCallback`、`serviceList`、`shiftList`、`ledgerList`到`cloud1-d0g54l5o1508c879f`；部署后回下载排除`node_modules`为`19/19 MATCH`，云端均`Active/Nodejs16.13/timeout=3`。
-- 官方预览包`1,213,625B`；二维码`47857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。[部署回读](output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/readback-comparison.json)｜[预览](output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/report.md)。
+- 官方预览包`1,213,625B`；二维码`47857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。[公开证据包](output/public-showcase/r7-membership-payment-20261128/README.md)｜[部署回读](output/public-showcase/r7-membership-payment-20261128/readback-comparison.json)｜[测试汇总](output/public-showcase/r7-membership-payment-20261128/test-results.json)。
 - 真实扣款、iOS IAP、发货推送、Android/iPhone真机、独立C和Git提交仍`NOT_RUN`。代码已接正式接口，但未配置商户参数时固定`PAYMENT_NOT_ENABLED`，不能宣称会员购买已经上线。
 
 ## 2026-11-28 · 财务Excel部署、初始任务书复核与废案盘点
@@ -51,7 +59,7 @@
 - 明确废案：`pages/workbench`、`pages/staff/schedule`、`serviceList`、旧更正草稿链已按同日R7包软退役；旧登录动作和迁移兼容桩继续按调用证据逐项判断，未物理删除任何用户产出。
 - 当前不能开放的外部阻塞：在线售油/燃料支付、真实会员购买、真实短信、订阅提醒、旧账号迁移和正式发布，分别受合规、商户/短信/模板配置、账号策略和审核证据限制。
 - 五项未注册页面与两项已注册但无入口页面已登记；`cloudbaserc.json`只有5个选择性部署项，不是23个云函数的总表。
-- 审计报告：[初始任务书与当前功能核对](output/scope-audit-20261128/initial-taskbook-vs-current.md)；部署证据：[财务版部署报告](output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md)。
+- 审计报告：初始任务书与当前功能核对（本地未公开证据：`output/scope-audit-20261128/initial-taskbook-vs-current.md`）；部署证据：财务版部署报告（本地未公开证据：`output/jade-v2-1/r6-export-range-20261127/deploy-finance-20261128/report.md`）。
 - 正式发布、Android/iPhone扫码业务复测、真实老板/财务云导出、独立C和Git提交仍`NOT_RUN`。
 
 ## 2026-11-27 · 账本导出日期区间、备注图片与统计图
@@ -87,7 +95,7 @@
 - 最终客户行灰框改为右伸12px、保留6px；最新预览包 `1,195,377B`，15:24 二维码 `46,359B / 470×470 / SHA256 9364D4B190950587B4FE9E943BBCC78B1950100AFB04630657E449A2580A37E7`。
 - 客户行宽度改为组件宿主内联样式，确保微信自定义组件实际生效；最终预览包 `1,195,410B`，15:27 二维码 `47,416B / 470×470 / SHA256 FA073A4937D4F6078944712F4DAA2DB26C8B7FA2CDD5046C7ABD01E70C5EAC19`。
 - `OIL_REMINDER_TEMPLATE_ID` 未配置，真实订阅消息失败关闭；模拟器为部分通过，真机、独立 C、Git 与正式发布仍待后续。
-- 证据状态：以当轮 `docs/80-verification.md` 和[任务报告](output/jade-v2-1/r6-client-ledger-reminder-20261124/report.md)为准。
+- 证据状态：以当轮 `docs/80-verification.md` 和任务报告（本地未公开证据：`output/jade-v2-1/r6-client-ledger-reminder-20261124/report.md`）为准。
 
 ## 2026-11-23
 

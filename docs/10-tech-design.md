@@ -1,6 +1,6 @@
 # 技术方案（含数据模型与云函数契约）
 
-> **AE-X01 本地交接登记（2026-11-03）**：[X01本地复验报告](../output/account-entry-20261029/X/X01/rework-r1/report.md)完成联合候选、48个产品ID谱系、25条命令和双selfcheck；507源内容摘要`05b5ec30…`，产品源码改动0，仅A01键盘测试夹具适配已接收A02页面。X01-R1后命令全绿，`AE-X01-XR01`关闭为本地测试迁移。部署包/配置矩阵和真机路线见[交接](../output/account-entry-20261029/X/X01/rework-r1/deployment-config-matrix.json)/[路线](../output/account-entry-20261029/X/X01/rework-r1/device-handoff.md)。真实云、部署MATCH、真实短信/HMAC/条款、微信W、Android/iPhone和独立C仍未验；用户预览`PENDING_USER`。本条仅登记本地实现与交接，不是生产放行。
+> **AE-X01 本地交接登记（2026-11-03）**：X01本地复验报告（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/report.md`）完成联合候选、48个产品ID谱系、25条命令和双selfcheck；507源内容摘要`05b5ec30…`，产品源码改动0，仅A01键盘测试夹具适配已接收A02页面。X01-R1后命令全绿，`AE-X01-XR01`关闭为本地测试迁移。部署包/配置矩阵和真机路线见交接（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/deployment-config-matrix.json`）/路线（本地未公开证据：`output/account-entry-20261029/X/X01/rework-r1/device-handoff.md`）。真实云、部署MATCH、真实短信/HMAC/条款、微信W、Android/iPhone和独立C仍未验；用户预览`PENDING_USER`。本条仅登记本地实现与交接，不是生产放行。
 
 > **AE-20261029-v1 账号入口增量（2026-10-29）**：需求方确认[身份记忆、统一注册与账号安全计划](../tasks/account-entry-20261029/implementation-plan.md)，[准确接口](../tasks/account-entry-20261029/api-contracts.md)扩展现有authAccount：普通用户名密码注册、三方式新用户统一必填用户名密码资料、账号级口令和改密换绑。保留onboardingRevision=1，新增注册完成闸门；旧账号不强制重注册，不按昵称授权。替换R4无独立注册入口等明确冲突项，其余权限/资料/可信来源约束保留。本轮仅X00规范与交接，[准确写集](../tasks/account-entry-20261029/file-ownership.json)源码锁关闭；A完整前端/B后端按六包顺序由需求方转交。旧C仍用户停止/未接收，不冒用旧签名或称本轮独审通过。当前状态只看76，未实施/部署/云写。
 
@@ -10,7 +10,7 @@
 
 > **技术增量登记 · JADE-V2.1-R2-20261015**：[R2认证契约](ui-redesign/v2.1/r2/auth-contract.md)正式作为本技术总纲的候选扩展，尚须新C-S独立核对及X接收才可实施。refreshContext同身份取短上下文，新增明确的sessionExpiresAt/contextExpiresAt（Unix毫秒），普通恢复不调用switchIdentity、不提高authVersion；旧API-A2该恢复路径由此替换。TTL、显式切身份、撤权、业务写不自动重放、浏览限制不变。[页面](ui-redesign/v2.1/r2/patch-spec.md)、[30项验收](ui-redesign/v2.1/r2/numeric-acceptance.md)、[写集](../tasks/jade-v2-1/r2/file-ownership.json)。本轮无生产/云变更；下方历史“待审/未实施/放行”只对应其当时批次，实时阶段见76。
 
-> **安全修订登记 · C01S-R1-20261014**：基础JADE-V2.1-P00-20261013不重开。接收C01-S的S-03阻断，采用独立revokeSecret/revokeSecretHash及仅撤销outbox；补非空可信微信上下文、createdAt+24h未激活失效、securityVersion撤kind=session/context、API-X索引语义及B01三项证据条件。准确协议/字段/边界以[API-A/X](ui-redesign/v2.1/api-contracts.md)为准；[修订证据](../output/jade-v2-1/P00/C01S-R1/report.md)。只修规范，待C对新SHA复审及X核对，尚未签发B01；未建集合/索引、未实施或部署。
+> **安全修订登记 · C01S-R1-20261014**：基础JADE-V2.1-P00-20261013不重开。接收C01-S的S-03阻断，采用独立revokeSecret/revokeSecretHash及仅撤销outbox；补非空可信微信上下文、createdAt+24h未激活失效、securityVersion撤kind=session/context、API-X索引语义及B01三项证据条件。准确协议/字段/边界以[API-A/X](ui-redesign/v2.1/api-contracts.md)为准；修订证据（本地未公开证据：`output/jade-v2-1/P00/C01S-R1/report.md`）。只修规范，待C对新SHA复审及X核对，尚未签发B01；未建集合/索引、未实施或部署。
 
 > **技术版本登记 · JADE-V2.1-P00-20261013**：本技术总入口正式纳入[补丁接口](ui-redesign/v2.1/api-contracts.md)、[页面与美术补丁](ui-redesign/v2.1/patch-spec.md)、[58项数值验收](ui-redesign/v2.1/numeric-acceptance.md)。覆盖续登录/微信注册/绑定、成员同步、个人资料/代理名/公开邮箱、账单更正与不可变导出快照。新增集合account_device_grants、ledger_amendments、ledger_revisions仅为服务端计划登记，尚未创建/部署。C01-S未审不得实施续登录；本P00无生产变更，旧未覆盖契约保持。
 

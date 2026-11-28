@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-11-28T14:39:44+08:00",
+  "project": "C:\\Users\\180423\\WeChatProjects\\miniprogram-9",
+  "branch": "codex/migration-appid-20261108",
+  "suites": [
+    { "name": "R7 12组跨功能回归", "command": "node tools/local-test/jade-v2-1/run-r7-regression.js", "pass": 12, "fail": 0 },
+    { "name": "标准页面", "command": "node tools/local-test/run-pages.js", "pass": 203, "fail": 0 },
+    { "name": "权限与边界", "command": "node tools/local-test/run-cases.js", "pass": 44, "fail": 0 },
+    { "name": "功能", "command": "node tools/local-test/run-features.js", "pass": 25, "fail": 0 },
+    { "name": "服务目录退役", "command": "node tools/local-test/run-services.js", "pass": 11, "fail": 0 },
+    { "name": "账单更正", "command": "node tools/local-test/jade-v2-1/run-ledger-amendments.js", "pass": 17, "fail": 0 },
+    { "name": "R5后端合同", "command": "node tools/local-test/jade-v2-1/run-r5-contracts.js", "pass": 17, "fail": 0 },
+    { "name": "R5页面", "command": "node tools/local-test/jade-v2-1/run-r5-pages.js", "pass": 15, "fail": 0 },
+    { "name": "会员计划", "command": "node tools/local-test/jade-v2-1/run-r6-agent-plan.js", "pass": 8, "fail": 0 },
+    { "name": "会员支付后端", "command": "node tools/local-test/jade-v2-1/run-membership-payment.js", "pass": 14, "fail": 0 },
+    { "name": "会员支付页面", "command": "node tools/local-test/jade-v2-1/run-r7-plan-page.js", "pass": 5, "fail": 0 },
+    { "name": "设置与活动路由", "command": "node tools/local-test/jade-v2/run-settings-pages.js", "pass": 12, "fail": 0 },
+    { "name": "配置一致性", "command": "node tools/local-test/run-consistency.js", "pass": 27, "fail": 0 }
+  ],
+  "selfcheck": [
+    { "host": "Windows PowerShell 5.1", "fail": 0, "warn": 2, "result": "offline checks passed" },
+    { "host": "PowerShell 7", "fail": 0, "warn": 2, "result": "offline checks passed" }
+  ],
+  "notRun": [
+    "real virtual payment and iOS IAP",
+    "real xpay delivery push",
+    "Android/iPhone device acceptance",
+    "independent C review",
+    "Git commit",
+    "production release"
+  ]
+}

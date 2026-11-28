@@ -20,7 +20,7 @@
 ## 2. 基线与授权
 
 代码基线 HEAD：db77f66b7bfdd2d5c018299be0fa610c63b77a3e；存在未提交 R4-R4 代码，不可仅按 HEAD 还原工作区。
-完整本轮开工指纹：[baseline.json](../../../output/jade-v2-spec/baseline.json)。
+完整本轮开工指纹：baseline.json（本地未公开证据：`output/jade-v2-spec/baseline.json`）。
 
 已确认预览：JADE-V2-PREVIEW-01，源文件 114155 字节，SHA256：
 32327147d362f6d06ee03e014433aca547c3a97d04331d73c9c9798e22492e5e。

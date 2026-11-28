@@ -12,7 +12,7 @@
 4. [B02 撤销增量契约](revocation-contract.md)：R2-B02-00—12；**独立 C-S 通过并重钉 SHA 前不授予实施**（第 1 版 16311 B/`40163f60…`）。
 5. [数值验收及手机操作单](numeric-acceptance.md)：R2-N01—R2-N30，不覆盖旧 N01—N58 的历史结果。
 6. [任务入口](../../../../tasks/jade-v2-1/r2/README.md)：X/A/B/C 十项任务书、精确文件所有权、开工回执。
-7. [X 本轮交付证据](../../../../output/jade-v2-1/R2/X/report.md)：原始日志、基线、前后字节数和 SHA256。
+7. X 本轮交付证据（本地未公开证据：`output/jade-v2-1/R2/X/report.md`）：原始日志、基线、前后字节数和 SHA256。
 
 ## R2-01 优先级与替换表
 

@@ -7,7 +7,7 @@
 ## 项目
 
 - 目录：`C:\Users\180423\WeChatProjects\miniprogram-9`
-- 分支：`codex/migration-appid-20261108`
+- 默认分支：`main`
 - AppID：`wx18411c8100c8cf95`
 - 云环境：`cloud1-d0g54l5o1508c879f`
 - 技术栈：微信小程序原生 + 微信云开发
@@ -16,18 +16,19 @@
 
 - 轮次：R7 历史功能退役、12组并发/边界回归与会员虚拟支付
 - 任务书：[tasks/r7-history-retirement-membership-payment-20261128.md](tasks/r7-history-retirement-membership-payment-20261128.md)
-- 状态：历史功能软退役、正式虚拟支付代码、测试、五函数部署回读和官方预览已完成；真实扣款/IAP/推送/真机仍`NOT_RUN`
+- 状态：R8 本地实现与回归已完成；R7 五函数部署回读和官方预览已完成；真实扣款/IAP/推送/真机仍`NOT_RUN`
 - 部署：`paymentService`、`paymentCallback`、`serviceList`、`shiftList`、`ledgerList`均`Active/Nodejs16.13/timeout=3`，回读`19/19 MATCH`
-- 预览：[最新二维码](output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/preview.jpg)，包`1,213,625B`
-- 报告：[R7 实施与证据](output/jade-v2-1/r7-membership-payment-20261128/report.md)｜[部署回读](output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/readback-comparison.json)
+- 预览：[R7 历史二维码](output/public-showcase/r7-membership-payment-20261128/preview.jpg)，包`1,213,625B`
+- 证据：[R7 公开证据包](output/public-showcase/r7-membership-payment-20261128/README.md)｜[部署回读](output/public-showcase/r7-membership-payment-20261128/readback-comparison.json)
 
 ## 必读
 
 1. [AGENTS.md](AGENTS.md)
-2. [docs/76-todo.md](docs/76-todo.md)
-3. [docs/10-tech-design.md](docs/10-tech-design.md)
-4. [docs/ui-redesign/error-history.md](docs/ui-redesign/error-history.md)
-5. [HISTORY.md](HISTORY.md)
+2. [README.md](README.md)
+3. [docs/README.md](docs/README.md)
+4. [docs/76-todo.md](docs/76-todo.md)
+5. [docs/10-tech-design.md](docs/10-tech-design.md)
+6. [HISTORY.md](HISTORY.md)
 
 ## 最近已确认的业务口径
 

@@ -2,7 +2,7 @@
 
 ## 1. 角色、版本、基线
 
-X；JADE-V2.1-R3-20261019；HEAD e0d801b72b6178b741bbb2345d4829c5730fbf8d＋[实际开工指纹](../../../output/jade-v2-1/R3/X/baseline.json)。每次正式接包重新采dirty/SHA，不能用HEAD覆盖未提交。门槛：用户已批准R3计划；只规范/本地取证，无A/B生产写权。
+X；JADE-V2.1-R3-20261019；HEAD e0d801b72b6178b741bbb2345d4829c5730fbf8d＋实际开工指纹（本地未公开证据：`output/jade-v2-1/R3/X/baseline.json`）。每次正式接包重新采dirty/SHA，不能用HEAD覆盖未提交。门槛：用户已批准R3计划；只规范/本地取证，无A/B生产写权。
 
 ## 2. 唯一目标
 

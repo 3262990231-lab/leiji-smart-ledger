@@ -1,0 +1,379 @@
+{
+  "generatedAt": "2026-11-28T14:39:44.9786673+08:00",
+  "functions": [
+    {
+      "name": "paymentService",
+      "localFiles": 5,
+      "beforeMatch": 1,
+      "beforeChanged": 2,
+      "afterMatch": 5,
+      "afterMismatch": 0,
+      "afterLocalOnly": 0,
+      "afterCloudOnly": 0,
+      "before": [
+        {
+          "path": "index.js",
+          "localBytes": 16218,
+          "cloudBytes": 6921,
+          "localSha256": "F90404590E90B96DF1B535393982F22EA80574B935FD717C868BC703AFC3EE9A",
+          "cloudSha256": "099ADEEC28A4B6B887D86F5A8A135F79299F0A86FE88CB7F57CCDC30A383E852",
+          "state": "MISMATCH"
+        },
+        {
+          "path": "lib/auth.js",
+          "localBytes": 1783,
+          "cloudBytes": 1783,
+          "localSha256": "FD32F06E3A14EA421A18E9F06BA71D688655AC5907E2697E085FC47309649B28",
+          "cloudSha256": "FD32F06E3A14EA421A18E9F06BA71D688655AC5907E2697E085FC47309649B28",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/membership.js",
+          "localBytes": 3976,
+          "cloudBytes": null,
+          "localSha256": "73A29007CA455FD82E0282868BB278F05901115DD02C7D8569B16E01507D0B77",
+          "cloudSha256": null,
+          "state": "LOCAL_ONLY"
+        },
+        {
+          "path": "lib/virtual-pay-client.js",
+          "localBytes": 5342,
+          "cloudBytes": null,
+          "localSha256": "EC76D27DEBCB2227CEFD48F8EE51DD471DD468C3B91517CD5AD6EFAC25EBD413",
+          "cloudSha256": null,
+          "state": "LOCAL_ONLY"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 226,
+          "cloudBytes": 216,
+          "localSha256": "9E32E35B388C51BC247E127B7DD2D82449BB434EF8789FF9AFCBA42E8F228BD6",
+          "cloudSha256": "5A686C9DE873D9FC8A235B385845BFF8ADE0D881EAFF0F74B4761BB0C87B4565",
+          "state": "MISMATCH"
+        }
+      ],
+      "after": [
+        {
+          "path": "index.js",
+          "localBytes": 16218,
+          "cloudBytes": 16218,
+          "localSha256": "F90404590E90B96DF1B535393982F22EA80574B935FD717C868BC703AFC3EE9A",
+          "cloudSha256": "F90404590E90B96DF1B535393982F22EA80574B935FD717C868BC703AFC3EE9A",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/auth.js",
+          "localBytes": 1783,
+          "cloudBytes": 1783,
+          "localSha256": "FD32F06E3A14EA421A18E9F06BA71D688655AC5907E2697E085FC47309649B28",
+          "cloudSha256": "FD32F06E3A14EA421A18E9F06BA71D688655AC5907E2697E085FC47309649B28",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/membership.js",
+          "localBytes": 3976,
+          "cloudBytes": 3976,
+          "localSha256": "73A29007CA455FD82E0282868BB278F05901115DD02C7D8569B16E01507D0B77",
+          "cloudSha256": "73A29007CA455FD82E0282868BB278F05901115DD02C7D8569B16E01507D0B77",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/virtual-pay-client.js",
+          "localBytes": 5342,
+          "cloudBytes": 5342,
+          "localSha256": "EC76D27DEBCB2227CEFD48F8EE51DD471DD468C3B91517CD5AD6EFAC25EBD413",
+          "cloudSha256": "EC76D27DEBCB2227CEFD48F8EE51DD471DD468C3B91517CD5AD6EFAC25EBD413",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 226,
+          "cloudBytes": 226,
+          "localSha256": "9E32E35B388C51BC247E127B7DD2D82449BB434EF8789FF9AFCBA42E8F228BD6",
+          "cloudSha256": "9E32E35B388C51BC247E127B7DD2D82449BB434EF8789FF9AFCBA42E8F228BD6",
+          "state": "MATCH"
+        }
+      ]
+    },
+    {
+      "name": "paymentCallback",
+      "localFiles": 4,
+      "beforeMatch": 0,
+      "beforeChanged": 2,
+      "afterMatch": 4,
+      "afterMismatch": 0,
+      "afterLocalOnly": 0,
+      "afterCloudOnly": 0,
+      "before": [
+        {
+          "path": "index.js",
+          "localBytes": 8499,
+          "cloudBytes": 2375,
+          "localSha256": "0AF74FE746F9A7AC3634945A137A08E091BC10036BBF42FD4A108D8BEC4FF6DE",
+          "cloudSha256": "47F697200210181043F10136EBA58C839066D42A519921971977174AB5A50D8C",
+          "state": "MISMATCH"
+        },
+        {
+          "path": "lib/membership.js",
+          "localBytes": 2218,
+          "cloudBytes": null,
+          "localSha256": "CF7574E0A963170F9405CD51C2D7F88DB5C812B3934A16C10D1763BA6F2AE38A",
+          "cloudSha256": null,
+          "state": "LOCAL_ONLY"
+        },
+        {
+          "path": "lib/virtual-pay-query.js",
+          "localBytes": 4281,
+          "cloudBytes": null,
+          "localSha256": "A5B43B2AB4F505C29E3DC82A682C8EE13D3FCE90E13F7F9CCAE0561CD58F57F7",
+          "cloudSha256": null,
+          "state": "LOCAL_ONLY"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 232,
+          "cloudBytes": 206,
+          "localSha256": "F8BE3543F7B3A80D0AB75288187303DC098BC43F269B6CB96887C54AA2EEDF8F",
+          "cloudSha256": "C8580AE0854E26D1250F5F0B4DC2B87E98E78333494A17A025B6AA630C3DAED9",
+          "state": "MISMATCH"
+        }
+      ],
+      "after": [
+        {
+          "path": "index.js",
+          "localBytes": 8499,
+          "cloudBytes": 8499,
+          "localSha256": "0AF74FE746F9A7AC3634945A137A08E091BC10036BBF42FD4A108D8BEC4FF6DE",
+          "cloudSha256": "0AF74FE746F9A7AC3634945A137A08E091BC10036BBF42FD4A108D8BEC4FF6DE",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/membership.js",
+          "localBytes": 2218,
+          "cloudBytes": 2218,
+          "localSha256": "CF7574E0A963170F9405CD51C2D7F88DB5C812B3934A16C10D1763BA6F2AE38A",
+          "cloudSha256": "CF7574E0A963170F9405CD51C2D7F88DB5C812B3934A16C10D1763BA6F2AE38A",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/virtual-pay-query.js",
+          "localBytes": 4281,
+          "cloudBytes": 4281,
+          "localSha256": "A5B43B2AB4F505C29E3DC82A682C8EE13D3FCE90E13F7F9CCAE0561CD58F57F7",
+          "cloudSha256": "A5B43B2AB4F505C29E3DC82A682C8EE13D3FCE90E13F7F9CCAE0561CD58F57F7",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 232,
+          "cloudBytes": 232,
+          "localSha256": "F8BE3543F7B3A80D0AB75288187303DC098BC43F269B6CB96887C54AA2EEDF8F",
+          "cloudSha256": "F8BE3543F7B3A80D0AB75288187303DC098BC43F269B6CB96887C54AA2EEDF8F",
+          "state": "MATCH"
+        }
+      ]
+    },
+    {
+      "name": "serviceList",
+      "localFiles": 2,
+      "beforeMatch": 1,
+      "beforeChanged": 1,
+      "afterMatch": 2,
+      "afterMismatch": 0,
+      "afterLocalOnly": 0,
+      "afterCloudOnly": 0,
+      "before": [
+        {
+          "path": "index.js",
+          "localBytes": 6383,
+          "cloudBytes": 6261,
+          "localSha256": "121ACEEBCD8C0A5ED21FFCDE6245D9FD051A27E90761D1B72D6E5D79598FE39D",
+          "cloudSha256": "5C8EAD2A8D66B8438F197B48E295D7F3BA992ACB85A348846685E67449F2C700",
+          "state": "MISMATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 211,
+          "cloudBytes": 211,
+          "localSha256": "B270B89FA7300376492CDD8C38D490E5D2B134FF977B38BF1A82F16679F053C6",
+          "cloudSha256": "B270B89FA7300376492CDD8C38D490E5D2B134FF977B38BF1A82F16679F053C6",
+          "state": "MATCH"
+        }
+      ],
+      "after": [
+        {
+          "path": "index.js",
+          "localBytes": 6383,
+          "cloudBytes": 6383,
+          "localSha256": "121ACEEBCD8C0A5ED21FFCDE6245D9FD051A27E90761D1B72D6E5D79598FE39D",
+          "cloudSha256": "121ACEEBCD8C0A5ED21FFCDE6245D9FD051A27E90761D1B72D6E5D79598FE39D",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 211,
+          "cloudBytes": 211,
+          "localSha256": "B270B89FA7300376492CDD8C38D490E5D2B134FF977B38BF1A82F16679F053C6",
+          "cloudSha256": "B270B89FA7300376492CDD8C38D490E5D2B134FF977B38BF1A82F16679F053C6",
+          "state": "MATCH"
+        }
+      ]
+    },
+    {
+      "name": "shiftList",
+      "localFiles": 3,
+      "beforeMatch": 2,
+      "beforeChanged": 1,
+      "afterMatch": 3,
+      "afterMismatch": 0,
+      "afterLocalOnly": 0,
+      "afterCloudOnly": 0,
+      "before": [
+        {
+          "path": "index.js",
+          "localBytes": 7801,
+          "cloudBytes": 7679,
+          "localSha256": "D2722C1F022E8B880927679EFB73E8A7E20B17AE6B3926D0F22A01EB68B94408",
+          "cloudSha256": "CFDE9FE3783CE54872B890E246497F67A879984AFB0267458D78AA2F98685F30",
+          "state": "MISMATCH"
+        },
+        {
+          "path": "lib/migration-gate.js",
+          "localBytes": 1015,
+          "cloudBytes": 1015,
+          "localSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "cloudSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 233,
+          "cloudBytes": 233,
+          "localSha256": "2B7BBDCAC6A499B24FAF80051C33710C4A1F16FFBF1C551C9753EB97D51141A0",
+          "cloudSha256": "2B7BBDCAC6A499B24FAF80051C33710C4A1F16FFBF1C551C9753EB97D51141A0",
+          "state": "MATCH"
+        }
+      ],
+      "after": [
+        {
+          "path": "index.js",
+          "localBytes": 7801,
+          "cloudBytes": 7801,
+          "localSha256": "D2722C1F022E8B880927679EFB73E8A7E20B17AE6B3926D0F22A01EB68B94408",
+          "cloudSha256": "D2722C1F022E8B880927679EFB73E8A7E20B17AE6B3926D0F22A01EB68B94408",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/migration-gate.js",
+          "localBytes": 1015,
+          "cloudBytes": 1015,
+          "localSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "cloudSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 233,
+          "cloudBytes": 233,
+          "localSha256": "2B7BBDCAC6A499B24FAF80051C33710C4A1F16FFBF1C551C9753EB97D51141A0",
+          "cloudSha256": "2B7BBDCAC6A499B24FAF80051C33710C4A1F16FFBF1C551C9753EB97D51141A0",
+          "state": "MATCH"
+        }
+      ]
+    },
+    {
+      "name": "ledgerList",
+      "localFiles": 5,
+      "beforeMatch": 4,
+      "beforeChanged": 1,
+      "afterMatch": 5,
+      "afterMismatch": 0,
+      "afterLocalOnly": 0,
+      "afterCloudOnly": 0,
+      "before": [
+        {
+          "path": "index.js",
+          "localBytes": 64593,
+          "cloudBytes": 64593,
+          "localSha256": "2237F2E64CC7749347900E48854A540183C9C27C19078F528BDA323634A2DDC4",
+          "cloudSha256": "2237F2E64CC7749347900E48854A540183C9C27C19078F528BDA323634A2DDC4",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/amendments.js",
+          "localBytes": 43985,
+          "cloudBytes": 43817,
+          "localSha256": "356E7B08BD6D6A385DA3E58967CD507C8D75CF53C9B8D9949935B00A4965A2C5",
+          "cloudSha256": "760151CCC6242EB0C8ADD0F3D222E6A7A0736ADD028731F52B27A010072928AA",
+          "state": "MISMATCH"
+        },
+        {
+          "path": "lib/context-v2.js",
+          "localBytes": 10739,
+          "cloudBytes": 10739,
+          "localSha256": "1EBD9B1BD2B817A082EA4985E47DFE49304792D4847EC517C38366EB526AEF88",
+          "cloudSha256": "1EBD9B1BD2B817A082EA4985E47DFE49304792D4847EC517C38366EB526AEF88",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/migration-gate.js",
+          "localBytes": 1015,
+          "cloudBytes": 1015,
+          "localSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "cloudSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 189,
+          "cloudBytes": 189,
+          "localSha256": "E13F150A5E2F01A5E075985ADEE4FA5D789D36DA533A44DD4A7D26333CE4ED4E",
+          "cloudSha256": "E13F150A5E2F01A5E075985ADEE4FA5D789D36DA533A44DD4A7D26333CE4ED4E",
+          "state": "MATCH"
+        }
+      ],
+      "after": [
+        {
+          "path": "index.js",
+          "localBytes": 64593,
+          "cloudBytes": 64593,
+          "localSha256": "2237F2E64CC7749347900E48854A540183C9C27C19078F528BDA323634A2DDC4",
+          "cloudSha256": "2237F2E64CC7749347900E48854A540183C9C27C19078F528BDA323634A2DDC4",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/amendments.js",
+          "localBytes": 43985,
+          "cloudBytes": 43985,
+          "localSha256": "356E7B08BD6D6A385DA3E58967CD507C8D75CF53C9B8D9949935B00A4965A2C5",
+          "cloudSha256": "356E7B08BD6D6A385DA3E58967CD507C8D75CF53C9B8D9949935B00A4965A2C5",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/context-v2.js",
+          "localBytes": 10739,
+          "cloudBytes": 10739,
+          "localSha256": "1EBD9B1BD2B817A082EA4985E47DFE49304792D4847EC517C38366EB526AEF88",
+          "cloudSha256": "1EBD9B1BD2B817A082EA4985E47DFE49304792D4847EC517C38366EB526AEF88",
+          "state": "MATCH"
+        },
+        {
+          "path": "lib/migration-gate.js",
+          "localBytes": 1015,
+          "cloudBytes": 1015,
+          "localSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "cloudSha256": "146F5B3B7745755C5FE9866AC025285E1D6DC79C9F56C6DF76A582D6C46E0D26",
+          "state": "MATCH"
+        },
+        {
+          "path": "package.json",
+          "localBytes": 189,
+          "cloudBytes": 189,
+          "localSha256": "E13F150A5E2F01A5E075985ADEE4FA5D789D36DA533A44DD4A7D26333CE4ED4E",
+          "cloudSha256": "E13F150A5E2F01A5E075985ADEE4FA5D789D36DA533A44DD4A7D26333CE4ED4E",
+          "state": "MATCH"
+        }
+      ]
+    }
+  ]
+}

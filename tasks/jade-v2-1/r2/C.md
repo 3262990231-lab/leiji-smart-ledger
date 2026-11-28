@@ -1,6 +1,6 @@
 # R2-C · 独立安全前置与整批实现审查
 
-> **当前明确阶段：R2-C-I（实现），R2-A-TEST-RECEIVE-20261016签发，待需求方转交。** 本阶段不再询问S/I；核[候选指纹](../../../output/jade-v2-1/R2/X/A-test-receive-20261016/candidate.json)后直接执行§11。S审原件保留，本次只读审本轮整批实现/测试，并单列W/CLOUD/D缺层；不是原V2.1 C01-I最终验收完成。
+> **当前明确阶段：R2-C-I（实现），R2-A-TEST-RECEIVE-20261016签发，待需求方转交。** 本阶段不再询问S/I；核候选指纹（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/candidate.json`）后直接执行§11。S审原件保留，本次只读审本轮整批实现/测试，并单列W/CLOUD/D缺层；不是原V2.1 C01-I最终验收完成。
 
 ## 1. 身份、版本、阶段
 
@@ -54,7 +54,7 @@ S交C/S/security-review.md、input-fingerprints.json、test-results.json、manif
 
 本次由X签发R2整批实现审查，需求方将本任务转交即为明确I阶段；不重复做S，也不需要作者再交开工回执。A/B本地交付和A定向修订均已收件，X亲跑总页201/0、七套160/0、双PS EXIT0/FAIL0/WARN2。候选不是一个新提交：HEAD仍e0d801b72b6178b741bbb2345d4829c5730fbf8d，加candidate.json逐文件SHA所指未提交工作区。禁止reset/checkout HEAD覆盖启动修复。
 
-**输入与校验**：读取[X接收报告](../../../output/jade-v2-1/R2/X/A-test-receive-20261016/report.md)、[X迁移核对](../../../output/jade-v2-1/R2/X/A-test-receive-20261016/audit.md)、[候选](../../../output/jade-v2-1/R2/X/A-test-receive-20261016/candidate.json)和本包manifest。candidate的sourceFiles/specAndTasks/evidenceInputs为本次固定输入；informationalDocs是协调状态参考，不把后续状态更新当生产漂移。先重算固定输入，差异具体列明，不能用旧C-S批准替代实现审。旧A/旧X清单中的run-pages旧SHA是获准迁移前像，当前该文件以test-revision及本次candidate的003e4358…为准，不能把这项已批准替换误报为未知漂移。原认证契约14907 B/42cc7419b02054493665ecbd26cb3671cc97a33e2df1809871bebb802849792e保持。
+**输入与校验**：读取X接收报告（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/report.md`）、X迁移核对（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/audit.md`）、候选（本地未公开证据：`output/jade-v2-1/R2/X/A-test-receive-20261016/candidate.json`）和本包manifest。candidate的sourceFiles/specAndTasks/evidenceInputs为本次固定输入；informationalDocs是协调状态参考，不把后续状态更新当生产漂移。先重算固定输入，差异具体列明，不能用旧C-S批准替代实现审。旧A/旧X清单中的run-pages旧SHA是获准迁移前像，当前该文件以test-revision及本次candidate的003e4358…为准，不能把这项已批准替换误报为未知漂移。原认证契约14907 B/42cc7419b02054493665ecbd26cb3671cc97a33e2df1809871bebb802849792e保持。
 
 **审查覆盖**：按原§5—8一次审R2九项/30用例、A31原实现+B7实际改变源+1个正式总页测试修订及共同依赖；测试器具本身在受审集中。A的diff-vs-head含三件已有启动修复，须结合implementation/source-changes.json、X原baseline与受保护三件说明区分；B before/changed-files以及A新runner-before/diff均保留。不得把HEAD diff全部算新R2写入，也不得漏掉新文件。
 
@@ -79,12 +79,12 @@ X已源码确认run-all支持--output-dir；它目前是旧30套/90目标汇总�
 
 ## 12. R2-C-I交回接收：证据补正与复审分开（2026-10-16）
 
-X按R2-CI-TRIAGE-20261016核759/759固定输入及C清单22/22，独立复跑30套819/8；发现C间接五日志指纹不符与聚合漏计。接收已完成部分审查及阻断结论，不认定全覆盖完成。详细[C补正交接](../../../output/jade-v2-1/R2/X/C-I-triage-20261016/C-handoff.md)仅允许写I/correction-20261016；原I原件保留。可依据封存日志/源码诊断补正数据和分类，不在A四文件活动修改期间采样完整候选。
+X按R2-CI-TRIAGE-20261016核759/759固定输入及C清单22/22，独立复跑30套819/8；发现C间接五日志指纹不符与聚合漏计。接收已完成部分审查及阻断结论，不认定全覆盖完成。详细C补正交接（本地未公开证据：`output/jade-v2-1/R2/X/C-I-triage-20261016/C-handoff.md`）仅允许写I/correction-20261016；原I原件保留。可依据封存日志/源码诊断补正数据和分类，不在A四文件活动修改期间采样完整候选。
 
 R2-XCI-01未知岗位自跳转与R2-B-02仍阻断；其余旧用例失败经X分诊有夹具/时序/模板原因，交A修订后再独立核。9+1逐动作调用链副作用、W/云/设备及原C01-I缺层不代签。下一轮实现复审尚未签发，待A/B交回由X钉新候选后另转交，不能据§11旧candidate自动续审或修作者文件。
 
 ## 13. R2-C-I-R1明确派遣（2026-10-16）
 
-X按R2-AB-RECEIVE-20261016接收A四文件与B设计，核到原补正目录7直接引用及30日志指纹。现明确签发[C-I-R1交接](../../../output/jade-v2-1/R2/X/A-B-receive-20261016/C-I-R1-handoff.md)，需求方转交即可按I-R1执行，不重复开工回执。新[candidate](../../../output/jade-v2-1/R2/X/A-B-receive-20261016/candidate.json)替代旧候选作固定输入；HEAD未变，四个A新SHA获准，不reset。A/B生产/正式测试全部冻结。
+X按R2-AB-RECEIVE-20261016接收A四文件与B设计，核到原补正目录7直接引用及30日志指纹。现明确签发C-I-R1交接（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/C-I-R1-handoff.md`），需求方转交即可按I-R1执行，不重复开工回执。新candidate（本地未公开证据：`output/jade-v2-1/R2/X/A-B-receive-20261016/candidate.json`）替代旧候选作固定输入；HEAD未变，四个A新SHA获准，不reset。A/B生产/正式测试全部冻结。
 
 当前实现复审与B容量设计意见分别交implementation-review/design-review，输出仅C/I/R1-20261016，不覆盖I或correction。补齐9+1完整副作用、三统计0自动重放、实际事件与消费者及原矩阵；未知环境分层保留。设计方向选择不等于新契约或实现批准，本任务不自动变为C-S；R2-B-02继续P1直到新机制与真实容量/并发证据具备。VIS-11需要真实码/素材证据，不伪造静态覆盖。完成交X，不云写、不提交部署。

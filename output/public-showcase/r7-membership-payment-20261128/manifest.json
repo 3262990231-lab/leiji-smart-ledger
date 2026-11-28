@@ -1,0 +1,47 @@
+{
+  "package": "r7-membership-payment-20261128",
+  "generatedAt": "2026-11-28T14:39:44+08:00",
+  "cloudEnvironment": "cloud1-d0g54l5o1508c879f",
+  "sourceRoot": "output/jade-v2-1/r7-membership-payment-20261128",
+  "summary": {
+    "deployedFunctions": 5,
+    "readbackMatchedFiles": 19,
+    "readbackMismatchedFiles": 0,
+    "testSuites": 13,
+    "testPass": 410,
+    "testFail": 0,
+    "previewPackageBytes": 1213625
+  },
+  "files": [
+    {
+      "path": "test-results.json",
+      "source": "output/jade-v2-1/r7-membership-payment-20261128/test-results.json",
+      "bytes": 2132,
+      "sha256": "4A2BB172063722737E31CB74AA8DA2A8768AD03997E5ED60C0222C057EB611CD"
+    },
+    {
+      "path": "deploy-summary.json",
+      "source": "output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/deploy-summary.json",
+      "bytes": 602,
+      "sha256": "3D346813C7BA681E7E0BE9DE5EBBC9C99DB5537D8E23785A92D09E63A6AE71C8"
+    },
+    {
+      "path": "readback-comparison.json",
+      "source": "output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/readback-comparison.json",
+      "bytes": 14135,
+      "sha256": "1E76848076A08F8A461C0ACE864282930F3809A91C129F9B322C3C3BEFA32E5F"
+    },
+    {
+      "path": "preview.jpg",
+      "source": "output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/preview.jpg",
+      "bytes": 47857,
+      "sha256": "043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB"
+    },
+    {
+      "path": "preview-info.json",
+      "source": "output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/preview-info.json",
+      "bytes": 130,
+      "sha256": "A419A815AFB125FA07C2E8ECC3F65EA005C61F735E1DE7035887F7268092206E"
+    }
+  ]
+}

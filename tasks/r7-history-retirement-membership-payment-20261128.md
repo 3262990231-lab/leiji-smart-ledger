@@ -84,5 +84,5 @@
 - 五函数`paymentService/paymentCallback/serviceList/shiftList/ledgerList`已部署并逐文件回读，排除`node_modules`为`19/19 MATCH`；云端均`Active/Nodejs16.13/timeout=3`。
 - 12组跨功能回归`12/0`；支付后端`14/0`、支付页面`5/0`、服务退役`11/0`、账本更正`17/0`；双PowerShell均`FAIL=0/WARN=2`。
 - 官方预览包`1,213,625B`；二维码`47,857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。
-- 证据：[部署回读](../output/jade-v2-1/r7-membership-payment-20261128/deploy-r7-20261128/readback-comparison.json)｜[测试结果](../output/jade-v2-1/r7-membership-payment-20261128/test-results.json)｜[预览](../output/jade-v2-1/r7-membership-payment-20261128/preview-r7-20261128/report.md)。
+- 证据：[公开证据包](../output/public-showcase/r7-membership-payment-20261128/README.md)｜[部署回读](../output/public-showcase/r7-membership-payment-20261128/readback-comparison.json)｜[测试汇总](../output/public-showcase/r7-membership-payment-20261128/test-results.json)｜[预览二维码](../output/public-showcase/r7-membership-payment-20261128/preview.jpg)。
 - 真实扣款仍需配置云函数环境变量和微信虚拟支付后台；未配置时`PAYMENT_NOT_ENABLED`，不能宣称会员购买上线。

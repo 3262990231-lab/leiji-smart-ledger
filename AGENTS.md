@@ -12,7 +12,7 @@
 
 > **2026-11-28 R7 当前增量**：历史功能采用“可回滚软退役”：`workbench`、`staff/schedule`已从活动路由移除但源码保留；`serviceList`、`shiftList`公开入口固定返回`FEATURE_RETIRED`；旧更正草稿`create/get/update/confirm/withdrawAmendment`返回`FEATURE_RETIRED`且零写入，普通待确认改稿与已确认账的`correctRecord`即时更正继续有效。会员购买改用微信虚拟支付正式接口：服务端固定价格、`code2Session`、`paySig`、用户`signature`、下单/查单、发货推送二次查单、幂等发货、续费/升级/降额校验已实现。五个云函数已部署并回读`19/19 MATCH`；官方预览`1,213,625B`，二维码`47857B/470×470/SHA256 043442102E3377CF256D3F4EC087B3701679C8AF057DAB9CFEF87569D4E299CB`。真实扣款仍受OfferID/AppKey/AppSecret/道具ID/iOS IAP/发货推送配置阻塞；未配置时固定`PAYMENT_NOT_ENABLED`，不得宣称会员购买已上线。
 
-> **2026-11-28 功能与导出部署快照（历史段落）**：企业项目 9 当前是五岗位经营系统（客户、技术人员、业务员、财务、老板/管理员），不是 2026-09-27 的三工作台骨架。财务报表版 `ledgerExport` 已于本日部署到 `cloud1-d0g54l5o1508c879f`，部署后回下载排除 `node_modules` 为 `7/7 MATCH`，云端 `Active/Nodejs16.13/timeout=20`；当次官方预览包 `1,215,195B`。当前正式发布仍受油品类别/服务类目/主体资质/备案/隐私指引、真实短信与支付配置、订阅消息模板和双端真机证据阻塞。初始任务书与现行功能的核对、无法实现项和废案清单见 [2026-11-28范围审计](output/scope-audit-20261128/initial-taskbook-vs-current.md)。当前轮次、部署回读与最新预览以上方R7段落及 `docs/76` 为准。
+> **2026-11-28 功能与导出部署快照（历史段落）**：企业项目 9 当前是五岗位经营系统（客户、技术人员、业务员、财务、老板/管理员），不是 2026-09-27 的三工作台骨架。财务报表版 `ledgerExport` 已于本日部署到 `cloud1-d0g54l5o1508c879f`，部署后回下载排除 `node_modules` 为 `7/7 MATCH`，云端 `Active/Nodejs16.13/timeout=20`；当次官方预览包 `1,215,195B`。当前正式发布仍受油品类别/服务类目/主体资质/备案/隐私指引、真实短信与支付配置、订阅消息模板和双端真机证据阻塞。初始任务书与现行功能的核对、无法实现项和废案清单见 2026-11-28范围审计（本地未公开证据：`output/scope-audit-20261128/initial-taskbook-vs-current.md`）。当前轮次、部署回读与最新预览以上方R7段落及 `docs/76` 为准。
 >
 > `cloudbaserc.json` 当前列 7 个需要特殊依赖/超时的函数，是**选择性部署配置，不是云端函数总表**。全量盘点以 `cloudfunctions/` 目录加云端 `info`/回读为准；禁止按该文件的条目数推断其他函数不存在。
 >
@@ -95,6 +95,14 @@
 
 **改完代码先跑自检**：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\selfcheck.ps1`
 （当前 12 项离线检查，退出码 0 才算过。它**不能**验证编译与云端行为。）
+
+**改完 Markdown 先跑公开树链接检查**：`node tools/check-markdown-links.cjs`
+（按 Git 实际会公开的文件解析；必须输出 `MARKDOWN_LINKS_OK`。本地未公开
+`output/` 证据使用代码路径，不得写成 GitHub 可点击链接。）
+
+**公开证据白名单**：只有 `output/public-showcase/` 可以进入 Git；原始
+`output/` 目录默认忽略且不搬移。公开前必须扫描密钥、手机号、openid、
+客户资料和生产数据，并为每个包提供 README、manifest 与 SHA256。
 
 **改完云函数跑用例**（以下三个套件都用内存替身，不需要云环境）：
 

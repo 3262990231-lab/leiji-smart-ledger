@@ -19,7 +19,7 @@ R3基线与既有未提交差异全部保留：runner `tools/local-test/run-jade
 
 ## 3. 必读
 
-`C:/Users/180423/WeChatProjects/miniprogram-7/`下：AGENTS.md；[docs/76当前状态](../../docs/76-todo.md)；[美术方向](../../docs/ui-redesign/art-direction.md) ART-03 S3（已更新）与UI-02（已更新）；[开发计划](../../docs/ui-redesign/development-plan.md) DEV-02/03；[统筹](../../docs/ui-redesign/coordination.md) COORD-01至04/06；docs/90坑8（读文件编码）。
+`C:/Users/180423/WeChatProjects/miniprogram-7/`下：AGENTS.md；docs/76当前状态（本地未公开证据：`../docs/76-todo.md`）；美术方向（本地未公开证据：`../docs/ui-redesign/art-direction.md`） ART-03 S3（已更新）与UI-02（已更新）；开发计划（本地未公开证据：`../docs/ui-redesign/development-plan.md`） DEV-02/03；统筹（本地未公开证据：`../docs/ui-redesign/coordination.md`） COORD-01至04/06；docs/90坑8（读文件编码）。
 源码：`pages/user/progress/progress.js/.wxml/.wxss`、`pages/user/home/home.js`、`pages/user/request/request.js/.wxml`、`styles/jade.wxss`、`tools/local-test/run-jade-user.js`（JU-18/19与视觉段；JU-20不改）、`tools/local-test/mock-wx.js`（`state.toasts`只读参考，不改）。
 PDF：`output/pdf/luchuang-jade-visual-acceptance-t2-model.pdf` 第10页（进度历史行右侧黑色“完成/取消”）。
 
