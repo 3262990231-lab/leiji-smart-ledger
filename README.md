@@ -1,115 +1,155 @@
-# 磊记磊城新能源 · 微信小程序
+# 磊记 Smart Ledger
 
-> **2026-11-28 当前状态**：唯一目标为`C:\Users\180423\WeChatProjects\miniprogram-9`，AppID`wx18411c8100c8cf95`，云环境`cloud1-d0g54l5o1508c879f`。R7已完成历史功能软退役、12组跨功能回归与会员虚拟支付正式接口代码；五个云函数部署回读`19/19 MATCH`，官方预览`1,213,625B`。真实会员扣款仍待OfferID、AppKey、AppSecret、道具ID、iOS IAP和发货推送配置，当前失败关闭为`PAYMENT_NOT_ENABLED`。以[AGENTS.md](AGENTS.md)和[docs/76-todo.md](docs/76-todo.md)为当前准绳；下文本地骨架说明只作历史参考。
+> **Leiji Smart Ledger · 五岗位经营台账微信小程序**
 
-> 历史状态：本文下方结构说明最初写于 2026-09-27 的骨架阶段，不代表当前功能范围；当前已于 2026-11-28 进入企业环境部署阶段。
->
-> **当前项目：`C:\Users\180423\WeChatProjects\miniprogram-9`。** 后续开发、预览、部署和验收都在项目 9；`miniprogram-7` 仅作历史与迁移来源。
+面向新能源油品代理与配送业务的微信小程序，围绕客户、订单、账单、券、油量提醒和经营权限，提供从客户申报到财务留痕的一体化台账能力。
 
----
-
-## 这是什么
-
-面向"磊记磊城新能源"公司内部与客户的轻量小程序，三类角色：
-
-| 角色 | 用的人 | 主要用途 |
-| --- | --- | --- |
-| 客户（用户） | 餐馆等用油客户 | 注册、看补油提醒、看自己的历史记录 |
-| 工作人员 | 配送 / 业务员 | 看自己的排班、看自己的任务 |
-| 管理员（开发者） | 老板 / 管理员 | 用户管理、数据汇总、后台明细 |
-
-**明确不做**：商品列表、在线支付、在线售油。交易走线下合同与对公转账。
-原因见 `docs/20-risk-compliance.md`（油品若属危险化学品，微信禁止该类目接入）。
+仓库：<https://github.com/3262990231-lab/leiji-smart-ledger>
 
 ---
 
-## 怎么打开这个项目
+## 项目定位
 
-1. 安装**微信开发者工具**（唯一官方运行 / 预览 / 上传环境）。
-2. 导入本目录：`C:\Users\180423\WeChatProjects\miniprogram-9`
-3. 工具会读取根目录的 `project.config.json`。
+“磊记”是固定品牌，“磊城”是可替换的区域代理名称。项目采用微信小程序原生技术栈与微信云开发，目标是让客户、业务员、技术人员、财务和老板在同一套租户隔离的数据边界内协作。
 
-> 迁移后的目标 AppID 为 `wx18411c8100c8cf95`，云环境为
-> `cloud1-d0g54l5o1508c879f`。旧 AppID `wx0844ba8848cfeec9` 仅保留为迁移来源。
-> 如果这不是公司的企业主体账号，开发阶段可以先用自己的号，但**上线前必须换成企业主体**，
-> 否则类目、支付、成员名额全都对不上。详见 `docs/20-risk-compliance.md` 的 A2。
-
----
-
-## 目录结构（现状）
-
-```
-miniprogram-9/
-  ├─ app.js / app.json / app.wxss   入口：云开发初始化、路由表、全局样式
-  ├─ utils/
-  │    ├─ config.js                 全局配置（换公司只改这里）
-  │    ├─ cloud.js                  云函数调用封装
-  │    └─ format.js                 日期/数字格式化
-  ├─ pages/
-  │    ├─ index/                    入口分流（按角色跳转）
-  │    ├─ register/                 用户注册
-  │    ├─ user/home/                用户首页：用油提示
-  │    ├─ staff/schedule/           工作人员：我的排班
-  │    ├─ admin/users/              后台明细：用户列表与汇总
-  │    └─ logs/                     官方模板遗留页，未在路由中使用
-  ├─ cloudfunctions/
-  │    ├─ login/                    登录 / 注册
-  │    ├─ oilRecord/                用油记录与补油提醒
-  │    ├─ shiftList/                排班（员工看自己的；管理员新增含冲突校验）
-  │    └─ userList/                 后台明细（仅管理员）
-  ├─ tools/selfcheck.ps1            一键离线自检（11 项，约 10 秒，含两个用例套件）
-  ├─ tools/local-test/              内存替身：20 条越权/边界 + 19 条功能 + 16 条页面用例
-  ├─ docs/                          项目文档（先看这里）
-  ├─ tasks/                         派活用的任务书（消息通道故障时的兜底）
-  ├─ AGENTS.md                      给 AI 代理的规则入口
-  └─ .gitignore
-```
-
-完整的目标目录结构与命名规范见 `docs/10-tech-design.md`。
-
----
-
-## 文档地图
-
-| 文件 | 内容 |
+| 岗位 | 主要能力 |
 | --- | --- |
-| `docs/00-plan-overview.md` | **总纲，先看这份**：可行性与整体结论 |
-| `docs/10-tech-design.md` | 技术方案、数据模型、权限矩阵、云函数清单 |
-| `docs/20-risk-compliance.md` | 合规红线、代码安全红线、上线前检查清单 |
-| `docs/30-cost-and-roadmap.md` | 预算、AI 工具与 Skill、P0-P6 路线图、3-agent 工作流 |
-| `docs/40-agent-workflow.md` | 3 agent 协同工作流：派活模板、汇报格式、审查清单、验证方法 |
-| `docs/50-test-cases.md` | 越权与边界测试用例（**只记用例，不含执行结果**） |
-| `docs/60-runbook.md` | **操作手册**：从零到跑通，每步点哪里、完成标志是什么 |
-| `docs/80-verification.md` | 验证记录：已验证什么（命令+输出）、**未验证什么**、发现的缺陷 |
-| `docs/90-lessons-learned.md` | 踩坑日志：现象 / 原因 / 教训（**遇到坑就追加**） |
+| 客户 | 注册绑定、提交补油申报、查看进度/账单/电子券、订阅油量提醒 |
+| 技术人员 | 查看和推进本人权限范围内的订单 |
+| 业务员 | 客户归属、专属推广码和客户跟进 |
+| 财务 | 账单、导出、订单查看与经授权的账务动作 |
+| 老板/管理员 | 成员管理、经营配置、订单、统计和账务复核 |
+
+项目不做油品在线交易。唯一支付域是会员虚拟商品；真实扣款必须由服务端查单或微信发货推送确认，前端支付成功不能直接授予权益。
 
 ---
 
-## 当前进度
+## 核心能力
 
-- [x] 可行性与风险调研（含官方文档核实）
-- [x] 技术设计文档（含数据模型与云函数契约）
-- [x] 仓库规则入口 `AGENTS.md` + 踩坑日志 `docs/90`
-- [x] P1 骨架：目录规范、配置抽离（`utils/config.js`）、云开发初始化
-- [x] 越权与边界测试用例（`docs/50`）——30 条中 **26 条已有结果**：10 条静态判定 + **16 条本地 mock 真跑**
-      （`PASS=17 / FAIL=0 / DEFECT=3`），剩 4 条需真实环境
-- [x] 本地跑批器 `tools/local-test/`（内存替身 + 20 条用例，`node tools/local-test/run-cases.js`）
-      + 19 条功能用例（`node tools/local-test/run-features.js`，`FEATURE PASS=19 FAIL=0`）
-      + 16 条页面用例（`node tools/local-test/run-pages.js`，`PAGE PASS=16 FAIL=0`）
-- [x] 一键自检脚本 `tools/selfcheck.ps1`（5.1 与 7 两个解释器输出一致，FAIL=0）
-- [x] 操作手册 `docs/60-runbook.md`（**第 3~9 步待你执行**）
-- [~] 上线前检查清单 · 代码安全项：**6 项中 5 项已核验通过**，第 4 项（集合权限档位）待你在控制台设置
-- [~] P2 用户侧：注册登录与补油提醒 **代码已写，未在云开发环境部署验证**
-- [~] P3 工作人员侧：排班 **代码已写，未验证**
-- [~] P4 后台明细与汇总 **代码已写，未验证**
-- [ ] P5 测试与审查
-- [ ] P6 提审与发布
+- 五岗位经营体系与租户隔离
+- 微信登录、账号恢复、身份切换和成员撤权
+- 客户申报、订单状态机、完成记账与原子作废冲账
+- 电子券/纸券、券状态事件和券附属账
+- 财务账单、账本更正、审计 revision 与统计失效
+- Excel 财务报表导出、日期区间、图片附件和原生图表
+- 客户欠款、结清回款与油量提醒
+- 09:00—09:50 分页续跑的 at-most-once 订阅提醒
+- 会员虚拟支付接口，未配置时固定失败关闭
+- 本地回归、双 PowerShell 自检和云函数部署回读工具链
 
-> ⚠️ 状态说明：`[~]` 表示**代码已在仓库中，但没有在真实云开发环境跑通过**。
-> 未经真机与环境验证的功能，一律不算完成。参考 `docs/90-lessons-learned.md` 坑 5。
+### R8 订单账务完整性
+
+2026-11-28 的 R8 增量已完成本地实现与验证：
+
+- 新 V2 禁止 `accepted → done`，完成必须走 `completeV2`
+- 所有 `done → terminated` 路径返回 `CORRECTION_REQUIRED`
+- 完成单作废只允许 `oilRecord.voidCompletedV2`
+- 订单、主账单、券附属账、电子券和审计记录在同一事务内冲账
+- `createV2 / updateStatus / completeV2 / voidCompletedV2` 事务内复核幂等键
+- 提醒采用先领取后发送、单实例租约、100 条游标分页和 15 秒软截止
+
+当前 R8 状态：
+
+| 检查项 | 状态 |
+| --- | --- |
+| R8 四套专项 | `37 PASS / 0 FAIL` |
+| 12×12 业务正常流 | `180 PASS / 0 BUG` |
+| R7 回归 | `12/12` |
+| PowerShell 5.1 selfcheck | `FAIL=0 / WARN=2` |
+| PowerShell 7 selfcheck | `FAIL=0 / WARN=2` |
+| 云函数部署与回读 MATCH | 未执行 |
+| 真实 CloudBase MVCC/定时器/订阅 | 未执行 |
+| Android / iPhone 真机 | 未执行 |
+| 独立 C 审查 | 未执行 |
+
+> 本地测试通过不等于生产上线、云部署或真机验收通过。
 
 ---
 
-## 给 AI 代理
+## 技术栈
 
-先读 `AGENTS.md`，再读 `docs/`。不确定的事情写"待确认"，不要猜。
+- 微信小程序原生 `WXML / WXSS / JavaScript`
+- 微信云开发 CloudBase
+- 云函数独立打包与服务端鉴权
+- 内存数据库/页面替身本地回归
+- ExcelJS 财务报表导出
+- 多租户、版本 CAS、幂等键和事务内复核
+
+---
+
+## 目录结构
+
+```text
+miniprogram-9/
+├─ app.js / app.json / app.wxss
+├─ pages/                     客户、员工、财务、老板及账号页面
+├─ components/                登录、对话框、导航、提醒等组件
+├─ cloudfunctions/            云函数与独立服务端依赖
+├─ utils/                     云调用、会话、配置、格式化和主题
+├─ tools/local-test/          本地回归与页面替身
+├─ tools/selfcheck.ps1        离线静态与测试门禁
+├─ docs/                      技术、风险、验证和交接文档
+├─ tasks/                     分轮任务书
+└─ AGENTS.md                  代理执行规则
+```
+
+---
+
+## 本地开发
+
+1. 安装微信开发者工具。
+2. 导入项目目录：
+
+   `C:\Users\180423\WeChatProjects\miniprogram-9`
+
+3. 当前开发者工具项目名：`leicheng-ledger-migration`
+4. AppID：`wx18411c8100c8cf95`
+5. 云环境：`cloud1-d0g54l5o1508c879f`
+
+密钥、AppSecret、支付密钥和订阅模板 ID 只通过云函数环境变量配置，不进入小程序前端和 Git。
+
+---
+
+## 验证命令
+
+```powershell
+node tools/local-test/jade-v2-1/run-r8-regression.js
+node tools/local-test/jade-v2-1/run-normal-flow-12.js
+node tools/local-test/jade-v2-1/run-r7-regression.js
+node tools/local-test/run-cases.js
+node tools/local-test/run-features.js
+node tools/local-test/run-pages.js
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\selfcheck.ps1
+pwsh.exe -NoProfile -File tools\selfcheck.ps1
+```
+
+---
+
+## 当前边界
+
+- 开发目标只认本仓库 `miniprogram-9`；历史项目 `miniprogram-7` 仅作迁移来源。
+- 云函数部署后必须重新下载并比对文件大小和 SHA256，`success=true` 不能代替回读 MATCH。
+- 真实短信、真实支付、生产数据迁移、微信编译、模拟器和双端真机均需独立授权与证据。
+- 未配置真实会员支付参数时，服务端固定返回 `PAYMENT_NOT_ENABLED`。
+
+---
+
+## 文档入口
+
+- [项目总纲](docs/00-plan-overview.md)
+- [技术设计](docs/10-tech-design.md)
+- [风险与合规](docs/20-risk-compliance.md)
+- [测试用例](docs/50-test-cases.md)
+- [验证记录](docs/80-verification.md)
+- [唯一实时待办](docs/76-todo.md)
+- [R8 任务书](tasks/r8-order-ledger-reminder-integrity-20261128.md)
+- [代理执行规则](AGENTS.md)
+
+---
+
+## 交付约定
+
+- 默认分支：`codex/migration-appid-20261108`
+- 每次用户请求的改动完成并通过相应本地门槛后，默认提交并推送到 `origin`。
+- 推送后必须核验本地 HEAD 与远端分支一致。
+- Git/GitHub 上传不等于云函数部署、预览、发布、真机或真实支付/短信验证。
