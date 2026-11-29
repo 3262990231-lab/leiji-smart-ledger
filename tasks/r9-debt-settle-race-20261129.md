@@ -1,7 +1,7 @@
 # 补丁书 · R9 · 欠款结清并发快照修复
 
 > 派发：需求方于 2026-11-29 要求“按正常流程模拟各种情况 42 遍找 bug，后出一份补丁书”。
-> 状态：`LOCAL_IMPLEMENTED / COMMITTED_UPLOADED / DEPLOY_NOT_AUTHORIZED / C_NOT_RUN`。
+> 状态：`LOCAL_IMPLEMENTED / COMMITTED_UPLOADED / DEPLOYED_READBACK_MATCH / REAL_CLOUD_MVCC_NOT_RUN / DEVICE_NOT_RUN / C_NOT_RUN`。
 > 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`。
 > 分支：`main`。
 > 基线 HEAD：`792a891`。
@@ -353,7 +353,8 @@ PowerShell 5.1 与 PowerShell 7 的 `tools/selfcheck.ps1` 都必须有完成结�
 
 ## 十三、待确认与边界
 
-- 真实 CloudBase 是否允许三个函数共同写 `customer_debt_states`：需在隔离云环境实测；本任务书不授权。
-- 新集合创建和权限设置：需用户另行操作或明确授权。
-- 真实云并发、部署回读、微信页面和真机：本轮均 `NOT_RUN`。
+- 真实 CloudBase 是否允许三个函数共同写 `customer_debt_states`：云端代码回读已确认三函数包含同一修订号实现，但真实租户隔离 MVCC 并发写仍为 `REAL_CLOUD_MVCC_NOT_RUN`。
+- 新集合创建和权限已经完成：`customer_debt_states` 创建请求 `71470dd6-50f4-4d16-8ba8-9d4c97584911`；`ADMINONLY` 设置请求 `d784a191-7fc2-4ca7-8bd9-42ada2af3703`；客户端直连返回 `DATABASE_PERMISSION_DENIED`。
+- 部署：`userList 11/11 MATCH`、`oilRecord 7/7 MATCH`、`ledgerList 6/6 MATCH`，三函数均 `Active/Nodejs16.13`；`userList` 首次因云端 `Updating` 失败，随后重试成功。
+- 真实云并发业务写、微信页面/Android/iPhone 真机、独立 C、正式发布仍 `NOT_RUN`。
 - 独立 C 审查：本轮未执行。

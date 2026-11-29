@@ -20,8 +20,10 @@
 - 页面收到冲突只提示“欠款刚刚发生变化，请刷新后重试”，不自动重放写；成功后刷新详情并恢复按钮。
 - 本地结果：结清竞争`48/0`（含原缺陷42/42）、写路径矩阵`12/0`、页面`4/0`；R7`12/0`、R8`37/0`、正常流`180/180`、42轮总仿真`840/0`；欠款相关旧套件与页面/功能回归无新增FAIL。
 - 双PowerShell selfcheck均因300秒硬上限`NOT_COMPLETED`；274份Git JS逐文件语法检查0失败。过程上，42轮复跑覆盖了原机器JSON/日志，但原文字基线报告保留，当前0 BUG结果已单列。
+- 真实云已创建`customer_debt_states`并通过`ModifyDatabaseACL`设为`ADMINONLY`（请求`d784a191-7fc2-4ca7-8bd9-42ada2af3703`），客户端直连返回`DATABASE_PERMISSION_DENIED`。
+- 三函数按`userList → oilRecord → ledgerList`部署；`userList`首次因云端`Updating`失败，随后重试成功。最终`userList 11/11 MATCH`、`oilRecord 7/7 MATCH`、`ledgerList 6/6 MATCH`，均`Active/Nodejs16.13`。
 - Git提交`d5450c2e9cb8a8ec7de96669d19f2d3f0cdeda20`已推送到`main`；推送后本地与远端HEAD一致。
-- 未部署：真实`customer_debt_states`集合与`ADMINONLY`、三函数部署回读、真云MVCC、微信/真机、独立C、正式发布均`NOT_RUN`。
+- 未执行：真实CloudBase租户隔离MVCC并发业务写、微信/Android/iPhone真机、独立C、正式发布均`NOT_RUN`。部署回读不替代这些验收。
 
 ## 2026-11-29 · 公开展示仓库与历史归档体系
 

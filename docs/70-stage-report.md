@@ -10,7 +10,7 @@
 
 根因位于`cloudfunctions/userList/index.js:1939-1962`。完整复现见本地未公开证据：`output/jade-v2-1/r8-order-ledger-reminder-integrity-20261128/X/adversarial-42-20261129/report.md`；机器结果见同目录`report.json`与`run.log`。修复任务已签发到[补丁书](../tasks/r9-debt-settle-race-20261129.md)，要求新增客户欠款修订号并让所有欠款写路径同事务递增。本轮只诊断，未改产品源码、未部署、未提交；真实CloudBase MVCC、微信编译/真机与独立C均`NOT_RUN`。PowerShell 5.1自检在目录遍历阶段超过五分钟无输出后停止，记为`NOT_COMPLETED`；另对Git跟踪的268份JS逐文件`node --check`为`0`失败。
 
-**R9 本地修复更新（2026-11-29）**：已新增`customer_debt_states`修订号和三函数独立`lib/debt-state.js`；`settleDebt`改为聚合窗口前后修订比较 + 事务内用户累计/修订号双CAS，冲突固定`DEBT_SNAPSHOT_STALE`。结清竞争`48/0`（含42轮）、写路径矩阵`12/0`、页面`4/0`；R7 `12/0`、R8 `37/0`、正常流`180/180`、42轮总仿真`840/0`。当前集成缺陷转为部署阻塞：真实集合/权限未建、三函数未部署回读、真云MVCC与真机/C未验。详细证据见[docs/80](80-verification.md)。
+**R9 部署与回读更新（2026-11-29）**：已新增`customer_debt_states`修订号和三函数独立`lib/debt-state.js`；`settleDebt`改为聚合窗口前后修订比较 + 事务内用户累计/修订号双CAS，冲突固定`DEBT_SNAPSHOT_STALE`。结清竞争`48/0`（含42轮）、写路径矩阵`12/0`、页面`4/0`；R7 `12/0`、R8 `37/0`、正常流`180/180`、42轮总仿真`840/0`。真实集合已创建并设`ADMINONLY`，客户端直连权限拒绝；`userList`首次因云端`Updating`失败后重试成功，最终三函数`24/24 MATCH`且均`Active/Nodejs16.13`。真实CloudBase租户隔离MVCC并发、微信/真机与独立C仍未验证。详细证据见[docs/80](80-verification.md)。
 
 ## 2026-10-25 全42页面补核登记
 
