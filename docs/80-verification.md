@@ -13,6 +13,7 @@
 - 静态：Git公开树274份JS逐文件`node --check`为0失败；`git diff --check`退出0，仅既有LF→CRLF提示。
 - selfcheck硬上限：PowerShell 5.1运行300秒停在第1项，PowerShell 7运行300秒完成到第4项；两者均按任务书记`SELFCHECK=NOT_COMPLETED`，不冒充`FAIL=0`。
 - 过程事故：修复后重跑固定输出的42轮脚本时覆盖了`X/adversarial-42-20261129/report.json`与`run.log`；原文字`report.md`未变，仍保存修复前`798 PASS / 42 BUG`。修复后`840/0`机器结果另存到`X/r9-20261129/42-post-fix.report.json`，原目录已加README说明，禁止把当前JSON倒填为修复前快照。
+- Git上传：实现提交`d5450c2e9cb8a8ec7de96669d19f2d3f0cdeda20`已推送到`origin/main`，本地与远端HEAD一致。
 - 未执行：真实CloudBase创建`customer_debt_states`与`ADMINONLY`权限、三函数同批部署、逐函数回下载MATCH、真云MVCC并发、微信编译/真机、独立C、正式发布均`NOT_RUN`。
 
 ## 2026-11-29 业务交叉42轮仿真与R9补丁书

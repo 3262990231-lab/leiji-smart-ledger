@@ -1,7 +1,7 @@
 # 补丁书 · R9 · 欠款结清并发快照修复
 
 > 派发：需求方于 2026-11-29 要求“按正常流程模拟各种情况 42 遍找 bug，后出一份补丁书”。
-> 状态：`READY_FOR_BACKEND_RECEIPT / IMPLEMENTATION_NOT_AUTHORIZED / DEPLOY_NOT_AUTHORIZED`。
+> 状态：`LOCAL_IMPLEMENTED / COMMITTED_UPLOADED / DEPLOY_NOT_AUTHORIZED / C_NOT_RUN`。
 > 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`。
 > 分支：`main`。
 > 基线 HEAD：`792a891`。
