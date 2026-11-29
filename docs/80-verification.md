@@ -1,5 +1,31 @@
 # 验证记录
 
+## 2026-11-29 R9 欠款结清并发快照本地修复
+
+- 任务：[R9补丁书](../tasks/r9-debt-settle-race-20261129.md)；缺陷`R8-DEBT-01 / ADV-DEBT-SETTLE-STALE / P1`。基线HEAD`792a891`，七个产品文件字节/SHA与任务书一致。
+- 数据结构：三份云函数独立部署副本新增`lib/debt-state.js`；`customer_debt_states`按`debtstate_ + sha256(tenantId + "\0" + userOpenid).slice(0,40)`确定ID，字段仅`tenantId/userOpenid/revision/updatedAt/lastAction`。
+- 结清：`userList.settleDebt`在欠款聚合前后各读一次修订号，聚合窗口变化直接`DEBT_SNAPSHOT_STALE`；事务内重读用户、`debt_settled_total`和修订号，双CAS通过才写收入/累计/清解锁/修订+1。三类瞬时事务写故障返回`RETRYABLE`且收入、累计、修订零写；集合缺失等配置错误保持`INTERNAL`。
+- 写矩阵：[run-debt-touch-matrix.js](../tools/local-test/jade-v2-1/run-debt-touch-matrix.js)为`12 PASS / 0 FAIL`。`completeV2`、`voidCompletedV2`、`correctRecord`改实收/应收、`confirmRecordV2`、legacy `confirmRecord`、legacy `oilRecord.add`、订单账软删除、结清收入更正均+1；纯分类/备注、纯升数0递增。
+- 源码差异：当前`cloudfunctions/oilRecord/index.js`没有legacy `updateRecord` action，只有事务适配器把该名称列为旧写保护。按“不扩功能”不凭空新增入口；矩阵记录`INVALID_PARAM`且数据/修订零写。`settleDebt`不使用`request_keys`，其幂等键是确定性`ledgerId`，`request_keys`不属于本路径。
+- 竞争专项：[run-debt-settle-race.js](../tools/local-test/jade-v2-1/run-debt-settle-race.js)为`48 PASS / 0 FAIL`，含原缺陷42/42、聚合窗口变化、无竞争成功与重复幂等、结清后新欠501元可见、结清先到后的更正拒绝、三类故障回滚、权限/跨租户/兼容行/伪造字段。
+- 页面专项：[run-debt-settle-pages.js](../tools/local-test/jade-v2-1/run-debt-settle-pages.js)为`4 PASS / 0 FAIL`。`DEBT_SNAPSHOT_STALE`只显示“欠款刚刚发生变化，请刷新后重试”，自动提交0次，刷新详情1次，按钮恢复可用；正常结清与非老板权限提示不回归。
+- 回归：R7 `12/0`且G05纳入R9结清专项；R8 `37/0`；正常流`180/180`；42轮总仿真`840/0`；`run-ledger 46/0`；`run-records 41/0`；`run-requests 67/0`；`run-features 25/0`；`run-pages 203/0`。
+- 静态：Git公开树274份JS逐文件`node --check`为0失败；`git diff --check`退出0，仅既有LF→CRLF提示。
+- selfcheck硬上限：PowerShell 5.1运行300秒停在第1项，PowerShell 7运行300秒完成到第4项；两者均按任务书记`SELFCHECK=NOT_COMPLETED`，不冒充`FAIL=0`。
+- 过程事故：修复后重跑固定输出的42轮脚本时覆盖了`X/adversarial-42-20261129/report.json`与`run.log`；原文字`report.md`未变，仍保存修复前`798 PASS / 42 BUG`。修复后`840/0`机器结果另存到`X/r9-20261129/42-post-fix.report.json`，原目录已加README说明，禁止把当前JSON倒填为修复前快照。
+- 未执行：真实CloudBase创建`customer_debt_states`与`ADMINONLY`权限、三函数同批部署、逐函数回下载MATCH、真云MVCC并发、微信编译/真机、独立C、正式发布均`NOT_RUN`。
+
+## 2026-11-29 业务交叉42轮仿真与R9补丁书
+
+- 项目：`C:\Users\180423\WeChatProjects\miniprogram-9`；分支`main`；起点HEAD`792a891`。
+- 42轮：`node output/jade-v2-1/r8-order-ledger-reminder-integrity-20261128/X/adversarial-42-20261129/run-42.js`，20场景族×42轮=`840`条，`798 PASS / 42 BUG / 0 harnessError / 1 distinct P1`。机器报告（本地未公开证据：`output/jade-v2-1/r8-order-ledger-reminder-integrity-20261128/X/adversarial-42-20261129/report.json`）；文字报告见同目录`report.md`与`run.log`。
+- 主流程：`run-normal-flow-12`为`180/180`；R7十二组`12/0`；R8专项`37/0`；R5页面`15/0`；R6客户账单提醒`11/0`；会员计划`8/0`。
+- 唯一缺陷：`settleDebt`事务外旧欠款快照在并发账单更正后仍被用于写结清收入和结清累计，后续新欠款被超额抵消。42/42稳定复现；根因`cloudfunctions/userList/index.js:1939-1962`。
+- 补丁书：[R9欠款结清并发快照修复](../tasks/r9-debt-settle-race-20261129.md)。方案为客户欠款修订号、结清事务双CAS、所有欠款写路径同事务递增；状态`READY_FOR_BACKEND_RECEIPT / IMPLEMENTATION_NOT_AUTHORIZED / DEPLOY_NOT_AUTHORIZED`。
+- 语法：`git ls-files '*.js'`后逐文件`node --check`，`268 files / 0 bad`。
+- 自检：PowerShell 5.1持续停留在第1项目录遍历，超过5分钟无输出后停止，记`SELFCHECK=NOT_COMPLETED`；不得写成`FAIL=0`或自检通过。
+- 边界：内存数据库/串行事务替身；真实CloudBase MVCC、部署回读、微信编译、Android/iPhone、独立C均`NOT_RUN`。本轮未修改产品源码、未部署、未提交。
+
 ## 2026-11-29 公开仓库、证据白名单、许可与文档入口整理
 
 - 安全快照：整理前在`9c70b1433745d5e1778838284c949d90be75060c`创建并推送附注标签`pre-public-cleanup-20261129`（标签对象`93b07ab4c86fde5e96ef2cdc9fd77af2a31d0405`）；旧工作保留可恢复点。

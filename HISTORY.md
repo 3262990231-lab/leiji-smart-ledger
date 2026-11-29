@@ -12,6 +12,16 @@
 - `output/` 中的运行产物默认不进入 Git；可复现命令、结论和不受忽略规则影响的说明必须写入 `docs/` 或 `tasks/`。
 - “已实现 / 已本地验证 / 已提交 / 已上传 / 已部署 / 真机通过”必须分别记录，不能互相替代。
 
+## 2026-11-29 · R9 欠款结清并发快照修复
+
+- 任务书：[tasks/r9-debt-settle-race-20261129.md](tasks/r9-debt-settle-race-20261129.md)；验证：[docs/80-verification.md](docs/80-verification.md)。
+- 新增`customer_debt_states`客户欠款修订号及三份云函数独立`lib/debt-state.js`。`settleDebt`改为欠款聚合前后修订检查、事务内用户结清累计+revision双CAS，冲突固定`DEBT_SNAPSHOT_STALE/retryable:true`。
+- `completeV2`、`voidCompletedV2`、`correctRecord`、legacy/V2确认、legacy direct add、订单账软删除均在原事务递增；纯分类/备注/升数不递增。
+- 页面收到冲突只提示“欠款刚刚发生变化，请刷新后重试”，不自动重放写；成功后刷新详情并恢复按钮。
+- 本地结果：结清竞争`48/0`（含原缺陷42/42）、写路径矩阵`12/0`、页面`4/0`；R7`12/0`、R8`37/0`、正常流`180/180`、42轮总仿真`840/0`；欠款相关旧套件与页面/功能回归无新增FAIL。
+- 双PowerShell selfcheck均因300秒硬上限`NOT_COMPLETED`；274份Git JS逐文件语法检查0失败。过程上，42轮复跑覆盖了原机器JSON/日志，但原文字基线报告保留，当前0 BUG结果已单列。
+- 未部署：真实`customer_debt_states`集合与`ADMINONLY`、三函数部署回读、真云MVCC、微信/真机、独立C、正式发布均`NOT_RUN`。
+
 ## 2026-11-29 · 公开展示仓库与历史归档体系
 
 - 整理前安全快照标签：`pre-public-cleanup-20261129` → `93b07ab4c86fde5e96ef2cdc9fd77af2a31d0405`，可完整恢复整理前状态。

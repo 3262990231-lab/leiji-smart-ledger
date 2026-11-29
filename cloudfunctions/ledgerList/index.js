@@ -29,6 +29,7 @@
 const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 const amendments21 = require('./lib/amendments');
+const debtState = require('./lib/debt-state');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = amendments21.createLedgerDatabase(cloud.database(), require('./lib/context-v2'), cloud, 'ledgerList');
@@ -652,11 +653,11 @@ async function v2WriteKey(keyId, action, ctx, clientRequestId, requestHash, resu
 }
 
 async function v2Atomic21(keyId, requestHash, writer) {
-  return db.runTransaction(async function () {
+  return db.runTransaction(async function (transaction) {
     const state = await v2ReadKey(keyId, requestHash);
     if (state.state === 'conflict') throw db.ledger21.error('IDEMPOTENCY_CONFLICT');
     if (state.state === 'replay') return v2ok(state.resultData);
-    return writer();
+    return writer(transaction);
   });
 }
 
@@ -1015,16 +1016,33 @@ async function v2Remove(event, ctx, requestId) {
   if (source === 'ledger_entry' && row.source_type === 'coupon') {
     return v2fail('FORBIDDEN', requestId, false, '未定用券作废策略前不能单独操作附属账');
   }
-  return v2Atomic21(keyId, requestHash, async function () {
-  await db.collection(collection).doc(id).update({
+  return v2Atomic21(keyId, requestHash, async function (transaction) {
+  const latestRes = await transaction.collection(collection).doc(id).get().catch(function () { return null; });
+  const latest = latestRes && latestRes.data;
+  if (!latest || latest.deleted === true || String(latest.tenant_id || '') !== ctx.tenantId) {
+    throw db.ledger21.error('NOT_FOUND');
+  }
+  const latestBookId = source === 'oil_record' ? v2WorkId(ctx.tenantId) : v2EntryBookId(latest, ctx.tenantId);
+  if (latestBookId !== bookId) throw db.ledger21.error('NOT_FOUND');
+  if (source === 'ledger_entry' && latest.source_type === 'coupon') {
+    throw db.ledger21.error('FORBIDDEN');
+  }
+  await transaction.collection(collection).doc(id).update({
     data: {
       deleted: true,
       deleted_at: db.serverDate(),
       deleted_by_member_id: ctx.memberId || ctx.role,
-      version: (Number(row.version) || 1) + 1,
+      version: (Number(latest.version) || 1) + 1,
     },
   });
-  const resultData = { removed: true, source: source, id: id, bookId: bookId };
+  let debtRevision = null;
+  if (source === 'oil_record' && latest.confirmed !== false) {
+    const touched = await debtState.touchDebtState(
+      transaction, ctx.tenantId, latest.user_openid, Date.now(), 'ledgerList.remove'
+    );
+    debtRevision = touched.revision;
+  }
+  const resultData = { removed: true, source: source, id: id, bookId: bookId, debtRevision: debtRevision };
   await v2WriteKey(keyId, 'remove', ctx, event.clientRequestId, requestHash, resultData);
   return v2ok(resultData);
   });
@@ -1216,12 +1234,24 @@ exports.main = async function (event) {
         return fail(C.CODE.NOT_FOUND, '账目不存在');
       }
       // 只打标记 + 留痕：字段保留、不物理删；deleted_by 是名称快照，不是 openid。
-      await db.collection(collection).doc(id).update({
-        data: {
-          deleted: true,
-          deleted_at: db.serverDate(),
-          deleted_by: caller.nick_name || '',
-        },
+      await db.runTransaction(async function (transaction) {
+        const latestRes = await transaction.collection(collection).doc(id).get().catch(function () { return null; });
+        const latest = latestRes && latestRes.data;
+        if (!latest || latest.deleted === true || !writableInTenant(latest, scope)) {
+          throw db.ledger21.error('NOT_FOUND');
+        }
+        await transaction.collection(collection).doc(id).update({
+          data: {
+            deleted: true,
+            deleted_at: db.serverDate(),
+            deleted_by: caller.nick_name || '',
+          },
+        });
+        if (source === 'oil_record' && latest.confirmed !== false) {
+          await debtState.touchDebtState(
+            transaction, scope.tenantId, latest.user_openid, Date.now(), 'ledgerList.remove'
+          );
+        }
       });
       return ok({ removed: true, source: source, id: id });
     }

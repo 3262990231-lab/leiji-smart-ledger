@@ -7,6 +7,7 @@
 
 | 任务 | 任务书 | 完成记录 |
 | --- | --- | --- |
+| R9 欠款结清并发快照修复 | [r9-debt-settle-race-20261129.md](r9-debt-settle-race-20261129.md) | [历史索引](../docs/history/README.md) |
 | R8 订单账务与提醒完整性 | [r8-order-ledger-reminder-integrity-20261128.md](r8-order-ledger-reminder-integrity-20261128.md) | [历史索引](../docs/history/README.md) |
 | R7 历史功能退役与会员虚拟支付 | [r7-history-retirement-membership-payment-20261128.md](r7-history-retirement-membership-payment-20261128.md) | [公开证据](../output/public-showcase/r7-membership-payment-20261128/README.md) |
 | R6 导出日期区间与统计图 | [r6-export-range-chart-20261127.md](r6-export-range-chart-20261127.md) | [历史索引](../docs/history/README.md) |

@@ -25,6 +25,7 @@ const SUITES = Object.freeze({
   plans: 'tools/local-test/jade-v2-1/run-r6-agent-plan.js',
   payment: 'tools/local-test/jade-v2-1/run-membership-payment.js',
   planPage: 'tools/local-test/jade-v2-1/run-r7-plan-page.js',
+  debtRace: 'tools/local-test/jade-v2-1/run-debt-settle-race.js',
 });
 
 const SCENARIOS = Object.freeze([
@@ -55,8 +56,8 @@ const SCENARIOS = Object.freeze([
   {
     id: 'R7-G05',
     title: '客户欠款新增、结清与跨账本同步',
-    suites: ['contracts', 'amendments'],
-    expects: ['R5-C06', 'R5-C11', 'R6-C01', 'V21-N27', 'V21-N28'],
+    suites: ['contracts', 'amendments', 'debtRace'],
+    expects: ['R5-C06', 'R5-C11', 'R6-C01', 'V21-N27', 'V21-N28', 'R9-DEBT-SETTLE-RACE'],
   },
   {
     id: 'R7-G06',

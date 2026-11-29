@@ -19,6 +19,7 @@ const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 const contextV2 = require('./lib/context-v2');
 const completeV2 = require('./lib/complete-v2');
+const debtState = require('./lib/debt-state');
 const migrationGate = require('./lib/migration-gate');
 const oilEstimate = require('./lib/oil-estimate');
 
@@ -685,6 +686,13 @@ async function handleCompleteV2(event) {
           { status: C.REQUEST_STATUS.DONE, at: nowIso, by: operator.accountId, note: '完成' },
         ]);
         await transaction.collection(V2C.requests).doc(orderId).update({ data: patch });
+        let debtRevision = null;
+        if (confirmed && debt > 0) {
+          const touched = await debtState.touchDebtState(
+            transaction, tenantId, order.user_openid, nowMs, 'oilRecord.completeV2'
+          );
+          debtRevision = touched.revision;
+        }
         resultData = {
           recordId: recordId,
           confirmed: confirmed,
@@ -693,6 +701,7 @@ async function handleCompleteV2(event) {
           couponAmountCents: couponAmount,
           debtAmountCents: debt,
           consumptionCents: consumption,
+          debtRevision: debtRevision,
         };
         await transaction.collection(V2C.requestKeys).doc(keyId).set({
           data: {
@@ -990,6 +999,13 @@ async function handleVoidCompletedV2(event) {
           });
         }
 
+        let debtRevision = null;
+        if (mainRecord && mainRecord.confirmed !== false) {
+          const touched = await debtState.touchDebtState(
+            transaction, tenantId, mainRecord.user_openid, nowMs, 'oilRecord.voidCompletedV2'
+          );
+          debtRevision = touched.revision;
+        }
         resultData = {
           orderId: orderId,
           orderStatus: C.REQUEST_STATUS.TERMINATED,
@@ -999,6 +1015,7 @@ async function handleVoidCompletedV2(event) {
           accountingVoided: !!mainRecord,
           couponState: couponState,
           voidedAt: nowIso,
+          debtRevision: debtRevision,
         };
         await transaction.collection(V2C.requestKeys).doc(keyId).set({
           data: {
@@ -1204,6 +1221,7 @@ exports.main = async (event = {}) => {
 
       let added;
       let requestStatus = '';
+      const addedRecordId = 'or_' + crypto.randomBytes(20).toString('hex');
       await db.runTransaction(async function (transaction) {
       if (targetRequest) {
         const latest = await transaction.collection(C.COLLECTION_REQUESTS).doc(targetRequest._id).get();
@@ -1213,17 +1231,15 @@ exports.main = async (event = {}) => {
           throw db.ledger21.error('ORDER_STATE_CONFLICT');
         }
       }
-      added = await db.collection(C.COLLECTION_OIL_RECORDS).add({ data: doc });
+      await transaction.collection(C.COLLECTION_OIL_RECORDS).doc(addedRecordId).set({ data: doc });
+      added = { _id: addedRecordId };
 
       // ===== 记账即完成：从申报单记的账，把单推到 done =====
       if (targetRequest) {
         requestStatus = targetRequest.status;
         if (targetRequest.status === C.REQUEST_STATUS.ACCEPTED) {
           const now = db.serverDate();
-          await db
-            .collection(C.COLLECTION_REQUESTS)
-            .doc(targetRequest._id)
-            .update({
+          await transaction.collection(C.COLLECTION_REQUESTS).doc(targetRequest._id).update({
               data: {
                 status: C.REQUEST_STATUS.DONE,
                 status_logs: (targetRequest.status_logs || []).concat([
@@ -1238,9 +1254,14 @@ exports.main = async (event = {}) => {
                 debt_amount: debtAmount,
                 updated_at: now,
               },
-            });
+          });
           requestStatus = C.REQUEST_STATUS.DONE;
         }
+      }
+      if (doc.confirmed !== false && debtAmount > 0) {
+        await debtState.touchDebtState(
+          transaction, scope.tenantId, targetOpenid, Date.now(), 'oilRecord.add'
+        );
       }
       });
 

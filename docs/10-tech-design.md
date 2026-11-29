@@ -212,6 +212,25 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 > **累计欠款不在本集合里存**：它是 `sum(debt_amount)` 的派生值，由 `userList.summary` 现算（B4），
 > 避免"存的汇总和流水对不上"这种经典问题。
 
+### 3.2.1 集合 `customer_debt_states`（R9，2026-11-29）
+
+客户欠款修订号快照，用于阻止 `settleDebt` 使用聚合完成后的旧欠款继续结清。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `_id` | string | 是 | `debtstate_` + `sha256(tenantId + "\0" + userOpenid).slice(0, 40)` |
+| `tenantId` | string | 是 | 租户；只接受当前业务租户 |
+| `userOpenid` | string | 是 | 客户聚合键；不向客户端返回 |
+| `revision` | integer | 是 | 从 1 开始；每次影响客户欠款的业务写在同一事务内 +1 |
+| `updatedAt` | number | 是 | Unix 毫秒 |
+| `lastAction` | string | 是 | 内部动作名，不写手机号、openid 明文或客户资料 |
+
+- **权限**：仅云函数管理端访问；小程序客户端读写均关闭。生产部署前必须在目标环境创建集合并设置最严权限，R9 代码不能绕过缺失集合。
+- **唯一性**：同租户同 openid 只有一条；缺失按 `revision=0` 读取。
+- **事务规则**：先读旧值，再在同一事务内写旧值 +1；不得在事务成功后再异步补写。
+- **覆盖路径**：`settleDebt`、legacy/V2 确认、`oilRecord.add`（直接确认且有欠款）、`completeV2`、`voidCompletedV2`、`correctRecord` 的欠款/结清金额变化、订单账软删除。
+- **不覆盖**：纯用途、纯备注、纯升数、手工收入/支出、待确认账的纯编辑。
+
 ### 3.3 集合 `shifts`（排班）
 
 | 字段 | 类型 | 必填 | 说明 |
@@ -435,9 +454,10 @@ images/nav/user.png      images/nav/user-active.png      # 用户
 - `summary`：返回用户总数、启用数、近 7 天用油总量
 - `setActive`：启用/停用用户。用 `userId`（用户文档的 `_id`）定位，**不使用 openid**——
   openid 是身份凭证，`list` 接口刻意不返回它。
-- `settleDebt`：**标记"已结清"**（解除欠款限制）。在同一数据库事务内：
+- `settleDebt`：**标记"已结清"**（解除欠款限制）。事务外先读欠款聚合前后两次 `customer_debt_states.revision`，两次不一致立即返回 `DEBT_SNAPSHOT_STALE`；事务内重新读取目标用户、`debt_settled_total` 和修订号，只有二者均等于事务外快照才允许：
   ① 用确定性 `settlement_key` 写一条已确认“欠款回收”收入；② 累加该用户的 `debt_settled_total`；
-  ③ 清零 `debt_unlock_until`。任一步失败则整体回滚，避免“账清了但收入没记”；重复调用与零欠款都不重复生成收入。
+  ③ 清零 `debt_unlock_until`；④ 同一事务内把客户欠款修订号 +1。任一步失败则收入、累计额和修订号整体回滚。
+  冲突固定返回 `{code:"DEBT_SNAPSHOT_STALE",retryable:true}`，前端只刷新，不自动重放；重复无欠款调用与零欠款都不重复生成收入。
   **不删任何流水**（`AGENTS.md` 硬规则 4）。
 - `unlockDebt`（**第 4 轮新增**）：**暂时解开**欠款限制 —— 把 `users.debt_unlock_until`
   写成"现在 + `debt.unlockDays` 天"（默认 **30 天**，只认服务端常量，**不接受前端传天数**）；

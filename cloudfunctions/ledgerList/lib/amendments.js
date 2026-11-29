@@ -1,5 +1,12 @@
 'use strict';
 
+const debtState = require('./debt-state');
+
+const DEBT_WRITE_FIELDS = new Set([
+  'receivableAmountCents', 'paidAmountCents', 'debtAmountCents', 'couponAmountCents',
+  'confirmed', 'deleted', 'customerId', 'storeId', 'userOpenid', 'user_openid',
+]);
+
 // LEDGER21_ADAPTER_BEGIN -- identical deployment copies; never import sibling functions.
 function createLedgerDatabase(raw, context, cloud, functionName) {
   const crypto21 = require('crypto');
@@ -477,6 +484,14 @@ function service21(db, ctx) {
     const before = view21(ref, current);
     const changes = auditChanges21(ref, current, before, proposed, ctx, { clientRequestId: options && options.clientRequestId });
     if (!changes.length) throw err21('INVALID_PARAM');
+    const touchOpenids = new Set();
+    if (plan && plan.nextSettled !== plan.settled && current.confirmed !== false) {
+      touchOpenids.add(plan.customer._openid);
+    }
+    if (ref.source === 'oil_record' && current.confirmed !== false &&
+        changes.some(change => DEBT_WRITE_FIELDS.has(change.field))) {
+      touchOpenids.add(current.user_openid);
+    }
     const logField = ref.source === 'oil_record' ? 'ledger_change_logs' : 'change_logs';
     patch[logField] = (current[logField] || []).concat(changes).slice(-CORRECTION_LOG_MAX);
     if (options && options.clearActiveAmendment && current.activeAmendmentId) patch.activeAmendmentId = null;
@@ -499,9 +514,17 @@ function service21(db, ctx) {
     }
     checkpoint21('after-entry');
     await tx.collection(collection21(ref.source)).doc(ref.id).update({ data: patch });
+    let debtRevision = null;
+    for (const userOpenid of touchOpenids) {
+      const touched = await debtState.touchDebtState(
+        tx, ctx.tenantId, userOpenid, Date.now(),
+        'ledgerList.' + String(options && options.action || 'correctRecord')
+      );
+      debtRevision = touched.revision;
+    }
     checkpoint21('after-record'); checkpoint21('after-revision'); checkpoint21('after-invalidation');
     return { recordVersion: expected + 1, relatedIds: plan ? plan.relatedIds : [],
-      changedFields: changes.map(change => change.field) };
+      changedFields: changes.map(change => change.field), debtRevision: debtRevision };
   }
   async function execute(action, event) {
     if (['createAmendment', 'getAmendment', 'updateAmendment', 'confirmAmendment', 'withdrawAmendment'].includes(action)) {

@@ -25,6 +25,7 @@ const customerQuery = require('./lib/customer-query');
 const selectionLib = require('./lib/selection');
 const assignmentLib = require('./lib/assignment');
 const confirmV2 = require('./lib/confirm-v2');
+const debtState = require('./lib/debt-state');
 const db = confirmV2.createLedgerDatabase(cloud.database(), contextV2, cloud, 'userList');
 const employeeQuery = require('./lib/employee-query');
 const memberWrite = require('./lib/member-write');
@@ -1274,6 +1275,9 @@ async function v2ConfirmRecordV2(event, verdict, requestId) {
         entryId: entryId,
       });
       await transaction.collection(C.COLLECTION_OIL_RECORDS).doc(recordId).update({ data: patch });
+      const touched = await debtState.touchDebtState(
+        transaction, tenantId, row.user_openid, nowMs, 'userList.confirmRecordV2'
+      );
       if (confirmV2Failpoint === 'after-record') throw v2TxError('FAILPOINT');
       if (row.request_id) {
         const reqId = String(row.request_id);
@@ -1291,6 +1295,7 @@ async function v2ConfirmRecordV2(event, verdict, requestId) {
         couponExpenseEntryId: entryId,
         confirmed: true,
         version: patch.version,
+        debtRevision: touched.revision,
       };
       if (confirmV2Failpoint === 'before-key') throw v2TxError('FAILPOINT');
       await transaction.collection(V2C.requestKeys).doc(keyId).set({
@@ -1936,15 +1941,26 @@ exports.main = async (event = {}) => {
         return fail(C.CODE.NOT_FOUND, '用户不存在');
       }
 
+      const stateAtStart = await debtState.readDebtState(db, scope.tenantId, target._openid);
       const debt = await debtReport(scope);
       const cleared = debt.byUser[target._openid] || 0;
+      const stateBefore = await debtState.readDebtState(db, scope.tenantId, target._openid);
+      const expectedRevision = stateBefore.revision;
+      if (expectedRevision !== stateAtStart.revision) {
+        return {
+          ok: false,
+          code: 'DEBT_SNAPSHOT_STALE',
+          message: '欠款刚刚发生变化，请刷新后重试',
+          retryable: true,
+        };
+      }
 
       // 零欠款不生成收入。仍把过期的临时解锁清掉，但不制造一条 0 元流水。
       if (!(cleared > 0)) {
         await users.doc(target._id).update({
           data: { debt_unlock_until: 0, updated_at: db.serverDate() },
         });
-        return ok({ cleared: 0, ledgerCreated: false, idempotent: true });
+        return ok({ cleared: 0, ledgerCreated: false, idempotent: true, debtRevision: expectedRevision });
       }
 
       const settledBefore = Number(target.debt_settled_total) || 0;
@@ -1956,11 +1972,15 @@ exports.main = async (event = {}) => {
 
       // **同一事务**内写欠款回收收入 + 抬高结清额。ledger_entries 不存在、写失败或事务冲突时，
       // users 的欠款也不会被单独结清，杜绝"账清了但收入没记"。
-      const transactionResult = await db.runTransaction(async (transaction) => {
-        const latestRes = await transaction.collection(C.COLLECTION_USERS).doc(target._id).get();
+      let transactionResult;
+      try {
+        transactionResult = await db.runTransaction(async (transaction) => {
+        const latestRes = await transaction.collection(C.COLLECTION_USERS).doc(target._id).get().catch(function () { return null; });
         const latest = latestRes && latestRes.data;
-        if (!latest || (Number(latest.debt_settled_total) || 0) !== settledBefore) {
-          // 另一笔结清已经先提交。自动事务会把这个返回值正常提交（本回调没有写），外层按幂等处理。
+        const latestState = await debtState.readDebtState(transaction, scope.tenantId, target._openid);
+        if (!latest || !writableInTenant(latest, scope) ||
+            (Number(latest.debt_settled_total) || 0) !== settledBefore ||
+            latestState.revision !== expectedRevision) {
           return { stale: true };
         }
 
@@ -2004,17 +2024,36 @@ exports.main = async (event = {}) => {
             updated_at: now,
           },
         });
-        return { stale: false };
-      });
+        const touched = await debtState.touchDebtState(
+          transaction, scope.tenantId, target._openid, Date.now(), 'userList.settleDebt'
+        );
+          return { stale: false, debtRevision: touched.revision };
+        });
+      } catch (transactionError) {
+        const transient = /INJECTED_TRANSACTION_FAILURE|transaction.*(abort|conflict)|deadlock|timeout|network|concurrent/i
+          .test(String(transactionError && transactionError.message || ''));
+        if (transient) throw db.ledger21.error('RETRYABLE');
+        throw transactionError;
+      }
 
       if (transactionResult && transactionResult.stale) {
-        return ok({ cleared: 0, ledgerCreated: false, idempotent: true });
+        return {
+          ok: false,
+          code: 'DEBT_SNAPSHOT_STALE',
+          message: '欠款刚刚发生变化，请刷新后重试',
+          retryable: true,
+        };
       }
 
       // 高危操作留痕：只记"清了谁的多少"，不记 openid（AGENTS.md 硬规则 6）
       console.log('[userList] settleDebt', { targetId: userId, cleared: cleared });
 
-      return ok({ cleared: cleared, ledgerCreated: true, ledgerId: ledgerId });
+      return ok({
+        cleared: cleared,
+        ledgerCreated: true,
+        ledgerId: ledgerId,
+        debtRevision: transactionResult.debtRevision,
+      });
     }
 
     // ---------- 暂时解开一个月（第 4 轮：需求方 2026-09-28 定的第二种解除方式）----------
@@ -2227,34 +2266,42 @@ exports.main = async (event = {}) => {
       if (record.confirmed !== false) return ok({ confirmed: true, requestUpdated: false });
       let requestUpdated = false;
       await db.runTransaction(async function (transaction) {
-      const latest = await transaction.collection(C.COLLECTION_OIL_RECORDS).doc(record._id).get();
-      if (!latest.data || latest.data.tenant_id !== scope.tenantId || latest.data.confirmed !== false) throw db.ledger21.error('VERSION_CONFLICT');
+        const latest = await transaction.collection(C.COLLECTION_OIL_RECORDS).doc(record._id).get();
+        const latestRecord = latest && latest.data;
+        if (!latestRecord || latestRecord.tenant_id !== scope.tenantId || latestRecord.confirmed !== false) {
+          throw db.ledger21.error('VERSION_CONFLICT');
+        }
+        const nowMs = Date.now();
+        const now = db.serverDate();
 
-      await db.collection(C.COLLECTION_OIL_RECORDS).doc(record._id).update({
-        data: {
-          confirmed: true,
-          confirmed_at: db.serverDate(),
-          confirmed_by_name: caller.nick_name || '',
-        },
-      });
+        await transaction.collection(C.COLLECTION_OIL_RECORDS).doc(record._id).update({
+          data: {
+            confirmed: true,
+            confirmed_at: now,
+            confirmed_by_name: caller.nick_name || '',
+          },
+        });
 
-      // 单据上镜像一份：订单列表要能把"已完成"显示成 待确认 → 已确认
-      if (record.request_id) {
-        const reqRes = await db
-          .collection(C.COLLECTION_REQUESTS)
-          .doc(record.request_id)
-          .get()
-          .catch(() => null);
-        if (reqRes && reqRes.data) {
-          // 第 22 轮：镜像的单也必须同租户（跨租户就不动它，避免写进别人的单）
-          if (writableInTenant(reqRes.data, scope)) {
-            await db.collection(C.COLLECTION_REQUESTS).doc(record.request_id).update({
-              data: { confirmed: true, updated_at: db.serverDate() },
-            });
-            requestUpdated = true;
+        // 单据上镜像一份：订单列表要能把"已完成"显示成 待确认 → 已确认
+        if (latestRecord.request_id) {
+          const requestId = String(latestRecord.request_id);
+          const reqRes = await transaction.collection(C.COLLECTION_REQUESTS)
+            .doc(requestId).get().catch(function () { return null; });
+          if (reqRes && reqRes.data) {
+            // 第 22 轮：镜像的单也必须同租户（跨租户就不动它，避免写进别人的单）
+            if (writableInTenant(reqRes.data, scope)) {
+              await transaction.collection(C.COLLECTION_REQUESTS).doc(requestId).update({
+                data: { confirmed: true, updated_at: now },
+              });
+              requestUpdated = true;
+            }
           }
         }
-      }
+        if (Number(latestRecord.debt_amount) > 0) {
+          await debtState.touchDebtState(
+            transaction, scope.tenantId, latestRecord.user_openid, nowMs, 'userList.confirmRecord'
+          );
+        }
       });
 
       // 高危操作留痕：只记"确认了哪条、有没有带上订单"，不记 openid（AGENTS.md 硬规则 6）

@@ -989,6 +989,11 @@ Page(feedback.mix(dialog.mix({
       this.markUsersDirty();
       await this.loadAll();
     } catch (err) {
+      if (statistics.codeOf(err) === 'DEBT_SNAPSHOT_STALE') {
+        this.jadeToast('欠款刚刚发生变化，请刷新后重试', 'error');
+        await this.loadAll();
+        return;
+      }
       this.jadeToast(statistics.messageOf(err), 'error');
     } finally {
       this.setData({ operating: false });
